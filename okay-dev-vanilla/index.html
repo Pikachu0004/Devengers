@@ -98,35 +98,36 @@
 
     <style>
         :root {
-            --hub-bg: #FFFFFF;
+            --hub-bg: #FAF9F6;
             --hub-surface: #FFFFFF;
-            --hub-subtle: #F8FAFC;
-            --hub-border: #E2E8F0;
+            --hub-subtle: #F4F3EE;
+            --hub-border: #E5E4DE;
             --hub-ink: #0F172A;
             --hub-muted: #475569;
         }
         html, body.landing-white {
-            background-color: #FFFFFF !important;
+            background-color: #FAF9F6 !important;
             color: #0F172A !important;
             font-family: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif;
         }
         h1, h2, h3, .font-display {
             font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
         }
-        /* Flagship luminous white canvas with subtle multi-color mesh halos */
-        .bg-flagship-canvas {
-            background-color: #FFFFFF;
+        /* Eye-comfort warm paper white with architectural square graph-paper line grid */
+        body.landing-white.bg-flagship-canvas {
+            background-color: #FAF9F6 !important;
             background-image:
-                radial-gradient(at 12% 4%, rgba(123, 66, 246, 0.08) 0px, transparent 42%),
-                radial-gradient(at 88% 8%, rgba(37, 99, 235, 0.08) 0px, transparent 40%),
-                radial-gradient(at 52% 24%, rgba(16, 185, 129, 0.05) 0px, transparent 45%),
-                radial-gradient(#E2E8F0 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+                radial-gradient(at 14% 4%, rgba(123, 66, 246, 0.055) 0px, transparent 42%),
+                radial-gradient(at 86% 8%, rgba(37, 99, 235, 0.055) 0px, transparent 42%),
+                linear-gradient(to right, rgba(15, 23, 42, 0.065) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.065) 1px, transparent 1px) !important;
+            background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px !important;
+            background-position: 0 0, 0 0, -1px -1px, -1px -1px !important;
         }
-        /* Clean elevated white card & shadows */
+        /* Clean elevated eye-comfort cards popping cleanly off the grid */
         .card-elevated {
-            background: #FFFFFF;
-            border: 1px solid #E2E8F0;
+            background: #FFFDFB;
+            border: 1px solid #E5E4DE;
             box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
             transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
         }
@@ -715,8 +716,8 @@
 
     </main>
 
-    <!-- CLEAN EDITORIAL LIGHT FOOTER -->
-    <footer class="relative bg-slate-50 w-full pt-16 pb-12 px-6 overflow-hidden text-center select-none border-t border-slate-200" id="site-footer">
+    <!-- CLEAN EDITORIAL EYE-COMFORT LIGHT FOOTER -->
+    <footer class="relative bg-[#F4F3EE] w-full pt-16 pb-12 px-6 overflow-hidden text-center select-none border-t border-[#E5E4DE]" id="site-footer">
         <div class="relative z-10 max-w-[1000px] mx-auto flex flex-col items-center">
             <div class="flex items-center gap-2 mb-3">
                 <span class="px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-[11px] font-extrabold uppercase tracking-widest">Devengers Community</span>
