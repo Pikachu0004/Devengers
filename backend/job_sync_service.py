@@ -904,6 +904,44 @@ def _build_sync_item_row(item, new_id, admin_id, now_iso):
     )
 
 
+def purge_expired_events(conn=None):
+    """Deletes expired auto-synced events and archives expired manual events across all categories."""
+    owns_conn = conn is None
+    if owns_conn:
+        conn = get_connection()
+    cursor = conn.cursor()
+    now_iso = datetime.now(timezone.utc).isoformat()
+    deleted_cnt = 0
+    archived_cnt = 0
+    try:
+        cursor.execute("""
+            DELETE FROM events
+            WHERE (source LIKE 'auto-sync%' OR category IN ('Jobs', 'Internships'))
+              AND reg_deadline IS NOT NULL
+              AND reg_deadline != ''
+              AND reg_deadline < ?
+        """, (now_iso,))
+        deleted_cnt = cursor.rowcount if cursor.rowcount and cursor.rowcount > 0 else 0
+
+        cursor.execute("""
+            UPDATE events
+            SET status = 'Archived', archived_at = ?, updated_at = ?
+            WHERE status = 'Published'
+              AND reg_deadline IS NOT NULL
+              AND reg_deadline != ''
+              AND reg_deadline < ?
+        """, (now_iso, now_iso, now_iso))
+        archived_cnt = cursor.rowcount if cursor.rowcount and cursor.rowcount > 0 else 0
+        if owns_conn:
+            conn.commit()
+    except Exception as purge_err:
+        print(f"[AUTO SYNC] Warning during expired cleanup: {purge_err}")
+    finally:
+        if owns_conn:
+            conn.close()
+    return deleted_cnt, archived_cnt
+
+
 def run_job_sync(source_trigger='scheduled'):
     """
     Core daily sync execution for Jobs, Internships, Hackathons, and Quizzes/Extra:
@@ -950,29 +988,9 @@ def run_job_sync(source_trigger='scheduled'):
     # Purge expired auto-synced events across ALL categories + Archive expired manual events
     now_utc = datetime.now(timezone.utc)
     now_iso = now_utc.isoformat()
-    purged_count = 0
-    try:
-        cursor.execute("""
-            DELETE FROM events
-            WHERE (source LIKE 'auto-sync%' OR category IN ('Jobs', 'Internships'))
-              AND reg_deadline IS NOT NULL
-              AND reg_deadline != ''
-              AND reg_deadline < ?
-        """, (now_iso,))
-        purged_count += cursor.rowcount if cursor.rowcount and cursor.rowcount > 0 else 0
-
-        cursor.execute("""
-            UPDATE events
-            SET status = 'Archived', archived_at = ?, updated_at = ?
-            WHERE status = 'Published'
-              AND reg_deadline IS NOT NULL
-              AND reg_deadline != ''
-              AND reg_deadline < ?
-        """, (now_iso, now_iso, now_iso))
-        if purged_count > 0 or (cursor.rowcount and cursor.rowcount > 0):
-            print(f"[AUTO SYNC] Cleaned expired events (deleted {purged_count}, archived {max(0, cursor.rowcount or 0)}).")
-    except Exception as purge_err:
-        print(f"[AUTO SYNC] Warning during expired cleanup: {purge_err}")
+    purged_count, archived_count = purge_expired_events(conn)
+    if purged_count > 0 or archived_count > 0:
+        print(f"[AUTO SYNC] Cleaned expired events (deleted {purged_count}, archived {archived_count}).")
 
     # Auto-heal legacy/seed broken destination URLs
     try:

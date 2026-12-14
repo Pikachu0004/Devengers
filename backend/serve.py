@@ -958,12 +958,26 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_update_event_status(event_id)
             return
 
-        # 6. Admin: Trigger Instant Job Sync
+        # 6. Admin: Trigger Instant Job & Event Sync + Settings + Expired Cleanup
         if path == '/api/admin/jobs/sync':
             user, ok = self.require_admin()
             if not ok:
                 return
             self.handle_trigger_sync()
+            return
+
+        if path == '/api/admin/jobs/sync-settings':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            self.handle_toggle_sync_settings()
+            return
+
+        if path == '/api/admin/jobs/purge-expired':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            self.handle_purge_expired_events()
             return
 
         # 7. Admin: Flash Event Auto-Fetch (Hackathon / Quiz via Link)
@@ -2390,6 +2404,26 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         from job_sync_service import run_job_sync
         res = run_job_sync(source_trigger='Manual Admin Sync')
         self.send_json({"success": True, "result": res})
+
+    def handle_toggle_sync_settings(self):
+        from db import get_setting, set_setting
+        body = self.read_json_body()
+        if 'auto_sync_enabled' in body:
+            enabled = bool(body.get('auto_sync_enabled'))
+        else:
+            enabled = get_setting("auto_sync_enabled", "true") != "true"
+        set_setting("auto_sync_enabled", "true" if enabled else "false")
+        self.send_json({"success": True, "auto_sync_enabled": enabled})
+
+    def handle_purge_expired_events(self):
+        from job_sync_service import purge_expired_events
+        deleted_cnt, archived_cnt = purge_expired_events()
+        self.send_json({
+            "success": True,
+            "deleted": deleted_cnt,
+            "archived": archived_cnt,
+            "message": f"Cleaned {deleted_cnt} expired auto-synced and archived {archived_cnt} past events."
+        })
 
     def handle_flash_fetch(self):
         body = self.read_json_body()
