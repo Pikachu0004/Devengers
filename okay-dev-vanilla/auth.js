@@ -265,6 +265,7 @@ window.DevengersAuth = {
             { label: 'DSA Streak', href: 'dsa.html', icon: '🔥' },
             { label: 'Gallery', href: 'gallery.html', icon: '🖼️' },
             { label: 'Certificates', href: 'certificates.html', icon: '📜' },
+            { label: 'About', href: 'about.html', icon: '✨' },
             { label: 'Jobs', href: 'jobs.html', icon: '💼' },
             { label: 'Directory', href: 'directory.html', icon: '👥' },
         ];

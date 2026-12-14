@@ -1439,8 +1439,55 @@ def create_notification(title, message, link_url='#', n_type='announcement', use
     conn.close()
     return n_id
 
+def ensure_daily_engagement_notifications():
+    """Ensures fresh daily actionable notifications (DSA Streak, Campus PYQs, Learn, Events) exist once per day."""
+    ist_tz = timezone(timedelta(hours=5, minutes=30))
+    today_ist = datetime.now(ist_tz)
+    today_str = today_ist.strftime('%Y-%m-%d')
+    if get_setting('last_daily_notif_date', '') == today_str:
+        return
+
+    day_idx = today_ist.timetuple().tm_yday
+    daily_pool = [
+        ("🔥 Keep Your DSA Streak Alive!", "Solve today's Problem of the Day and climb the Devengers DSA leaderboard.", "announcement", "dsa.html"),
+        ("🏛️ Try Campus PYQs (All IITs & NITs)", "Explore 1,200+ real last-5-year university papers and complete B.Tech subjects.", "event", "campus.html"),
+        ("🎓 New Free Courses on Learn", "Browse verified authentic courses from MIT, Microsoft Learn & freeCodeCamp.", "announcement", "learn.html"),
+        ("⚡ New Hackathons & Internships Live", "Apply to free national hackathons, quizzes & tech internships before deadlines close.", "event", "events.html"),
+        ("📜 Certificates & Project Showcase", "Verify event credentials or share your latest engineering project in Gallery.", "system", "certificates.html"),
+    ]
+    # Pick 2 rotating daily items (always guaranteeing DSA Streak or Campus in rotation)
+    p1 = daily_pool[day_idx % len(daily_pool)]
+    p2 = daily_pool[(day_idx + 1) % len(daily_pool)]
+    if "dsa.html" not in (p1[3], p2[3]):
+        p2 = daily_pool[0] if (day_idx % 2 == 0) else daily_pool[1]
+
+    conn = get_connection()
+    cursor = conn.cursor()
+    now_iso = datetime.now(timezone.utc).isoformat()
+    try:
+        # Remove older auto daily notifications (> 3 days back) to keep feed clean
+        cursor.execute("DELETE FROM notifications WHERE id LIKE 'notif_daily_%' AND id NOT LIKE ?", (f"notif_daily_{today_str}%",))
+        for i, item in enumerate((p1, p2), 1):
+            nid = f"notif_daily_{today_str}_{i}"
+            cursor.execute("""
+                INSERT OR IGNORE INTO notifications (id, user_id, title, message, type, link_url, created_at)
+                VALUES (?, NULL, ?, ?, ?, ?, ?)
+            """, (nid, item[0], item[1], item[2], item[3], now_iso))
+        conn.commit()
+    except Exception as e:
+        print(f"[NOTIF DAILY] Warning: {e}")
+    finally:
+        conn.close()
+    set_setting('last_daily_notif_date', today_str)
+
+
 def get_notifications_for_user(user_id=None, limit=25):
     """Fetches notifications applicable to the user and calculates unread count."""
+    try:
+        ensure_daily_engagement_notifications()
+    except Exception:
+        pass
+
     conn = get_connection()
     cursor = conn.cursor()
 

@@ -2207,14 +2207,28 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_featured_events(self):
         """
-        Returns Featured sidebar events:
-        1. Admin-curated active Published events (`is_featured = 1`), if any exist.
-        2. Auto-fallback when none featured: active Published Devengers events only.
+        Returns Featured events for Sidebar & Landing Carousel:
+        - Automatically includes active live Devengers events in Featured.
+        - Merges any admin-curated (`is_featured = 1`) active Published events cleanly without duplicates.
         """
         conn = get_connection()
         cursor = conn.cursor()
         now_utc = datetime.now(timezone.utc)
         now_iso = now_utc.isoformat()
+
+        cursor.execute("""
+            SELECT * FROM events
+            WHERE status = 'Published'
+              AND (reg_deadline IS NULL OR reg_deadline = '' OR reg_deadline >= ?)
+              AND (
+                  LOWER(COALESCE(organizer, '')) LIKE '%devengers%'
+                  OR LOWER(COALESCE(title, '')) LIKE '%devengers%'
+                  OR LOWER(COALESCE(tags, '')) LIKE '%devengers%'
+              )
+            ORDER BY created_at DESC, reg_deadline ASC
+            LIMIT 6
+        """, (now_iso,))
+        devengers_rows = [dict(r) for r in cursor.fetchall()]
 
         cursor.execute("""
             SELECT * FROM events
@@ -2225,41 +2239,26 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             LIMIT 10
         """, (now_iso,))
         admin_rows = [dict(r) for r in cursor.fetchall()]
-
-        mode = 'admin'
-        candidates = admin_rows
-
-        if not candidates:
-            mode = 'auto_devengers'
-            cursor.execute("""
-                SELECT * FROM events
-                WHERE status = 'Published'
-                  AND (reg_deadline IS NULL OR reg_deadline = '' OR reg_deadline >= ?)
-                  AND (
-                      LOWER(COALESCE(organizer, '')) LIKE '%devengers%'
-                      OR LOWER(COALESCE(title, '')) LIKE '%devengers%'
-                      OR LOWER(COALESCE(tags, '')) LIKE '%devengers%'
-                  )
-                ORDER BY created_at DESC, reg_deadline ASC
-                LIMIT 10
-            """, (now_iso,))
-            candidates = [dict(r) for r in cursor.fetchall()]
-
         conn.close()
 
-        featured = []
-        for e in candidates:
+        mode = 'admin' if admin_rows else 'auto_devengers'
+        merged = []
+        seen_ids = set()
+        for e in (devengers_rows + admin_rows):
+            if e['id'] in seen_ids:
+                continue
             ok_live, _issues, fixes, _tstat = self._validate_event_live_gate(e, now_utc)
             if ok_live:
                 if fixes:
                     e.update(fixes)
-                featured.append(e)
+                seen_ids.add(e['id'])
+                merged.append(e)
 
         self.send_json({
             "success": True,
             "mode": mode,
-            "count": len(featured),
-            "featured": featured[:8]
+            "count": len(merged),
+            "featured": merged[:10]
         })
 
     def handle_public_single_event(self, event_id):

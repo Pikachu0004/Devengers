@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Copy OTP | Devengers</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=3">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0B0B0B;
+      color: #fff;
+      font-family: 'Courier New', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: #111;
+      border: 3px solid #CDFF29;
+      border-radius: 20px;
+      padding: 40px 32px;
+      text-align: center;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: 6px 6px 0px #000;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 900;
+      color: #CDFF29;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+      -webkit-text-stroke: 1px #000;
+      text-shadow: 2px 2px 0px #000;
+    }
+    .subtitle {
+      font-size: 11px;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 28px;
+    }
+    .otp-box {
+      background: #000;
+      border: 2px dashed #CDFF29;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .otp-code {
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 10px;
+      color: #CDFF29;
+      line-height: 1;
+    }
+    .otp-label {
+      font-size: 10px;
+      color: #f59e0b;
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .copy-btn {
+      display: block;
+      width: 100%;
+      background: #CDFF29;
+      color: #000;
+      border: 3px solid #000;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 900;
+      font-family: 'Courier New', monospace;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0px #000;
+      transition: all 0.1s;
+      margin-bottom: 12px;
+    }
+    .copy-btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0px #000; }
+    .copy-btn.done { background: #22c55e; color: #fff; }
+    .back-link {
+      display: block;
+      color: #7B42F6;
+      font-size: 12px;
+      text-decoration: none;
+      margin-top: 16px;
+    }
+    .back-link:hover { color: #CDFF29; }
+    .notice {
+      font-size: 10px;
+      color: #374151;
+      margin-top: 20px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">⚡ DEVENGERS</div>
+    <div class="subtitle">Email Verification</div>
+
+    <div class="otp-box">
+      <div class="otp-code" id="otp-display">------</div>
+      <div class="otp-label">⏱ Valid for 10 minutes</div>
+    </div>
+
+    <button class="copy-btn" id="copy-btn" onclick="copyCode()">
+      📋 Copy Code
+    </button>
+
+    <a href="register.html" class="back-link">← Back to Sign Up</a>
+
+    <div class="notice">
+      Devengers will never ask for your code. This page is only for your convenience.
+    </div>
+  </div>
+
+  <script>
+    // Extract OTP from URL query param
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code') || params.get('otp') || '';
+
+    if (code && /^\d{6}$/.test(code)) {
+      document.getElementById('otp-display').textContent = code;
+      document.getElementById('copy-btn').textContent = '📋 Copy: ' + code;
+    } else {
+      document.getElementById('otp-display').textContent = 'Invalid';
+      document.getElementById('copy-btn').disabled = true;
+      document.getElementById('copy-btn').style.opacity = '0.4';
+    }
+
+    function copyCode() {
+      if (!code) return;
+      navigator.clipboard.writeText(code).then(() => {
+        const btn = document.getElementById('copy-btn');
+        btn.textContent = '✓ Copied to Clipboard!';
+        btn.classList.add('done');
+        setTimeout(() => {
+          btn.textContent = '📋 Copy: ' + code;
+          btn.classList.remove('done');
+        }, 2500);
+      }).catch(() => {
+        // Fallback: select text
+        const el = document.getElementById('otp-display');
+        const range = document.createRange();
+        range.selectNode(el);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        document.execCommand('copy');
+        const btn = document.getElementById('copy-btn');
+        btn.textContent = '✓ Copied!';
+        btn.classList.add('done');
+        setTimeout(() => { btn.textContent = '📋 Copy: ' + code; btn.classList.remove('done'); }, 2500);
+      });
+    }
+
+    // Auto-copy on page load (mobile friendly)
+    window.addEventListener('load', () => {
+      if (code && /^\d{6}$/.test(code)) {
+        setTimeout(copyCode, 400);
+      }
+    });
+  </script>
+</body>
+</html>
+
