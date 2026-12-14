@@ -472,6 +472,44 @@
         </div>
     </footer>
 
+    <!-- ALL FILTERS SPLIT-PANE MODAL -->
+    <div id="all-filters-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-[#121216] border-2 border-[#7B42F6] rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] shadow-brutal">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-gray-800 flex items-center justify-between bg-[#16161c]">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-base">🎛️</span>
+                    <h3 class="text-base sm:text-lg font-black text-white tracking-tight">All Filters</h3>
+                </div>
+                <button type="button" onclick="closeAllFiltersModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer" aria-label="Close filters">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Split Body -->
+            <div class="flex flex-1 min-h-[340px] overflow-hidden">
+                <!-- Left Tabs -->
+                <div id="filter-modal-tabs" class="w-40 sm:w-52 border-r border-gray-800 bg-[#0e0e12] overflow-y-auto py-2 shrink-0 flex flex-col">
+                    <!-- Rendered dynamically -->
+                </div>
+                <!-- Right Options Pane -->
+                <div id="filter-modal-pane" class="flex-1 p-5 sm:p-6 overflow-y-auto bg-[#121216]">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="px-6 py-4 border-t border-gray-800 bg-[#16161c] flex items-center justify-between gap-4">
+                <button type="button" onclick="clearAllEventFilters()" class="text-xs sm:text-sm font-mono font-bold text-[#CDFF29] hover:text-white transition-colors cursor-pointer uppercase tracking-wider">
+                    Clear All
+                </button>
+                <button type="button" id="btn-apply-modal-filters" onclick="applyAndCloseFiltersModal()" class="bg-[#CDFF29] hover:bg-white text-black font-mono font-black text-xs sm:text-sm uppercase tracking-wider px-6 py-2.5 rounded-full border-2 border-black shadow-brutal-sm transition-all cursor-pointer">
+                    Show Results (0)
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- DYNAMIC EVENT & JOB RENDERING LOGIC -->
     <script>
         let currentCategory = '';
@@ -479,6 +517,16 @@
         let currentJobType = '';
         let currentExpLevel = '';
         let currentLocation = '';
+        let filterState = {
+            status: '',        // '', 'open', 'closing_soon', 'closed'
+            payment: '',       // '', 'free', 'paid'
+            mode: '',          // '', 'online', 'offline', 'hybrid'
+            userType: '',      // '', 'everyone', 'students', 'professionals'
+            hasPrize: false,
+            tracks: new Set(), // tag / track filters
+            sortBy: 'latest'   // 'latest', 'deadline_asc', 'prize_desc', 'fee_asc'
+        };
+        let activeFilterTab = 'quick';
         let cachedEvents = [];
         let userAppliedIds = new Set();
         let currentLoggedInUser = null;
@@ -533,6 +581,7 @@
                     currentJobType = '';
                     currentExpLevel = '';
                     currentLocation = '';
+                    clearAllEventFilters(false);
                     fetchPublicEvents();
                 });
             });
@@ -624,12 +673,14 @@
                 statusBar.classList.remove('hidden');
                 const titleText = isHackathon ? 'HACKATHONS' : (isQuiz ? 'QUIZZES' : 'ALL EVENTS');
                 heroContainer.innerHTML = `
-                    <div class="mb-4 sm:mb-6 pt-2 sm:pt-6">
+                    <div class="mb-4 sm:mb-5 pt-2 sm:pt-6">
                         <h1 class="font-black text-4xl sm:text-7xl md:text-8xl lg:text-[110px] text-white uppercase tracking-tighter leading-none drop-shadow-lg">
                             ${titleText}
                         </h1>
                     </div>
+                    <div id="events-filter-bar" class="mobile-chips-scroll flex items-center gap-2.5 flex-wrap pb-2"></div>
                 `;
+                renderEventFilterBar();
             }
 
             try {
@@ -642,9 +693,6 @@
 
                 if (res.ok && data.success) {
                     cachedEvents = data.events || [];
-                    countBadge.textContent = cachedEvents.length;
-                    heading.innerHTML = `${currentCategory ? currentCategory.toUpperCase() : 'ALL PUBLISHED EVENTS'} (<span id="event-count-badge">${cachedEvents.length}</span>)`;
-
                     renderEventsBasedOnCategory(cachedEvents);
                 } else {
                     renderErrorState(container, data.error || 'Failed to fetch opportunities');
@@ -654,33 +702,333 @@
             }
         }
 
-        function renderEventsBasedOnCategory(events) {
-            const container = document.getElementById('events-feed-list');
+        function countActiveEventFilters() {
+            let cnt = 0;
+            if (filterState.status) cnt++;
+            if (filterState.payment) cnt++;
+            if (filterState.mode) cnt++;
+            if (filterState.userType) cnt++;
+            if (filterState.hasPrize) cnt++;
+            if (filterState.tracks.size > 0) cnt++;
+            return cnt;
+        }
+
+        function getFilteredAndSortedEvents(events) {
             const isJob = currentCategory === 'Jobs';
             const isInternship = currentCategory === 'Internships';
+            const now = new Date();
+            const nowIso = now.toISOString();
 
-            // Filter out any opportunities whose registration deadline has passed
-            const nowIso = new Date().toISOString();
-            let filtered = events.filter(e => {
+            let filtered = (events || []).filter(e => {
                 if (e.category === 'Jobs' || e.category === 'Internships') {
-                    if (e.reg_deadline && e.reg_deadline < nowIso) {
-                        return false;
-                    }
+                    if (e.reg_deadline && e.reg_deadline < nowIso) return false;
                 }
+                if (isJob || isInternship) {
+                    if (currentJobType && !(e.job_type || '').toLowerCase().includes(currentJobType.toLowerCase())) return false;
+                    if (currentExpLevel && !(e.experience_level || '').toLowerCase().includes(currentExpLevel.toLowerCase())) return false;
+                    if (currentLocation && !(e.location || '').toLowerCase().includes(currentLocation.toLowerCase())) return false;
+                    return true;
+                }
+
+                // Hackathon / Quiz / All Events filter rules
+                const deadline = e.reg_deadline ? new Date(e.reg_deadline) : null;
+                const validDeadline = Boolean(deadline && !isNaN(deadline.getTime()));
+                const isClosed = validDeadline && deadline < now;
+                const hoursLeft = validDeadline ? (deadline - now) / (1000 * 60 * 60) : 9999;
+
+                if (filterState.status === 'open' && isClosed) return false;
+                if (filterState.status === 'closed' && !isClosed) return false;
+                if (filterState.status === 'closing_soon' && (isClosed || hoursLeft <= 0 || hoursLeft > 48)) return false;
+
+                const fee = Number(e.reg_fee || 0);
+                if (filterState.payment === 'free' && fee > 0) return false;
+                if (filterState.payment === 'paid' && fee <= 0) return false;
+
+                if (filterState.hasPrize && !e.prize_amount && !e.prize_description) return false;
+
+                if (filterState.mode) {
+                    const loc = `${e.location || ''} ${e.job_type || ''} ${e.short_description || ''}`.toLowerCase();
+                    if (filterState.mode === 'online' && !(loc.includes('online') || loc.includes('remote') || loc.includes('virtual'))) return false;
+                    if (filterState.mode === 'hybrid' && !loc.includes('hybrid')) return false;
+                    if (filterState.mode === 'offline' && (loc.includes('online') || loc.includes('remote') || loc.includes('virtual'))) return false;
+                }
+
+                if (filterState.userType) {
+                    const exp = `${e.experience_level || ''} ${e.short_description || ''} ${e.tags || ''}`.toLowerCase();
+                    if (filterState.userType === 'students' && (exp.includes('senior') || exp.includes('experienced only'))) return false;
+                    if (filterState.userType === 'professionals' && !(exp.includes('professional') || exp.includes('mid') || exp.includes('senior') || exp.includes('experienced'))) return false;
+                    if (filterState.userType === 'everyone' && isClosed) return false;
+                }
+
+                if (filterState.tracks.size > 0) {
+                    const haystack = `${e.category || ''} ${e.tags || ''} ${e.title || ''} ${e.short_description || ''}`.toLowerCase();
+                    const matched = Array.from(filterState.tracks).some(t => haystack.includes(t.toLowerCase()));
+                    if (!matched) return false;
+                }
+
                 return true;
             });
 
-            // Apply sub-filters in client for instant response
-            if (isJob || isInternship) {
-                if (currentJobType) {
-                    filtered = filtered.filter(e => (e.job_type || '').toLowerCase().includes(currentJobType.toLowerCase()));
+            if (!isJob && !isInternship) {
+                if (filterState.sortBy === 'deadline_asc') {
+                    filtered.sort((a, b) => {
+                        const da = a.reg_deadline ? new Date(a.reg_deadline).getTime() : Infinity;
+                        const db = b.reg_deadline ? new Date(b.reg_deadline).getTime() : Infinity;
+                        return da - db;
+                    });
+                } else if (filterState.sortBy === 'prize_desc') {
+                    filtered.sort((a, b) => Number(b.prize_amount || 0) - Number(a.prize_amount || 0));
+                } else if (filterState.sortBy === 'fee_asc') {
+                    filtered.sort((a, b) => Number(a.reg_fee || 0) - Number(b.reg_fee || 0));
                 }
-                if (currentExpLevel) {
-                    filtered = filtered.filter(e => (e.experience_level || '').toLowerCase().includes(currentExpLevel.toLowerCase()));
-                }
-                if (currentLocation) {
-                    filtered = filtered.filter(e => (e.location || '').toLowerCase().includes(currentLocation.toLowerCase()));
-                }
+            }
+
+            return filtered;
+        }
+
+        function renderEventFilterBar() {
+            const bar = document.getElementById('events-filter-bar');
+            if (!bar) return;
+            const activeCount = countActiveEventFilters();
+            const pillBase = "rounded-full px-3.5 py-2 text-xs font-mono font-bold transition-all cursor-pointer border shrink-0 outline-none";
+            const selectClass = (isActive) => `${pillBase} ${isActive ? 'bg-[#7B42F6]/25 border-[#7B42F6] text-white' : 'bg-[#141418] border-gray-700 text-gray-200 hover:border-[#CDFF29]'}`;
+
+            bar.innerHTML = `
+                <button type="button" id="btn-open-all-filters" onclick="openAllFiltersModal()"
+                    class="${pillBase} flex items-center gap-2 ${activeCount > 0 ? 'bg-[#7B42F6]/25 border-[#7B42F6] text-white' : 'bg-[#141418] border-gray-700 text-gray-200 hover:border-[#CDFF29]'}">
+                    <span>🎛️ Filters</span>
+                    ${activeCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-[#CDFF29] text-black text-[10px] font-black">${activeCount}</span>` : ''}
+                </button>
+
+                <select onchange="setQuickFilter('status', this.value)" class="${selectClass(Boolean(filterState.status))}">
+                    <option value="" ${!filterState.status ? 'selected' : ''}>Status</option>
+                    <option value="open" ${filterState.status === 'open' ? 'selected' : ''}>Live / Open</option>
+                    <option value="closing_soon" ${filterState.status === 'closing_soon' ? 'selected' : ''}>Closing Soon (48h)</option>
+                    <option value="closed" ${filterState.status === 'closed' ? 'selected' : ''}>Closed</option>
+                </select>
+
+                <select onchange="setQuickFilter('payment', this.value)" class="${selectClass(Boolean(filterState.payment))}">
+                    <option value="" ${!filterState.payment ? 'selected' : ''}>Payment</option>
+                    <option value="free" ${filterState.payment === 'free' ? 'selected' : ''}>Free</option>
+                    <option value="paid" ${filterState.payment === 'paid' ? 'selected' : ''}>Paid</option>
+                </select>
+
+                <select onchange="setQuickFilter('mode', this.value)" class="${selectClass(Boolean(filterState.mode))}">
+                    <option value="" ${!filterState.mode ? 'selected' : ''}>Event Type</option>
+                    <option value="online" ${filterState.mode === 'online' ? 'selected' : ''}>Online / Remote</option>
+                    <option value="offline" ${filterState.mode === 'offline' ? 'selected' : ''}>Offline / On-site</option>
+                    <option value="hybrid" ${filterState.mode === 'hybrid' ? 'selected' : ''}>Hybrid</option>
+                </select>
+
+                <select onchange="setQuickFilter('userType', this.value)" class="${selectClass(Boolean(filterState.userType))}">
+                    <option value="" ${!filterState.userType ? 'selected' : ''}>Eligibility</option>
+                    <option value="everyone" ${filterState.userType === 'everyone' ? 'selected' : ''}>Open to All</option>
+                    <option value="students" ${filterState.userType === 'students' ? 'selected' : ''}>Students</option>
+                    <option value="professionals" ${filterState.userType === 'professionals' ? 'selected' : ''}>Professionals</option>
+                </select>
+
+                <select onchange="setQuickFilter('sortBy', this.value)" class="${selectClass(filterState.sortBy !== 'latest')}">
+                    <option value="latest" ${filterState.sortBy === 'latest' ? 'selected' : ''}>⇅ Sort: Latest</option>
+                    <option value="deadline_asc" ${filterState.sortBy === 'deadline_asc' ? 'selected' : ''}>⇅ Deadline: Soonest</option>
+                    <option value="prize_desc" ${filterState.sortBy === 'prize_desc' ? 'selected' : ''}>⇅ Prize: High to Low</option>
+                    <option value="fee_asc" ${filterState.sortBy === 'fee_asc' ? 'selected' : ''}>⇅ Fee: Low to High</option>
+                </select>
+
+                ${activeCount > 0 || filterState.sortBy !== 'latest' ? `
+                    <button type="button" onclick="clearAllEventFilters(true)"
+                        class="px-3 py-2 rounded-full text-[11px] font-mono font-bold text-red-400 hover:text-white border border-red-500/40 bg-red-950/30 cursor-pointer shrink-0">
+                        ✕ Reset
+                    </button>
+                ` : ''}
+            `;
+        }
+
+        function setQuickFilter(key, val) {
+            filterState[key] = val;
+            renderEventFilterBar();
+            renderEventsBasedOnCategory(cachedEvents);
+        }
+
+        function clearAllEventFilters(shouldRender = true) {
+            filterState.status = '';
+            filterState.payment = '';
+            filterState.mode = '';
+            filterState.userType = '';
+            filterState.hasPrize = false;
+            filterState.tracks.clear();
+            filterState.sortBy = 'latest';
+            if (shouldRender) {
+                renderEventFilterBar();
+                renderFilterModal();
+                renderEventsBasedOnCategory(cachedEvents);
+            }
+        }
+
+        function openAllFiltersModal() {
+            const modal = document.getElementById('all-filters-modal');
+            if (!modal) return;
+            renderFilterModal();
+            modal.classList.remove('hidden');
+        }
+
+        function closeAllFiltersModal() {
+            const modal = document.getElementById('all-filters-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function applyAndCloseFiltersModal() {
+            closeAllFiltersModal();
+            renderEventFilterBar();
+            renderEventsBasedOnCategory(cachedEvents);
+        }
+
+        function getAvailableTracks() {
+            const defaults = ['Hackathons', 'Quizzes', 'AI / ML', 'Web Dev', 'UI/UX Design', 'Software Development'];
+            const found = new Set(defaults);
+            cachedEvents.forEach(e => {
+                (e.tags || '').split(',').map(t => t.trim()).filter(Boolean).forEach(t => found.add(t));
+            });
+            return Array.from(found).slice(0, 18);
+        }
+
+        function renderFilterModal() {
+            const tabsEl = document.getElementById('filter-modal-tabs');
+            const paneEl = document.getElementById('filter-modal-pane');
+            const applyBtn = document.getElementById('btn-apply-modal-filters');
+            if (!tabsEl || !paneEl) return;
+
+            const tabs = [
+                { id: 'quick', label: 'Quick Filters', count: (filterState.status === 'open' ? 1 : 0) + (filterState.hasPrize ? 1 : 0) },
+                { id: 'status', label: 'Status', count: filterState.status ? 1 : 0 },
+                { id: 'mode', label: 'Event Type', count: filterState.mode ? 1 : 0 },
+                { id: 'payment', label: 'Payment', count: filterState.payment ? 1 : 0 },
+                { id: 'userType', label: 'User Type', count: filterState.userType ? 1 : 0 },
+                { id: 'tracks', label: 'Categories', count: filterState.tracks.size },
+                { id: 'sort', label: 'Sort By', count: filterState.sortBy !== 'latest' ? 1 : 0 }
+            ];
+
+            tabsEl.innerHTML = tabs.map(t => {
+                const isActive = activeFilterTab === t.id;
+                return `
+                    <button type="button" onclick="activeFilterTab='${t.id}'; renderFilterModal();"
+                        class="w-full px-4 py-3 text-left text-xs font-mono flex items-center justify-between transition-colors cursor-pointer border-l-4 ${isActive ? 'bg-[#7B42F6]/15 border-[#CDFF29] text-white font-bold' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/5'}">
+                        <span>${t.label}</span>
+                        ${t.count > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-[#7B42F6] text-white text-[10px] font-bold">${t.count}</span>` : ''}
+                    </button>
+                `;
+            }).join('');
+
+            const chipBtn = (active, onclickAttr, label) => `
+                <button type="button" onclick="${onclickAttr}"
+                    class="px-4 py-2.5 rounded-full text-xs font-mono font-bold border transition-all cursor-pointer flex items-center gap-2 ${active ? 'bg-[#CDFF29] text-black border-black shadow-brutal-sm' : 'bg-[#1a1a20] text-gray-300 border-gray-700 hover:border-[#CDFF29]'}">
+                    <span>${active ? '✓' : '+'}</span>
+                    <span>${label}</span>
+                </button>
+            `;
+
+            if (activeFilterTab === 'quick') {
+                paneEl.innerHTML = `
+                    <h4 class="text-sm font-bold text-white font-mono uppercase mb-4">Quick Filters</h4>
+                    <div class="flex flex-wrap gap-2.5">
+                        ${chipBtn(filterState.status === 'open', "filterState.status = filterState.status==='open' ? '' : 'open'; renderFilterModal();", '🚪 Open to All / Live')}
+                        ${chipBtn(filterState.payment === 'free', "filterState.payment = filterState.payment==='free' ? '' : 'free'; renderFilterModal();", '🎟️ Free Entry')}
+                        ${chipBtn(filterState.hasPrize, "filterState.hasPrize = !filterState.hasPrize; renderFilterModal();", '🏆 With Cash Prize')}
+                        ${chipBtn(filterState.status === 'closing_soon', "filterState.status = filterState.status==='closing_soon' ? '' : 'closing_soon'; renderFilterModal();", '⏳ Closing Soon (48h)')}
+                    </div>
+                `;
+            } else if (activeFilterTab === 'status') {
+                paneEl.innerHTML = `
+                    <h4 class="text-sm font-bold text-white font-mono uppercase mb-4">Registration Status</h4>
+                    <div class="flex flex-wrap gap-2.5">
+                        ${chipBtn(filterState.status === '', "filterState.status=''; renderFilterModal();", 'All')}
+                        ${chipBtn(filterState.status === 'open', "filterState.status='open'; renderFilterModal();", 'Live / Open')}
+                        ${chipBtn(filterState.status === 'closing_soon', "filterState.status='closing_soon'; renderFilterModal();", 'Closing Soon (48h)')}
+                        ${chipBtn(filterState.status === 'closed', "filterState.status='closed'; renderFilterModal();", 'Closed')}
+                    </div>
+                `;
+            } else if (activeFilterTab === 'mode') {
+                paneEl.innerHTML = `
+                    <h4 class="text-sm font-bold text-white font-mono uppercase mb-4">Event Type / Location</h4>
+                    <div class="flex flex-wrap gap-2.5">
+                        ${chipBtn(filterState.mode === '', "filterState.mode=''; renderFilterModal();", 'All Modes')}
+                        ${chipBtn(filterState.mode === 'online', "filterState.mode='online'; renderFilterModal();", 'Online / Remote')}
+                        ${chipBtn(filterState.mode === 'offline', "filterState.mode='offline'; renderFilterModal();", 'Offline / In-Person')}
+                        ${chipBtn(filterState.mode === 'hybrid', "filterState.mode='hybrid'; renderFilterModal();", 'Hybrid')}
+                    </div>
+                `;
+            } else if (activeFilterTab === 'payment') {
+                paneEl.innerHTML = `
+                    <h4 class="text-sm font-bold text-white font-mono uppercase mb-4">Payment / Entry Fee</h4>
+                    <div class="flex flex-wrap gap-2.5">
+                        ${chipBtn(filterState.payment === '', "filterState.payment=''; renderFilterModal();", 'All')}
+                        ${chipBtn(filterState.payment === 'free', "filterState.payment='free'; renderFilterModal();", 'Free')}
+                        ${chipBtn(filterState.payment === 'paid', "filterState.payment='paid'; renderFilterModal();", 'Paid')}
+                    </div>
+                `;
+            } else if (activeFilterTab === 'userType') {
+                paneEl.innerHTML = `
+                    <h4 class="text-sm font-bold text-white font-mono uppercase mb-4">Eligibility / User Type</h4>
+                    <div class="flex flex-wrap gap-2.5">
+                        ${chipBtn(filterState.userType === '', "filterState.userType=''; renderFilterModal();", 'All Participants')}
+                        ${chipBtn(filterState.userType === 'everyone', "filterState.userType='everyone'; renderFilterModal();", 'Open to All')}
+                        ${chipBtn(filterState.userType === 'students', "filterState.userType='students'; renderFilterModal();", 'Students')}
+                        ${chipBtn(filterState.userType === 'professionals', "filterState.userType='professionals'; renderFilterModal();", 'Working Professionals')}
+                    </div>
+                `;
+            } else if (activeFilterTab === 'tracks') {
+                const tracks = getAvailableTracks();
+                paneEl.innerHTML = `
+                    <h4 class="text-sm font-bold text-white font-mono uppercase mb-4">Categories &amp; Tracks</h4>
+                    <div class="flex flex-wrap gap-2">
+                        ${tracks.map(tr => chipBtn(filterState.tracks.has(tr), `toggleTrackFilter(decodeURIComponent('${encodeURIComponent(tr)}'))`, escapeHtml(tr))).join('')}
+                    </div>
+                `;
+            } else if (activeFilterTab === 'sort') {
+                paneEl.innerHTML = `
+                    <h4 class="text-sm font-bold text-white font-mono uppercase mb-4">Sort Opportunities</h4>
+                    <div class="flex flex-wrap gap-2.5">
+                        ${chipBtn(filterState.sortBy === 'latest', "filterState.sortBy='latest'; renderFilterModal();", 'Latest First')}
+                        ${chipBtn(filterState.sortBy === 'deadline_asc', "filterState.sortBy='deadline_asc'; renderFilterModal();", 'Deadline: Soonest')}
+                        ${chipBtn(filterState.sortBy === 'prize_desc', "filterState.sortBy='prize_desc'; renderFilterModal();", 'Prize: High to Low')}
+                        ${chipBtn(filterState.sortBy === 'fee_asc', "filterState.sortBy='fee_asc'; renderFilterModal();", 'Fee: Low to High')}
+                    </div>
+                `;
+            }
+
+            if (applyBtn) {
+                const matchCount = getFilteredAndSortedEvents(cachedEvents).length;
+                applyBtn.textContent = `Show Results (${matchCount})`;
+            }
+        }
+
+        function toggleTrackFilter(trackName) {
+            if (filterState.tracks.has(trackName)) {
+                filterState.tracks.delete(trackName);
+            } else {
+                filterState.tracks.add(trackName);
+            }
+            renderFilterModal();
+        }
+
+        // Backdrop click & Escape key close for All Filters modal
+        document.addEventListener('click', (e) => {
+            if (e.target && e.target.id === 'all-filters-modal') closeAllFiltersModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            const m = document.getElementById('all-filters-modal');
+            if (e.key === 'Escape' && m && !m.classList.contains('hidden')) closeAllFiltersModal();
+        });
+
+        function renderEventsBasedOnCategory(events) {
+            const container = document.getElementById('events-feed-list');
+            const heading = document.getElementById('feed-heading');
+            const isJob = currentCategory === 'Jobs';
+            const isInternship = currentCategory === 'Internships';
+
+            const filtered = getFilteredAndSortedEvents(events);
+
+            if (heading) {
+                heading.innerHTML = `${currentCategory ? currentCategory.toUpperCase() : 'ALL PUBLISHED EVENTS'} (<span id="event-count-badge">${filtered.length}</span>)`;
             }
 
             if (filtered.length === 0) {
