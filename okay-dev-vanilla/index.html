@@ -455,13 +455,13 @@
             </div>
         </section>
 
-        <!-- 3. FEATURED CAROUSEL (9:16 Vertical Subsection Posters + Live Devengers Featured) -->
-        <section class="space-y-4" aria-roledescription="carousel" aria-label="Featured Subsections and Live Events">
+        <!-- 3. FEATURED CAROUSEL (Live Events First + Separate 9:16 Subsection Posters + Auto-Swipe) -->
+        <section id="featured-section" class="space-y-4" aria-roledescription="carousel" aria-label="Featured Events and Platform Subsections">
             <div class="flex items-center justify-between gap-4">
                 <div class="space-y-1">
                     <span class="sec-pill bg-violet-100 text-violet-700 border border-violet-200">★ Handpicked Spotlight</span>
                     <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Featured</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Vertical 9:16 spotlight posters for DSA, Campus PYQs, Learn Courses, Certificates &amp; Live Events</p>
+                    <p class="text-xs sm:text-sm text-slate-500">Live featured events first, followed by Hackathons, Quizzes, Internships, Jobs, DSA, Campus PYQs &amp; Free Courses</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <button type="button" onclick="scrollCarousel('featured-carousel-track', -1)" aria-label="Previous featured poster"
@@ -755,6 +755,8 @@
         let allHubCourses = [];
         let hubAppliedIds = new Set();
         let activeMyOppTab = 'devengers';
+        let featuredAutoTimer = null;
+        let featuredAutoPaused = false;
 
         document.addEventListener('DOMContentLoaded', async () => {
             renderPartnerLogos();
@@ -785,6 +787,39 @@
             if (!el) return;
             const step = Math.max(290, Math.round(el.clientWidth * 0.78));
             el.scrollBy({ left: dir * step, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
+
+        function initFeaturedAutoSwipe() {
+            const sec = document.getElementById('featured-section');
+            const track = document.getElementById('featured-carousel-track');
+            if (!sec || !track) return;
+
+            if (!sec.dataset.autoBound) {
+                sec.dataset.autoBound = '1';
+                sec.addEventListener('mouseenter', () => { featuredAutoPaused = true; });
+                sec.addEventListener('mouseleave', () => { featuredAutoPaused = false; });
+                sec.addEventListener('focusin', () => { featuredAutoPaused = true; });
+                sec.addEventListener('focusout', () => { featuredAutoPaused = false; });
+                track.addEventListener('touchstart', () => { featuredAutoPaused = true; }, { passive: true });
+                track.addEventListener('touchend', () => {
+                    setTimeout(() => { featuredAutoPaused = false; }, 1800);
+                }, { passive: true });
+            }
+
+            if (featuredAutoTimer) clearInterval(featuredAutoTimer);
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            featuredAutoTimer = setInterval(() => {
+                if (featuredAutoPaused || document.hidden) return;
+                const el = document.getElementById('featured-carousel-track');
+                if (!el || el.scrollWidth <= el.clientWidth + 4) return;
+                const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 20;
+                if (atEnd) {
+                    el.scrollTo({ left: 0, behavior: 'smooth' });
+                } else {
+                    el.scrollBy({ left: 268, behavior: 'smooth' });
+                }
+            }, 3200);
         }
 
         function daysLeftLabel(iso) {
@@ -839,6 +874,54 @@
             const track = document.getElementById('featured-carousel-track');
             const subsectionPosters = [
                 {
+                    title: 'Free Hackathons & Coding Challenges',
+                    headline: 'HACKATHONS\n& BUILDERS',
+                    subline: 'Zero Entry Fee • Win Prizes & PPIs',
+                    badge: '⚡ HACKATHONS',
+                    cta: 'Join Hackathons →',
+                    pills: ['Online', '100% Free'],
+                    poster: 'Assest/hub/poster-hackathons.jpg',
+                    href: 'events.html?cat=Hackathons',
+                    scrim: 'from-slate-950/92 via-violet-950/30 to-slate-950/55',
+                    ctaClass: 'bg-[#CDFF29] text-slate-950'
+                },
+                {
+                    title: 'Tech Quizzes & Coding Contests',
+                    headline: 'QUIZZES &\nEXTRA ARENA',
+                    subline: 'Speed Coding, AI Quizzes & Competitions',
+                    badge: '🏆 QUIZ & EXTRA',
+                    cta: 'Enter Contest →',
+                    pills: ['Online', 'Zero Fee'],
+                    poster: 'Assest/hub/thumb-quizzes.jpg',
+                    href: 'events.html?cat=Quizzes',
+                    scrim: 'from-purple-950/92 via-purple-900/45 to-slate-950/55',
+                    ctaClass: 'bg-amber-300 text-slate-950'
+                },
+                {
+                    title: 'Engineering & Product Internships',
+                    headline: 'VERIFIED\nINTERNSHIPS',
+                    subline: 'Daily Synced Tech Roles with Stipends',
+                    badge: '💼 INTERNSHIPS',
+                    cta: 'Apply Internships →',
+                    pills: ['Remote & Onsite', 'Live Roles'],
+                    poster: 'Assest/hub/thumb-internships.jpg',
+                    href: 'events.html?cat=Internships',
+                    scrim: 'from-sky-950/92 via-sky-900/45 to-slate-950/55',
+                    ctaClass: 'bg-sky-300 text-slate-950'
+                },
+                {
+                    title: 'Full-Time Developer & Fresher Jobs',
+                    headline: 'TECH & FRESHER\nJOBS HUB',
+                    subline: 'Backend, Full-Stack, Cloud & Hiring Drives',
+                    badge: '🚀 JOBS',
+                    cta: 'Explore Jobs →',
+                    pills: ['Full-Time', 'Fresher'],
+                    poster: 'Assest/hub/thumb-jobs.jpg',
+                    href: 'events.html?cat=Jobs',
+                    scrim: 'from-emerald-950/92 via-emerald-900/45 to-slate-950/55',
+                    ctaClass: 'bg-emerald-300 text-slate-950'
+                },
+                {
                     title: 'DSA Streak & Interview Prep',
                     headline: 'DAILY DSA\nSTREAK',
                     subline: 'Daily POTD • 500+ Coding Sheet',
@@ -875,18 +958,6 @@
                     ctaClass: 'bg-pink-400 text-slate-950'
                 },
                 {
-                    title: 'Free Hackathons & Quiz Contests',
-                    headline: 'COMPETE &\nWIN PRIZES',
-                    subline: 'Zero Entry Fee • Verified Organizers',
-                    badge: '⚡ DEVENGERS ARENA',
-                    cta: 'Participate Now →',
-                    pills: ['Online', 'Free'],
-                    poster: 'Assest/hub/poster-hackathons.jpg',
-                    href: 'events.html?cat=Hackathons',
-                    scrim: 'from-slate-950/90 via-violet-950/25 to-slate-950/55',
-                    ctaClass: 'bg-[#CDFF29] text-slate-950'
-                },
-                {
                     title: 'Certificates & Community Gallery',
                     headline: 'VERIFIED\nCREDENTIALS',
                     subline: 'Instant Certificate Verification & Wins',
@@ -906,20 +977,26 @@
                 const data = await res.json();
                 allHubFeatured = (res.ok && data.success) ? (data.featured || []) : [];
 
-                const eventPosterFallback = (cat) => {
-                    if (cat === 'Quizzes') return 'Assest/hub/poster-hackathons.jpg';
-                    if (cat === 'Internships') return 'Assest/hub/poster-learn.jpg';
-                    if (cat === 'Jobs') return 'Assest/hub/poster-dsa.jpg';
-                    return 'Assest/hub/poster-hackathons.jpg';
-                };
+                const eventPosterPool = [
+                    'Assest/hub/poster-hackathons.jpg',
+                    'Assest/hub/poster-dsa.jpg',
+                    'Assest/hub/poster-learn.jpg',
+                    'Assest/hub/poster-campus.jpg'
+                ];
+                const eventScrimPool = [
+                    'from-slate-950/92 via-violet-950/35 to-slate-950/55',
+                    'from-slate-950/90 via-blue-950/30 to-slate-950/55',
+                    'from-slate-950/90 via-emerald-950/30 to-slate-950/55',
+                    'from-slate-950/90 via-rose-950/30 to-slate-950/55'
+                ];
 
-                liveSlides = allHubFeatured.map((evt) => {
+                liveSlides = allHubFeatured.map((evt, idx) => {
                     const dest = (evt.destination_url && evt.destination_url.startsWith('http')) ? evt.destination_url : 'events.html';
                     const logo = evt.org_logo || 'Assest/devengers-logo.png';
                     const thumb = (evt.thumbnail || '').trim();
                     const lower = thumb.toLowerCase();
                     const isLogoLike = !thumb || lower.includes('logo') || lower.includes('favicon') || lower.includes('organisation_image') || lower.includes('avatar') || thumb === evt.org_logo;
-                    const poster = isLogoLike ? eventPosterFallback(evt.category) : thumb;
+                    const poster = isLogoLike ? eventPosterPool[idx % eventPosterPool.length] : thumb;
                     const isDev = (evt.organizer || '').toLowerCase().includes('devengers') || (evt.title || '').toLowerCase().includes('devengers');
                     return {
                         isLiveEvent: true,
@@ -935,13 +1012,14 @@
                         organizer: evt.organizer || 'Devengers',
                         href: dest,
                         external: true,
-                        scrim: isDev ? 'from-slate-950/92 via-violet-950/35 to-slate-950/55' : 'from-slate-950/90 via-blue-950/30 to-slate-950/55',
+                        scrim: eventScrimPool[idx % eventScrimPool.length],
                         ctaClass: 'bg-[#CDFF29] text-slate-950'
                     };
                 });
             } catch (e) {}
 
-            const slides = [...subsectionPosters, ...liveSlides];
+            // Live Featured Events always appear FIRST, followed by distinct 9:16 subsection cards
+            const slides = [...liveSlides, ...subsectionPosters];
             track.innerHTML = slides.map((s, idx) => `
                 <article role="group" aria-roledescription="slide" aria-label="${idx + 1} of ${slides.length}"
                          class="hub-card min-w-[235px] sm:min-w-[252px] max-w-[260px] flex flex-col gap-2.5 group">
@@ -982,7 +1060,7 @@
                         </div>
                     </div>
 
-                    <!-- Below-Poster Clean Pills + Heart + Title (Exact Unstop Featured Layout) -->
+                    <!-- Below-Poster Clean Pills + Heart + Title -->
                     <div class="px-0.5 space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-1.5 flex-wrap">
@@ -1001,6 +1079,8 @@
                     </div>
                 </article>
             `).join('');
+
+            initFeaturedAutoSwipe();
         }
 
         const SOFT_CARD_TINTS = [
