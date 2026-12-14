@@ -10,6 +10,8 @@ import os
 import sys
 import json
 import urllib.parse
+import urllib.request
+import urllib.error
 import uuid
 import re
 import secrets
@@ -29,7 +31,12 @@ from db import (
     log_daily_user_checkin, calculate_user_streak
 )
 import db
-from auth import authenticate, create_session, get_session_user, delete_session, create_or_update_user, generate_and_store_otp, verify_otp, check_otp_valid, authenticate_or_create_google_user, reset_user_password, normalize_purpose
+from auth import (
+    authenticate, create_session, get_session_user, delete_session,
+    create_or_update_user, generate_and_store_otp, verify_otp,
+    check_otp_valid, authenticate_or_create_google_user,
+    authenticate_or_create_oauth_user, reset_user_password, normalize_purpose
+)
 import campus_service
 import dsa_service
 import gallery_service
@@ -46,6 +53,108 @@ if os.path.exists(os.path.join(candidate_static, "index.html")):
 UPLOADS_DIR = os.path.join(DIRECTORY, "Assest", "uploads")
 ALLOWED_CATEGORIES = {'Hackathons', 'Quizzes', 'Internships', 'Jobs'}
 ALLOWED_STATUSES = {'Draft', 'Published', 'Unpublished', 'Archived'}
+
+DEFAULT_FIREBASE_CONFIG = {
+    "apiKey": os.environ.get("DEVENGERS_FIREBASE_API_KEY", "AIzaSyCF8nhoxIHuAnlT26pdEtWXaAijJAVtP0I").strip(),
+    "authDomain": os.environ.get("DEVENGERS_FIREBASE_AUTH_DOMAIN", "devengersbykishan.firebaseapp.com").strip(),
+    "projectId": os.environ.get("DEVENGERS_FIREBASE_PROJECT_ID", "devengersbykishan").strip(),
+    "storageBucket": os.environ.get("DEVENGERS_FIREBASE_STORAGE_BUCKET", "devengersbykishan.firebasestorage.app").strip(),
+    "messagingSenderId": os.environ.get("DEVENGERS_FIREBASE_MESSAGING_SENDER_ID", "301409068754").strip(),
+    "appId": os.environ.get("DEVENGERS_FIREBASE_APP_ID", "1:301409068754:web:578c3c129ef88e8c742f0b").strip(),
+    "measurementId": os.environ.get("DEVENGERS_FIREBASE_MEASUREMENT_ID", "G-MBTYFFXLW1").strip(),
+}
+
+def get_firebase_public_config() -> dict:
+    """Returns Firebase Web App public config (env vars override defaults if provided)."""
+    return {
+        "apiKey": os.environ.get("DEVENGERS_FIREBASE_API_KEY", DEFAULT_FIREBASE_CONFIG["apiKey"]).strip(),
+        "authDomain": os.environ.get("DEVENGERS_FIREBASE_AUTH_DOMAIN", DEFAULT_FIREBASE_CONFIG["authDomain"]).strip(),
+        "projectId": os.environ.get("DEVENGERS_FIREBASE_PROJECT_ID", DEFAULT_FIREBASE_CONFIG["projectId"]).strip(),
+        "storageBucket": os.environ.get("DEVENGERS_FIREBASE_STORAGE_BUCKET", DEFAULT_FIREBASE_CONFIG["storageBucket"]).strip(),
+        "messagingSenderId": os.environ.get("DEVENGERS_FIREBASE_MESSAGING_SENDER_ID", DEFAULT_FIREBASE_CONFIG["messagingSenderId"]).strip(),
+        "appId": os.environ.get("DEVENGERS_FIREBASE_APP_ID", DEFAULT_FIREBASE_CONFIG["appId"]).strip(),
+        "measurementId": os.environ.get("DEVENGERS_FIREBASE_MEASUREMENT_ID", DEFAULT_FIREBASE_CONFIG["measurementId"]).strip(),
+    }
+
+def verify_firebase_id_token(id_token: str) -> tuple[dict | None, str | None]:
+    """Verifies a Firebase ID Token using Python stdlib against Firebase Identity Toolkit."""
+    cfg = get_firebase_public_config()
+    api_key = cfg.get("apiKey")
+    project_id = cfg.get("projectId")
+    if not api_key or not project_id:
+        return None, "Firebase Auth is not configured on the server."
+
+    claims = {}
+    try:
+        parts = id_token.split('.')
+        if len(parts) != 3:
+            return None, "Malformed Firebase ID token."
+        payload_b64 = parts[1] + ("=" * ((4 - len(parts[1]) % 4) % 4))
+        claims = json.loads(base64.urlsafe_b64decode(payload_b64).decode('utf-8'))
+        if claims.get("aud") != project_id:
+            return None, "Firebase token audience mismatch."
+        expected_iss = f"https://securetoken.google.com/{project_id}"
+        if claims.get("iss") != expected_iss:
+            return None, "Firebase token issuer mismatch."
+    except Exception:
+        return None, "Invalid Firebase token format."
+
+    lookup_url = f"https://identitytoolkit.googleapis.com/v1/accounts:lookup?key={urllib.parse.quote(api_key)}"
+    req_data = json.dumps({"idToken": id_token}).encode('utf-8')
+    req = urllib.request.Request(
+        lookup_url,
+        data=req_data,
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            payload = json.loads(resp.read().decode('utf-8'))
+    except urllib.error.HTTPError as e:
+        try:
+            err_body = json.loads(e.read().decode('utf-8'))
+            err_msg = err_body.get("error", {}).get("message", "INVALID_ID_TOKEN")
+        except Exception:
+            err_msg = f"HTTP {e.code}"
+        return None, f"Firebase verification rejected ({err_msg})."
+    except Exception as e:
+        print(f"[FIREBASE AUTH] Token verification request failed: {e}")
+        return None, "Could not reach Firebase verification service. Please try again."
+
+    users_list = payload.get("users") or []
+    if not users_list:
+        return None, "No matching Firebase user found for this token."
+
+    fb_user = users_list[0]
+    providers = fb_user.get("providerUserInfo") or []
+    email = (fb_user.get("email") or "").strip().lower()
+    name = fb_user.get("displayName") or claims.get("name")
+    picture = fb_user.get("photoUrl") or claims.get("picture")
+    github_handle = ""
+    sign_in_provider = (claims.get("firebase") or {}).get("sign_in_provider", "")
+
+    for pinfo in providers:
+        pid = pinfo.get("providerId", "")
+        if not email and pinfo.get("email"):
+            email = str(pinfo.get("email")).strip().lower()
+        if not name and pinfo.get("displayName"):
+            name = pinfo.get("displayName")
+        if not picture and pinfo.get("photoUrl"):
+            picture = pinfo.get("photoUrl")
+        if pid == "github.com" and pinfo.get("screenName"):
+            github_handle = str(pinfo.get("screenName")).strip()
+
+    if not email and claims.get("email"):
+        email = str(claims.get("email")).strip().lower()
+
+    return {
+        "uid": fb_user.get("localId") or claims.get("sub"),
+        "email": email,
+        "name": name,
+        "picture": picture,
+        "provider": sign_in_provider or (providers[0].get("providerId") if providers else "firebase"),
+        "github_handle": github_handle,
+    }, None
 
 def is_safe_url(url: str) -> bool:
     """Validates that a destination URL is http or https, preventing unsafe schemes."""
@@ -343,9 +452,13 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json({"authenticated": False, "user": None})
             return
 
-        # 2a. Public API: Google OAuth Config
+        # 2a. Public API: Google OAuth Config & Firebase Auth Config
         if path == '/api/auth/google/config':
             self.send_json({"client_id": os.environ.get("DEVENGERS_GOOGLE_CLIENT_ID", "")})
+            return
+
+        if path == '/api/auth/firebase/config':
+            self.send_json(get_firebase_public_config())
             return
 
         # 2b. User Profile API
@@ -801,6 +914,11 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         # 1b. Auth: Google Sign-In
         if path == '/api/auth/google':
             self.handle_google_auth()
+            return
+
+        # 1c. Auth: Firebase Social Auth (Google, Apple, GitHub, Microsoft)
+        if path == '/api/auth/firebase':
+            self.handle_firebase_auth()
             return
 
         # 2. Auth: Logout
@@ -1553,6 +1671,77 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             "redirect": redirect_url
         }, 200, extra_headers={"Set-Cookie": cookie['devengers_session'].OutputString()})
 
+    def handle_firebase_auth(self):
+        client_ip = self.get_client_ip()
+        if is_rate_limited(client_ip, limit=30, window_sec=60):
+            self.send_json({"success": False, "error": "Too many authentication attempts. Please wait a minute."}, 429)
+            return
+
+        body = self.read_json_body()
+        id_token = (body.get('idToken') or body.get('id_token') or '').strip()
+        provider = (body.get('provider') or 'firebase').strip().lower()
+        github_handle_hint = (body.get('github_handle') or '').strip()
+        otp = (body.get('otp') or '').strip() or None
+
+        if not id_token:
+            self.send_json({"success": False, "error": "Firebase ID token is required."}, 400)
+            return
+
+        fb_info, verify_err = verify_firebase_id_token(id_token)
+        if verify_err or not fb_info:
+            self.send_json({"success": False, "error": verify_err or "Invalid Firebase authentication token."}, 401)
+            return
+
+        email = fb_info.get("email", "").strip().lower()
+        if not email or '@' not in email:
+            self.send_json({
+                "success": False,
+                "error": "No email address was shared by your sign-in provider. Please allow email access (or make your primary GitHub email available) or sign up using Email OTP."
+            }, 400)
+            return
+
+        res, err = authenticate_or_create_oauth_user(
+            email=email,
+            name=fb_info.get("name"),
+            picture=fb_info.get("picture"),
+            provider=fb_info.get("provider") or provider,
+            provider_uid=fb_info.get("uid"),
+            github_handle=fb_info.get("github_handle") or github_handle_hint,
+            otp=otp
+        )
+
+        if err:
+            self.send_json({"success": False, "error": err}, 401 if otp else 400)
+            return
+
+        if isinstance(res, dict) and res.get("requires_otp"):
+            self.send_json({
+                "success": False,
+                "requires_otp": True,
+                "email": email,
+                "dev_otp": res.get("dev_otp", ""),
+                "message": res.get("message", "Admin 2FA Security: 6-digit passcode sent to event@devengers.org")
+            }, 200)
+            return
+
+        user = res
+        token = create_session(user["id"], user["role"], ip_address=client_ip)
+        cookie = cookies.SimpleCookie()
+        cookie['devengers_session'] = token
+        cookie['devengers_session']['path'] = '/'
+        cookie['devengers_session']['httponly'] = True
+        cookie['devengers_session']['samesite'] = 'Lax'
+        cookie['devengers_session']['max-age'] = 604800  # 7 days
+
+        redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
+
+        self.send_json({
+            "success": True,
+            "user": user,
+            "token": token,
+            "redirect": redirect_url
+        }, 200, extra_headers={"Set-Cookie": cookie['devengers_session'].OutputString()})
+
     def handle_google_auth(self):
         body = self.read_json_body()
         credential = body.get('credential', '').strip()
@@ -1594,6 +1783,77 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 "success": False,
                 "requires_otp": True,
                 "email": email,
+                "message": res.get("message", "Admin 2FA Security: 6-digit passcode sent to event@devengers.org")
+            }, 200)
+            return
+
+        user = res
+        token = create_session(user["id"], user["role"], ip_address=client_ip)
+        cookie = cookies.SimpleCookie()
+        cookie['devengers_session'] = token
+        cookie['devengers_session']['path'] = '/'
+        cookie['devengers_session']['httponly'] = True
+        cookie['devengers_session']['samesite'] = 'Lax'
+        cookie['devengers_session']['max-age'] = 604800  # 7 days
+
+        redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
+
+        self.send_json({
+            "success": True,
+            "user": user,
+            "token": token,
+            "redirect": redirect_url
+        }, 200, extra_headers={"Set-Cookie": cookie['devengers_session'].OutputString()})
+
+    def handle_firebase_auth(self):
+        client_ip = self.get_client_ip()
+        if is_rate_limited(client_ip, limit=30, window_sec=60):
+            self.send_json({"success": False, "error": "Too many authentication attempts. Please wait a minute."}, 429)
+            return
+
+        body = self.read_json_body()
+        id_token = (body.get('idToken') or body.get('id_token') or '').strip()
+        provider = (body.get('provider') or 'firebase').strip().lower()
+        github_handle_hint = (body.get('github_handle') or '').strip()
+        otp = (body.get('otp') or '').strip() or None
+
+        if not id_token:
+            self.send_json({"success": False, "error": "Firebase ID token is required."}, 400)
+            return
+
+        fb_info, verify_err = verify_firebase_id_token(id_token)
+        if verify_err or not fb_info:
+            self.send_json({"success": False, "error": verify_err or "Invalid Firebase authentication token."}, 401)
+            return
+
+        email = fb_info.get("email", "").strip().lower()
+        if not email or '@' not in email:
+            self.send_json({
+                "success": False,
+                "error": "No email address was shared by your sign-in provider. Please allow email access (or make your primary GitHub email available) or sign up using Email OTP."
+            }, 400)
+            return
+
+        res, err = authenticate_or_create_oauth_user(
+            email=email,
+            name=fb_info.get("name"),
+            picture=fb_info.get("picture"),
+            provider=fb_info.get("provider") or provider,
+            provider_uid=fb_info.get("uid"),
+            github_handle=fb_info.get("github_handle") or github_handle_hint,
+            otp=otp
+        )
+
+        if err:
+            self.send_json({"success": False, "error": err}, 401 if otp else 400)
+            return
+
+        if isinstance(res, dict) and res.get("requires_otp"):
+            self.send_json({
+                "success": False,
+                "requires_otp": True,
+                "email": email,
+                "dev_otp": res.get("dev_otp", ""),
                 "message": res.get("message", "Admin 2FA Security: 6-digit passcode sent to event@devengers.org")
             }, 200)
             return

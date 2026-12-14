@@ -365,64 +365,97 @@ def delete_session(token: str):
     conn.commit()
     conn.close()
 
-def authenticate_or_create_google_user(email: str, name: str = None, picture: str = None, google_id: str = None) -> tuple[dict | None, str | None]:
-    """Authenticates or creates a user account via Google Sign-In."""
+def authenticate_or_create_oauth_user(
+    email: str,
+    name: str = None,
+    picture: str = None,
+    provider: str = "google",
+    provider_uid: str = None,
+    github_handle: str = None,
+    otp: str = None
+) -> tuple[dict | None, str | None]:
+    """Authenticates or creates a user account via OAuth / Firebase Auth (Google, Apple, GitHub, Microsoft)."""
     clean_email = (email or '').strip().lower()
     if not clean_email or '@' not in clean_email:
-        return None, "A valid email address is required from Google."
+        return None, "A valid email address is required from the sign-in provider."
 
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT * FROM users WHERE email = ?", (clean_email,))
     existing = cursor.fetchone()
     now_iso = datetime.now(timezone.utc).isoformat()
+    is_new_user = False
 
     if existing:
         user_id = existing["id"]
         role = existing["role"]
-        # Update name and avatar if not yet set
-        updates = []
-        params = []
+        existing_keys = existing.keys()
+        updates = ["last_login = ?"]
+        params = [now_iso]
         if (not existing["name"] or existing["name"] == clean_email.split('@')[0]) and name:
             updates.append("name = ?")
             params.append(name)
-        if ("avatar_url" in existing.keys() and not existing["avatar_url"]) and picture:
+        if ("avatar_url" in existing_keys and not existing["avatar_url"]) and picture:
             updates.append("avatar_url = ?")
             params.append(picture)
-        if updates:
-            params.append(user_id)
-            cursor.execute(f"UPDATE users SET {', '.join(updates)} WHERE id = ?", tuple(params))
-            conn.commit()
+        if github_handle and ("github_handle" in existing_keys and not existing["github_handle"]):
+            updates.append("github_handle = ?")
+            params.append(str(github_handle).strip())
+        params.append(user_id)
+        cursor.execute(f"UPDATE users SET {', '.join(updates)} WHERE id = ?", tuple(params))
+        conn.commit()
     else:
         import uuid
+        is_new_user = True
         user_id = str(uuid.uuid4())
         role = "admin" if clean_email == "event@devengers.org" else "student"
         pwd_hash, salt_hex = hash_password(secrets.token_urlsafe(32))
         user_name = name or clean_email.split('@')[0].capitalize()
+        gh_val = str(github_handle).strip() if github_handle else ""
         cursor.execute("""
-            INSERT INTO users (id, email, password_hash, salt, role, name, avatar_url, created_at, target_role, skills)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'B.Tech CSE / Full Stack', 'Python, JavaScript, React, DSA, SQL, Git')
-        """, (user_id, clean_email, pwd_hash, salt_hex, role, user_name, picture or "", now_iso))
+            INSERT INTO users (id, email, password_hash, salt, role, name, avatar_url, github_handle, created_at, last_login, target_role, skills)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'B.Tech CSE / Full Stack', 'Python, JavaScript, React, DSA, SQL, Git')
+        """, (user_id, clean_email, pwd_hash, salt_hex, role, user_name, picture or "", gh_val, now_iso, now_iso))
         conn.commit()
 
     conn.close()
 
     # For admin account (event@devengers.org), 2FA OTP is required for security
     if role == 'admin' and clean_email == 'event@devengers.org':
-        res = generate_and_store_otp(clean_email, purpose="Admin Login 2FA")
-        return {
-            "requires_otp": True,
-            "email": clean_email,
-            "dev_otp": res.get("dev_otp", ""),
-            "message": "Admin Security Check: 6-digit 2FA passcode sent to event@devengers.org"
-        }, None
+        admin_email = "event@devengers.org"
+        if not otp:
+            res = generate_and_store_otp(admin_email, purpose="Admin Login 2FA")
+            return {
+                "requires_otp": True,
+                "email": clean_email,
+                "dev_otp": res.get("dev_otp", ""),
+                "message": "Admin Security Check: 6-digit 2FA passcode sent to event@devengers.org"
+            }, None
+        if not verify_otp(admin_email, otp, purpose="Admin Login 2FA"):
+            return None, "Invalid or expired Admin 2FA passcode sent to event@devengers.org."
+
+    final_name = (existing["name"] if existing and existing["name"] else None) or name or clean_email.split('@')[0]
+    final_avatar = (existing["avatar_url"] if existing and "avatar_url" in existing.keys() and existing["avatar_url"] else None) or picture or ""
 
     user = {
         "id": user_id,
         "email": clean_email,
-        "name": name or clean_email.split('@')[0],
+        "name": final_name,
         "role": role,
-        "avatar_url": picture or ""
+        "avatar_url": final_avatar,
+        "provider": provider,
+        "is_new_user": is_new_user
     }
     return user, None
+
+
+def authenticate_or_create_google_user(email: str, name: str = None, picture: str = None, google_id: str = None) -> tuple[dict | None, str | None]:
+    """Authenticates or creates a user account via Google Sign-In."""
+    return authenticate_or_create_oauth_user(
+        email=email,
+        name=name,
+        picture=picture,
+        provider="google",
+        provider_uid=google_id
+    )
 

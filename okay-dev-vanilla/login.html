@@ -90,6 +90,9 @@
     <link rel="stylesheet" href="style.css?v=4">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.0.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.0.2/firebase-auth-compat.js"></script>
+    <script src="firebase-auth.js"></script>
     <style>
         .bg-grid {
             background-color: #1a1a1a;
@@ -195,6 +198,9 @@
             <span class="text-base text-[#CDFF29]">ℹ</span>
             <span id="login-info-text"></span>
         </div>
+
+        <!-- Firebase Social Auth (Google, GitHub) -->
+        <div id="firebase-social-auth" class="w-full" data-divider-label="OR CONTINUE WITH EMAIL"></div>
 
         <!-- Form -->
         <form id="login-form" class="w-full flex flex-col gap-5">
@@ -371,6 +377,40 @@
         const otpInput = document.getElementById('login-otp');
 
         let pendingAdminOtp = false;
+        let pendingFirebaseAdminAuth = null;
+
+        if (window.DevengersFirebaseAuth) {
+            window.DevengersFirebaseAuth.mountButtons('firebase-social-auth', {
+                onClearMessages() {
+                    errorBox.classList.add('hidden');
+                    errorBox.textContent = '';
+                    infoBox.classList.add('hidden');
+                },
+                onRequiresOtp(res) {
+                    pendingAdminOtp = true;
+                    pendingFirebaseAdminAuth = { idToken: res.idToken, provider: res.provider };
+                    document.getElementById('login-email').value = res.email || '';
+                    pwdInput.removeAttribute('required');
+                    otpSection.classList.remove('hidden');
+                    infoText.textContent = res.message || 'Admin 2FA Security: A 6-digit passcode has been sent to event@devengers.org';
+                    infoBox.classList.remove('hidden');
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'VERIFY & LOG IN TO ADMIN STUDIO';
+                    loginBtn.className = 'bg-[#CDFF29] text-black font-bold uppercase tracking-widest text-sm px-8 py-4 rounded-full w-full mt-2 cursor-pointer hover:bg-white shadow-xl';
+                    otpInput.focus();
+                },
+                onSuccess(res) {
+                    infoText.textContent = '✓ Signed in! Redirecting...';
+                    infoBox.classList.remove('hidden');
+                    const dest = window.DevengersFirebaseAuth.getRedirectDestination(res.user);
+                    setTimeout(() => { window.location.href = dest; }, 350);
+                },
+                onError(msg) {
+                    errorBox.textContent = msg;
+                    errorBox.classList.remove('hidden');
+                }
+            });
+        }
 
         async function resendAdminOtp() {
             const email = document.getElementById('login-email').value.trim();
@@ -408,7 +448,13 @@
             loginBtn.disabled = true;
             loginBtn.textContent = pendingAdminOtp ? 'VERIFYING 2FA OTP...' : 'AUTHENTICATING...';
 
-            const res = await window.DevengersAuth.login(email, password, otp);
+            const res = pendingFirebaseAdminAuth
+                ? await window.DevengersFirebaseAuth.verifyPendingAdminToken(
+                    pendingFirebaseAdminAuth.idToken,
+                    pendingFirebaseAdminAuth.provider,
+                    otp
+                )
+                : await window.DevengersAuth.login(email, password, otp);
 
             if (res.requires_otp) {
                 // Admin requires 2FA OTP
