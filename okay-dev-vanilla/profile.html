@@ -1170,21 +1170,49 @@
         let userCertificates = [];
         let allCourses = [];
 
+        function getProfileAuthHeaders(extra = {}) {
+            const token = localStorage.getItem('devengers_token');
+            return token ? Object.assign({ 'Authorization': `Bearer ${token}` }, extra) : Object.assign({}, extra);
+        }
+
+        async function parseJsonSafe(res) {
+            const text = await res.text();
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                return { success: false, error: `Server returned non-JSON response (HTTP ${res.status})` };
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
+            // Instant cached UI render if available while live profile loads
+            try {
+                const cachedRaw = localStorage.getItem('devengers_user_session');
+                if (cachedRaw) {
+                    const cachedUser = JSON.parse(cachedRaw);
+                    if (cachedUser && cachedUser.email) {
+                        currentUser = cachedUser;
+                        renderProfileHeader(cachedUser);
+                        renderSkillsCloud(cachedUser.skills);
+                    }
+                }
+            } catch (e) {}
             await checkAuthAndLoadProfile();
         });
 
-        async function checkAuthAndLoadProfile() {
+        async function checkAuthAndLoadProfile(attempt = 1) {
             try {
-                const token = localStorage.getItem('devengers_token');
-                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
-                const res = await fetch('/api/user/profile', { headers });
+                const res = await fetch('/api/user/profile', { headers: getProfileAuthHeaders() });
                 if (res.status === 401) {
                     window.location.href = 'login.html?redirect=profile.html';
                     return;
                 }
-                const data = await res.json();
-                if (data.success && data.profile) {
+                if (res.status >= 500 && attempt < 2) {
+                    await new Promise(r => setTimeout(r, 800));
+                    return await checkAuthAndLoadProfile(attempt + 1);
+                }
+                const data = await parseJsonSafe(res);
+                if (res.ok && data.success && data.profile) {
                     currentUser = data.profile;
                     try {
                         localStorage.setItem('devengers_user_session', JSON.stringify(currentUser));
@@ -1202,15 +1230,21 @@
                     renderAppliedOpportunities(appliedEvents);
                     renderSkillsCloud(currentUser.skills);
                     
-                    // Fetch real user certificates & courses
-                    await loadUserCertificates(currentUser.email);
-                    await loadCoursesCatalog();
+                    // Fetch real user certificates & courses independently
+                    await Promise.allSettled([
+                        loadUserCertificates(currentUser.email),
+                        loadCoursesCatalog()
+                    ]);
                 } else {
-                    showToast('Failed to load profile. Please log in again.', '❌');
+                    showToast(data.error || 'Failed to load profile. Please log in again.', '❌');
                 }
             } catch (err) {
+                if (attempt < 2) {
+                    await new Promise(r => setTimeout(r, 800));
+                    return await checkAuthAndLoadProfile(attempt + 1);
+                }
                 console.error('[Profile] Error:', err);
-                showToast('Network error loading profile', '❌');
+                showToast('Network error loading profile. Please refresh.', '❌');
             }
         }
 
@@ -1409,7 +1443,7 @@
             try {
                 const res = await fetch('/api/user/profile', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: getProfileAuthHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ skills: newSkillsString })
                 });
                 const data = await res.json();
@@ -1437,7 +1471,7 @@
             try {
                 const res = await fetch('/api/user/profile', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: getProfileAuthHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ skills: newSkillsString })
                 });
                 const data = await res.json();
@@ -1476,6 +1510,7 @@
 
                 const res = await fetch('/api/user/upload-media', {
                     method: 'POST',
+                    headers: getProfileAuthHeaders(),
                     body: formData
                 });
                 const data = await res.json();
@@ -1512,7 +1547,7 @@
             try {
                 const res = await fetch('/api/user/profile', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: getProfileAuthHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ avatar_url: '' })
                 });
                 const data = await res.json();
@@ -1551,7 +1586,7 @@
                 try {
                     const res = await fetch('/api/user/upload-media', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: getProfileAuthHeaders({ 'Content-Type': 'application/json' }),
                         body: JSON.stringify({ media_type: 'avatar', image_base64: b64 })
                     });
                     const data = await res.json();
@@ -1785,7 +1820,10 @@
             btn.textContent = '...';
 
             try {
-                const res = await fetch('/api/user/checkin', { method: 'POST' });
+                const res = await fetch('/api/user/checkin', {
+                    method: 'POST',
+                    headers: getProfileAuthHeaders()
+                });
                 const data = await res.json();
                 if (res.ok && data.success) {
                     showToast(data.message || '🔥 Checked in! Streak maintained.', '🔥');
@@ -1843,7 +1881,7 @@
             try {
                 const res = await fetch('/api/user/profile', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: getProfileAuthHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ questions_solved_total: newTotal })
                 });
                 const data = await res.json();
@@ -1933,7 +1971,7 @@
             try {
                 const res = await fetch('/api/user/course-progress', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: getProfileAuthHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ course_id: courseId })
                 });
                 const data = await res.json();
@@ -2037,7 +2075,7 @@
             try {
                 const res = await fetch('/api/user/profile', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: getProfileAuthHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
@@ -2089,7 +2127,7 @@
             try {
                 const res = await fetch('/api/user/profile', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: getProfileAuthHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();

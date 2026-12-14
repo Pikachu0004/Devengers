@@ -11,9 +11,14 @@ import os
 import json
 import base64
 import sqlite3
+import threading
+import http.client
+import urllib.parse
 import urllib.request
 import urllib.error
 from typing import Any, Dict, List, Optional, Tuple, Union
+
+_thread_local = threading.local()
 
 class TursoError(Exception):
     """Base error for Turso client."""
@@ -201,9 +206,112 @@ class TursoConnection:
         if not url.startswith("http://") and not url.startswith("https://"):
             url = f"https://{url}"
         self.base_url = url.rstrip("/")
+        parsed = urllib.parse.urlparse(self.base_url)
+        self._scheme = parsed.scheme
+        self._host = parsed.hostname or ""
+        self._port = parsed.port
+        self._base_path = parsed.path.rstrip("/")
+        self.pipeline_path = f"{self._base_path}/v2/pipeline"
         self.pipeline_url = f"{self.base_url}/v2/pipeline"
         self.auth_token = auth_token.strip()
         self.row_factory = TursoRow
+
+    def _get_http_conn(self, force_new: bool = False):
+        cache = getattr(_thread_local, "conns", None)
+        if cache is None:
+            cache = {}
+            _thread_local.conns = cache
+        key = (self._scheme, self._host, self._port)
+        conn = None if force_new else cache.get(key)
+        if conn is None:
+            if self._scheme == "http":
+                conn = http.client.HTTPConnection(self._host, self._port or 80, timeout=15)
+            else:
+                conn = http.client.HTTPSConnection(self._host, self._port or 443, timeout=15)
+            cache[key] = conn
+        return conn
+
+    def _drop_http_conn(self):
+        cache = getattr(_thread_local, "conns", None)
+        if not cache:
+            return
+        key = (self._scheme, self._host, self._port)
+        old = cache.pop(key, None)
+        if old:
+            try:
+                old.close()
+            except Exception:
+                pass
+
+    def _post_pipeline(self, stmts: List[Dict[str, Any]]) -> Dict[str, Any]:
+        requests_payload = [{"type": "execute", "stmt": stmt} for stmt in stmts]
+        requests_payload.append({"type": "close"})
+        payload_bytes = json.dumps({"requests": requests_payload}).encode("utf-8")
+        headers = {
+            "Authorization": f"Bearer {self.auth_token}",
+            "Content-Type": "application/json",
+            "User-Agent": "DevengersPlatform/1.0",
+            "Connection": "keep-alive"
+        }
+
+        last_err = None
+        for attempt in range(2):
+            http_conn = self._get_http_conn(force_new=(attempt > 0))
+            try:
+                http_conn.request("POST", self.pipeline_path, body=payload_bytes, headers=headers)
+                resp = http_conn.getresponse()
+                resp_bytes = resp.read()
+                if resp.status >= 400:
+                    err_body = resp_bytes.decode("utf-8", errors="replace")
+                    raise RuntimeError(f"Turso HTTP Error {resp.status}: {err_body}")
+                return json.loads(resp_bytes.decode("utf-8"))
+            except (http.client.HTTPException, OSError, TimeoutError) as e:
+                last_err = e
+                self._drop_http_conn()
+                if attempt == 0:
+                    continue
+                raise RuntimeError(f"Turso Connection Error: {e}") from e
+            except RuntimeError:
+                raise
+            except Exception as e:
+                self._drop_http_conn()
+                raise RuntimeError(f"Turso Connection Error: {e}") from e
+
+        raise RuntimeError(f"Turso Connection Error: {last_err}")
+
+    def execute_batch(self, queries: List[Tuple[str, Optional[Union[Tuple, List, Dict]]]]) -> List[List[TursoRow]]:
+        """Executes multiple SQL statements in a single Turso HTTP pipeline round-trip."""
+        stmts = []
+        for sql, params in queries:
+            stmt: Dict[str, Any] = {"sql": sql.strip().rstrip(";")}
+            if params:
+                if isinstance(params, (tuple, list)):
+                    stmt["args"] = [_serialize_arg(p) for p in params]
+                elif isinstance(params, dict):
+                    stmt["named_args"] = [
+                        {"name": k.lstrip(":$@"), "value": _serialize_arg(v)}
+                        for k, v in params.items()
+                    ]
+            stmts.append(stmt)
+
+        data = self._post_pipeline(stmts)
+        results = data.get("results", [])
+        out: List[List[TursoRow]] = []
+        for i in range(len(queries)):
+            if i >= len(results):
+                out.append([])
+                continue
+            item = results[i]
+            if item.get("type") == "error":
+                err_msg = item.get("error", {}).get("message", "Unknown Turso Error")
+                if "constraint" in err_msg.lower():
+                    raise TursoIntegrityError(f"Turso SQL Error: {err_msg}")
+                raise TursoOperationalError(f"Turso SQL Error: {err_msg}")
+            res = item.get("response", {}).get("result", {})
+            cols = [c.get("name", f"col_{idx}") for idx, c in enumerate(res.get("cols", []))]
+            raw_rows = res.get("rows", [])
+            out.append([TursoRow(cols, [_deserialize_cell(cell) for cell in r]) for r in raw_rows])
+        return out
 
     def cursor(self) -> TursoCursor:
         return TursoCursor(self)
@@ -230,30 +338,7 @@ class TursoConnection:
 
     def _execute_pipeline(self, stmts: List[Dict[str, Any]]) -> Dict[str, Any]:
         """Executes one or more statements in a single atomic Turso pipeline request."""
-        requests_payload = [{"type": "execute", "stmt": stmt} for stmt in stmts]
-        requests_payload.append({"type": "close"})
-
-        payload_bytes = json.dumps({"requests": requests_payload}).encode("utf-8")
-        req = urllib.request.Request(
-            self.pipeline_url,
-            data=payload_bytes,
-            headers={
-                "Authorization": f"Bearer {self.auth_token}",
-                "Content-Type": "application/json",
-                "User-Agent": "DevengersPlatform/1.0"
-            },
-            method="POST"
-        )
-
-        try:
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                resp_bytes = resp.read()
-                data = json.loads(resp_bytes.decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8", errors="replace")
-            raise RuntimeError(f"Turso HTTP Error {e.code}: {err_body}") from e
-        except Exception as e:
-            raise RuntimeError(f"Turso Connection Error: {e}") from e
+        data = self._post_pipeline(stmts)
 
         results = data.get("results", [])
         if not results:

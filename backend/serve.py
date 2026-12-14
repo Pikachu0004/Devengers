@@ -32,7 +32,7 @@ from db import (
 )
 import db
 from auth import (
-    authenticate, create_session, get_session_user, delete_session,
+    authenticate, create_session, get_session_user, get_session_auth, delete_session,
     create_or_update_user, generate_and_store_otp, verify_otp,
     check_otp_valid, authenticate_or_create_google_user,
     authenticate_or_create_oauth_user, reset_user_password, normalize_purpose
@@ -271,9 +271,8 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         except Exception:
             return {}
 
-    def get_current_user(self) -> dict | None:
-        """Extracts user from devengers_session cookie or Authorization header."""
-        # Check Cookie
+    def get_auth_token(self) -> str | None:
+        """Extracts session token from devengers_session cookie or Authorization Bearer header."""
         cookie_header = self.headers.get('Cookie')
         token = None
         if cookie_header:
@@ -285,15 +284,19 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             except Exception:
                 pass
 
-        # Check Authorization header fallback
         if not token:
             auth_header = self.headers.get('Authorization', '')
             if auth_header.startswith('Bearer '):
                 token = auth_header[7:].strip()
 
-        if token:
-            return get_session_user(token)
-        return None
+        return token
+
+    def get_current_user(self, lightweight: bool = False) -> dict | None:
+        """Extracts user from devengers_session cookie or Authorization header."""
+        token = self.get_auth_token()
+        if not token:
+            return None
+        return get_session_auth(token) if lightweight else get_session_user(token)
 
     def require_admin(self) -> tuple[dict | None, bool]:
         """Ensures request is authenticated as an administrator."""
@@ -304,6 +307,9 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         return user, True
 
     def send_error(self, code, message=None, explain=None):
+        if getattr(self, 'path', '').startswith('/api/'):
+            self.send_json({"success": False, "error": message or f"Server error ({code})"}, code)
+            return
         if code == 500:
             error_file = os.path.join(DIRECTORY, '500.html')
             if os.path.exists(error_file):
@@ -2538,7 +2544,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
     # ------------------ User Profile, Progress & Application Handlers ------------------
 
     def handle_get_user_profile(self):
-        user = self.get_current_user()
+        user = self.get_current_user(lightweight=True)
         if not user:
             self.send_json({"error": "Unauthorized: Please log in to view your profile."}, 401)
             return
@@ -2549,7 +2555,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         self.send_json({"success": True, "profile": profile})
 
     def handle_update_user_profile(self):
-        user = self.get_current_user()
+        user = self.get_current_user(lightweight=True)
         if not user:
             self.send_json({"error": "Unauthorized"}, 401)
             return
@@ -2558,7 +2564,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         self.send_json({"success": True, "profile": updated})
 
     def handle_user_daily_checkin(self):
-        user = self.get_current_user()
+        user = self.get_current_user(lightweight=True)
         if not user:
             self.send_json({"error": "Unauthorized"}, 401)
             return

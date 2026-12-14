@@ -296,6 +296,30 @@ def create_session(user_id: str, role: str, ip_address: str = None) -> str:
     conn.close()
     return token
 
+def get_session_auth(token: str) -> dict | None:
+    """Fast 1-query session validation returning core identity without recomputing streak/heatmap."""
+    if not token:
+        return None
+    conn = get_connection()
+    cursor = conn.cursor()
+    now_iso = datetime.now(timezone.utc).isoformat()
+    cursor.execute("""
+        SELECT u.id, u.email, u.name, u.role
+        FROM sessions s
+        JOIN users u ON s.user_id = u.id
+        WHERE s.token = ? AND s.expires_at > ?
+    """, (token, now_iso))
+    row = cursor.fetchone()
+    conn.close()
+    if not row:
+        return None
+    return {
+        "id": row["id"],
+        "email": row["email"],
+        "name": row["name"],
+        "role": row["role"]
+    }
+
 def get_session_user(token: str) -> dict | None:
     """Validates session token and returns associated user profile, role, rank, and progress."""
     if not token:
@@ -312,16 +336,41 @@ def get_session_user(token: str) -> dict | None:
         WHERE s.token = ? AND s.expires_at > ?
     """, (token, now_iso))
     row = cursor.fetchone()
-    conn.close()
 
     if not row:
+        conn.close()
         return None
 
-    from db import get_user_completed_course_ids, get_user_applied_event_ids, calculate_user_streak
+    from db import _compute_streak_from_dates, get_user_completed_course_ids, get_user_applied_event_ids, calculate_user_streak
     user_id = row["id"]
-    completed_ids = get_user_completed_course_ids(user_id)
-    applied_ids = get_user_applied_event_ids(user_id)
-    calculated_streak = calculate_user_streak(user_id)
+
+    if hasattr(conn, "execute_batch"):
+        batch_res = conn.execute_batch([
+            ("SELECT course_id FROM user_course_progress WHERE user_id = ?", (user_id,)),
+            ("SELECT event_id FROM user_applications WHERE user_id = ?", (user_id,)),
+            ("""SELECT DISTINCT activity_date FROM user_study_activity WHERE user_id = ?
+                UNION
+                SELECT DISTINCT substr(marked_at, 1, 10) as activity_date FROM user_dsa_progress WHERE user_id = ?""", (user_id, user_id))
+        ])
+        completed_ids = [r["course_id"] for r in batch_res[0]]
+        applied_ids = [r["event_id"] for r in batch_res[1]]
+        active_dates = set(r[0] for r in batch_res[2] if r[0])
+        calculated_streak, active_date_val = _compute_streak_from_dates(active_dates)
+        keys = row.keys()
+        stored_streak = row["streak_count"] if "streak_count" in keys else None
+        stored_last_date = (row["last_active_date"] if "last_active_date" in keys and row["last_active_date"] else "")
+        if stored_streak != calculated_streak or stored_last_date != active_date_val:
+            try:
+                cursor.execute("UPDATE users SET streak_count = ?, last_active_date = ? WHERE id = ?",
+                               (calculated_streak, active_date_val, user_id))
+            except Exception:
+                pass
+        conn.close()
+    else:
+        conn.close()
+        completed_ids = get_user_completed_course_ids(user_id)
+        applied_ids = get_user_applied_event_ids(user_id)
+        calculated_streak = calculate_user_streak(user_id)
 
     keys = row.keys()
     banner = row["banner_style"] if ("banner_style" in keys and row["banner_style"]) else (row["banner_color"] if ("banner_color" in keys and row["banner_color"]) else "gradient-purple")

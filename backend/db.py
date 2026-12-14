@@ -1172,18 +1172,8 @@ def get_user_applied_event_ids(user_id):
 
 # ------------------ User Profile & Academics ------------------
 
-def calculate_user_streak(user_id):
-    """Calculates consecutive active days dynamically based on real activity logs."""
-    conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute("""
-        SELECT DISTINCT activity_date FROM user_study_activity WHERE user_id = ?
-        UNION
-        SELECT DISTINCT substr(marked_at, 1, 10) as activity_date FROM user_dsa_progress WHERE user_id = ?
-    """, (user_id, user_id))
-    rows = cursor.fetchall()
-    active_dates = set(r[0] for r in rows if r[0])
-
+def _compute_streak_from_dates(active_dates):
+    """Computes consecutive active streak ending today or yesterday."""
     today_dt = datetime.now()
     today_str = today_dt.strftime("%Y-%m-%d")
     yesterday_str = (today_dt - timedelta(days=1)).strftime("%Y-%m-%d")
@@ -1201,15 +1191,32 @@ def calculate_user_streak(user_id):
         while cur.strftime("%Y-%m-%d") in active_dates:
             streak += 1
             cur -= timedelta(days=1)
-    elif len(active_dates) > 0:
-        streak = 0
-    else:
-        streak = 0
+    return streak, (today_str if streak > 0 else '')
 
-    # Persist the accurate streak in users table
-    cursor.execute("UPDATE users SET streak_count = ?, last_active_date = ? WHERE id = ?", 
-                   (streak, today_str if streak > 0 else '', user_id))
-    conn.commit()
+def calculate_user_streak(user_id):
+    """Calculates consecutive active days dynamically based on real activity logs."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT DISTINCT activity_date FROM user_study_activity WHERE user_id = ?
+        UNION
+        SELECT DISTINCT substr(marked_at, 1, 10) as activity_date FROM user_dsa_progress WHERE user_id = ?
+    """, (user_id, user_id))
+    rows = cursor.fetchall()
+    active_dates = set(r[0] for r in rows if r[0])
+
+    streak, active_date_val = _compute_streak_from_dates(active_dates)
+
+    # Persist accurate streak only when changed to avoid unnecessary remote writes
+    try:
+        cursor.execute("SELECT streak_count, last_active_date FROM users WHERE id = ?", (user_id,))
+        existing_u = cursor.fetchone()
+        if not existing_u or existing_u["streak_count"] != streak or (existing_u["last_active_date"] or "") != active_date_val:
+            cursor.execute("UPDATE users SET streak_count = ?, last_active_date = ? WHERE id = ?",
+                           (streak, active_date_val, user_id))
+            conn.commit()
+    except Exception:
+        pass
     conn.close()
     return streak
 
@@ -1233,9 +1240,7 @@ def log_daily_user_checkin(user_id):
 
 def get_user_full_profile(user_id):
     """Retrieves full profile with streak, heatmap, completed courses, academics, and applications."""
-    conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute("""
+    profile_sql = """
         SELECT id, email, name, role, avatar_emoji, avatar_url, banner_color, banner_url, banner_fit, banner_aspect, bio, target_role,
                streak_count, last_active_date, college_name, grad_year,
                github_handle, leetcode_handle, linkedin_url, portfolio_url, twitter_handle, skills,
@@ -1247,19 +1252,70 @@ def get_user_full_profile(user_id):
                COALESCE(job_title, '') AS job_title,
                COALESCE(experience_years, '') AS experience_years
         FROM users WHERE id = ?
-    """, (user_id,))
-    user_row = cursor.fetchone()
-    conn.close()
-    if not user_row:
-        return None
-    user_data = dict(user_row)
+    """
+    conn = get_connection()
 
-    # Dynamic streak calculation from real consecutive activity days
-    calculated_streak = calculate_user_streak(user_id)
-    
-    completed_courses = get_user_completed_courses(user_id)
-    applied_events = get_user_applied_events(user_id)
-    heatmap = get_user_study_heatmap(user_id)
+    if hasattr(conn, "execute_batch"):
+        results = conn.execute_batch([
+            (profile_sql, (user_id,)),
+            ("""SELECT c.*, ucp.completed_at
+                FROM user_course_progress ucp
+                JOIN courses c ON ucp.course_id = c.id
+                WHERE ucp.user_id = ?
+                ORDER BY ucp.completed_at DESC""", (user_id,)),
+            ("""SELECT e.*, ua.applied_at, ua.status as app_status
+                FROM user_applications ua
+                JOIN events e ON ua.event_id = e.id
+                WHERE ua.user_id = ?
+                ORDER BY ua.applied_at DESC""", (user_id,)),
+            ("""SELECT activity_date, SUM(points) as total_points, COUNT(*) as activity_count
+                FROM user_study_activity
+                WHERE user_id = ?
+                GROUP BY activity_date""", (user_id,)),
+            ("""SELECT substr(marked_at, 1, 10) as act_date, COUNT(*) as dsa_cnt
+                FROM user_dsa_progress
+                WHERE user_id = ? AND status = 'solved'
+                GROUP BY act_date""", (user_id,)),
+        ])
+        if not results or not results[0]:
+            conn.close()
+            return None
+        user_data = dict(results[0][0])
+        completed_courses = [dict(r) for r in results[1]]
+        applied_events = [dict(r) for r in results[2]]
+        heatmap = {}
+        active_dates = set()
+        for r in results[3]:
+            d = r["activity_date"]
+            if d:
+                heatmap[d] = r["total_points"]
+                active_dates.add(d)
+        for r in results[4]:
+            d = r["act_date"]
+            if d:
+                heatmap[d] = max(heatmap.get(d, 0), r["dsa_cnt"])
+                active_dates.add(d)
+        calculated_streak, active_date_val = _compute_streak_from_dates(active_dates)
+        if user_data.get("streak_count") != calculated_streak or (user_data.get("last_active_date") or "") != active_date_val:
+            try:
+                cur = conn.cursor()
+                cur.execute("UPDATE users SET streak_count = ?, last_active_date = ? WHERE id = ?",
+                            (calculated_streak, active_date_val, user_id))
+            except Exception:
+                pass
+        conn.close()
+    else:
+        cursor = conn.cursor()
+        cursor.execute(profile_sql, (user_id,))
+        user_row = cursor.fetchone()
+        conn.close()
+        if not user_row:
+            return None
+        user_data = dict(user_row)
+        calculated_streak = calculate_user_streak(user_id)
+        completed_courses = get_user_completed_courses(user_id)
+        applied_events = get_user_applied_events(user_id)
+        heatmap = get_user_study_heatmap(user_id)
 
     user_data["completed_courses"] = completed_courses
     user_data["completed_course_ids"] = [c["id"] for c in completed_courses]
