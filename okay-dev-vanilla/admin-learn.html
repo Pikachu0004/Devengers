@@ -155,6 +155,38 @@
             </div>
         </div>
 
+        <!-- WEEKLY AUTHENTIC COURSE AUTO-SYNC CARD -->
+        <div class="bg-gradient-to-r from-[#181818] via-[#1c1c1c] to-[#141414] border-2 border-black rounded-2xl p-5 shadow-brutal flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-xl shrink-0">
+                    🎓
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-white">Weekly Authentic Free Course Crawler</h4>
+                        <span id="learn-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-green-500/10 text-green-400 border border-green-500/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span> Scheduled: Weekly (Every 7 Days)
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1 font-mono">
+                        Discovers verified 100% free CS courses from Microsoft Learn, MIT/Harvard/NPTEL open tracks, freeCodeCamp &amp; Coursera Free Audit.
+                        <span id="learn-sync-last-label" class="text-gray-300 ml-1">Loading status...</span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5 w-full lg:w-auto justify-end flex-wrap">
+                <button type="button" id="toggle-learn-sync-btn" onclick="toggleLearnAutoSync()"
+                        class="bg-[#222] hover:bg-[#2a2a2a] text-green-400 font-mono font-bold uppercase tracking-wider text-xs px-4 py-2.5 rounded-xl border border-green-500/40 transition-all cursor-pointer">
+                    Weekly Sync: ON
+                </button>
+                <button type="button" id="trigger-learn-sync-btn" onclick="triggerLearnSyncNow()"
+                        class="bg-[#CDFF29] hover:bg-white text-black font-black uppercase tracking-wider text-xs px-5 py-2.5 rounded-xl border-2 border-black shadow-brutal-sm transition-all cursor-pointer flex items-center gap-2">
+                    <span id="learn-sync-spinner" class="hidden animate-spin">⟳</span>
+                    <span id="learn-sync-btn-text">⚡ Sync Authentic Courses</span>
+                </button>
+            </div>
+        </div>
+
         <!-- COMING SOON SECTION CONTROLLER CARD -->
         <div class="bg-zinc-900/90 border-2 border-black rounded-2xl p-6 shadow-brutal-purple relative overflow-hidden">
             <div class="flex items-center justify-between flex-wrap gap-4 mb-4 pb-4 border-b border-zinc-800">
@@ -425,6 +457,7 @@
             await ensureAdminAuth();
             await fetchAdminCourses();
             await fetchLearnSettings();
+            await loadLearnSyncStatus();
         });
 
         async function ensureAdminAuth() {
@@ -707,6 +740,69 @@
         async function handleLogout() {
             await logout();
             window.location.href = 'login.html';
+        }
+
+        async function loadLearnSyncStatus() {
+            try {
+                const res = await fetch('/api/admin/courses/sync-status');
+                const data = await res.json();
+                if (!res.ok || !data.success) return;
+                const enabled = Boolean(data.auto_learn_sync_enabled);
+                const tbtn = document.getElementById('toggle-learn-sync-btn');
+                const badge = document.getElementById('learn-sync-badge');
+                const lbl = document.getElementById('learn-sync-last-label');
+                if (tbtn) {
+                    tbtn.textContent = enabled ? 'Weekly Sync: ON' : 'Weekly Sync: PAUSED';
+                    tbtn.className = enabled
+                        ? 'bg-[#222] hover:bg-[#2a2a2a] text-green-400 font-mono font-bold uppercase tracking-wider text-xs px-4 py-2.5 rounded-xl border border-green-500/40 transition-all cursor-pointer'
+                        : 'bg-[#222] hover:bg-[#2a2a2a] text-yellow-400 font-mono font-bold uppercase tracking-wider text-xs px-4 py-2.5 rounded-xl border border-yellow-500/40 transition-all cursor-pointer';
+                }
+                if (badge) {
+                    badge.innerHTML = enabled
+                        ? '<span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span> Scheduled: Weekly (Every 7 Days)'
+                        : '<span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span> Weekly Sync Paused';
+                }
+                if (lbl && data.last_sync_time) {
+                    const d = new Date(data.last_sync_time);
+                    lbl.textContent = `Last run: ${d.toLocaleDateString()} (+${data.last_sync_count || 0} added)`;
+                } else if (lbl) {
+                    lbl.textContent = 'Ready for weekly authentic sync.';
+                }
+            } catch (e) {}
+        }
+
+        async function toggleLearnAutoSync() {
+            try {
+                const res = await fetch('/api/admin/courses/sync-settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+                if (res.ok) await loadLearnSyncStatus();
+            } catch (e) { alert('Failed toggling weekly sync.'); }
+        }
+
+        async function triggerLearnSyncNow() {
+            const btn = document.getElementById('trigger-learn-sync-btn');
+            const spin = document.getElementById('learn-sync-spinner');
+            const txt = document.getElementById('learn-sync-btn-text');
+            btn.disabled = true;
+            spin.classList.remove('hidden');
+            txt.textContent = 'Searching Authentic Free Courses...';
+            try {
+                const res = await fetch('/api/admin/courses/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    const r = data.result || {};
+                    alert(`✅ Weekly Authentic Course Sync Complete!\n\n• Verified & Added: ${r.courses_added || 0} new authentic free courses\n• Candidates Checked: ${r.checked_candidates || 0}`);
+                    await fetchAdminCourses();
+                    await loadLearnSyncStatus();
+                } else {
+                    alert(data.error || 'Sync failed.');
+                }
+            } catch (e) {
+                alert('Network error running learn sync.');
+            } finally {
+                btn.disabled = false;
+                spin.classList.add('hidden');
+                txt.textContent = '⚡ Sync Authentic Courses';
+            }
         }
 
         function escapeHtml(str) {

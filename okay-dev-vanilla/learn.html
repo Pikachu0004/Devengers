@@ -283,10 +283,16 @@
                 </button>
             </div>
 
-            <!-- Profile Sync Status -->
-            <div id="user-sync-status" class="text-xs font-mono text-gray-400 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                <span id="sync-status-text">Log in to sync course ticks to your profile</span>
+            <!-- Profile & Weekly Auto-Sync Status -->
+            <div class="flex items-center gap-3 flex-wrap">
+                <div class="text-[11px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full flex items-center gap-1.5">
+                    <span>🔄</span>
+                    <span id="learn-sync-badge">Weekly Auto-Curated • Authentic Free Courses</span>
+                </div>
+                <div id="user-sync-status" class="text-xs font-mono text-gray-400 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                    <span id="sync-status-text">Log in to sync course ticks to your profile</span>
+                </div>
             </div>
         </div>
 
@@ -810,6 +816,15 @@
 
                     applyFilters();
                 }
+                try {
+                    const sRes = await fetch('/api/courses/sync-info');
+                    const sData = await sRes.json();
+                    const syncEl = document.getElementById('learn-sync-badge');
+                    if (syncEl && sData.success && sData.last_sync_time) {
+                        const d = new Date(sData.last_sync_time);
+                        syncEl.textContent = `Weekly Auto-Curated (Free & Authentic) • Updated ${d.toLocaleDateString()}`;
+                    }
+                } catch (e) {}
             } catch (err) {
                 console.error("Failed to fetch courses:", err);
                 const grid = document.getElementById('courses-grid');
@@ -1118,6 +1133,15 @@
                     updateUserStats(currentUser);
                     applyFilters();
                 }
+                try {
+                    const sRes = await fetch('/api/courses/sync-info');
+                    const sData = await sRes.json();
+                    const syncEl = document.getElementById('learn-sync-badge');
+                    if (syncEl && sData.success && sData.last_sync_time) {
+                        const d = new Date(sData.last_sync_time);
+                        syncEl.textContent = `Weekly Auto-Curated (Free & Authentic) • Updated ${d.toLocaleDateString()}`;
+                    }
+                } catch (e) {}
             } catch (err) {
                 console.error("Course progress error:", err);
                 showToast("Failed to update progress. Please check connection.", "⚠️");

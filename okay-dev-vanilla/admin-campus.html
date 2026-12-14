@@ -148,26 +148,58 @@
         </div>
 
         <!-- STATS COUNTERS ROW -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
             <div class="bg-[#141414] border-2 border-black rounded-2xl p-4 shadow-brutal-sm">
-                <div class="text-xs font-mono uppercase text-gray-400">Total Question Papers</div>
-                <div id="stat-total-papers" class="text-3xl font-black text-[#CDFF29] mt-1">432</div>
-                <div class="text-[10px] text-gray-500 font-mono mt-1">Direct PDF format</div>
+                <div class="text-xs font-mono uppercase text-gray-400">Real PDFs (Last 5 Yrs)</div>
+                <div id="stat-total-papers" class="text-3xl font-black text-[#CDFF29] mt-1">...</div>
+                <div class="text-[10px] text-gray-500 font-mono mt-1">Verified real exams (no mocks)</div>
             </div>
             <div class="bg-[#141414] border-2 border-black rounded-2xl p-4 shadow-brutal-sm">
-                <div class="text-xs font-mono uppercase text-gray-400">Universities</div>
-                <div id="stat-total-unis" class="text-3xl font-black text-[#7B42F6] mt-1">6</div>
-                <div class="text-[10px] text-gray-500 font-mono mt-1">AKTU, MMMUT, IPU, etc.</div>
+                <div class="text-xs font-mono uppercase text-gray-400">Institutes Registered</div>
+                <div id="stat-total-unis" class="text-3xl font-black text-[#7B42F6] mt-1">90</div>
+                <div class="text-[10px] text-gray-500 font-mono mt-1">All 23 IITs, 31 NITs &amp; Unis</div>
             </div>
             <div class="bg-[#141414] border-2 border-black rounded-2xl p-4 shadow-brutal-sm">
                 <div class="text-xs font-mono uppercase text-gray-400">Semesters Configured</div>
                 <div id="stat-total-sems" class="text-3xl font-black text-cyan-400 mt-1">8</div>
-                <div class="text-[10px] text-gray-500 font-mono mt-1">Years 1 through 4</div>
+                <div class="text-[10px] text-gray-500 font-mono mt-1">All Engineering Subjects</div>
             </div>
             <div class="bg-[#141414] border-2 border-black rounded-2xl p-4 shadow-brutal-sm">
-                <div class="text-xs font-mono uppercase text-gray-400">Exam Sessions</div>
-                <div id="stat-total-sessions" class="text-3xl font-black text-emerald-400 mt-1">4</div>
-                <div class="text-[10px] text-gray-500 font-mono mt-1">2021-22 to 2024-25</div>
+                <div class="text-xs font-mono uppercase text-gray-400">5-Year Exam Window</div>
+                <div id="stat-total-sessions" class="text-3xl font-black text-emerald-400 mt-1">2022–26</div>
+                <div class="text-[10px] text-gray-500 font-mono mt-1">Older papers auto-excluded</div>
+            </div>
+        </div>
+
+        <!-- WEEKLY REAL PYQ AUTO-CRAWLER PANEL -->
+        <div class="bg-gradient-to-r from-[#181818] via-[#1c1c1c] to-[#141414] border-2 border-black rounded-2xl p-5 shadow-brutal mb-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/40 flex items-center justify-center text-xl shrink-0">
+                    🏛️
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-white">Weekly Real PYQ Paper Crawler (5-Year Freshness)</h4>
+                        <span id="campus-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-green-500/10 text-green-400 border border-green-500/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span> Scheduled: Weekly (Every 7 Days)
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1 font-mono">
+                        Crawls real 2022–2026 exam PDFs across IIT KGP (MetaKGP), IIT Madras, NITs, IIITs, AKTU, MAKAUT, GGSIPU, RGPV &amp; State Unis — zero synthetic files.
+                        <span id="campus-sync-last-label" class="text-gray-300 ml-1">Loading status...</span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5 w-full lg:w-auto justify-end flex-wrap">
+                <button type="button" id="toggle-campus-sync-btn" onclick="toggleCampusAutoSync()"
+                        class="bg-[#222] hover:bg-[#2a2a2a] text-green-400 font-mono font-bold uppercase tracking-wider text-xs px-4 py-2.5 rounded-xl border border-green-500/40 transition-all cursor-pointer">
+                    Weekly Sync: ON
+                </button>
+                <button type="button" id="trigger-campus-sync-btn" onclick="triggerCampusSyncNow()"
+                        class="bg-[#CDFF29] hover:bg-white text-black font-black uppercase tracking-wider text-xs px-5 py-2.5 rounded-xl border-2 border-black shadow-brutal-sm transition-all cursor-pointer flex items-center gap-2">
+                    <span id="campus-sync-spinner" class="hidden animate-spin">⟳</span>
+                    <span id="campus-sync-btn-text">⚡ Fetch Real 5-Yr Papers</span>
+                </button>
             </div>
         </div>
 
@@ -220,15 +252,16 @@
                         </select>
                     </div>
 
-                    <!-- Exam Year Filter -->
+                    <!-- Exam Year Filter (Last 5 Years Only) -->
                     <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-mono text-gray-400 font-bold">Session:</span>
+                        <span class="text-xs font-mono text-gray-400 font-bold">Year:</span>
                         <select id="filter-paper-session" onchange="fetchAdminPapers()" class="form-input rounded-xl px-3 py-1.5 text-xs font-mono">
-                            <option value="all">All Sessions</option>
-                            <option value="2024-25">2024-25 (Latest)</option>
-                            <option value="2023-24">2023-24</option>
-                            <option value="2022-23">2022-23</option>
-                            <option value="2021-22">2021-22</option>
+                            <option value="all">All Last 5 Years (2022–26)</option>
+                            <option value="2026">2026 (Latest)</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
                         </select>
                     </div>
                 </div>
@@ -385,7 +418,7 @@
                         📄 Question Paper PDF File
                     </label>
                     <p class="text-[11px] text-gray-400 font-mono mb-3">
-                        Choose a scanned/official PDF from your device. If no file is uploaded, Devengers automatically generates a compliant Adobe PDF question paper with Section A, B, and C!
+                        Upload a real scanned or official university PDF question paper from your device (synthetic generation is disabled).
                     </p>
                     
                     <div class="flex items-center gap-3">
@@ -546,6 +579,7 @@
         document.addEventListener('DOMContentLoaded', async () => {
             await ensureAdminAuth();
             await loadSummary();
+            await loadCampusSyncStatus();
             await fetchAdminUniversities();
             await fetchAdminCurriculum();
             await fetchAdminPapers();
@@ -710,10 +744,84 @@
 
         function populateUniSelects(unis) {
             const paperUniSelect = document.getElementById('paper-uni');
+            const filterUniSelect = document.getElementById('filter-paper-uni');
             if (paperUniSelect) {
                 paperUniSelect.innerHTML = unis.map(u => `
                     <option value="${escapeHtml(u.id)}">${escapeHtml(u.short_name)} - ${escapeHtml(u.name)}</option>
                 `).join('');
+            }
+            if (filterUniSelect) {
+                const prev = filterUniSelect.value;
+                filterUniSelect.innerHTML = `<option value="all">All Institutes (${unis.length})</option>` + unis.map(u => `
+                    <option value="${escapeHtml(u.id)}">${escapeHtml(u.short_name)} (${u.paper_count || 0})</option>
+                `).join('');
+                if (prev) filterUniSelect.value = prev;
+            }
+        }
+
+        async function loadCampusSyncStatus() {
+            try {
+                const res = await fetch('/api/admin/campus/sync-status');
+                const data = await res.json();
+                if (!res.ok || !data.success) return;
+                const enabled = Boolean(data.auto_campus_sync_enabled);
+                const tbtn = document.getElementById('toggle-campus-sync-btn');
+                const badge = document.getElementById('campus-sync-badge');
+                const lbl = document.getElementById('campus-sync-last-label');
+                if (tbtn) {
+                    tbtn.textContent = enabled ? 'Weekly Sync: ON' : 'Weekly Sync: PAUSED';
+                    tbtn.className = enabled
+                        ? 'bg-[#222] hover:bg-[#2a2a2a] text-green-400 font-mono font-bold uppercase tracking-wider text-xs px-4 py-2.5 rounded-xl border border-green-500/40 transition-all cursor-pointer'
+                        : 'bg-[#222] hover:bg-[#2a2a2a] text-yellow-400 font-mono font-bold uppercase tracking-wider text-xs px-4 py-2.5 rounded-xl border border-yellow-500/40 transition-all cursor-pointer';
+                }
+                if (badge) {
+                    badge.innerHTML = enabled
+                        ? '<span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span> Scheduled: Weekly (Every 7 Days)'
+                        : '<span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span> Weekly Sync Paused';
+                }
+                if (lbl && data.last_sync_time) {
+                    const d = new Date(data.last_sync_time);
+                    lbl.textContent = `Last run: ${d.toLocaleDateString()} (${data.last_sync_count || 0} real 5-yr PDFs)`;
+                } else if (lbl) {
+                    lbl.textContent = 'Ready for real 5-year PYQ sync.';
+                }
+            } catch (e) {}
+        }
+
+        async function toggleCampusAutoSync() {
+            try {
+                const res = await fetch('/api/admin/campus/sync-settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+                if (res.ok) await loadCampusSyncStatus();
+            } catch (e) { alert('Failed toggling campus weekly sync.'); }
+        }
+
+        async function triggerCampusSyncNow() {
+            const btn = document.getElementById('trigger-campus-sync-btn');
+            const spin = document.getElementById('campus-sync-spinner');
+            const txt = document.getElementById('campus-sync-btn-text');
+            btn.disabled = true;
+            spin.classList.remove('hidden');
+            txt.textContent = 'Fetching Real 5-Yr Papers...';
+            try {
+                const res = await fetch('/api/admin/campus/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    const r = data.result || {};
+                    alert(`✅ Weekly Real PYQ Archive Updated!\n\n• Total Real PDFs (${r.year_window || '2022-2026'}): ${r.total_real_papers || 0}\n• Newly Discovered: ${r.newly_added || 0}\n• Institutes w/ Direct PDFs: ${r.institutes_with_papers || 0} / ${r.total_institutes || 90}`);
+                    await loadSummary();
+                    await fetchAdminUniversities();
+                    await fetchAdminCurriculum();
+                    await fetchAdminPapers();
+                    await loadCampusSyncStatus();
+                } else {
+                    alert(data.error || 'Sync failed.');
+                }
+            } catch (e) {
+                alert('Network error running campus PYQ sync.');
+            } finally {
+                btn.disabled = false;
+                spin.classList.add('hidden');
+                txt.textContent = '⚡ Fetch Real 5-Yr Papers';
             }
         }
 

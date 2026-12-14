@@ -296,29 +296,28 @@ def save_paper(paper_dict, pdf_bytes=None, pdf_filename=None):
     pdf_url = f"/Assest/pyqs/{uni_id}/{filename}"
 
     if pdf_bytes:
-        # Save uploaded PDF binary directly
+        # Save uploaded real PDF binary directly
         with open(abs_pdf_path, "wb") as f:
             f.write(pdf_bytes)
-    elif not os.path.exists(abs_pdf_path):
-        # Generate authentic PDF question paper automatically
-        generate_exam_pdf(
-            filepath=abs_pdf_path,
-            university_name=uni_obj.get("name", "Technical University"),
-            sub_code=sub_code,
-            sub_title=paper_dict.get("subject_title", "Computer Science Course"),
-            exam_year=exam_yr,
-            semester_num=sem_num,
-            marks=int(paper_dict.get("total_marks", 100)),
-            time_hrs=int(paper_dict.get("duration_hours", 3))
-        )
+        paper_source = "real-admin-upload"
+    elif paper_dict.get("pdf_url") and str(paper_dict.get("pdf_url")).startswith(("http://", "https://")):
+        pdf_url = str(paper_dict.get("pdf_url")).strip()
+        paper_source = paper_dict.get("source") or "real-admin-link"
+    elif os.path.exists(abs_pdf_path):
+        paper_source = paper_dict.get("source") or "real-admin-upload"
+    else:
+        raise ValueError("Please upload a real question paper PDF file or provide a valid real PDF URL (synthetic PDF generation is disabled).")
 
-    download_filename = f"{uni_obj.get('short_name', uni_id.upper())}_{sub_code}_{exam_yr}_Devengers.pdf"
+    download_filename = f"{uni_obj.get('short_name', uni_id.upper())}_{sub_code}_{exam_yr}.pdf"
+    download_filename = re.sub(r'[^a-zA-Z0-9_.\-]+', '_', download_filename)
 
     clean_paper = {
         "id": paper_id,
         "university_id": uni_id,
         "university_name": uni_obj.get("name", "Technical University"),
         "university_short": uni_obj.get("short_name", uni_id.upper()),
+        "institute_category": uni_obj.get("category", "University"),
+        "branch": str(paper_dict.get("branch", "CSE / IT")).strip(),
         "year": yr_num,
         "semester": sem_num,
         "semester_name": f"Semester {sem_num}",
@@ -331,12 +330,9 @@ def save_paper(paper_dict, pdf_bytes=None, pdf_filename=None):
         "duration_hours": int(paper_dict.get("duration_hours", 3)),
         "pdf_url": pdf_url,
         "download_filename": download_filename,
+        "source": paper_source,
         "units": paper_dict.get("units") or [
-            "Module 1: Principles and Fundamentals",
-            "Module 2: Analytical Methods and Design",
-            "Module 3: Core Implementation Architectures",
-            "Module 4: Advanced Optimizations & Proofs",
-            "Module 5: Real-world Applications & Case Studies"
+            f"Verified {uni_obj.get('short_name', uni_id.upper())} Official Paper ({exam_yr})"
         ]
     }
 

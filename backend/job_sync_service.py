@@ -1209,8 +1209,35 @@ class JobSyncScheduler(threading.Thread):
         super().__init__(daemon=True)
         self.last_ran_date = None
 
+    def _needs_weekly_run(self, setting_key):
+        last_str = get_setting(setting_key, '')
+        if not last_str:
+            return True
+        try:
+            dt = datetime.fromisoformat(last_str.replace('Z', '+00:00'))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return (datetime.now(timezone.utc) - dt).total_seconds() >= 7 * 86400
+        except Exception:
+            return True
+
+    def _run_weekly_syncs_if_due(self):
+        try:
+            if self._needs_weekly_run('last_learn_sync_time'):
+                from learn_sync_service import run_learn_sync
+                run_learn_sync(source_trigger='weekly_scheduled')
+        except Exception as e:
+            print(f"[WEEKLY LEARN SYNC] Warning: {e}")
+
+        try:
+            if self._needs_weekly_run('last_campus_sync_time'):
+                from campus_sync_service import run_campus_sync
+                run_campus_sync(source_trigger='weekly_scheduled')
+        except Exception as e:
+            print(f"[WEEKLY CAMPUS SYNC] Warning: {e}")
+
     def run(self):
-        print("[AUTO SYNC SCHEDULER] Started background timer. Target schedule: Daily at 11:59 PM IST.")
+        print("[AUTO SYNC SCHEDULER] Started background timer. Daily Jobs/Events + Weekly Learn/Campus PYQs.")
         
         try:
             last_sync_str = get_setting('last_sync_time', '')
@@ -1247,6 +1274,10 @@ class JobSyncScheduler(threading.Thread):
         except Exception as e:
             print(f"[JOB SYNC SCHEDULER] Warning on initial check: {e}")
 
+        # Startup weekly catch-up for Learn free courses & Campus real 5-yr PYQs
+        self._run_weekly_syncs_if_due()
+
+        loop_ticks = 0
         while True:
             try:
                 now_ist = datetime.now(IST_TZ)
@@ -1259,6 +1290,13 @@ class JobSyncScheduler(threading.Thread):
                     self.last_ran_date = today_ist_str
                     set_setting('last_sync_date_ist', today_ist_str)
                     run_job_sync(source_trigger='Daily 11:59 PM IST')
+                    self._run_weekly_syncs_if_due()
+
+                # Also re-check weekly schedules once every ~1 hour (144 ticks * 25s)
+                loop_ticks += 1
+                if loop_ticks >= 144:
+                    loop_ticks = 0
+                    self._run_weekly_syncs_if_due()
 
                 # Sleep 25 seconds before next check
                 time.sleep(25)

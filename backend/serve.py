@@ -492,14 +492,29 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_featured_events()
             return
 
-        # 3b. Public API: List Courses & Learn Resources
+        # 3b. Public API: List Courses & Learn Resources + Weekly Sync Info
         if path == '/api/courses':
             self.handle_public_courses(query)
             return
 
-        # 3c. Public API: List University PYQs & Campus Curriculum
+        if path == '/api/courses/sync-info':
+            from db import get_setting
+            self.send_json({
+                "success": True,
+                "schedule": "Weekly (Every 7 Days)",
+                "last_sync_time": get_setting("last_learn_sync_time", ""),
+                "last_sync_count": int(get_setting("last_learn_sync_count", "0") or 0),
+                "auto_enabled": get_setting("auto_learn_sync_enabled", "true") == "true"
+            })
+            return
+
+        # 3c. Public API: List University PYQs & Campus Curriculum + Safe PDF Stream Proxy
         if path == '/api/pyqs':
             self.handle_get_pyqs(query)
+            return
+
+        if path == '/api/pyqs/proxy':
+            self.handle_pyq_pdf_proxy(query)
             return
 
         # 3d. Public API: DSA Sheet (Arrays to DP)
@@ -724,7 +739,14 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_admin_events(query)
             return
 
-        # 5b. Admin API: List All Courses with Stats
+        # 5b. Admin API: Weekly Courses Sync Status & List All Courses with Stats
+        if path == '/api/admin/courses/sync-status':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            self.handle_learn_sync_status()
+            return
+
         if path == '/api/admin/courses':
             user, ok = self.require_admin()
             if not ok:
@@ -766,7 +788,14 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_sync_status()
             return
 
-        # 8. Admin API: Campus Summary
+        # 8. Admin API: Campus Summary & Weekly Sync Status
+        if path == '/api/admin/campus/sync-status':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            self.handle_campus_sync_status()
+            return
+
         if path == '/api/admin/campus/summary':
             user, ok = self.require_admin()
             if not ok:
@@ -1019,12 +1048,26 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_create_course()
             return
 
-        # 9. Admin: Reseed Starter Courses
+        # 9. Admin: Reseed Starter Courses & Weekly Course Sync
         if path == '/api/admin/courses/seed':
             user, ok = self.require_admin()
             if not ok:
                 return
             self.handle_reseed_courses()
+            return
+
+        if path == '/api/admin/courses/sync':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            self.handle_trigger_learn_sync()
+            return
+
+        if path == '/api/admin/courses/sync-settings':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            self.handle_toggle_learn_sync_settings()
             return
 
         # 10. Admin: Update Course Status (Published, Draft, Archived)
@@ -1084,12 +1127,26 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_save_paper()
             return
 
-        # 18. Admin: Upload PDF Question Paper File
+        # 18. Admin: Upload PDF Question Paper File & Weekly Real PYQ Sync
         if path == '/api/admin/campus/upload-pdf':
             user, ok = self.require_admin()
             if not ok:
                 return
             self.handle_campus_pdf_upload()
+            return
+
+        if path == '/api/admin/campus/sync':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            self.handle_trigger_campus_sync()
+            return
+
+        if path == '/api/admin/campus/sync-settings':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            self.handle_toggle_campus_sync_settings()
             return
 
         # 19. User: Toggle DSA Problem (Solved or Revision)
@@ -2786,31 +2843,57 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         uni = query.get('university', [None])[0]
+        inst_cat = query.get('category', [None])[0]
+        branch = query.get('branch', [None])[0]
         year = query.get('year', [None])[0]
         sem = query.get('semester', [None])[0]
         search = query.get('search', [None])[0]
         exam_yr = query.get('exam_year', [None])[0]
 
-        papers = data.get("papers", [])
+        min_yr = datetime.now(timezone.utc).year - 4
+        raw_papers = data.get("papers", [])
+        papers = []
+        for p in raw_papers:
+            # Strict rule: never emit legacy generated local files or papers older than 5 years
+            src = (p.get("source") or "").strip()
+            purl = (p.get("pdf_url") or "").strip()
+            if purl.startswith("/Assest/pyqs/") and src != "real-admin-upload":
+                continue
+            m_yr = re.search(r'(202[0-9])', str(p.get("exam_year") or ""))
+            if not m_yr or int(m_yr.group(1)) < min_yr:
+                continue
+            papers.append(p)
+
         if uni and uni.lower() != 'all':
-            papers = [p for p in papers if p["university_id"].lower() == uni.lower()]
+            papers = [p for p in papers if p.get("university_id", "").lower() == uni.lower()]
+        if inst_cat and inst_cat.lower() != 'all':
+            papers = [p for p in papers if (p.get("institute_category") or "").lower() == inst_cat.lower()]
+        if branch and branch.lower() != 'all':
+            b_low = branch.lower()
+            papers = [p for p in papers if b_low in (p.get("branch") or "").lower()]
         if year and year.lower() != 'all':
             try:
                 yr_int = int(year)
-                papers = [p for p in papers if p["year"] == yr_int]
+                papers = [p for p in papers if p.get("year") == yr_int]
             except ValueError:
                 pass
         if sem and sem.lower() != 'all':
             try:
                 sem_int = int(sem)
-                papers = [p for p in papers if p["semester"] == sem_int]
+                papers = [p for p in papers if p.get("semester") == sem_int]
             except ValueError:
                 pass
         if exam_yr and exam_yr.lower() != 'all':
-            papers = [p for p in papers if p["exam_year"] == exam_yr]
+            papers = [p for p in papers if str(p.get("exam_year")) == exam_yr]
         if search:
             s = search.strip().lower()
-            papers = [p for p in papers if s in p["subject_title"].lower() or s in p["subject_code"].lower() or s in p["university_name"].lower()]
+            papers = [
+                p for p in papers
+                if s in (p.get("subject_title") or "").lower()
+                or s in (p.get("subject_code") or "").lower()
+                or s in (p.get("university_name") or "").lower()
+                or s in (p.get("university_short") or "").lower()
+            ]
 
         self.send_json({
             "success": True,
@@ -2818,8 +2901,54 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             "curriculum": data.get("curriculum", {}),
             "papers": papers,
             "total": len(papers),
-            "total_catalog": len(data.get("papers", []))
+            "total_catalog": len(data.get("papers", [])),
+            "last_synced_at": data.get("last_synced_at", ""),
+            "year_window": data.get("year_window", f"{min_yr}-{min_yr+4}")
         })
+
+    def handle_pyq_pdf_proxy(self, query):
+        """
+        Safely streams real verified PDF question papers from whitelisted open archives
+        with inline/attachment headers so in-browser PDF modal preview works cleanly.
+        """
+        raw_url = (query.get('url', [''])[0] or '').strip()
+        want_download = (query.get('download', ['0'])[0] or '0').strip() == '1'
+        req_filename = (query.get('filename', ['Devengers_PYQ.pdf'])[0] or 'Devengers_PYQ.pdf').strip()
+        safe_filename = re.sub(r'[^a-zA-Z0-9_.\-]+', '_', req_filename)
+        if not safe_filename.lower().endswith('.pdf'):
+            safe_filename += '.pdf'
+
+        if not raw_url or not is_safe_url(raw_url):
+            self.send_json({"error": "Invalid PDF URL"}, 400)
+            return
+
+        allowed_hosts = ('raw.githubusercontent.com', 'static.metakgp.org', 'objects.githubusercontent.com', 'github.com')
+        parsed = urllib.parse.urlparse(raw_url)
+        host = (parsed.netloc or '').lower().split(':')[0]
+        if not any(host == h or host.endswith('.' + h) for h in allowed_hosts):
+            self.send_json({"error": "PDF host not in verified PYQ whitelist"}, 403)
+            return
+
+        try:
+            req = urllib.request.Request(raw_url, headers={'User-Agent': 'Mozilla/5.0 DevengersPDFProxy/1.0'})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                pdf_bytes = resp.read(25 * 1024 * 1024)  # 25MB safety cap
+            if not pdf_bytes or not pdf_bytes.lstrip().startswith(b'%PDF'):
+                self.send_json({"error": "Upstream file is not a valid PDF document"}, 502)
+                return
+
+            disp = 'attachment' if want_download else 'inline'
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/pdf')
+            self.send_header('Content-Length', str(len(pdf_bytes)))
+            self.send_header('Content-Disposition', f'{disp}; filename="{safe_filename}"')
+            self.send_header('Cache-Control', 'public, max-age=86400')
+            self.send_header('X-Frame-Options', 'SAMEORIGIN')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.end_headers()
+            self.wfile.write(pdf_bytes)
+        except Exception as e:
+            self.send_json({"error": f"Failed fetching real PDF: {e}"}, 502)
 
     def handle_public_single_course(self, course_id):
         c = get_course(course_id)
@@ -2930,6 +3059,54 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
     def handle_reseed_courses(self):
         seed_starter_courses_if_empty(force_reseed=True)
         self.send_json({"success": True, "message": "Reseeded starter courses with general non-biased platforms"})
+
+    def handle_learn_sync_status(self):
+        from db import get_setting, get_recent_sync_logs
+        self.send_json({
+            "success": True,
+            "schedule": "Weekly (Every 7 Days)",
+            "auto_learn_sync_enabled": get_setting("auto_learn_sync_enabled", "true") == "true",
+            "last_sync_time": get_setting("last_learn_sync_time", ""),
+            "last_sync_count": int(get_setting("last_learn_sync_count", "0") or 0),
+            "last_sync_status": get_setting("last_learn_sync_status", "idle"),
+            "recent_logs": [l for l in get_recent_sync_logs(limit=15) if 'learn' in (l.get('trigger_source') or '').lower()][:5]
+        })
+
+    def handle_trigger_learn_sync(self):
+        from learn_sync_service import run_learn_sync
+        res = run_learn_sync(source_trigger='Manual Admin Sync')
+        self.send_json({"success": True, "result": res})
+
+    def handle_toggle_learn_sync_settings(self):
+        from db import get_setting, set_setting
+        body = self.read_json_body()
+        enabled = bool(body['auto_learn_sync_enabled']) if 'auto_learn_sync_enabled' in body else (get_setting("auto_learn_sync_enabled", "true") != "true")
+        set_setting("auto_learn_sync_enabled", "true" if enabled else "false")
+        self.send_json({"success": True, "auto_learn_sync_enabled": enabled})
+
+    def handle_campus_sync_status(self):
+        from db import get_setting, get_recent_sync_logs
+        self.send_json({
+            "success": True,
+            "schedule": "Weekly (Every 7 Days • Last 5 Years Only)",
+            "auto_campus_sync_enabled": get_setting("auto_campus_sync_enabled", "true") == "true",
+            "last_sync_time": get_setting("last_campus_sync_time", ""),
+            "last_sync_count": int(get_setting("last_campus_sync_count", "0") or 0),
+            "last_sync_status": get_setting("last_campus_sync_status", "idle"),
+            "recent_logs": [l for l in get_recent_sync_logs(limit=15) if 'campus' in (l.get('trigger_source') or '').lower()][:5]
+        })
+
+    def handle_trigger_campus_sync(self):
+        from campus_sync_service import run_campus_sync
+        res = run_campus_sync(source_trigger='Manual Admin Sync')
+        self.send_json({"success": True, "result": res})
+
+    def handle_toggle_campus_sync_settings(self):
+        from db import get_setting, set_setting
+        body = self.read_json_body()
+        enabled = bool(body['auto_campus_sync_enabled']) if 'auto_campus_sync_enabled' in body else (get_setting("auto_campus_sync_enabled", "true") != "true")
+        set_setting("auto_campus_sync_enabled", "true" if enabled else "false")
+        self.send_json({"success": True, "auto_campus_sync_enabled": enabled})
 
     # ------------------ User Profile, Progress & Application Handlers ------------------
 
