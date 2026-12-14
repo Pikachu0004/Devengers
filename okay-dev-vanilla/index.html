@@ -394,8 +394,8 @@
                 </a>
 
                 <a href="events.html?cat=Hackathons" class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-violet-50/80 to-white hover:border-violet-400 flex flex-col group">
-                    <div class="aspect-[16/10] w-full overflow-hidden bg-violet-50 border-b border-violet-100">
-                        <img src="Assest/hub/thumb-hackathons.jpg" alt="Free Hackathons" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="aspect-[16/10] w-full overflow-hidden bg-[#F5F3FF] border-b border-violet-100">
+                        <img src="Assest/hub/thumb-hackathons.svg" alt="Free Hackathons" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
                     <div class="p-3 text-center space-y-0.5">
                         <div class="text-xs font-extrabold text-slate-900">Hackathons</div>
@@ -797,26 +797,6 @@
             return `${days} day${days === 1 ? '' : 's'} left`;
         }
 
-        function categoryCoverFallback(cat) {
-            if (cat === 'Internships') return 'Assest/hub/thumb-internships.jpg';
-            if (cat === 'Jobs') return 'Assest/hub/thumb-jobs.jpg';
-            if (cat === 'Quizzes') return 'Assest/hub/thumb-quizzes.jpg';
-            return 'Assest/hub/thumb-hackathons.jpg';
-        }
-
-        function resolveCardCover(evt) {
-            const thumb = (evt.thumbnail || '').trim();
-            const lower = thumb.toLowerCase();
-            const isLogoLike = !thumb
-                || lower.includes('logo')
-                || lower.includes('favicon')
-                || lower.includes('organisation_image')
-                || lower.includes('avatar')
-                || lower.includes('company-default')
-                || thumb === evt.org_logo;
-            return isLogoLike ? categoryCoverFallback(evt.category) : thumb;
-        }
-
         function renderPartnerLogos() {
             const track = document.getElementById('partner-logos-track');
             if (!track) return;
@@ -1023,49 +1003,51 @@
             `).join('');
         }
 
-        function renderOpportunityCard(evt, badgeClasses = 'bg-violet-50 text-violet-700 border-violet-200', tintClass = 'from-violet-50/70 to-transparent') {
+        const SOFT_CARD_TINTS = [
+            'from-[#FFF7EE] to-[#F3F4F9]',
+            'from-[#ECFDF5] to-[#EFF6FF]',
+            'from-[#F5F3FF] to-[#FFF1F5]',
+            'from-[#ECFEFF] to-[#EEF2FF]',
+            'from-[#FFFBEB] to-[#F8FAFC]'
+        ];
+
+        function renderOpportunityCard(evt, idx = 0, accentColor = 'text-emerald-700') {
             const dest = (evt.destination_url && evt.destination_url.startsWith('http')) ? evt.destination_url : 'events.html';
             const isCareer = evt.category === 'Jobs' || evt.category === 'Internships';
-            let logo = evt.org_logo || (isCareer ? 'Assest/company-default-logo.svg' : 'Assest/unstop-logo.png');
+            let logo = evt.org_logo || evt.thumbnail || (isCareer ? 'Assest/company-default-logo.svg' : 'Assest/unstop-logo.png');
             if (isCareer && logo.includes('devengers')) logo = 'Assest/company-default-logo.svg';
-            const cover = resolveCardCover(evt);
-            const highlight = evt.prize_description || (evt.prize_amount ? `${evt.prize_currency === 'INR' ? '₹' : '$'}${Number(evt.prize_amount).toLocaleString()}` : (isCareer ? 'Competitive Compensation' : 'Free Entry'));
+            const pastelGrad = SOFT_CARD_TINTS[idx % SOFT_CARD_TINTS.length];
+            const highlight = evt.prize_description || (evt.prize_amount ? `${evt.prize_currency === 'INR' ? '₹' : '$'}${Number(evt.prize_amount).toLocaleString()}` : (isCareer ? daysLeftLabel(evt.reg_deadline) : 'Free Entry'));
 
             return `
-                <article class="hub-card card-elevated min-w-[280px] sm:min-w-[305px] max-w-[320px] rounded-2xl overflow-hidden flex flex-col justify-between bg-white">
-                    <!-- Top 16:9 Unique Thumbnail Banner + Floating Logo -->
-                    <div class="relative h-32 bg-slate-100 overflow-hidden border-b border-slate-100">
-                        <img src="${esc(cover)}" alt="${esc(evt.category)}" loading="lazy"
-                             onerror="this.src='${categoryCoverFallback(evt.category)}'"
-                             class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t ${tintClass}"></div>
-                        <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-white/95 text-slate-800 text-[10px] font-extrabold shadow-xs border border-slate-200/80">
-                            ${esc(evt.category)}
-                        </span>
-                        <div class="absolute bottom-2.5 left-3 w-11 h-11 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center overflow-hidden shadow-md">
-                            <img src="${esc(logo)}" alt="${esc(evt.organizer)}" class="w-full h-full object-contain" loading="lazy" onerror="this.src='Assest/company-default-logo.svg'">
+                <article class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] max-w-[330px] rounded-2xl bg-white p-1.5 flex flex-col justify-between gap-2">
+                    <!-- Soft Pastel Rounded Header Box (Logo Only - No Repeating Banner) -->
+                    <div class="rounded-xl bg-gradient-to-r ${pastelGrad} p-3.5 flex items-start gap-3.5">
+                        <div class="w-14 h-14 rounded-xl bg-white border border-slate-200/80 p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+                            <img src="${esc(logo)}" alt="${esc(evt.organizer || evt.title)}" class="w-full h-full object-contain" loading="lazy" onerror="this.src='Assest/company-default-logo.svg'">
                         </div>
-                    </div>
-
-                    <!-- Card Content -->
-                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-                        <div class="space-y-1">
+                        <div class="min-w-0 flex-1">
                             <h3 class="text-sm font-black text-slate-900 leading-snug line-clamp-2">
                                 <a href="${esc(dest)}" target="_blank" rel="noopener noreferrer" class="card-link hover:text-blue-600">${esc(evt.title)}</a>
                             </h3>
-                            <p class="text-xs font-medium text-slate-500 truncate">${esc(evt.organizer || 'Devengers Partner')}</p>
+                            <p class="text-xs font-medium text-slate-500 line-clamp-1 mt-1">${esc(evt.organizer || 'Devengers Partner')}</p>
                         </div>
+                    </div>
 
-                        <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-[11px]">
-                            <div class="min-w-0 space-y-1">
-                                <span class="inline-block max-w-full truncate px-2.5 py-0.5 rounded-full border font-bold text-[10px] ${badgeClasses}">${esc(highlight)}</span>
-                                <div class="text-slate-500 text-[10px] font-semibold truncate">${esc(evt.location || 'Online')} &bull; ${esc(daysLeftLabel(evt.reg_deadline))}</div>
+                    <!-- Clean White Footer Metadata -->
+                    <div class="px-2.5 pb-2 pt-1 flex items-end justify-between gap-2">
+                        <div class="min-w-0 space-y-1">
+                            <div class="${accentColor} font-bold text-xs truncate">
+                                ${isCareer ? '⏱️ ' : '💵 '}${esc(highlight)}
                             </div>
-                            <button type="button" onclick="toggleHubTrack('${esc(evt.id)}', event)" title="Track opportunity"
-                                    class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200 text-[10px] font-extrabold shrink-0 cursor-pointer transition-colors">
-                                ${hubAppliedIds.has(evt.id) ? '✓ Saved' : '+ Track'}
-                            </button>
+                            <div class="text-slate-500 text-[11px] font-medium truncate">
+                                📍 ${esc(evt.location || 'Online')}${isCareer ? '' : ' • ' + esc(daysLeftLabel(evt.reg_deadline))}
+                            </div>
                         </div>
+                        <button type="button" onclick="toggleHubTrack('${esc(evt.id)}', event)" title="Track opportunity"
+                                class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200 text-[10px] font-extrabold shrink-0 cursor-pointer transition-colors">
+                            ${hubAppliedIds.has(evt.id) ? '✓ Saved' : '+ Track'}
+                        </button>
                     </div>
                 </article>
             `;
@@ -1087,9 +1069,9 @@
                 setCnt('tile-count-intern', `${interns.length} Live`);
                 setCnt('tile-count-jobs', `${jobs.length} Live`);
 
-                document.getElementById('competitions-carousel-track').innerHTML = hacks.slice(0, 14).map(e => renderOpportunityCard(e, 'bg-purple-50 text-purple-700 border-purple-200', 'from-slate-900/35 to-transparent')).join('') || '<p class="text-xs text-slate-500 p-4">No active competitions.</p>';
-                document.getElementById('internships-carousel-track').innerHTML = interns.slice(0, 14).map(e => renderOpportunityCard(e, 'bg-sky-50 text-sky-700 border-sky-200', 'from-slate-900/30 to-transparent')).join('') || '<p class="text-xs text-slate-500 p-4">No active internships.</p>';
-                document.getElementById('jobs-carousel-track').innerHTML = jobs.slice(0, 14).map(e => renderOpportunityCard(e, 'bg-emerald-50 text-emerald-700 border-emerald-200', 'from-slate-900/30 to-transparent')).join('') || '<p class="text-xs text-slate-500 p-4">No active jobs.</p>';
+                document.getElementById('competitions-carousel-track').innerHTML = hacks.slice(0, 14).map((e, i) => renderOpportunityCard(e, i, 'text-emerald-700')).join('') || '<p class="text-xs text-slate-500 p-4">No active competitions.</p>';
+                document.getElementById('internships-carousel-track').innerHTML = interns.slice(0, 14).map((e, i) => renderOpportunityCard(e, i + 1, 'text-sky-700')).join('') || '<p class="text-xs text-slate-500 p-4">No active internships.</p>';
+                document.getElementById('jobs-carousel-track').innerHTML = jobs.slice(0, 14).map((e, i) => renderOpportunityCard(e, i + 2, 'text-emerald-700')).join('') || '<p class="text-xs text-slate-500 p-4">No active jobs.</p>';
 
                 renderMyOpportunities();
             } catch (e) {}
@@ -1130,20 +1112,19 @@
                 list = allHubEvents.slice(0, 6);
             }
 
-            grid.innerHTML = list.slice(0, 6).map(e => {
+            grid.innerHTML = list.slice(0, 6).map((e, idx) => {
                 const logo = e.org_logo || 'Assest/devengers-logo.png';
-                const cover = resolveCardCover(e);
+                const pastel = SOFT_CARD_TINTS[idx % SOFT_CARD_TINTS.length];
                 const dest = (e.destination_url && e.destination_url.startsWith('http')) ? e.destination_url : 'events.html';
                 return `
                     <a href="${esc(dest)}" target="_blank" rel="noopener noreferrer"
-                       class="card-elevated p-3 rounded-2xl bg-white flex items-center gap-3.5 group hover:border-violet-400">
-                        <div class="relative w-16 h-14 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
-                            <img src="${esc(cover)}" alt="${esc(e.category)}" loading="lazy" class="w-full h-full object-cover">
-                            <div class="absolute bottom-1 right-1 w-7 h-7 rounded-lg bg-white border border-slate-200 p-0.5 shadow-sm flex items-center justify-center overflow-hidden">
+                       class="card-elevated p-2 rounded-2xl bg-white flex items-center gap-3.5 group hover:border-violet-400">
+                        <div class="w-16 h-16 rounded-xl bg-gradient-to-br ${pastel} p-2 flex items-center justify-center shrink-0">
+                            <div class="w-full h-full rounded-lg bg-white border border-slate-200/80 p-1 flex items-center justify-center overflow-hidden shadow-xs">
                                 <img src="${esc(logo)}" alt="${esc(e.organizer)}" class="w-full h-full object-contain" loading="lazy" onerror="this.src='Assest/devengers-logo.png'">
                             </div>
                         </div>
-                        <div class="min-w-0 flex-1">
+                        <div class="min-w-0 flex-1 pr-2">
                             <span class="text-[10px] font-extrabold uppercase tracking-wider text-violet-700">${esc(e.category || 'Featured')}</span>
                             <p class="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-violet-700 truncate">${esc(e.title)}</p>
                             <p class="text-[11px] font-medium text-slate-500 truncate">${esc(e.organizer || 'Devengers')} &bull; ${esc(daysLeftLabel(e.reg_deadline))}</p>
