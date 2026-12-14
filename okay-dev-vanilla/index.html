@@ -454,31 +454,31 @@
             </div>
         </section>
 
-        <!-- 3. FEATURED CAROUSEL (Vibrant Visual Posters + Auto Devengers Live Events) -->
-        <section class="space-y-4" aria-roledescription="carousel" aria-label="Featured Events and Competitions">
+        <!-- 3. FEATURED CAROUSEL (9:16 Vertical Subsection Posters + Live Devengers Featured) -->
+        <section class="space-y-4" aria-roledescription="carousel" aria-label="Featured Subsections and Live Events">
             <div class="flex items-center justify-between gap-4">
                 <div class="space-y-1">
                     <span class="sec-pill bg-violet-100 text-violet-700 border border-violet-200">★ Handpicked Spotlight</span>
-                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Featured Opportunities</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Live Devengers flagship challenges &amp; top free competitions across India</p>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Featured</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Vertical 9:16 spotlight posters for DSA, Campus PYQs, Learn Courses, Certificates &amp; Live Events</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="scrollCarousel('featured-carousel-track', -1)" aria-label="Previous featured event"
+                    <button type="button" onclick="scrollCarousel('featured-carousel-track', -1)" aria-label="Previous featured poster"
                             class="w-9 h-9 rounded-full bg-white hover:bg-violet-600 text-slate-700 hover:text-white border border-slate-200 shadow-sm flex items-center justify-center font-bold cursor-pointer transition-colors">
                         &lsaquo;
                     </button>
-                    <button type="button" onclick="scrollCarousel('featured-carousel-track', 1)" aria-label="Next featured event"
+                    <button type="button" onclick="scrollCarousel('featured-carousel-track', 1)" aria-label="Next featured poster"
                             class="w-9 h-9 rounded-full bg-white hover:bg-violet-600 text-slate-700 hover:text-white border border-slate-200 shadow-sm flex items-center justify-center font-bold cursor-pointer transition-colors">
                         &rsaquo;
                     </button>
                 </div>
             </div>
 
-            <div id="featured-carousel-track" class="carousel-track pb-3" tabindex="0" role="group" aria-label="Featured slides">
-                <div class="min-w-[290px] sm:min-w-[315px] h-72 rounded-2xl bg-slate-100 border border-slate-200 animate-pulse"></div>
-                <div class="min-w-[290px] sm:min-w-[315px] h-72 rounded-2xl bg-slate-100 border border-slate-200 animate-pulse"></div>
-                <div class="min-w-[290px] sm:min-w-[315px] h-72 rounded-2xl bg-slate-100 border border-slate-200 animate-pulse"></div>
-                <div class="min-w-[290px] sm:min-w-[315px] h-72 rounded-2xl bg-slate-100 border border-slate-200 animate-pulse"></div>
+            <div id="featured-carousel-track" class="carousel-track pb-3" tabindex="0" role="group" aria-label="Featured 9:16 poster slides">
+                <div class="min-w-[235px] sm:min-w-[250px] aspect-[9/16] rounded-2xl bg-slate-100 border border-slate-200 animate-pulse"></div>
+                <div class="min-w-[235px] sm:min-w-[250px] aspect-[9/16] rounded-2xl bg-slate-100 border border-slate-200 animate-pulse"></div>
+                <div class="min-w-[235px] sm:min-w-[250px] aspect-[9/16] rounded-2xl bg-slate-100 border border-slate-200 animate-pulse"></div>
+                <div class="min-w-[235px] sm:min-w-[250px] aspect-[9/16] rounded-2xl bg-slate-100 border border-slate-200 animate-pulse"></div>
             </div>
         </section>
 
@@ -856,74 +856,170 @@
 
         async function loadHubFeatured() {
             const track = document.getElementById('featured-carousel-track');
+            const subsectionPosters = [
+                {
+                    title: 'DSA Streak & Interview Prep',
+                    headline: 'DAILY DSA\nSTREAK',
+                    subline: 'Daily POTD • 500+ Coding Sheet',
+                    badge: '🔥 DAILY HABIT',
+                    cta: 'Solve Today →',
+                    pills: ['Online', 'Daily POTD'],
+                    poster: 'Assest/hub/poster-dsa.jpg',
+                    href: 'dsa.html',
+                    scrim: 'from-slate-950/90 via-orange-950/25 to-slate-950/55',
+                    ctaClass: 'bg-[#FF6B2C] text-white'
+                },
+                {
+                    title: 'Campus PYQs (2022–2026)',
+                    headline: 'REAL IIT & NIT\nEXAM PAPERS',
+                    subline: '90 Institutes • 1,200+ Official PDFs',
+                    badge: '🏛️ VERIFIED ARCHIVE',
+                    cta: 'Download PDFs →',
+                    pills: ['IITs & NITs', 'Free PDF'],
+                    poster: 'Assest/hub/poster-campus.jpg',
+                    href: 'campus.html',
+                    scrim: 'from-slate-950/90 via-cyan-950/25 to-slate-950/55',
+                    ctaClass: 'bg-cyan-400 text-slate-950'
+                },
+                {
+                    title: 'Weekly Authentic Free Courses',
+                    headline: 'LEARN TECH\n100% FREE',
+                    subline: 'MIT, Harvard, Docs & Roadmaps',
+                    badge: '📚 WEEKLY SYNC',
+                    cta: 'Start Learning →',
+                    pills: ['Self-Paced', 'Free'],
+                    poster: 'Assest/hub/poster-learn.jpg',
+                    href: 'learn.html',
+                    scrim: 'from-slate-950/90 via-fuchsia-950/25 to-slate-950/55',
+                    ctaClass: 'bg-pink-400 text-slate-950'
+                },
+                {
+                    title: 'Free Hackathons & Quiz Contests',
+                    headline: 'COMPETE &\nWIN PRIZES',
+                    subline: 'Zero Entry Fee • Verified Organizers',
+                    badge: '⚡ DEVENGERS ARENA',
+                    cta: 'Participate Now →',
+                    pills: ['Online', 'Free'],
+                    poster: 'Assest/hub/poster-hackathons.jpg',
+                    href: 'events.html?cat=Hackathons',
+                    scrim: 'from-slate-950/90 via-violet-950/25 to-slate-950/55',
+                    ctaClass: 'bg-[#CDFF29] text-slate-950'
+                },
+                {
+                    title: 'Certificates & Community Gallery',
+                    headline: 'VERIFIED\nCREDENTIALS',
+                    subline: 'Instant Certificate Verification & Wins',
+                    badge: '📜 OFFICIAL ID',
+                    cta: 'Verify Now →',
+                    pills: ['Certificates', 'Gallery'],
+                    poster: 'Assest/hub/thumb-certificates.jpg',
+                    href: 'certificates.html',
+                    scrim: 'from-emerald-950/92 via-emerald-900/45 to-slate-950/55',
+                    ctaClass: 'bg-amber-300 text-slate-950'
+                }
+            ];
+
+            let liveSlides = [];
             try {
                 const res = await fetch('/api/events/featured');
                 const data = await res.json();
                 allHubFeatured = (res.ok && data.success) ? (data.featured || []) : [];
-                if (!allHubFeatured.length) {
-                    track.innerHTML = `<div class="p-6 text-xs text-slate-500">Live featured events loading soon.</div>`;
-                    return;
-                }
-                const overlays = [
-                    'from-violet-900/75 via-violet-900/30 to-transparent',
-                    'from-blue-900/75 via-blue-900/30 to-transparent',
-                    'from-emerald-900/75 via-emerald-900/30 to-transparent',
-                    'from-rose-900/75 via-rose-900/30 to-transparent'
-                ];
-                track.innerHTML = allHubFeatured.map((evt, idx) => {
+
+                const eventPosterFallback = (cat) => {
+                    if (cat === 'Quizzes') return 'Assest/hub/poster-hackathons.jpg';
+                    if (cat === 'Internships') return 'Assest/hub/poster-learn.jpg';
+                    if (cat === 'Jobs') return 'Assest/hub/poster-dsa.jpg';
+                    return 'Assest/hub/poster-hackathons.jpg';
+                };
+
+                liveSlides = allHubFeatured.map((evt) => {
                     const dest = (evt.destination_url && evt.destination_url.startsWith('http')) ? evt.destination_url : 'events.html';
                     const logo = evt.org_logo || 'Assest/devengers-logo.png';
-                    const cover = resolveCardCover(evt);
+                    const thumb = (evt.thumbnail || '').trim();
+                    const lower = thumb.toLowerCase();
+                    const isLogoLike = !thumb || lower.includes('logo') || lower.includes('favicon') || lower.includes('organisation_image') || lower.includes('avatar') || thumb === evt.org_logo;
+                    const poster = isLogoLike ? eventPosterFallback(evt.category) : thumb;
                     const isDev = (evt.organizer || '').toLowerCase().includes('devengers') || (evt.title || '').toLowerCase().includes('devengers');
-                    const grad = overlays[idx % overlays.length];
-                    return `
-                        <article role="group" aria-roledescription="slide" aria-label="${idx + 1} of ${allHubFeatured.length}"
-                                 class="hub-card card-elevated min-w-[285px] sm:min-w-[310px] max-w-[320px] rounded-2xl overflow-hidden flex flex-col justify-between bg-white">
-                            <!-- Rich Poster Artwork Header -->
-                            <div class="relative h-44 overflow-hidden bg-slate-100">
-                                <img src="${esc(cover)}" alt="${esc(evt.title)}" loading="lazy"
-                                     onerror="this.src='${categoryCoverFallback(evt.category)}'"
-                                     class="w-full h-full object-cover">
-                                <div class="absolute inset-0 bg-gradient-to-t ${grad}"></div>
+                    return {
+                        isLiveEvent: true,
+                        id: evt.id,
+                        title: evt.title,
+                        headline: evt.title,
+                        subline: evt.prize_description || evt.organizer || 'Free Community Registration',
+                        badge: isDev ? '⚡ DEVENGERS LIVE' : esc(evt.category),
+                        cta: evt.action_label || 'Register Now →',
+                        pills: [evt.location || 'Online', Number(evt.reg_fee || 0) <= 0 ? 'Free' : '₹' + evt.reg_fee],
+                        poster,
+                        logo,
+                        organizer: evt.organizer || 'Devengers',
+                        href: dest,
+                        external: true,
+                        scrim: isDev ? 'from-slate-950/92 via-violet-950/35 to-slate-950/55' : 'from-slate-950/90 via-blue-950/30 to-slate-950/55',
+                        ctaClass: 'bg-[#CDFF29] text-slate-950'
+                    };
+                });
+            } catch (e) {}
 
-                                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase shadow-sm ${isDev ? 'bg-[#CDFF29] text-slate-950' : 'bg-white/95 text-slate-900'}">
-                                        ${isDev ? '⚡ DEVENGERS LIVE' : esc(evt.category)}
-                                    </span>
-                                    <button type="button" onclick="toggleHubTrack('${esc(evt.id)}', event)" title="Save / Track Event"
-                                            class="w-8 h-8 rounded-full bg-white/90 hover:bg-white text-rose-500 shadow flex items-center justify-center text-sm cursor-pointer transition-transform hover:scale-110">
-                                        ${hubAppliedIds.has(evt.id) ? '♥' : '♡'}
-                                    </button>
-                                </div>
+            const slides = [...subsectionPosters, ...liveSlides];
+            track.innerHTML = slides.map((s, idx) => `
+                <article role="group" aria-roledescription="slide" aria-label="${idx + 1} of ${slides.length}"
+                         class="hub-card min-w-[235px] sm:min-w-[252px] max-w-[260px] flex flex-col gap-2.5 group">
+                    <!-- Tall Vertical 9:16 Poster Card -->
+                    <div class="relative aspect-[9/16] w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/90 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.16)] group-hover:-translate-y-1.5 group-hover:shadow-[0_20px_38px_-10px_rgba(123,66,246,0.28)] transition-all duration-300">
+                        <img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="lazy"
+                             onerror="this.src='Assest/hub/poster-hackathons.jpg'"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t ${s.scrim}"></div>
 
-                                <div class="absolute bottom-3 left-3 right-3 flex items-center gap-2.5">
-                                    <div class="w-11 h-11 rounded-xl bg-white p-1 border border-white/80 shrink-0 flex items-center justify-center overflow-hidden shadow-md">
-                                        <img src="${esc(logo)}" alt="${esc(evt.organizer || evt.title)}" class="w-full h-full object-contain" loading="lazy" onerror="this.src='Assest/devengers-logo.png'">
-                                    </div>
-                                    <div class="min-w-0">
-                                        <p class="text-[11px] font-semibold text-white/90 truncate drop-shadow">${esc(evt.organizer || 'Devengers')}</p>
-                                        <p class="text-xs font-extrabold text-[#CDFF29] truncate drop-shadow">${esc(evt.prize_description || 'Free Registration')}</p>
-                                    </div>
+                        <!-- Top Poster Header Bar -->
+                        <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-1 rounded-full bg-white/95 backdrop-blur text-slate-950 text-[10px] font-black uppercase tracking-wide shadow-sm truncate">
+                                ${s.badge}
+                            </span>
+                            ${s.isLiveEvent ? `
+                                <div class="w-8 h-8 rounded-lg bg-white p-1 border border-white/80 shadow-md shrink-0 flex items-center justify-center overflow-hidden">
+                                    <img src="${esc(s.logo)}" alt="${esc(s.organizer)}" class="w-full h-full object-contain" loading="lazy" onerror="this.src='Assest/devengers-logo.png'">
                                 </div>
+                            ` : `
+                                <span class="px-2 py-0.5 rounded-full bg-black/45 backdrop-blur border border-white/25 text-white text-[9px] font-extrabold uppercase">DEVENGERS</span>
+                            `}
+                        </div>
+
+                        <!-- Bottom Crisp Poster Typography + CTA -->
+                        <div class="absolute inset-x-0 bottom-0 p-4 space-y-2.5">
+                            <div class="text-white font-display font-black text-xl leading-[1.08] tracking-tight drop-shadow whitespace-pre-line line-clamp-3">
+                                ${esc(s.headline)}
                             </div>
-
-                            <!-- Bright White Details Body -->
-                            <div class="p-4 space-y-2.5">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">${esc(evt.location || 'Online')}</span>
-                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">${Number(evt.reg_fee || 0) <= 0 ? 'Free' : '₹' + evt.reg_fee}</span>
-                                    <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">${esc(daysLeftLabel(evt.reg_deadline))}</span>
-                                </div>
-                                <h3 class="text-sm font-black text-slate-900 leading-snug line-clamp-2">
-                                    <a href="${esc(dest)}" target="_blank" rel="noopener noreferrer" class="card-link hover:text-violet-700">${esc(evt.title)}</a>
-                                </h3>
+                            <p class="text-[11px] font-semibold text-white/85 leading-snug line-clamp-2 drop-shadow">
+                                ${esc(s.subline)}
+                            </p>
+                            <div class="pt-0.5">
+                                <span class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full ${s.ctaClass} text-[11px] font-black shadow-md">
+                                    ${esc(s.cta)}
+                                </span>
                             </div>
-                        </article>
-                    `;
-                }).join('');
-            } catch (e) {
-                track.innerHTML = `<div class="p-6 text-xs text-slate-500">Featured showcase unavailable.</div>`;
-            }
+                        </div>
+                    </div>
+
+                    <!-- Below-Poster Clean Pills + Heart + Title (Exact Unstop Featured Layout) -->
+                    <div class="px-0.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                ${s.pills.map(p => `<span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">${esc(p)}</span>`).join('')}
+                            </div>
+                            ${s.isLiveEvent ? `
+                                <button type="button" onclick="toggleHubTrack('${esc(s.id)}', event)" title="Save / Track Event"
+                                        class="w-7 h-7 rounded-full bg-white hover:bg-rose-50 border border-slate-200 text-rose-500 flex items-center justify-center text-xs cursor-pointer shrink-0">
+                                    ${hubAppliedIds.has(s.id) ? '♥' : '♡'}
+                                </button>
+                            ` : ''}
+                        </div>
+                        <h3 class="text-sm font-black text-slate-900 leading-snug line-clamp-2">
+                            <a href="${esc(s.href)}" ${s.external ? 'target="_blank" rel="noopener noreferrer"' : ''} class="card-link hover:text-violet-700">${esc(s.title)}</a>
+                        </h3>
+                    </div>
+                </article>
+            `).join('');
         }
 
         function renderOpportunityCard(evt, badgeClasses = 'bg-violet-50 text-violet-700 border-violet-200', tintClass = 'from-violet-50/70 to-transparent') {
