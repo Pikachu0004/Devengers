@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" fill="none">
+  <defs>
+    <linearGradient id="inBg" x1="0" y1="0" x2="360" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071B44"/>
+      <stop offset="50%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#075985"/>
+    </linearGradient>
+    <radialGradient id="inGlow" cx="50%" cy="40%" r="48%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.38"/>
+      <stop offset="65%" stop-color="#818CF8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#071B44" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lapScreen" x1="70" y1="150" x2="290" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="360" height="640" fill="url(#inBg)"/>
+  <rect width="360" height="640" fill="url(#inGlow)"/>
+
+  <!-- Curved Orbital Career Path -->
+  <path d="M-20 355C80 280 230 220 380 120" stroke="#38BDF8" stroke-opacity="0.32" stroke-width="2.5" stroke-dasharray="8 8"/>
+  <circle cx="290" cy="156" r="24" fill="#0284C7" fill-opacity="0.35" stroke="#7DD3FC" stroke-width="1.5"/>
+
+  <!-- Sleek Developer Laptop Showcase -->
+  <rect x="64" y="168" width="232" height="148" rx="16" fill="url(#lapScreen)" stroke="#7DD3FC" stroke-width="2.5"/>
+  <!-- Window Bar -->
+  <circle cx="84" cy="186" r="4" fill="#FB7185"/>
+  <circle cx="97" cy="186" r="4" fill="#FBBF24"/>
+  <circle cx="110" cy="186" r="4" fill="#34D399"/>
+
+  <!-- Screen Code & UI Blocks -->
+  <rect x="82" y="204" width="84" height="92" rx="10" fill="#1E3A8A" fill-opacity="0.65" stroke="#38BDF8" stroke-opacity="0.4"/>
+  <rect x="94" y="220" width="54" height="7" rx="3.5" fill="#38BDF8"/>
+  <rect x="94" y="236" width="42" height="6" rx="3" fill="#BAE6FD" fill-opacity="0.7"/>
+  <rect x="94" y="250" width="58" height="6" rx="3" fill="#818CF8" fill-opacity="0.8"/>
+  <rect x="94" y="268" width="48" height="14" rx="7" fill="#34D399"/>
+
+  <rect x="178" y="204" width="100" height="42" rx="10" fill="#0F172A" stroke="#818CF8" stroke-opacity="0.5"/>
+  <rect x="190" y="218" width="60" height="7" rx="3.5" fill="#E0E7FF"/>
+  <rect x="190" y="231" width="40" height="5" rx="2.5" fill="#38BDF8"/>
+
+  <rect x="178" y="254" width="100" height="42" rx="10" fill="#0F172A" stroke="#34D399" stroke-opacity="0.55"/>
+  <circle cx="198" cy="275" r="9" fill="#34D399" fill-opacity="0.25" stroke="#34D399" stroke-width="1.5"/>
+  <path d="M194 275L197 278L203 272" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="214" y="271" width="50" height="7" rx="3.5" fill="#D1FAE5"/>
+
+  <!-- Laptop Base Lip -->
+  <path d="M44 322H316L302 336H58L44 322Z" fill="#BAE6FD" fill-opacity="0.85"/>
+
+  <!-- Floating Briefcase Badge -->
+  <g transform="translate(242, 114)">
+    <rect width="60" height="48" rx="14" fill="#38BDF8" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="2"/>
+    <path d="M22 14V11C22 9.5 23 8.5 24.5 8.5H35.5C37 8.5 38 9.5 38 11V14" stroke="#082F49" stroke-width="2.5"/>
+    <rect x="14" y="14" width="32" height="22" rx="5" fill="#082F49"/>
+    <rect x="26" y="22" width="8" height="4" rx="2" fill="#FDE047"/>
+  </g>
+
+  <rect y="390" width="360" height="250" fill="#041029" fill-opacity="0.45"/>
+</svg>

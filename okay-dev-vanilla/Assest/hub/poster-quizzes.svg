@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" fill="none">
+  <defs>
+    <linearGradient id="qzBg" x1="0" y1="0" x2="360" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E0942"/>
+      <stop offset="52%" stop-color="#4C1D95"/>
+      <stop offset="100%" stop-color="#1B1035"/>
+    </linearGradient>
+    <radialGradient id="qzGlow" cx="50%" cy="38%" r="45%">
+      <stop offset="0%" stop-color="#FDE047" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#EC4899" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#1E0942" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="qzGold" x1="120" y1="150" x2="240" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="48%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="360" height="640" fill="url(#qzBg)"/>
+  <rect width="360" height="640" fill="url(#qzGlow)"/>
+
+  <!-- Radiating Contest Rays -->
+  <g stroke="#FDE047" stroke-opacity="0.12" stroke-width="2">
+    <line x1="180" y1="245" x2="30" y2="90"/>
+    <line x1="180" y1="245" x2="330" y2="90"/>
+    <line x1="180" y1="245" x2="20" y2="245"/>
+    <line x1="180" y1="245" x2="340" y2="245"/>
+    <line x1="180" y1="245" x2="55" y2="395"/>
+    <line x1="180" y1="245" x2="305" y2="395"/>
+  </g>
+
+  <!-- Scoreboard Cards Behind -->
+  <rect x="42" y="160" width="112" height="58" rx="14" transform="rotate(-10 42 160)" fill="#2E1065" stroke="#A78BFA" stroke-opacity="0.55" stroke-width="1.5"/>
+  <rect x="58" y="176" width="58" height="8" rx="4" transform="rotate(-10 58 176)" fill="#FDE047"/>
+  <rect x="61" y="192" width="40" height="6" rx="3" transform="rotate(-10 61 192)" fill="#E9D5FF" fill-opacity="0.65"/>
+
+  <rect x="208" y="146" width="112" height="58" rx="14" transform="rotate(10 208 146)" fill="#2E1065" stroke="#F472B6" stroke-opacity="0.55" stroke-width="1.5"/>
+  <rect x="224" y="165" width="60" height="8" rx="4" transform="rotate(10 224 165)" fill="#F472B6"/>
+  <rect x="221" y="181" width="42" height="6" rx="3" transform="rotate(10 221 181)" fill="#FCE7F3" fill-opacity="0.65"/>
+
+  <!-- Hero 3D Quiz Buzzer & Crown Pedestal -->
+  <circle cx="180" cy="252" r="88" fill="#170834" stroke="#FDE047" stroke-width="3"/>
+  <circle cx="180" cy="252" r="72" fill="#2E1065" stroke="#F472B6" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="10 6"/>
+
+  <!-- Lightning Emblem inside Arena -->
+  <path d="M196 196L152 256H182L168 308L216 246H186L196 196Z" fill="url(#qzGold)"/>
+
+  <!-- Floating Crown Accent -->
+  <path d="M150 144L162 126L180 138L198 126L210 144H150Z" fill="#FDE047"/>
+
+  <!-- Sparkle Stars -->
+  <circle cx="80" cy="316" r="4" fill="#FDE047"/>
+  <circle cx="288" cy="306" r="3.5" fill="#F472B6"/>
+  <circle cx="268" cy="118" r="3" fill="#CDFF29"/>
+  <circle cx="96" cy="122" r="3" fill="#38BDF8"/>
+
+  <!-- Bottom Scrim Base -->
+  <rect y="390" width="360" height="250" fill="#0B041A" fill-opacity="0.45"/>
+</svg>
