@@ -487,6 +487,11 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_public_events(query)
             return
 
+        # 3a. Public API: Featured Events Sidebar (Admin-curated or Auto Devengers fallback)
+        if path == '/api/events/featured':
+            self.handle_featured_events()
+            return
+
         # 3b. Public API: List Courses & Learn Resources
         if path == '/api/courses':
             self.handle_public_courses(query)
@@ -956,6 +961,24 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 return
             event_id = match_status.group(1)
             self.handle_update_event_status(event_id)
+            return
+
+        # 5b. Admin: Toggle Featured Sidebar Flag
+        match_feature = re.match(r'^/api/admin/events/([a-zA-Z0-9_\-]+)/feature$', path)
+        if match_feature:
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            event_id = match_feature.group(1)
+            self.handle_toggle_event_featured(event_id)
+            return
+
+        # 5c. Admin: Pre-Live System Check across all Event Sections
+        if path == '/api/admin/events/system-check':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            self.handle_admin_events_system_check()
             return
 
         # 6. Admin: Trigger Instant Job & Event Sync + Settings + Expired Cleanup
@@ -1915,6 +1938,103 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         self.send_json({"success": True}, 200, extra_headers={"Set-Cookie": cookie['devengers_session'].OutputString()})
 
+    def _is_valid_destination_url(self, url_str):
+        val = (url_str or '').strip()
+        if not val or ' ' in val or not is_safe_url(val):
+            return False
+        lower = val.lower()
+        if any(bad in lower for bad in ('mailto:', 'javascript:', 'localhost', '127.0.0.1', 'example.com')):
+            return False
+        parsed = urllib.parse.urlparse(val)
+        return bool(parsed.netloc and '.' in parsed.netloc)
+
+    def _resolve_valid_asset_or_url(self, media_val, category, organizer, source):
+        val = (media_val or '').strip()
+        is_job = category in ('Jobs', 'Internships')
+        default_asset = 'Assest/company-default-logo.svg' if is_job else ('Assest/unstop-logo.png' if 'unstop' in (source or '').lower() else 'Assest/devengers-logo.png')
+        if not val:
+            return default_asset
+        if 'devengers' in val.lower() and (source or '').startswith('auto-sync'):
+            from job_sync_service import get_best_logo_for_company
+            return get_best_logo_for_company(organizer, None)
+        if val.startswith('http://') or val.startswith('https://'):
+            return val
+        clean_rel = val.lstrip('/')
+        if os.path.exists(os.path.join(DIRECTORY, clean_rel)):
+            return clean_rel
+        return default_asset
+
+    def _validate_event_live_gate(self, row, now_utc):
+        """
+        Pre-live integrity & quality validator for EVERY published event across Hackathons, Quizzes, Jobs, and Internships.
+        Returns (is_live_ready, issues_list, fixes_dict, target_status).
+        """
+        issues = []
+        fixes = {}
+        target_status = row.get('status') or 'Published'
+        cat = (row.get('category') or '').strip()
+        src = (row.get('source') or 'manual').strip()
+        title = (row.get('title') or '').strip()
+        org = (row.get('organizer') or '').strip()
+        short_desc = (row.get('short_description') or '').strip()
+        dest_url = (row.get('destination_url') or '').strip()
+        reg_fee = float(row.get('reg_fee') or 0.0)
+        reg_deadline = (row.get('reg_deadline') or '').strip()
+
+        if cat not in ALLOWED_CATEGORIES:
+            issues.append(f"Invalid category '{cat}'")
+            target_status = 'Unpublished'
+
+        if len(title) < 3 or re.search(r'\b(test\s*event|dummy|lorem\s*ipsum|asdf+|untitled\s*event)\b', title, re.IGNORECASE):
+            issues.append("Low-quality or invalid title")
+            target_status = 'Unpublished'
+
+        if len(org) < 2 or org.lower() in ('unknown', 'n/a', 'na', 'none', 'test', 'dummy'):
+            issues.append("Missing or invalid organizer")
+            target_status = 'Unpublished'
+
+        if len(short_desc) < 5:
+            issues.append("Missing short description")
+            target_status = 'Unpublished'
+
+        if not self._is_valid_destination_url(dest_url):
+            issues.append("Invalid or unsafe registration URL")
+            target_status = 'Unpublished'
+
+        # Deadline check
+        if reg_deadline:
+            try:
+                dl_dt = datetime.fromisoformat(reg_deadline.replace('Z', '+00:00'))
+                if dl_dt.tzinfo is None:
+                    dl_dt = dl_dt.replace(tzinfo=timezone.utc)
+                if dl_dt < now_utc:
+                    issues.append("Registration deadline has expired")
+                    target_status = 'Archived'
+            except Exception:
+                issues.append("Malformed registration deadline")
+                target_status = 'Unpublished'
+        else:
+            issues.append("Missing registration deadline")
+            target_status = 'Unpublished'
+
+        # Exclude paid Hackathons & Quizzes from live page
+        if cat in ('Hackathons', 'Quizzes') and reg_fee > 0:
+            issues.append("Paid Hackathon/Quiz is excluded from live listings")
+            target_status = 'Unpublished'
+
+        # Auto-heal missing or broken logo/thumbnail paths
+        curr_thumb = (row.get('thumbnail') or '').strip()
+        curr_logo = (row.get('org_logo') or '').strip()
+        fixed_thumb = self._resolve_valid_asset_or_url(curr_thumb, cat, org, src)
+        fixed_logo = self._resolve_valid_asset_or_url(curr_logo or fixed_thumb, cat, org, src)
+        if fixed_thumb != curr_thumb:
+            fixes['thumbnail'] = fixed_thumb
+        if fixed_logo != curr_logo:
+            fixes['org_logo'] = fixed_logo
+
+        is_ok = (len(issues) == 0)
+        return is_ok, issues, fixes, target_status
+
     def _event_engagement_score(self, evt, now_utc):
         """Ranks latest, free, high-prize, and major-organizer events at the top."""
         score = 0.0
@@ -2001,8 +2121,17 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         cursor.execute(sql, params)
         rows = cursor.fetchall()
-        events = [dict(r) for r in rows]
+        raw_events = [dict(r) for r in rows]
         conn.close()
+
+        # Pre-live safety gate: never serve events with broken links, missing metadata, or paid synced Hackathons/Quizzes
+        events = []
+        for e in raw_events:
+            ok_live, _issues, fixes, _tstat = self._validate_event_live_gate(e, now_utc)
+            if ok_live:
+                if fixes:
+                    e.update(fixes)
+                events.append(e)
 
         # Rank best free + big prize + latest events at the top
         events.sort(
@@ -2017,6 +2146,63 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             "success": True,
             "count": len(events),
             "events": events
+        })
+
+    def handle_featured_events(self):
+        """
+        Returns Featured sidebar events:
+        1. Admin-curated active Published events (`is_featured = 1`), if any exist.
+        2. Auto-fallback when none featured: active Published Devengers events only.
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+        now_utc = datetime.now(timezone.utc)
+        now_iso = now_utc.isoformat()
+
+        cursor.execute("""
+            SELECT * FROM events
+            WHERE status = 'Published'
+              AND COALESCE(is_featured, 0) = 1
+              AND (reg_deadline IS NULL OR reg_deadline = '' OR reg_deadline >= ?)
+            ORDER BY updated_at DESC, created_at DESC
+            LIMIT 10
+        """, (now_iso,))
+        admin_rows = [dict(r) for r in cursor.fetchall()]
+
+        mode = 'admin'
+        candidates = admin_rows
+
+        if not candidates:
+            mode = 'auto_devengers'
+            cursor.execute("""
+                SELECT * FROM events
+                WHERE status = 'Published'
+                  AND (reg_deadline IS NULL OR reg_deadline = '' OR reg_deadline >= ?)
+                  AND (
+                      LOWER(COALESCE(organizer, '')) LIKE '%devengers%'
+                      OR LOWER(COALESCE(title, '')) LIKE '%devengers%'
+                      OR LOWER(COALESCE(tags, '')) LIKE '%devengers%'
+                  )
+                ORDER BY created_at DESC, reg_deadline ASC
+                LIMIT 10
+            """, (now_iso,))
+            candidates = [dict(r) for r in cursor.fetchall()]
+
+        conn.close()
+
+        featured = []
+        for e in candidates:
+            ok_live, _issues, fixes, _tstat = self._validate_event_live_gate(e, now_utc)
+            if ok_live:
+                if fixes:
+                    e.update(fixes)
+                featured.append(e)
+
+        self.send_json({
+            "success": True,
+            "mode": mode,
+            "count": len(featured),
+            "featured": featured[:8]
         })
 
     def handle_public_single_event(self, event_id):
@@ -2034,6 +2220,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         category = query.get('category', [''])[0].strip()
         status = query.get('status', [''])[0].strip()
         search = query.get('search', [''])[0].strip()
+        featured_only = query.get('featured', [''])[0].strip().lower() in ('1', 'true', 'yes')
 
         conn = get_connection()
         cursor = conn.cursor()
@@ -2045,7 +2232,8 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 SUM(CASE WHEN status = 'Published' THEN 1 ELSE 0 END) AS published,
                 SUM(CASE WHEN status = 'Draft' THEN 1 ELSE 0 END) AS drafts,
                 SUM(CASE WHEN status = 'Unpublished' THEN 1 ELSE 0 END) AS unpublished,
-                SUM(CASE WHEN status = 'Archived' THEN 1 ELSE 0 END) AS archived
+                SUM(CASE WHEN status = 'Archived' THEN 1 ELSE 0 END) AS archived,
+                SUM(CASE WHEN COALESCE(is_featured, 0) = 1 THEN 1 ELSE 0 END) AS featured
             FROM events
         """)
         stats_row = cursor.fetchone()
@@ -2054,7 +2242,8 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             "published": stats_row["published"] or 0,
             "drafts": stats_row["drafts"] or 0,
             "unpublished": stats_row["unpublished"] or 0,
-            "archived": stats_row["archived"] or 0
+            "archived": stats_row["archived"] or 0,
+            "featured": stats_row["featured"] or 0
         }
 
         sql = "SELECT * FROM events WHERE 1=1"
@@ -2063,6 +2252,9 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         if category and category.lower() not in ('all', 'all events', ''):
             sql += " AND category = ?"
             params.append(category)
+
+        if featured_only:
+            sql += " AND COALESCE(is_featured, 0) = 1"
 
         if status and status.lower() not in ('all', ''):
             sql += " AND status = ?"
@@ -2123,6 +2315,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         org_logo = body.get('org_logo', '').strip() or "Assest/devengers-logo.png"
         banner_fit = body.get('banner_fit', 'cover').strip() or "cover"
         tags = body.get('tags', '').strip()
+        is_featured = 1 if body.get('is_featured') else 0
 
         # Validation
         errors = []
@@ -2137,14 +2330,17 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         if status not in ALLOWED_STATUSES:
             status = 'Draft'
 
+        if category in ('Hackathons', 'Quizzes') and reg_fee > 0 and status == 'Published':
+            errors.append("Paid events are excluded from Hackathons & Quiz/Extra live listings (Registration Fee must be 0).")
+
         # If publishing, require thumbnail and valid safe destination URL
         if status == 'Published':
             if not thumbnail:
                 errors.append("Thumbnail is required before publishing an event.")
             if not dest_url:
                 errors.append("Destination / Registration URL is required before publishing an event.")
-            elif not is_safe_url(dest_url):
-                errors.append("Destination URL must begin with http:// or https:// (unsafe schemes are rejected).")
+            elif not self._is_valid_destination_url(dest_url):
+                errors.append("Destination URL must be a valid http:// or https:// web link.")
 
         # Validate date ranges
         if reg_open and reg_deadline and reg_deadline < reg_open:
@@ -2167,14 +2363,14 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 thumbnail, reg_open_date, reg_deadline, event_start_date, event_end_date,
                 prize_amount, prize_currency, prize_description, reg_fee,
                 destination_url, action_label, status, created_by, created_at, updated_at,
-                location, job_type, experience_level, org_logo, banner_fit, tags
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                location, job_type, experience_level, org_logo, banner_fit, tags, is_featured
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             event_id, title, short_desc, full_desc, category, organizer,
             thumbnail or "Assest/devengers-logo.png", reg_open, reg_deadline,
             event_start, event_end, prize_amt, prize_curr, prize_desc, reg_fee,
             dest_url, action_label, status, admin_user["id"], now_iso, now_iso,
-            location, job_type, experience_level, org_logo, banner_fit, tags
+            location, job_type, experience_level, org_logo, banner_fit, tags, is_featured
         ))
         conn.commit()
 
@@ -2220,6 +2416,10 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         org_logo = body.get('org_logo', existing['org_logo'] if 'org_logo' in existing_keys else 'Assest/devengers-logo.png')
         banner_fit = body.get('banner_fit', existing['banner_fit'] if 'banner_fit' in existing_keys else 'cover')
         tags = body.get('tags', existing['tags'] if 'tags' in existing_keys else '').strip()
+        if 'is_featured' in body:
+            is_featured = 1 if body.get('is_featured') else 0
+        else:
+            is_featured = int(existing['is_featured'] or 0) if 'is_featured' in existing_keys else 0
 
         # Validation
         errors = []
@@ -2234,13 +2434,16 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         if status not in ALLOWED_STATUSES:
             status = existing['status']
 
+        if category in ('Hackathons', 'Quizzes') and reg_fee > 0 and status == 'Published':
+            errors.append("Paid events are excluded from Hackathons & Quiz/Extra live listings (Registration Fee must be 0).")
+
         if status == 'Published':
             if not thumbnail:
                 errors.append("Thumbnail is required before publishing.")
             if not dest_url:
                 errors.append("Destination URL is required before publishing.")
-            elif not is_safe_url(dest_url):
-                errors.append("Destination URL must begin with http:// or https://")
+            elif not self._is_valid_destination_url(dest_url):
+                errors.append("Destination URL must be a valid http:// or https:// web link.")
 
         if reg_open and reg_deadline and reg_deadline < reg_open:
             errors.append("Registration deadline cannot be earlier than opening date.")
@@ -2264,7 +2467,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 destination_url = ?, action_label = ?, status = ?,
                 updated_at = ?, archived_at = ?,
                 location = ?, job_type = ?, experience_level = ?,
-                org_logo = ?, banner_fit = ?, tags = ?
+                org_logo = ?, banner_fit = ?, tags = ?, is_featured = ?
             WHERE id = ?
         """, (
             title, short_desc, full_desc, category, organizer, thumbnail,
@@ -2272,7 +2475,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             prize_curr, prize_desc, reg_fee, dest_url, action_label, status,
             now_iso, archived_at,
             location, job_type, experience_level,
-            org_logo, banner_fit, tags,
+            org_logo, banner_fit, tags, is_featured,
             event_id
         ))
         conn.commit()
@@ -2301,13 +2504,10 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         # Check required fields if publishing
         if new_status == 'Published':
-            if not existing['thumbnail']:
+            ok_live, live_issues, _fixes, _tstat = self._validate_event_live_gate(dict(existing), datetime.now(timezone.utc))
+            if not ok_live:
                 conn.close()
-                self.send_json({"error": "Cannot publish: Thumbnail image is required."}, 400)
-                return
-            if not existing['destination_url'] or not is_safe_url(existing['destination_url']):
-                conn.close()
-                self.send_json({"error": "Cannot publish: Valid HTTP/HTTPS destination URL is required."}, 400)
+                self.send_json({"error": f"Cannot publish: {'; '.join(live_issues)}"}, 400)
                 return
 
         now_iso = datetime.now(timezone.utc).isoformat()
@@ -2321,6 +2521,114 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         conn.close()
 
         self.send_json({"success": True, "id": event_id, "status": new_status})
+
+    def handle_toggle_event_featured(self, event_id):
+        body = self.read_json_body()
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, is_featured FROM events WHERE id = ?", (event_id,))
+        existing = cursor.fetchone()
+        if not existing:
+            conn.close()
+            self.send_json({"error": "Event not found"}, 404)
+            return
+
+        if 'is_featured' in body:
+            new_featured = 1 if body.get('is_featured') else 0
+        else:
+            curr = int(existing['is_featured'] or 0)
+            new_featured = 0 if curr else 1
+
+        now_iso = datetime.now(timezone.utc).isoformat()
+        cursor.execute("UPDATE events SET is_featured = ?, updated_at = ? WHERE id = ?", (new_featured, now_iso, event_id))
+        conn.commit()
+        conn.close()
+        self.send_json({"success": True, "id": event_id, "is_featured": bool(new_featured)})
+
+    def handle_admin_events_system_check(self):
+        """
+        Pre-live System Quality & Integrity Check across ALL event sections
+        (Hackathons, Quizzes/Extra, Jobs, Internships):
+        - Audits all Published events for valid HTTPS URLs, logos/thumbnails, deadlines, metadata,
+          and zero paid/low-quality Hackathon or Quiz items.
+        - Auto-fixes missing/broken logo paths, archives expired items, and unpublishes faulty rows.
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+        now_utc = datetime.now(timezone.utc)
+        now_iso = now_utc.isoformat()
+
+        cursor.execute("SELECT * FROM events WHERE status = 'Published'")
+        published_rows = [dict(r) for r in cursor.fetchall()]
+
+        checked = 0
+        passed = 0
+        fixed = 0
+        archived = 0
+        unpublished = 0
+        issues_report = []
+        by_category = {cat: {"checked": 0, "passed": 0, "fixed": 0, "issues": 0} for cat in sorted(ALLOWED_CATEGORIES)}
+
+        for row in published_rows:
+            checked += 1
+            cat = row.get('category') or 'Other'
+            if cat not in by_category:
+                by_category[cat] = {"checked": 0, "passed": 0, "fixed": 0, "issues": 0}
+            by_category[cat]["checked"] += 1
+
+            ok_live, issues, fixes, target_status = self._validate_event_live_gate(row, now_utc)
+            if fixes:
+                fixed += 1
+                by_category[cat]["fixed"] += 1
+                cursor.execute(
+                    "UPDATE events SET thumbnail = ?, org_logo = ?, updated_at = ? WHERE id = ?",
+                    (
+                        fixes.get('thumbnail', row.get('thumbnail')),
+                        fixes.get('org_logo', row.get('org_logo')),
+                        now_iso,
+                        row['id']
+                    )
+                )
+
+            if ok_live:
+                passed += 1
+                by_category[cat]["passed"] += 1
+            else:
+                by_category[cat]["issues"] += 1
+                action_taken = target_status
+                if target_status == 'Archived':
+                    archived += 1
+                    cursor.execute(
+                        "UPDATE events SET status = 'Archived', archived_at = ?, updated_at = ? WHERE id = ?",
+                        (now_iso, now_iso, row['id'])
+                    )
+                else:
+                    unpublished += 1
+                    cursor.execute(
+                        "UPDATE events SET status = 'Unpublished', updated_at = ? WHERE id = ?",
+                        (now_iso, row['id'])
+                    )
+                issues_report.append({
+                    "id": row['id'],
+                    "title": row.get('title'),
+                    "category": cat,
+                    "action": action_taken,
+                    "reasons": issues
+                })
+
+        conn.commit()
+        conn.close()
+
+        self.send_json({
+            "success": True,
+            "checked": checked,
+            "passed": passed,
+            "fixed": fixed,
+            "archived": archived,
+            "unpublished": unpublished,
+            "by_category": by_category,
+            "issues": issues_report[:40]
+        })
 
     def handle_delete_event(self, event_id):
         conn = get_connection()

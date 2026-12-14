@@ -161,8 +161,13 @@
                 </div>
             </div>
 
-            <!-- Sync Controls -->
+            <!-- Sync & Health Check Controls -->
             <div class="flex items-center gap-2.5 w-full lg:w-auto justify-end flex-wrap">
+                <button type="button" id="system-check-btn" onclick="runAdminSystemCheck()"
+                        class="bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-mono font-bold uppercase tracking-wider text-xs px-4 py-3 rounded-xl border border-sky-500/40 transition-all cursor-pointer flex items-center gap-1.5">
+                    <span id="syscheck-spinner" class="hidden animate-spin">⟳</span>
+                    <span id="syscheck-btn-text">🛡️ System Check</span>
+                </button>
                 <button type="button" id="toggle-sync-btn" onclick="toggleAutoSyncSetting()"
                         class="bg-[#222] hover:bg-[#2a2a2a] text-green-400 font-mono font-bold uppercase tracking-wider text-xs px-4 py-3 rounded-xl border border-green-500/40 transition-all cursor-pointer">
                     Auto-Sync: ON
@@ -177,6 +182,25 @@
                     <span id="sync-btn-text">⚡ Sync Now</span>
                 </button>
             </div>
+        </div>
+
+        <!-- PRE-LIVE SYSTEM CHECK REPORT BANNER (Shown when audit runs) -->
+        <div id="system-check-report" class="hidden bg-[#151821] border-2 border-sky-500/40 rounded-2xl p-5 shadow-brutal flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xl">🛡️</span>
+                    <div>
+                        <h4 id="syscheck-summary-title" class="text-sm font-black uppercase tracking-wider text-white">Pre-Live System Check Complete</h4>
+                        <p id="syscheck-summary-sub" class="text-xs font-mono text-gray-300"></p>
+                    </div>
+                </div>
+                <button type="button" onclick="document.getElementById('system-check-report').classList.add('hidden')"
+                        class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white text-white hover:text-black text-xs font-mono font-bold uppercase cursor-pointer">
+                    Dismiss
+                </button>
+            </div>
+            <div id="syscheck-category-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+            <div id="syscheck-issues-list" class="hidden text-xs font-mono bg-black/50 border border-gray-800 rounded-xl p-3 max-h-48 overflow-y-auto space-y-1.5"></div>
         </div>
 
         <!-- STATS METRICS -->
@@ -218,6 +242,11 @@
                 </button>
                 <button data-cat="Jobs" class="cat-filter-btn px-4 py-2 rounded-xl text-xs font-mono uppercase tracking-wider text-gray-300 hover:text-white bg-[#222] border border-gray-700">
                     Jobs
+                </button>
+                <button type="button" id="featured-filter-btn" onclick="toggleFeaturedFilter()"
+                        class="px-4 py-2 rounded-xl text-xs font-mono uppercase tracking-wider text-amber-300 hover:text-white bg-[#222] border border-amber-500/40 flex items-center gap-1.5 cursor-pointer shrink-0">
+                    <span>⭐</span>
+                    <span>Featured (<span id="stat-featured-pill">0</span>)</span>
                 </button>
             </div>
 
@@ -851,6 +880,14 @@
                             </div>
                         </label>
                     </div>
+
+                    <label class="flex items-center gap-3 p-3.5 rounded-xl bg-[#1b1b1b] border border-amber-500/30 cursor-pointer hover:border-amber-400 transition-colors">
+                        <input type="checkbox" id="field-is-featured" class="w-4 h-4 accent-[#CDFF29] cursor-pointer">
+                        <div class="flex flex-col">
+                            <span class="text-xs font-mono font-bold uppercase text-amber-300">⭐ Feature in Events Sidebar</span>
+                            <span class="text-[11px] text-gray-400">Pins this event to the Featured panel on /events (when none featured, Devengers events auto-appear).</span>
+                        </div>
+                    </label>
                 </div>
 
                 <!-- Modal Actions -->
@@ -1002,6 +1039,7 @@
         let activeCategory = '';
         let activeStatus = '';
         let activeSearch = '';
+        let activeFeaturedOnly = false;
 
         // Authentication Guard
         document.addEventListener('DOMContentLoaded', async () => {
@@ -1025,6 +1063,7 @@
                 if (activeCategory) url += `category=${encodeURIComponent(activeCategory)}&`;
                 if (activeStatus) url += `status=${encodeURIComponent(activeStatus)}&`;
                 if (activeSearch) url += `search=${encodeURIComponent(activeSearch)}&`;
+                if (activeFeaturedOnly) url += `featured=true&`;
 
                 const res = await fetch(url);
                 const data = await res.json();
@@ -1055,6 +1094,19 @@
             document.getElementById('stat-published').textContent = stats.published || 0;
             document.getElementById('stat-drafts').textContent = (stats.drafts || 0) + (stats.unpublished || 0);
             document.getElementById('stat-archived').textContent = stats.archived || 0;
+            const featPill = document.getElementById('stat-featured-pill');
+            if (featPill) featPill.textContent = stats.featured || 0;
+        }
+
+        function toggleFeaturedFilter() {
+            activeFeaturedOnly = !activeFeaturedOnly;
+            const btn = document.getElementById('featured-filter-btn');
+            if (btn) {
+                btn.className = activeFeaturedOnly
+                    ? 'px-4 py-2 rounded-xl text-xs font-mono uppercase tracking-wider font-bold bg-amber-400 text-black border border-black shadow-brutal-sm flex items-center gap-1.5 cursor-pointer shrink-0'
+                    : 'px-4 py-2 rounded-xl text-xs font-mono uppercase tracking-wider text-amber-300 hover:text-white bg-[#222] border border-amber-500/40 flex items-center gap-1.5 cursor-pointer shrink-0';
+            }
+            loadEvents();
         }
 
         function renderEvents(events) {
@@ -1151,6 +1203,7 @@
                                         ${catDisplay}
                                     </span>
                                     ${statusBadge}
+                                    ${evt.is_featured ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40">⭐ Featured</span>' : ''}
                                     ${sourceLabel ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/5 text-gray-300 border border-white/10">${escapeHtml(sourceLabel)}</span>` : ''}
                                     ${isExpired ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-red-950 text-red-300 border border-red-500/40">Deadline Passed</span>' : ''}
                                 </div>
@@ -1180,6 +1233,17 @@
                                title="Test External Destination URL">
                                 ↗
                             </a>
+
+                            <!-- Toggle Featured in Sidebar -->
+                            <button onclick="toggleFeatured('${evt.id}', ${evt.is_featured ? 'true' : 'false'})"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase border transition-colors cursor-pointer ${
+                                        evt.is_featured
+                                            ? 'bg-amber-400 text-black border-black font-black'
+                                            : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border-amber-500/40'
+                                    }"
+                                    title="${evt.is_featured ? 'Remove from Featured Sidebar' : 'Pin to Featured Sidebar'}">
+                                ${evt.is_featured ? '★ Featured' : '☆ Feature'}
+                            </button>
 
                             <!-- Toggle Publish / Unpublish -->
                             <button onclick="togglePublish('${evt.id}', '${evt.status}')"
@@ -1353,6 +1417,8 @@
             document.getElementById('field-job-type').value = 'Online';
             document.getElementById('field-experience-level').value = 'Everyone can apply';
             document.getElementById('field-tags').value = '';
+            const featCb = document.getElementById('field-is-featured');
+            if (featCb) featCb.checked = false;
 
             // Set default deadline 2 weeks in future
             const now = new Date();
@@ -1431,6 +1497,8 @@
                 // Status Radio
                 const statusRadio = document.querySelector(`input[name="modal-status"][value="${evt.status}"]`);
                 if (statusRadio) statusRadio.checked = true;
+                const featCb = document.getElementById('field-is-featured');
+                if (featCb) featCb.checked = Boolean(evt.is_featured);
 
                 document.getElementById('modal-error-box').classList.add('hidden');
                 document.getElementById('event-modal').classList.remove('hidden');
@@ -1837,7 +1905,8 @@
                 prize_description: document.getElementById('field-prize-desc').value.trim(),
                 reg_fee: parseFloat(document.getElementById('field-reg-fee').value || 0),
                 destination_url: document.getElementById('field-dest-url').value.trim(),
-                status: document.querySelector('input[name="modal-status"]:checked').value
+                status: document.querySelector('input[name="modal-status"]:checked').value,
+                is_featured: Boolean(document.getElementById('field-is-featured')?.checked)
             };
 
             saveBtn.disabled = true;
@@ -1868,6 +1937,97 @@
             } finally {
                 saveBtn.disabled = false;
                 saveBtn.textContent = 'Save Event';
+            }
+        }
+
+        async function toggleFeatured(eventId, isCurrentlyFeatured) {
+            try {
+                const res = await fetch(`/api/admin/events/${eventId}/feature`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ is_featured: !isCurrentlyFeatured })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    loadEvents();
+                } else {
+                    alert(`Could not toggle Featured status: ${data.error || 'Server error'}`);
+                }
+            } catch (e) {
+                alert('Network error while toggling Featured status.');
+            }
+        }
+
+        async function runAdminSystemCheck() {
+            const btn = document.getElementById('system-check-btn');
+            const spinner = document.getElementById('syscheck-spinner');
+            const btnText = document.getElementById('syscheck-btn-text');
+            const reportBox = document.getElementById('system-check-report');
+            const summaryTitle = document.getElementById('syscheck-summary-title');
+            const summarySub = document.getElementById('syscheck-summary-sub');
+            const catGrid = document.getElementById('syscheck-category-grid');
+            const issuesBox = document.getElementById('syscheck-issues-list');
+
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+            btnText.textContent = 'Auditing All Events...';
+
+            try {
+                const res = await fetch('/api/admin/events/system-check', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.error || 'System check failed.');
+                    return;
+                }
+
+                reportBox.classList.remove('hidden');
+                const allClean = (data.archived === 0 && data.unpublished === 0);
+                summaryTitle.textContent = allClean
+                    ? `All ${data.checked} Live Events Verified Clean ✅`
+                    : `Audit Complete: ${data.passed}/${data.checked} Verified (${data.unpublished} Unpublished, ${data.archived} Archived)`;
+                summarySub.textContent = `Checked across Hackathons, Quiz/Extra, Jobs & Internships. Auto-fixed ${data.fixed} logo/asset references.`;
+
+                const cats = data.by_category || {};
+                const catNames = { 'Hackathons': 'Hackathons', 'Quizzes': 'Quiz / Extra', 'Internships': 'Internships', 'Jobs': 'Jobs' };
+                catGrid.innerHTML = Object.keys(catNames).map(k => {
+                    const st = cats[k] || { checked: 0, passed: 0, fixed: 0, issues: 0 };
+                    return `
+                        <div class="p-3 rounded-xl bg-black/40 border border-gray-800 flex flex-col gap-1">
+                            <span class="text-[10px] font-mono uppercase text-gray-400">${catNames[k]}</span>
+                            <div class="text-sm font-black text-white">${st.passed} / ${st.checked} Clean</div>
+                            <span class="text-[10px] font-mono ${st.issues > 0 ? 'text-amber-300' : 'text-green-400'}">
+                                ${st.issues > 0 ? `${st.issues} removed/fixed` : 'Zero errors ✓'}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+
+                const issues = data.issues || [];
+                if (issues.length > 0) {
+                    issuesBox.classList.remove('hidden');
+                    issuesBox.innerHTML = issues.map(it => `
+                        <div class="text-gray-300 border-b border-gray-800/60 pb-1 last:border-0">
+                            <span class="text-amber-300 font-bold">[${escapeHtml(it.category)} → ${escapeHtml(it.action)}]</span>
+                            <span class="text-white">${escapeHtml(it.title)}</span>:
+                            <span class="text-gray-400">${escapeHtml((it.reasons || []).join(', '))}</span>
+                        </div>
+                    `).join('');
+                } else {
+                    issuesBox.classList.add('hidden');
+                    issuesBox.innerHTML = '';
+                }
+
+                loadEvents();
+            } catch (err) {
+                alert('Network error running system check.');
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+                btnText.textContent = '🛡️ System Check';
             }
         }
 

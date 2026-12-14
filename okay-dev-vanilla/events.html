@@ -245,41 +245,118 @@
         </div>
     </div>
 
-    <!-- MAIN FEED (Dynamic Database Event Listing) -->
-    <main class="w-full max-w-[1400px] mx-auto px-3.5 sm:px-6 md:px-12 pt-36 sm:pt-48 pb-24 flex flex-col gap-6 flex-1">
-        
-        <!-- Category Hero Banner (Rendered dynamically when viewing Jobs or Internships) -->
-        <div id="category-hero-container"></div>
+    <!-- MAIN FEED (Dynamic Database Event Listing + Right Featured Sidebar) -->
+    <main class="w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 md:px-10 pt-36 sm:pt-48 pb-24 flex-1">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-start">
 
-        <!-- Feed Status Bar (Shown on All Events, Hackathons, Quizzes) -->
-        <div id="feed-status-bar" class="flex items-center justify-between border-b border-gray-800 pb-3">
-            <h2 id="feed-heading" class="text-sm font-mono font-bold uppercase tracking-widest text-gray-400">
-                ALL PUBLISHED EVENTS (<span id="event-count-badge">...</span>)
-            </h2>
-        </div>
+            <!-- LEFT MAIN FEED (Filters + Event Cards / Listings) -->
+            <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-6 min-w-0">
+                <!-- Category Hero Banner (Rendered dynamically when viewing Jobs or Internships) -->
+                <div id="category-hero-container"></div>
 
-        <!-- Events List Container -->
-        <div id="events-feed-list" class="flex flex-col gap-4">
-            <!-- Loading Skeletons (Horizontal Bars) -->
-            <div class="w-full p-5 sm:p-6 rounded-2xl bg-[#181818] border border-gray-800 animate-pulse flex items-start justify-between gap-4">
-                <div class="flex-1 flex flex-col gap-3">
-                    <div class="h-5 bg-gray-800 rounded w-1/2"></div>
-                    <div class="h-3.5 bg-gray-800 rounded w-1/4"></div>
-                    <div class="h-3 bg-gray-800 rounded w-2/3"></div>
+                <!-- Feed Status Bar (Shown on All Events, Hackathons, Quizzes) -->
+                <div id="feed-status-bar" class="flex items-center justify-between border-b border-gray-800 pb-3">
+                    <h2 id="feed-heading" class="text-sm font-mono font-bold uppercase tracking-widest text-gray-400">
+                        ALL PUBLISHED EVENTS (<span id="event-count-badge">...</span>)
+                    </h2>
                 </div>
-                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gray-800 rounded-2xl shrink-0"></div>
-            </div>
-            <div class="w-full p-5 sm:p-6 rounded-2xl bg-[#181818] border border-gray-800 animate-pulse flex items-start justify-between gap-4">
-                <div class="flex-1 flex flex-col gap-3">
-                    <div class="h-5 bg-gray-800 rounded w-2/5"></div>
-                    <div class="h-3.5 bg-gray-800 rounded w-1/3"></div>
-                    <div class="h-3 bg-gray-800 rounded w-1/2"></div>
-                </div>
-                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gray-800 rounded-2xl shrink-0"></div>
-            </div>
-        </div>
 
+                <!-- Events List Container -->
+                <div id="events-feed-list" class="flex flex-col gap-4">
+                    <!-- Loading Skeletons (Horizontal Bars) -->
+                    <div class="w-full p-5 sm:p-6 rounded-2xl bg-[#181818] border border-gray-800 animate-pulse flex items-start justify-between gap-4">
+                        <div class="flex-1 flex flex-col gap-3">
+                            <div class="h-5 bg-gray-800 rounded w-1/2"></div>
+                            <div class="h-3.5 bg-gray-800 rounded w-1/4"></div>
+                            <div class="h-3 bg-gray-800 rounded w-2/3"></div>
+                        </div>
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gray-800 rounded-2xl shrink-0"></div>
+                    </div>
+                    <div class="w-full p-5 sm:p-6 rounded-2xl bg-[#181818] border border-gray-800 animate-pulse flex items-start justify-between gap-4">
+                        <div class="flex-1 flex flex-col gap-3">
+                            <div class="h-5 bg-gray-800 rounded w-2/5"></div>
+                            <div class="h-3.5 bg-gray-800 rounded w-1/3"></div>
+                            <div class="h-3 bg-gray-800 rounded w-1/2"></div>
+                        </div>
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gray-800 rounded-2xl shrink-0"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT SIDEBAR: FEATURED EVENTS PANEL -->
+            <aside id="featured-sidebar" class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-44 w-full">
+                <div class="bg-[#151519] border border-gray-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-4">
+                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-gray-800/80">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-[#CDFF29]"></span>
+                            <h3 class="text-base font-black tracking-tight text-white">Featured</h3>
+                        </div>
+                        <span id="featured-mode-badge" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#7B42F6]/20 text-[#d8b4fe] border border-[#7B42F6]/40 font-bold">
+                            DEVENGERS
+                        </span>
+                    </div>
+
+                    <!-- Featured Items List -->
+                    <div id="featured-events-list" class="flex flex-col divide-y divide-gray-800/60">
+                        <div class="py-4 text-xs font-mono text-gray-500 animate-pulse">Loading featured picks...</div>
+                    </div>
+
+                    <!-- Feature Your Event CTA -->
+                    <div class="pt-3 border-t border-gray-800/80 flex flex-col gap-2">
+                        <button type="button" onclick="openFeatureEmailModal()"
+                                class="w-full py-2.5 px-4 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-xs font-mono uppercase tracking-wider border-2 border-black shadow-brutal-sm hover:translate-y-[-1px] transition-all cursor-pointer flex items-center justify-center gap-2">
+                            <span>✨</span>
+                            <span>Feature Your Event</span>
+                        </button>
+                        <p class="text-[11px] font-mono text-gray-500 text-center">
+                            Reach developers via <a href="mailto:event@devengers.org?subject=Feature%20My%20Event%20on%20Devengers" class="text-gray-300 hover:text-[#CDFF29] underline">event@devengers.org</a>
+                        </p>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
     </main>
+
+    <!-- FEATURE YOUR EVENT EMAIL MODAL -->
+    <div id="feature-email-modal" class="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="if(event.target === this) closeFeatureEmailModal()">
+        <div class="w-full max-w-md bg-[#121216] border border-gray-700 rounded-2xl overflow-hidden shadow-2xl p-6 flex flex-col gap-4">
+            <div class="flex items-start justify-between gap-3 border-b border-gray-800 pb-3">
+                <div>
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">Partner With Devengers</span>
+                    <h3 class="text-lg font-black text-white mt-0.5">Feature Your Event</h3>
+                </div>
+                <button type="button" onclick="closeFeatureEmailModal()" class="text-gray-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <p class="text-xs text-gray-300 leading-relaxed">
+                Want to highlight your Hackathon, Tech Competition, Quiz, or Campus Fest in the <strong class="text-white">Featured</strong> sidebar? Send your event details to our team:
+            </p>
+            <div class="bg-[#1b1b22] border border-gray-700 rounded-xl p-3 flex items-center justify-between gap-3">
+                <span class="text-xs sm:text-sm font-mono font-bold text-[#CDFF29] select-all">event@devengers.org</span>
+                <button type="button" id="copy-feature-email-btn" onclick="copyFeatureEmail()"
+                        class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white text-white hover:text-black text-[11px] font-mono font-bold uppercase transition-colors cursor-pointer shrink-0">
+                    Copy
+                </button>
+            </div>
+            <div class="text-[11px] font-mono text-gray-400 bg-black/40 border border-gray-800 rounded-xl p-3 space-y-1">
+                <p class="text-gray-300 font-bold">Please include in your email:</p>
+                <p>&bull; Event Name, Organizer &amp; Logo (1:1 PNG/JPG)</p>
+                <p>&bull; Direct Registration URL &amp; Deadline</p>
+                <p>&bull; Mode (Online / Hybrid / City) &amp; Prizes</p>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeFeatureEmailModal()"
+                        class="px-4 py-2 rounded-full border border-gray-700 text-xs font-mono uppercase font-bold text-gray-300 hover:text-white cursor-pointer">
+                    Close
+                </button>
+                <a href="mailto:event@devengers.org?subject=Feature%20My%20Event%20on%20Devengers&body=Hi%20Devengers%20Team%2C%0A%0AI%20would%20like%20to%20feature%20our%20event%20in%20the%20Devengers%20Featured%20Sidebar.%0A%0AEvent%20Title%3A%20%0AOrganizer%3A%20%0ARegistration%20URL%3A%20%0ADeadline%3A%20%0APrize%20%2F%20Details%3A%20"
+                   class="px-5 py-2 rounded-full bg-[#CDFF29] hover:bg-white text-black text-xs font-mono font-black uppercase border border-black shadow-brutal-sm flex items-center gap-1.5">
+                    <span>✉️</span>
+                    <span>Open Email App</span>
+                </a>
+            </div>
+        </div>
+    </div>
 
     <!-- SECTION: Site Footer (Matching index.html) -->
     <footer class="relative bg-[#0b0b0b] w-full pt-28 pb-16 px-6 overflow-hidden text-center select-none" id="site-footer">
@@ -536,7 +613,96 @@
             setupSearchListener();
             await checkUserSession();
             fetchPublicEvents();
+            fetchFeaturedEvents();
         });
+
+        async function fetchFeaturedEvents() {
+            const listEl = document.getElementById('featured-events-list');
+            const badgeEl = document.getElementById('featured-mode-badge');
+            if (!listEl) return;
+
+            try {
+                const res = await fetch('/api/events/featured');
+                const data = await res.json();
+                const items = (res.ok && data.success) ? (data.featured || []) : [];
+
+                if (badgeEl) {
+                    if (data.mode === 'admin' && items.length > 0) {
+                        badgeEl.textContent = 'CURATED';
+                        badgeEl.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#CDFF29]/15 text-[#CDFF29] border border-[#CDFF29]/40 font-bold';
+                    } else {
+                        badgeEl.textContent = 'DEVENGERS';
+                        badgeEl.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#7B42F6]/20 text-[#d8b4fe] border border-[#7B42F6]/40 font-bold';
+                    }
+                }
+
+                if (items.length === 0) {
+                    listEl.innerHTML = `
+                        <a href="mailto:event@devengers.org?subject=Feature%20Our%20Event%20on%20Devengers" onclick="event.preventDefault(); openFeatureEmailModal();"
+                           class="py-3.5 flex items-center gap-3 group hover:bg-white/[0.03] -mx-2 px-2 rounded-xl transition-colors">
+                            <div class="w-11 h-11 rounded-xl bg-black border border-gray-700 p-1.5 flex items-center justify-center shrink-0">
+                                <img src="Assest/devengers-logo.png" alt="Devengers" class="w-full h-full object-contain">
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-white group-hover:text-[#CDFF29] transition-colors truncate">Devengers Community Events</p>
+                                <p class="text-[11px] font-mono text-gray-400">Official events coming soon</p>
+                            </div>
+                        </a>
+                    `;
+                    return;
+                }
+
+                listEl.innerHTML = items.map(evt => {
+                    const logoSrc = evt.org_logo || evt.thumbnail || 'Assest/devengers-logo.png';
+                    const dest = (evt.destination_url && evt.destination_url.startsWith('http')) ? evt.destination_url : '#';
+                    const subText = evt.action_label || (evt.category === 'Quizzes' ? 'Competition' : (evt.category || 'Register Now'));
+                    return `
+                        <a href="${escapeHtml(dest)}" target="_blank" rel="noopener noreferrer"
+                           class="py-3 flex items-center gap-3 group hover:bg-white/[0.03] -mx-2 px-2 rounded-xl transition-colors">
+                            <div class="w-11 h-11 rounded-xl bg-white border border-gray-700/60 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                                <img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(evt.organizer || evt.title)}"
+                                     class="w-full h-full object-contain"
+                                     onerror="this.src='Assest/devengers-logo.png'">
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[13px] font-bold text-white group-hover:text-[#CDFF29] transition-colors leading-snug line-clamp-2">
+                                    ${escapeHtml(evt.title)}
+                                </p>
+                                <p class="text-[11px] font-mono text-gray-400 mt-0.5 truncate">
+                                    ${escapeHtml(subText)}
+                                </p>
+                            </div>
+                        </a>
+                    `;
+                }).join('');
+            } catch (err) {
+                listEl.innerHTML = `<div class="py-3 text-xs font-mono text-gray-500">Featured events unavailable offline.</div>`;
+            }
+        }
+
+        function openFeatureEmailModal() {
+            const modal = document.getElementById('feature-email-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeFeatureEmailModal() {
+            const modal = document.getElementById('feature-email-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function copyFeatureEmail() {
+            const email = 'event@devengers.org';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(email).then(() => {
+                    const btn = document.getElementById('copy-feature-email-btn');
+                    if (btn) {
+                        btn.textContent = 'Copied ✓';
+                        setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+                    }
+                    showToast('Copied event@devengers.org to clipboard!', '✓');
+                });
+            }
+        }
 
         async function checkUserSession() {
             try {

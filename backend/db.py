@@ -291,7 +291,8 @@ def init_db():
         ('org_logo', 'TEXT', "NULL"),
         ('banner_fit', 'TEXT', "'cover'"),
         ('source', 'TEXT', "'manual'"),
-        ('tags', 'TEXT', "''")
+        ('tags', 'TEXT', "''"),
+        ('is_featured', 'INTEGER', "0")
     ]:
         if not existing_event_cols or col.lower() not in existing_event_cols:
             try:

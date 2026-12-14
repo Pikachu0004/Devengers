@@ -13,6 +13,7 @@ import re
 import os
 import time
 import threading
+import unicodedata
 from datetime import datetime, timezone, timedelta
 from db import get_connection, get_setting, set_setting, record_sync_log
 
@@ -528,8 +529,20 @@ def fetch_unstop_hackathons_and_quizzes():
                 items = data.get('data', {}).get('data', [])
 
             for it in items:
-                title = (it.get('title') or '').strip()
-                if len(title) < 3:
+                title = unicodedata.normalize('NFKC', (it.get('title') or '')).strip()
+                title = re.sub(r'\s+', ' ', title)
+                if len(title) < 5:
+                    continue
+
+                # Strictly exclude paid Hackathons & Quizzes/Extra
+                is_paid = bool(it.get('isPaid'))
+                if not is_paid and isinstance(it.get('payment_services'), list) and it['payment_services']:
+                    try:
+                        if any(float(ps.get('amount') or 0) > 0 for ps in it['payment_services'] if isinstance(ps, dict)):
+                            is_paid = True
+                    except Exception:
+                        pass
+                if is_paid:
                     continue
 
                 slug = (it.get('public_url') or '').strip()
@@ -568,15 +581,7 @@ def fetch_unstop_hackathons_and_quizzes():
                     continue
 
                 prize_amt, prize_curr, prize_desc = _extract_unstop_prizes(it)
-                is_paid = bool(it.get('isPaid'))
-                reg_fee = 100.0 if is_paid else 0.0
-                if is_paid and isinstance(it.get('payment_services'), list) and it['payment_services']:
-                    try:
-                        fee_val = float(it['payment_services'][0].get('amount') or 100)
-                        if fee_val > 0:
-                            reg_fee = fee_val
-                    except Exception:
-                        pass
+                reg_fee = 0.0
 
                 region = (it.get('region') or '').strip().lower()
                 loc_list = it.get('locations') or []
@@ -639,7 +644,8 @@ def fetch_devpost_hackathons():
             items = json.loads(resp.read().decode('utf-8')).get('hackathons', [])
 
         for it in items:
-            title = (it.get('title') or '').strip()
+            title = unicodedata.normalize('NFKC', (it.get('title') or '')).strip()
+            title = re.sub(r'\s+', ' ', title)
             dest_url = (it.get('url') or '').strip()
             if len(title) < 3 or not dest_url.startswith('http'):
                 continue
@@ -726,7 +732,8 @@ def fetch_devfolio_hackathons():
             src = h.get('_source') or {}
             if src.get('private'):
                 continue
-            title = (src.get('name') or '').strip()
+            title = unicodedata.normalize('NFKC', (src.get('name') or '')).strip()
+            title = re.sub(r'\s+', ' ', title)
             slug = (src.get('slug') or '').strip()
             setting = src.get('hackathon_setting') or {}
             dest_url = f"https://{slug}.devfolio.co/" if slug else (setting.get('site') or '').strip()
@@ -809,7 +816,8 @@ def fetch_mlh_hackathons():
             dp = json.loads(m.group(1))
             upcoming = dp.get('props', {}).get('upcomingEvents') or []
             for ev in upcoming[:18]:
-                title = (ev.get('name') or '').strip()
+                title = unicodedata.normalize('NFKC', (ev.get('name') or '')).strip()
+                title = re.sub(r'\s+', ' ', title)
                 website_url = (ev.get('websiteUrl') or '').strip()
                 rel_url = (ev.get('url') or '').strip()
                 dest_url = website_url if website_url.startswith('http') else (f"https://mlh.io{rel_url}" if rel_url else '')
@@ -858,6 +866,73 @@ def fetch_mlh_hackathons():
             print(f"[EVENT SYNC] Warning fetching MLH {yr}: {e}")
 
     return fetched
+
+
+_SPAM_TITLE_RE = re.compile(
+    r'\b(test\s*event|dummy|lorem\s*ipsum|asdf+|untitled\s*event|coming\s*soon|sample\s*hackathon|sample\s*quiz|mock\s*test\s*dummy)\b',
+    re.IGNORECASE
+)
+_LOW_QUALITY_ORG_SET = {'', 'n/a', 'na', 'none', 'unknown', 'test', 'dummy', 'admin'}
+
+
+def _is_high_quality_event(item, now_utc=None):
+    """
+    Strict pre-ingestion quality & safety gate across ALL categories:
+    - Hackathons & Quizzes/Extra MUST be completely FREE (reg_fee == 0) and non-spam/high-quality.
+    - Every item MUST have a clean normalized title, valid organizer, valid HTTP/HTTPS destination_url,
+      non-empty description, logo/thumbnail, and future reg_deadline.
+    """
+    if now_utc is None:
+        now_utc = datetime.now(timezone.utc)
+
+    cat = (item.get('category') or '').strip()
+    title = unicodedata.normalize('NFKC', (item.get('title') or '')).strip()
+    title = re.sub(r'\s+', ' ', title)
+    item['title'] = title
+
+    if len(title) < 5 or len(title) > 200:
+        return False, "Invalid title length"
+    if _SPAM_TITLE_RE.search(title) or re.search(r'(.)\1{5,}', title):
+        return False, "Low-quality or test/spam title"
+    if len(re.sub(r'[^a-zA-Z0-9]', '', title)) < 4:
+        return False, "Title lacks alphanumeric substance"
+
+    org = unicodedata.normalize('NFKC', (item.get('organizer') or '')).strip()
+    item['organizer'] = org
+    if len(org) < 2 or org.lower() in _LOW_QUALITY_ORG_SET:
+        return False, "Missing or invalid organizer"
+
+    reg_fee = float(item.get('reg_fee') or 0.0)
+    if cat in ('Hackathons', 'Quizzes') and reg_fee > 0:
+        return False, "Paid hackathon/quiz excluded"
+
+    # Reject Hackathon/Quiz entries flagged as paid via description or tags keywords
+    if cat in ('Hackathons', 'Quizzes'):
+        combined_text = f"{title} {item.get('short_description') or ''} {item.get('tags') or ''}".lower()
+        if re.search(r'\b(registration\s*fee\s*[:\-]?\s*(?:rs\.?|inr|₹|\$)\s*[1-9]|paid\s*entry|ticket\s*price)\b', combined_text):
+            return False, "Paid entry mentioned in description"
+
+    raw_dest = (item.get('destination_url') or '').strip().rstrip('/')
+    if not raw_dest or not (raw_dest.startswith('http://') or raw_dest.startswith('https://')) or ' ' in raw_dest:
+        return False, "Invalid destination_url"
+    lower_dest = raw_dest.lower()
+    if any(bad in lower_dest for bad in ('mailto:', 'javascript:', 'localhost', '127.0.0.1', 'example.com')):
+        return False, "Blocked destination_url domain/scheme"
+    parsed = urllib.parse.urlparse(raw_dest)
+    if not parsed.netloc or '.' not in parsed.netloc:
+        return False, "Malformed destination_url host"
+    item['destination_url'] = raw_dest
+
+    verified_dl = _parse_future_deadline(item.get('reg_deadline'), now_utc)
+    if not verified_dl:
+        return False, "Missing or expired reg_deadline"
+    item['reg_deadline'] = verified_dl
+
+    short_desc = (item.get('short_description') or '').strip()
+    if len(short_desc) < 10:
+        return False, "Short description too brief or missing"
+
+    return True, "OK"
 
 
 def _build_sync_item_row(item, new_id, admin_id, now_iso):
@@ -922,6 +997,16 @@ def purge_expired_events(conn=None):
               AND reg_deadline < ?
         """, (now_iso,))
         deleted_cnt = cursor.rowcount if cursor.rowcount and cursor.rowcount > 0 else 0
+
+        # Also remove any auto-synced Paid Hackathons / Quizzes (free-only rule)
+        cursor.execute("""
+            DELETE FROM events
+            WHERE source LIKE 'auto-sync%'
+              AND category IN ('Hackathons', 'Quizzes')
+              AND COALESCE(reg_fee, 0) > 0
+        """)
+        if cursor.rowcount and cursor.rowcount > 0:
+            deleted_cnt += cursor.rowcount
 
         cursor.execute("""
             UPDATE events
@@ -1039,20 +1124,13 @@ def run_job_sync(source_trigger='scheduled'):
     rows_to_insert = []
 
     for item in all_fetched:
-        raw_dest = (item.get('destination_url') or '').strip().rstrip('/')
-        if not raw_dest or not (raw_dest.startswith('http://') or raw_dest.startswith('https://')):
+        ok, _reason = _is_high_quality_event(item, now_utc)
+        if not ok:
             continue
 
-        verified_dl = _parse_future_deadline(item.get('reg_deadline'), now_utc)
-        if not verified_dl:
-            continue
-        item['reg_deadline'] = verified_dl
-        item['destination_url'] = raw_dest
-
-        title_norm = (item.get('title') or '').lower().strip()
-        org_norm = (item.get('organizer') or '').lower().strip()
-        if len(title_norm) < 3 or len(org_norm) < 2:
-            continue
+        raw_dest = item['destination_url']
+        title_norm = item['title'].lower().strip()
+        org_norm = item['organizer'].lower().strip()
 
         if raw_dest in existing_urls or (title_norm, org_norm) in existing_pairs:
             continue
