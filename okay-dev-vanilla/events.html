@@ -225,7 +225,7 @@
                     <span class="w-2 h-2 rounded-full border border-gray-500"></span> HACKATHONS
                 </button>
                 <button data-cat="Quizzes" class="cat-pill shrink-0 flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider text-gray-400 hover:text-white bg-[#1a1a1a] border border-gray-700 transition-all cursor-pointer">
-                    <span class="w-2 h-2 rounded-full border border-gray-500"></span> QUIZZES
+                    <span class="w-2 h-2 rounded-full border border-gray-500"></span> QUIZ / EXTRA
                 </button>
                 <button data-cat="Internships" class="cat-pill shrink-0 flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider text-gray-400 hover:text-white bg-[#1a1a1a] border border-gray-700 transition-all cursor-pointer">
                     <span class="w-2 h-2 rounded-full border border-gray-500"></span> INTERNSHIPS
@@ -524,7 +524,7 @@
             userType: '',      // '', 'everyone', 'students', 'professionals'
             hasPrize: false,
             tracks: new Set(), // tag / track filters
-            sortBy: 'latest'   // 'latest', 'deadline_asc', 'prize_desc', 'fee_asc'
+            sortBy: 'best'     // 'best', 'latest', 'deadline_asc', 'prize_desc', 'fee_asc'
         };
         let activeFilterTab = 'quick';
         let cachedEvents = [];
@@ -671,7 +671,7 @@
                 `;
             } else {
                 statusBar.classList.remove('hidden');
-                const titleText = isHackathon ? 'HACKATHONS' : (isQuiz ? 'QUIZZES' : 'ALL EVENTS');
+                const titleText = isHackathon ? 'HACKATHONS' : (isQuiz ? 'QUIZ &amp; EXTRA' : 'ALL EVENTS');
                 heroContainer.innerHTML = `
                     <div class="mb-4 sm:mb-5 pt-2 sm:pt-6">
                         <h1 class="font-black text-4xl sm:text-7xl md:text-8xl lg:text-[110px] text-white uppercase tracking-tighter leading-none drop-shadow-lg">
@@ -720,8 +720,12 @@
             const nowIso = now.toISOString();
 
             let filtered = (events || []).filter(e => {
-                if (e.category === 'Jobs' || e.category === 'Internships') {
-                    if (e.reg_deadline && e.reg_deadline < nowIso) return false;
+                // Strictly hide registration-ended opportunities across ALL categories (unless Closed explicitly selected)
+                const deadline = e.reg_deadline ? new Date(e.reg_deadline) : null;
+                const validDeadline = Boolean(deadline && !isNaN(deadline.getTime()));
+                const isClosed = validDeadline && deadline < now;
+                if (isClosed && (isJob || isInternship || filterState.status !== 'closed')) {
+                    return false;
                 }
                 if (isJob || isInternship) {
                     if (currentJobType && !(e.job_type || '').toLowerCase().includes(currentJobType.toLowerCase())) return false;
@@ -730,10 +734,7 @@
                     return true;
                 }
 
-                // Hackathon / Quiz / All Events filter rules
-                const deadline = e.reg_deadline ? new Date(e.reg_deadline) : null;
-                const validDeadline = Boolean(deadline && !isNaN(deadline.getTime()));
-                const isClosed = validDeadline && deadline < now;
+                // Hackathon / Quiz / Extra / All Events filter rules
                 const hoursLeft = validDeadline ? (deadline - now) / (1000 * 60 * 60) : 9999;
 
                 if (filterState.status === 'open' && isClosed) return false;
@@ -770,14 +771,20 @@
             });
 
             if (!isJob && !isInternship) {
-                if (filterState.sortBy === 'deadline_asc') {
+                if (filterState.sortBy === 'latest') {
+                    filtered.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
+                } else if (filterState.sortBy === 'deadline_asc') {
                     filtered.sort((a, b) => {
                         const da = a.reg_deadline ? new Date(a.reg_deadline).getTime() : Infinity;
                         const db = b.reg_deadline ? new Date(b.reg_deadline).getTime() : Infinity;
                         return da - db;
                     });
                 } else if (filterState.sortBy === 'prize_desc') {
-                    filtered.sort((a, b) => Number(b.prize_amount || 0) - Number(a.prize_amount || 0));
+                    filtered.sort((a, b) => {
+                        const pa = (a.prize_currency === 'USD' ? 84 : 1) * Number(a.prize_amount || 0);
+                        const pb = (b.prize_currency === 'USD' ? 84 : 1) * Number(b.prize_amount || 0);
+                        return pb - pa;
+                    });
                 } else if (filterState.sortBy === 'fee_asc') {
                     filtered.sort((a, b) => Number(a.reg_fee || 0) - Number(b.reg_fee || 0));
                 }
@@ -827,14 +834,15 @@
                     <option value="professionals" ${filterState.userType === 'professionals' ? 'selected' : ''}>Professionals</option>
                 </select>
 
-                <select onchange="setQuickFilter('sortBy', this.value)" class="${selectClass(filterState.sortBy !== 'latest')}">
-                    <option value="latest" ${filterState.sortBy === 'latest' ? 'selected' : ''}>⇅ Sort: Latest</option>
+                <select onchange="setQuickFilter('sortBy', this.value)" class="${selectClass(filterState.sortBy !== 'best')}">
+                    <option value="best" ${filterState.sortBy === 'best' ? 'selected' : ''}>★ Best &amp; Latest</option>
+                    <option value="latest" ${filterState.sortBy === 'latest' ? 'selected' : ''}>🆕 Latest Added</option>
                     <option value="deadline_asc" ${filterState.sortBy === 'deadline_asc' ? 'selected' : ''}>⇅ Deadline: Soonest</option>
                     <option value="prize_desc" ${filterState.sortBy === 'prize_desc' ? 'selected' : ''}>⇅ Prize: High to Low</option>
                     <option value="fee_asc" ${filterState.sortBy === 'fee_asc' ? 'selected' : ''}>⇅ Fee: Low to High</option>
                 </select>
 
-                ${activeCount > 0 || filterState.sortBy !== 'latest' ? `
+                ${activeCount > 0 || filterState.sortBy !== 'best' ? `
                     <button type="button" onclick="clearAllEventFilters(true)"
                         class="px-3 py-2 rounded-full text-[11px] font-mono font-bold text-red-400 hover:text-white border border-red-500/40 bg-red-950/30 cursor-pointer shrink-0">
                         ✕ Reset
@@ -856,7 +864,7 @@
             filterState.userType = '';
             filterState.hasPrize = false;
             filterState.tracks.clear();
-            filterState.sortBy = 'latest';
+            filterState.sortBy = 'best';
             if (shouldRender) {
                 renderEventFilterBar();
                 renderFilterModal();
@@ -883,7 +891,7 @@
         }
 
         function getAvailableTracks() {
-            const defaults = ['Hackathons', 'Quizzes', 'AI / ML', 'Web Dev', 'UI/UX Design', 'Software Development'];
+            const defaults = ['Hackathons', 'Quiz', 'Extra', 'AI / ML', 'Web Dev', 'UI/UX Design', 'Software Development'];
             const found = new Set(defaults);
             cachedEvents.forEach(e => {
                 (e.tags || '').split(',').map(t => t.trim()).filter(Boolean).forEach(t => found.add(t));
@@ -904,7 +912,7 @@
                 { id: 'payment', label: 'Payment', count: filterState.payment ? 1 : 0 },
                 { id: 'userType', label: 'User Type', count: filterState.userType ? 1 : 0 },
                 { id: 'tracks', label: 'Categories', count: filterState.tracks.size },
-                { id: 'sort', label: 'Sort By', count: filterState.sortBy !== 'latest' ? 1 : 0 }
+                { id: 'sort', label: 'Sort By', count: filterState.sortBy !== 'best' ? 1 : 0 }
             ];
 
             tabsEl.innerHTML = tabs.map(t => {
@@ -987,7 +995,8 @@
                 paneEl.innerHTML = `
                     <h4 class="text-sm font-bold text-white font-mono uppercase mb-4">Sort Opportunities</h4>
                     <div class="flex flex-wrap gap-2.5">
-                        ${chipBtn(filterState.sortBy === 'latest', "filterState.sortBy='latest'; renderFilterModal();", 'Latest First')}
+                        ${chipBtn(filterState.sortBy === 'best', "filterState.sortBy='best'; renderFilterModal();", '★ Best & Latest')}
+                        ${chipBtn(filterState.sortBy === 'latest', "filterState.sortBy='latest'; renderFilterModal();", 'Latest Added')}
                         ${chipBtn(filterState.sortBy === 'deadline_asc', "filterState.sortBy='deadline_asc'; renderFilterModal();", 'Deadline: Soonest')}
                         ${chipBtn(filterState.sortBy === 'prize_desc', "filterState.sortBy='prize_desc'; renderFilterModal();", 'Prize: High to Low')}
                         ${chipBtn(filterState.sortBy === 'fee_asc', "filterState.sortBy='fee_asc'; renderFilterModal();", 'Fee: Low to High')}
@@ -1028,7 +1037,8 @@
             const filtered = getFilteredAndSortedEvents(events);
 
             if (heading) {
-                heading.innerHTML = `${currentCategory ? currentCategory.toUpperCase() : 'ALL PUBLISHED EVENTS'} (<span id="event-count-badge">${filtered.length}</span>)`;
+                const headingCat = currentCategory === 'Quizzes' ? 'QUIZ / EXTRA' : (currentCategory ? currentCategory.toUpperCase() : 'ALL PUBLISHED EVENTS');
+                heading.innerHTML = `${headingCat} (<span id="event-count-badge">${filtered.length}</span>)`;
             }
 
             if (filtered.length === 0) {
@@ -1225,9 +1235,17 @@
             const isClosingSoon = hasValidDeadline && !isClosed && hoursLeft > 0 && hoursLeft <= 48;
             const isApplied = userAppliedIds.has(evt.id);
 
-            // Category Badge Colors
+            // Category Badge Colors (Distinguish Quiz vs Extra inside Quizzes category)
+            const isExtraEvent = evt.category === 'Quizzes' && (evt.tags || '').toLowerCase().includes('extra');
+            let catLabel = evt.category;
             let catBadge = 'border-[#CDFF29]/60 text-[#CDFF29] bg-[#CDFF29]/10';
-            if (evt.category === 'Quizzes') catBadge = 'border-[#7B42F6] text-[#c4a7ff] bg-[#7B42F6]/15';
+            if (isExtraEvent) {
+                catLabel = 'Extra';
+                catBadge = 'border-amber-400/60 text-amber-300 bg-amber-950/40';
+            } else if (evt.category === 'Quizzes') {
+                catLabel = 'Quiz';
+                catBadge = 'border-[#7B42F6] text-[#c4a7ff] bg-[#7B42F6]/15';
+            }
 
             // Registration Fee / Free pill
             const feeLabel = (!evt.reg_fee || evt.reg_fee === 0) ? 'Free' : `₹${evt.reg_fee} Fee`;
@@ -1291,7 +1309,7 @@
                                     ${escapeHtml(evt.title)}
                                 </h3>
                                 <span class="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full border uppercase tracking-widest ${catBadge}">
-                                    ${escapeHtml(evt.category)}
+                                    ${escapeHtml(catLabel)}
                                 </span>
                             </div>
 

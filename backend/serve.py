@@ -1901,8 +1901,47 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         self.send_json({"success": True}, 200, extra_headers={"Set-Cookie": cookie['devengers_session'].OutputString()})
 
+    def _event_engagement_score(self, evt, now_utc):
+        """Ranks latest, free, high-prize, and major-organizer events at the top."""
+        score = 0.0
+        if float(evt.get('reg_fee') or 0) <= 0:
+            score += 40.0
+
+        prize_amt = float(evt.get('prize_amount') or 0)
+        currency = str(evt.get('prize_currency') or 'INR').upper()
+        prize_inr = prize_amt * 84.0 if currency == 'USD' else prize_amt
+        if prize_inr >= 100000:
+            score += 40.0
+        elif prize_inr >= 25000:
+            score += 25.0
+        elif prize_inr > 0 or evt.get('prize_description'):
+            score += 12.0
+
+        org_text = f"{evt.get('organizer') or ''} {evt.get('title') or ''} {evt.get('tags') or ''}".lower()
+        major_brands = (
+            'google', 'microsoft', 'amazon', 'aws', 'atlassian', 'mlh', 'major league hacking',
+            'devfolio', 'devpost', 'github', 'meta', 'nasa', 'unstop', 'devengers', 'apple',
+            'nvidia', 'adobe', 'intel', 'oracle', 'salesforce', 'flipkart', 'razorpay', 'iit', 'nit', 'iiit'
+        )
+        if any(b in org_text for b in major_brands):
+            score += 25.0
+
+        created_str = evt.get('created_at') or ''
+        if created_str:
+            try:
+                c_dt = datetime.fromisoformat(created_str.replace('Z', '+00:00'))
+                if c_dt.tzinfo is None:
+                    c_dt = c_dt.replace(tzinfo=timezone.utc)
+                age_days = max(0.0, (now_utc - c_dt).total_seconds() / 86400.0)
+                score += max(0.0, 30.0 - age_days * 1.5)
+            except Exception:
+                pass
+        return score
+
     def handle_public_events(self, query):
         category = query.get('category', [''])[0].strip()
+        if category.lower() in ('extra', 'quiz / extra', 'quiz/extra', 'quiz & extra'):
+            category = 'Quizzes'
         search = query.get('search', [''])[0].strip()
         job_type = query.get('job_type', [''])[0].strip()
         experience_level = query.get('experience_level', [''])[0].strip()
@@ -1917,9 +1956,10 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         """
         params = []
 
-        # Strictly exclude jobs and internships whose registration deadline has passed
-        now_iso = datetime.now(timezone.utc).isoformat()
-        sql += " AND (category NOT IN ('Jobs', 'Internships') OR reg_deadline IS NULL OR reg_deadline = '' OR reg_deadline >= ?)"
+        # Strictly exclude ALL events whose registration deadline has passed
+        now_utc = datetime.now(timezone.utc)
+        now_iso = now_utc.isoformat()
+        sql += " AND (reg_deadline IS NULL OR reg_deadline = '' OR reg_deadline >= ?)"
         params.append(now_iso)
 
         if category and category.lower() not in ('all', 'all events', ''):
@@ -1943,13 +1983,21 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             term = f"%{search}%"
             params.extend([term, term, term, term, term])
 
-        # Default order: nearest upcoming deadline first, then newest
-        sql += " ORDER BY reg_deadline ASC, created_at DESC"
+        sql += " ORDER BY created_at DESC, reg_deadline ASC"
 
         cursor.execute(sql, params)
         rows = cursor.fetchall()
         events = [dict(r) for r in rows]
         conn.close()
+
+        # Rank best free + big prize + latest events at the top
+        events.sort(
+            key=lambda e: (
+                -self._event_engagement_score(e, now_utc),
+                -(datetime.fromisoformat(e['created_at'].replace('Z', '+00:00')).timestamp() if e.get('created_at') else 0),
+                e.get('reg_deadline') or '9999'
+            )
+        )
 
         self.send_json({
             "success": True,

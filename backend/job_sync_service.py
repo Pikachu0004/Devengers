@@ -1,8 +1,8 @@
 """
-job_sync_service.py - Automated Daily Job & Internship Crawl & Sync Engine
-Searches, discovers, and auto-syncs developer jobs & internships from Unstop, Remote Tech Feeds,
-and top company career portals directly into the Devengers database without external paid API keys.
-Scheduled to trigger daily at 11:59 PM IST, with on-demand manual trigger support.
+job_sync_service.py - Automated Daily Opportunities Crawl & Sync Engine
+Discovers and auto-syncs developer Jobs, Internships, Hackathons, and Quizzes/Extra
+from Unstop, Devpost, Devfolio, MLH, RemoteOK, and top tech portals without paid API keys.
+Scheduled daily at 11:59 PM IST, with startup catch-up & automatic expired-event cleanup.
 """
 
 import urllib.request
@@ -18,6 +18,13 @@ from db import get_connection, get_setting, set_setting, record_sync_log
 
 # IST Timezone: UTC + 5:30
 IST_TZ = timezone(timedelta(hours=5, minutes=30))
+
+# Major reputable organizers/brands boosted in default ranking & logo matching
+MAJOR_ORG_KEYWORDS = (
+    'google', 'microsoft', 'amazon', 'aws', 'atlassian', 'mlh', 'major league hacking',
+    'devfolio', 'devpost', 'github', 'meta', 'nasa', 'unstop', 'devengers', 'apple',
+    'nvidia', 'adobe', 'intel', 'oracle', 'salesforce', 'flipkart', 'razorpay', 'iit', 'nit', 'iiit'
+)
 
 # Curated High-Reputation Tech Company Domains (Resolved with 100% reliable 128px Google Favicons)
 TECH_COMPANY_DOMAINS = {
@@ -416,37 +423,570 @@ def run_job_sync(source_trigger='scheduled'):
     all_fetched.extend(unstop_interns)
     print(f"[JOB SYNC] Unstop returned {len(unstop_jobs)} active jobs and {len(unstop_interns)} active internships.")
 
-    # 2. Fetch from Remote Tech Feeds
-    print("[JOB SYNC] Querying RemoteOK developer feeds...")
+def _parse_future_deadline(raw_dt, now_utc=None):
+    """Parses ISO date/timestamp strings cleanly and returns UTC ISO only if strictly in the future."""
+    if not raw_dt:
+        return None
+    if now_utc is None:
+        now_utc = datetime.now(timezone.utc)
+    text = str(raw_dt).strip()
+    try:
+        clean = text.replace('Z', '+00:00')
+        dt = datetime.fromisoformat(clean)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        if dt <= now_utc:
+            return None
+        return dt.isoformat()
+    except Exception:
+        pass
+
+    # Fallback: relative phrases like "8 days left", "2 months left", "12 hours left"
+    low = text.lower()
+    m_rel = re.search(r'(\d+)\s*(hour|day|week|month)s?\s*left', low)
+    if m_rel:
+        qty = int(m_rel.group(1))
+        unit = m_rel.group(2)
+        days = qty if unit == 'day' else (qty * 7 if unit == 'week' else (qty * 30 if unit == 'month' else 0))
+        hours = qty if unit == 'hour' else 0
+        dt = now_utc + timedelta(days=days, hours=hours)
+        return dt.isoformat()
+
+    # Fallback: end date in ranges like "Oct 27 - Dec 22, 2026" or "Jan 08 - 10, 2027"
+    m_date = re.search(r'([A-Za-z]{3,9}\s+\d{1,2}),?\s*(\d{4})\s*$', text)
+    if m_date:
+        for fmt in ('%b %d %Y', '%B %d %Y'):
+            try:
+                dt = datetime.strptime(f"{m_date.group(1).replace(',', '')} {m_date.group(2)}", fmt).replace(
+                    hour=23, minute=59, second=59, tzinfo=timezone.utc
+                )
+                return dt.isoformat() if dt > now_utc else None
+            except Exception:
+                continue
+    return None
+
+
+def _extract_unstop_prizes(item):
+    """Summarizes cash prizes, currency, and PPO/certificate perks from Unstop prizes array."""
+    prizes = item.get('prizes') or []
+    total_cash = 0.0
+    currency = 'INR'
+    has_ppo = False
+    has_cert = False
+
+    if isinstance(prizes, list):
+        for p in prizes:
+            if not isinstance(p, dict):
+                continue
+            cash = p.get('cash') or 0
+            try:
+                total_cash += float(cash)
+            except Exception:
+                pass
+            if p.get('currencyCode'):
+                currency = str(p.get('currencyCode')).upper()
+            if p.get('pre_placement_opportunity') or p.get('pre_placement_internship'):
+                has_ppo = True
+            if p.get('certificate'):
+                has_cert = True
+
+    parts = []
+    if total_cash > 0:
+        sym = '$' if currency == 'USD' else '₹'
+        parts.append(f"{sym}{int(total_cash):,}")
+    if has_ppo:
+        parts.append("PPO / Internship")
+    elif has_cert and not parts:
+        parts.append("Verified Certificates")
+
+    desc = " + ".join(parts) if parts else ""
+    return (total_cash if total_cash > 0 else None), currency, desc
+
+
+def fetch_unstop_hackathons_and_quizzes():
+    """Fetches live open Hackathons, Quizzes, and Extra Competitions from Unstop public API."""
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'application/json, text/plain, */*'
+    }
+    now_utc = datetime.now(timezone.utc)
+    fetched = []
+    seen_slugs = set()
+
+    feeds = [
+        ('hackathons', 'Hackathons', ['Hackathon']),
+        ('quizzes', 'Quizzes', ['Quiz']),
+        ('competitions', 'Quizzes', ['Extra', 'Competition']),
+    ]
+
+    for opp_type, target_cat, base_tags in feeds:
+        url = f"https://unstop.com/api/public/opportunity/search-result?opportunity={opp_type}&per_page=18&oppstatus=open"
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=18) as resp:
+                data = json.loads(resp.read().decode('utf-8'))
+                items = data.get('data', {}).get('data', [])
+
+            for it in items:
+                title = (it.get('title') or '').strip()
+                if len(title) < 3:
+                    continue
+
+                slug = (it.get('public_url') or '').strip()
+                if slug and slug in seen_slugs:
+                    continue
+                if slug:
+                    seen_slugs.add(slug)
+
+                dest_url = f"https://unstop.com/{slug.lstrip('/')}" if slug else (it.get('seo_url') or '').strip()
+                if not dest_url.startswith('http'):
+                    continue
+
+                # Skip non-quiz items inside competitions if already clearly a hackathon
+                if opp_type == 'competitions' and 'hackathon' in title.lower():
+                    item_cat = 'Hackathons'
+                    extra_tags = ['Hackathon']
+                else:
+                    item_cat = target_cat
+                    extra_tags = list(base_tags)
+
+                org = it.get('organisation', {})
+                org_name = (org.get('name') if isinstance(org, dict) else (it.get('organisation') or 'Unstop Partner')).strip()
+                logo = None
+                if isinstance(org, dict):
+                    logo = org.get('logoUrl2') or org.get('logoUrl') or org.get('logo_url2') or org.get('logo_url')
+                if not logo:
+                    logo = it.get('logoUrl2')
+                logo = get_best_logo_for_company(org_name, logo)
+                if logo == 'Assest/company-default-logo.svg':
+                    logo = 'Assest/unstop-logo.png'
+
+                reg_req = it.get('regnRequirements') or {}
+                raw_end = reg_req.get('end_regn_dt') or it.get('end_date')
+                deadline_iso = _parse_future_deadline(raw_end, now_utc)
+                if not deadline_iso:
+                    continue
+
+                prize_amt, prize_curr, prize_desc = _extract_unstop_prizes(it)
+                is_paid = bool(it.get('isPaid'))
+                reg_fee = 100.0 if is_paid else 0.0
+                if is_paid and isinstance(it.get('payment_services'), list) and it['payment_services']:
+                    try:
+                        fee_val = float(it['payment_services'][0].get('amount') or 100)
+                        if fee_val > 0:
+                            reg_fee = fee_val
+                    except Exception:
+                        pass
+
+                region = (it.get('region') or '').strip().lower()
+                loc_list = it.get('locations') or []
+                if region == 'online':
+                    loc_str = 'Online'
+                elif isinstance(loc_list, list) and loc_list and isinstance(loc_list[0], dict):
+                    loc_str = loc_list[0].get('city') or loc_list[0].get('name') or 'Online / Hybrid'
+                else:
+                    loc_str = 'Online'
+
+                min_t = reg_req.get('min_team_size')
+                max_t = reg_req.get('max_team_size')
+                team_str = f"{min_t}-{max_t} Members" if (min_t and max_t and max_t > 1) else ("Individual" if max_t == 1 else "Everyone can apply")
+
+                filters_list = [f.get('name') for f in (it.get('filters') or []) if isinstance(f, dict) and f.get('name')]
+                raw_tags = [t.get('name') if isinstance(t, dict) else str(t) for t in (it.get('tags') or [])]
+                tags = ", ".join(dict.fromkeys([t for t in (extra_tags + filters_list[:2] + raw_tags[:3]) if t]))
+
+                start_dt = reg_req.get('start_regn_dt') or now_utc.isoformat()
+
+                fetched.append({
+                    'title': title,
+                    'organizer': org_name,
+                    'category': item_cat,
+                    'destination_url': dest_url,
+                    'org_logo': logo,
+                    'thumbnail': logo,
+                    'banner_fit': 'contain',
+                    'location': loc_str,
+                    'job_type': loc_str,
+                    'experience_level': team_str,
+                    'prize_amount': prize_amt,
+                    'prize_currency': prize_curr,
+                    'prize_description': prize_desc,
+                    'reg_fee': reg_fee,
+                    'reg_deadline': deadline_iso,
+                    'event_start_date': start_dt,
+                    'tags': tags,
+                    'action_label': 'Register Now',
+                    'short_description': f"{title} hosted by {org_name} on Unstop. Mode: {loc_str}.",
+                    'full_description': f"{title} organized by {org_name}. Team: {team_str}. Register directly on Unstop before the deadline.",
+                    'source': 'auto-sync-unstop-events'
+                })
+        except Exception as e:
+            print(f"[EVENT SYNC] Warning fetching Unstop {opp_type}: {e}")
+
+    return fetched
+
+
+def fetch_devpost_hackathons():
+    """Fetches live public online/upcoming Hackathons from Devpost public JSON API."""
+    headers = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 'Accept': 'application/json'}
+    url = "https://devpost.com/api/hackathons?open_to[]=public&status[]=open&per_page=25"
+    now_utc = datetime.now(timezone.utc)
+    fetched = []
+
+    try:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=18) as resp:
+            items = json.loads(resp.read().decode('utf-8')).get('hackathons', [])
+
+        for it in items:
+            title = (it.get('title') or '').strip()
+            dest_url = (it.get('url') or '').strip()
+            if len(title) < 3 or not dest_url.startswith('http'):
+                continue
+
+            deadline_iso = _parse_future_deadline(it.get('submission_period_dates'), now_utc) or _parse_future_deadline(it.get('time_left_to_submission'), now_utc)
+            if not deadline_iso:
+                continue
+
+            org_name = (it.get('organization_name') or 'Devpost').strip()
+            raw_thumb = (it.get('thumbnail_url') or '').strip()
+            if raw_thumb.startswith('//'):
+                raw_thumb = 'https:' + raw_thumb
+            logo = get_best_logo_for_company(org_name, raw_thumb if raw_thumb.startswith('http') else None)
+
+            raw_prize = re.sub(r'<[^>]+>', '', str(it.get('prize_amount') or '')).strip()
+            prize_amt = None
+            prize_curr = 'USD' if '$' in raw_prize else 'INR'
+            num_match = re.sub(r'[^\d.]', '', raw_prize)
+            if num_match:
+                try:
+                    val = float(num_match)
+                    if val > 0:
+                        prize_amt = val
+                except Exception:
+                    pass
+            prize_desc = f"{raw_prize} Prize Pool" if raw_prize else ""
+
+            loc_obj = it.get('displayed_location') or {}
+            loc_str = (loc_obj.get('location') if isinstance(loc_obj, dict) else str(loc_obj)) or 'Online'
+
+            themes = [t.get('name') for t in (it.get('themes') or []) if isinstance(t, dict) and t.get('name')]
+            tags = ", ".join(dict.fromkeys(['Hackathon', 'Devpost'] + themes[:4]))
+
+            fetched.append({
+                'title': title,
+                'organizer': org_name,
+                'category': 'Hackathons',
+                'destination_url': dest_url,
+                'org_logo': logo,
+                'thumbnail': logo,
+                'banner_fit': 'contain',
+                'location': loc_str,
+                'job_type': loc_str,
+                'experience_level': 'Everyone can apply',
+                'prize_amount': prize_amt,
+                'prize_currency': prize_curr,
+                'prize_description': prize_desc,
+                'reg_fee': 0.0,
+                'reg_deadline': deadline_iso,
+                'event_start_date': now_utc.isoformat(),
+                'tags': tags,
+                'action_label': 'Register Now',
+                'short_description': f"{title} hosted by {org_name} on Devpost. Mode: {loc_str}.",
+                'full_description': f"Global Hackathon on Devpost by {org_name}. Themes: {', '.join(themes) if themes else 'Open Innovation'}.",
+                'source': 'auto-sync-devpost'
+            })
+    except Exception as e:
+        print(f"[EVENT SYNC] Warning fetching Devpost: {e}")
+
+    return fetched
+
+
+def fetch_devfolio_hackathons():
+    """Fetches live open-registration Hackathons from Devfolio public search API."""
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+    }
+    now_utc = datetime.now(timezone.utc)
+    fetched = []
+
+    try:
+        req = urllib.request.Request(
+            'https://api.devfolio.co/api/search/hackathons',
+            data=json.dumps({'type': 'application_open', 'from': 0, 'size': 15}).encode('utf-8'),
+            headers=headers,
+            method='POST'
+        )
+        with urllib.request.urlopen(req, timeout=18) as resp:
+            hits = json.loads(resp.read().decode('utf-8')).get('hits', {}).get('hits', [])
+
+        for h in hits:
+            src = h.get('_source') or {}
+            if src.get('private'):
+                continue
+            title = (src.get('name') or '').strip()
+            slug = (src.get('slug') or '').strip()
+            setting = src.get('hackathon_setting') or {}
+            dest_url = f"https://{slug}.devfolio.co/" if slug else (setting.get('site') or '').strip()
+            if len(title) < 3 or not dest_url.startswith('http'):
+                continue
+
+            raw_dl = setting.get('reg_ends_at') or src.get('starts_at')
+            deadline_iso = _parse_future_deadline(raw_dl, now_utc)
+            if not deadline_iso:
+                continue
+
+            org_name = (src.get('hosted_by') or f"{title} (Devfolio)").strip()
+            raw_logo = setting.get('logo') or src.get('cover_img')
+            logo = get_best_logo_for_company(org_name, raw_logo if (raw_logo and str(raw_logo).startswith('http')) else None)
+            if logo == 'Assest/company-default-logo.svg':
+                logo = 'Assest/devfolio-logo.png'
+
+            is_online = bool(src.get('is_online'))
+            city = src.get('city') or ''
+            country = src.get('country') or ''
+            if is_online:
+                loc_str = 'Online'
+            elif city and country:
+                loc_str = f"{city}, {country}"
+            else:
+                loc_str = country or city or 'Online'
+
+            themes = [t.get('name') for t in (src.get('themes') or []) if isinstance(t, dict) and t.get('name')]
+            tags = ", ".join(dict.fromkeys(['Hackathon', 'Devfolio'] + themes[:4]))
+
+            prizes = src.get('prizes') or []
+            prize_desc = f"{len(prizes)} Prize Tracks" if prizes else ""
+
+            fetched.append({
+                'title': title,
+                'organizer': org_name,
+                'category': 'Hackathons',
+                'destination_url': dest_url,
+                'org_logo': logo,
+                'thumbnail': logo,
+                'banner_fit': 'contain',
+                'location': loc_str,
+                'job_type': loc_str,
+                'experience_level': 'Everyone can apply',
+                'prize_amount': None,
+                'prize_currency': 'INR',
+                'prize_description': prize_desc,
+                'reg_fee': 0.0,
+                'reg_deadline': deadline_iso,
+                'event_start_date': src.get('starts_at') or now_utc.isoformat(),
+                'tags': tags,
+                'action_label': 'Apply on Devfolio',
+                'short_description': (src.get('tagline') or f"{title} open for applications on Devfolio. Mode: {loc_str}.").strip(),
+                'full_description': f"{title} on Devfolio. {src.get('tagline') or ''}",
+                'source': 'auto-sync-devfolio'
+            })
+    except Exception as e:
+        print(f"[EVENT SYNC] Warning fetching Devfolio: {e}")
+
+    return fetched
+
+
+def fetch_mlh_hackathons():
+    """Fetches upcoming official MLH (Major League Hacking) season hackathons."""
+    headers = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'}
+    now_utc = datetime.now(timezone.utc)
+    season_year = now_utc.year + 1 if now_utc.month >= 8 else now_utc.year
+    fetched = []
+
+    for yr in (season_year, now_utc.year):
+        if fetched:
+            break
+        try:
+            req = urllib.request.Request(f"https://mlh.io/seasons/{yr}/events", headers=headers)
+            with urllib.request.urlopen(req, timeout=18) as resp:
+                body = resp.read().decode('utf-8', errors='ignore')
+            m = re.search(r'<script[^>]*data-page="app"[^>]*>(.*?)</script>', body, re.DOTALL)
+            if not m:
+                continue
+            dp = json.loads(m.group(1))
+            upcoming = dp.get('props', {}).get('upcomingEvents') or []
+            for ev in upcoming[:18]:
+                title = (ev.get('name') or '').strip()
+                website_url = (ev.get('websiteUrl') or '').strip()
+                rel_url = (ev.get('url') or '').strip()
+                dest_url = website_url if website_url.startswith('http') else (f"https://mlh.io{rel_url}" if rel_url else '')
+                if len(title) < 3 or not dest_url.startswith('http'):
+                    continue
+
+                deadline_iso = _parse_future_deadline(ev.get('startsAt'), now_utc)
+                if not deadline_iso:
+                    continue
+
+                fmt = (ev.get('formatType') or '').lower()
+                raw_loc = (ev.get('location') or 'Online').strip()
+                loc_str = 'Online' if fmt == 'digital' else (f"{raw_loc} (Hybrid)" if fmt == 'hybrid' else raw_loc)
+
+                org_name = (ev.get('organizationName') or f"{title} • MLH").strip()
+                logo = ev.get('logoUrl') if (ev.get('logoUrl') and str(ev.get('logoUrl')).startswith('http')) else None
+                logo = get_best_logo_for_company(org_name, logo)
+
+                focus = (ev.get('customFields') or {}).get('hackathon_focus') or []
+                tags = ", ".join(dict.fromkeys(['Hackathon', 'MLH'] + [str(f) for f in focus[:3]]))
+
+                fetched.append({
+                    'title': title,
+                    'organizer': org_name,
+                    'category': 'Hackathons',
+                    'destination_url': dest_url,
+                    'org_logo': logo,
+                    'thumbnail': logo,
+                    'banner_fit': 'contain',
+                    'location': loc_str,
+                    'job_type': ev.get('formatLabel') or loc_str,
+                    'experience_level': 'Students & Hackers',
+                    'prize_amount': None,
+                    'prize_currency': 'USD',
+                    'prize_description': 'MLH Official Prizes & Swag',
+                    'reg_fee': 0.0,
+                    'reg_deadline': deadline_iso,
+                    'event_start_date': ev.get('startsAt') or now_utc.isoformat(),
+                    'tags': tags,
+                    'action_label': 'Register Now',
+                    'short_description': f"Official MLH Hackathon: {title} ({ev.get('dateRange') or loc_str}). Free student entry.",
+                    'full_description': f"Official Major League Hacking season event: {title}. Dates: {ev.get('dateRange') or 'Upcoming'}. Location: {loc_str}.",
+                    'source': 'auto-sync-mlh'
+                })
+        except Exception as e:
+            print(f"[EVENT SYNC] Warning fetching MLH {yr}: {e}")
+
+    return fetched
+
+
+def _build_sync_item_row(item, new_id, admin_id, now_iso):
+    """Normalizes and validates a synced opportunity/event row for insertion."""
+    is_job_or_intern = item['category'] in ('Jobs', 'Internships')
+    safe_thumbnail = item.get('thumbnail') or ('Assest/company-default-logo.svg' if is_job_or_intern else 'Assest/unstop-logo.png')
+    if 'devengers' in safe_thumbnail.lower() and item.get('source', '').startswith('auto-sync'):
+        safe_thumbnail = 'Assest/company-default-logo.svg'
+
+    safe_org_logo = item.get('org_logo') or safe_thumbnail
+    if 'devengers' in safe_org_logo.lower() and item.get('source', '').startswith('auto-sync'):
+        safe_org_logo = 'Assest/company-default-logo.svg'
+
+    default_action = '> APPLY NOW' if is_job_or_intern else 'Register Now'
+    return (
+        new_id,
+        item['title'],
+        item['short_description'],
+        item['full_description'],
+        item['category'],
+        item['organizer'],
+        safe_thumbnail,
+        safe_org_logo,
+        item.get('banner_fit', 'cover' if is_job_or_intern else 'contain'),
+        item.get('location', 'Remote (India)' if is_job_or_intern else 'Online'),
+        item.get('job_type', 'Full Time' if is_job_or_intern else 'Online'),
+        item.get('experience_level', 'Entry Level' if is_job_or_intern else 'Everyone can apply'),
+        now_iso,
+        item['reg_deadline'],
+        item.get('event_start_date') or now_iso,
+        None,
+        item.get('prize_amount'),
+        item.get('prize_currency', 'INR'),
+        item.get('prize_description', 'Competitive Package' if is_job_or_intern else ''),
+        float(item.get('reg_fee', 0.0) or 0.0),
+        item['destination_url'],
+        item.get('action_label') or default_action,
+        'Published',
+        admin_id,
+        now_iso,
+        now_iso,
+        item.get('source', 'auto-sync'),
+        item.get('tags', '')
+    )
+
+
+def run_job_sync(source_trigger='scheduled'):
+    """
+    Core daily sync execution for Jobs, Internships, Hackathons, and Quizzes/Extra:
+    1. Fetches live open opportunities from Unstop, Devpost, Devfolio, MLH, RemoteOK & Curated portals.
+    2. Strictly verifies valid https URLs, company logos, and future registration deadlines.
+    3. Removes expired auto-synced items and archives expired manual events across ALL categories.
+    4. Deduplicates against existing database events and inserts newly discovered active listings.
+    """
+    print(f"\n[AUTO SYNC] Starting daily opportunity sync (Trigger: {source_trigger})...")
+
+    auto_enabled = get_setting('auto_sync_enabled', 'true')
+    if auto_enabled.lower() != 'true' and source_trigger == 'scheduled':
+        print("[AUTO SYNC] Auto-sync is currently disabled in settings.")
+        return {'success': False, 'message': 'Auto-sync is disabled'}
+
+    all_fetched = []
+
+    # 1. Jobs & Internships (Unstop + RemoteOK + Curated)
+    print("[AUTO SYNC] Querying Jobs & Internships feeds...")
+    unstop_jobs = fetch_unstop_opportunities('jobs', 'developer')
+    unstop_interns = fetch_unstop_opportunities('internships', 'software')
     remote_jobs = fetch_remote_tech_jobs()
-    all_fetched.extend(remote_jobs)
-    print(f"[JOB SYNC] Remote feeds returned {len(remote_jobs)} jobs.")
-
-    # 3. Include Curated Top Tech Drives
     curated = get_curated_tech_opportunities()
-    all_fetched.extend(curated)
+    all_fetched.extend(unstop_jobs + unstop_interns + remote_jobs + curated)
 
-    # Ingest and De-duplicate against SQLite
+    # 2. Hackathons & Quizzes/Extra (Unstop + Devpost + Devfolio + MLH)
+    print("[AUTO SYNC] Querying Hackathons & Quizzes/Extra (Unstop, Devpost, Devfolio, MLH)...")
+    unstop_evts = fetch_unstop_hackathons_and_quizzes()
+    devpost_evts = fetch_devpost_hackathons()
+    devfolio_evts = fetch_devfolio_hackathons()
+    mlh_evts = fetch_mlh_hackathons()
+    all_fetched.extend(unstop_evts + devpost_evts + devfolio_evts + mlh_evts)
+    print(
+        f"[AUTO SYNC] Fetched candidates -> Unstop Events: {len(unstop_evts)}, "
+        f"Devpost: {len(devpost_evts)}, Devfolio: {len(devfolio_evts)}, MLH: {len(mlh_evts)}"
+    )
+
     conn = get_connection()
     cursor = conn.cursor()
 
     admin_row = cursor.execute("SELECT id FROM users WHERE role = 'admin' LIMIT 1").fetchone()
     admin_id = admin_row['id'] if admin_row else None
 
-    # Purge any jobs or internships whose deadline has passed
-    now_iso = datetime.now(timezone.utc).isoformat()
+    # Purge expired auto-synced events across ALL categories + Archive expired manual events
+    now_utc = datetime.now(timezone.utc)
+    now_iso = now_utc.isoformat()
+    purged_count = 0
     try:
         cursor.execute("""
             DELETE FROM events
-            WHERE category IN ('Jobs', 'Internships')
+            WHERE (source LIKE 'auto-sync%' OR category IN ('Jobs', 'Internships'))
               AND reg_deadline IS NOT NULL
               AND reg_deadline != ''
               AND reg_deadline < ?
         """, (now_iso,))
-        if cursor.rowcount > 0:
-            print(f"[JOB SYNC] Purged {cursor.rowcount} expired jobs/internships whose deadline has passed.")
+        purged_count += cursor.rowcount if cursor.rowcount and cursor.rowcount > 0 else 0
+
+        cursor.execute("""
+            UPDATE events
+            SET status = 'Archived', archived_at = ?, updated_at = ?
+            WHERE status = 'Published'
+              AND reg_deadline IS NOT NULL
+              AND reg_deadline != ''
+              AND reg_deadline < ?
+        """, (now_iso, now_iso, now_iso))
+        if purged_count > 0 or (cursor.rowcount and cursor.rowcount > 0):
+            print(f"[AUTO SYNC] Cleaned expired events (deleted {purged_count}, archived {max(0, cursor.rowcount or 0)}).")
     except Exception as purge_err:
-        print(f"[JOB SYNC] Warning during purge: {purge_err}")
+        print(f"[AUTO SYNC] Warning during expired cleanup: {purge_err}")
+
+    # Auto-heal legacy/seed broken destination URLs
+    try:
+        cursor.execute("""
+            UPDATE events
+            SET destination_url = CASE
+                WHEN category = 'Internships' THEN 'https://unstop.com/internships'
+                WHEN category = 'Jobs' THEN 'https://unstop.com/jobs'
+                ELSE 'https://unstop.com/hackathons'
+            END
+            WHERE destination_url LIKE 'mailto:%' OR destination_url NOT LIKE 'http%'
+        """)
+    except Exception as heal_err:
+        print(f"[AUTO SYNC] Warning during auto-heal: {heal_err}")
 
     existing_rows = cursor.execute("SELECT title, organizer, destination_url FROM events").fetchall()
     existing_urls = set()
@@ -458,136 +998,106 @@ def run_job_sync(source_trigger='scheduled'):
         if r['title'] and r['organizer']:
             existing_pairs.add((r['title'].lower().strip(), r['organizer'].lower().strip()))
 
+    insert_sql = """
+        INSERT INTO events (
+            id, title, short_description, full_description, category, organizer,
+            thumbnail, org_logo, banner_fit, location, job_type, experience_level,
+            reg_open_date, reg_deadline, event_start_date, event_end_date,
+            prize_amount, prize_currency, prize_description, reg_fee,
+            destination_url, action_label, status, created_by, created_at, updated_at, source, tags
+        ) VALUES (
+            ?, ?, ?, ?, ?, ?,
+            ?, ?, ?, ?, ?, ?,
+            ?, ?, ?, ?,
+            ?, ?, ?, ?,
+            ?, ?, ?, ?, ?, ?, ?, ?
+        )
+    """
+
     jobs_added = 0
     internships_added = 0
-
-    # Auto-heal legacy/seed broken destination URLs in SQLite database
-    try:
-        cursor.execute("""
-            UPDATE events
-            SET destination_url = CASE 
-                WHEN category = 'Internships' THEN 'https://unstop.com/internships'
-                ELSE 'https://unstop.com/jobs'
-            END,
-            action_label = '> APPLY NOW'
-            WHERE destination_url LIKE 'mailto:%' OR destination_url NOT LIKE 'http%'
-        """)
-        if cursor.rowcount > 0:
-            print(f"[JOB SYNC] Healed {cursor.rowcount} legacy event(s) with non-http or mailto URLs.")
-    except Exception as heal_err:
-        print(f"[JOB SYNC] Warning during auto-heal: {heal_err}")
+    hackathons_added = 0
+    quizzes_added = 0
+    rows_to_insert = []
 
     for item in all_fetched:
         raw_dest = (item.get('destination_url') or '').strip().rstrip('/')
-        
-        # Strictly disallow mailto or non-http URLs from entering the database
         if not raw_dest or not (raw_dest.startswith('http://') or raw_dest.startswith('https://')):
-            print(f"[JOB SYNC] Skipping opportunity with invalid destination_url: {raw_dest}")
             continue
 
-        # Strictly skip any opportunity whose deadline has passed
-        if item.get('reg_deadline'):
-            try:
-                clean_dl = item['reg_deadline'].replace('Z', '+00:00')
-                dl_dt = datetime.fromisoformat(clean_dl)
-                if dl_dt.tzinfo is None:
-                    dl_dt = dl_dt.replace(tzinfo=timezone.utc)
-                if dl_dt < datetime.now(timezone.utc):
-                    continue
-            except Exception:
-                pass
+        verified_dl = _parse_future_deadline(item.get('reg_deadline'), now_utc)
+        if not verified_dl:
+            continue
+        item['reg_deadline'] = verified_dl
+        item['destination_url'] = raw_dest
 
-        dest_url = raw_dest
-        title_norm = item['title'].lower().strip()
-        org_norm = item['organizer'].lower().strip()
+        title_norm = (item.get('title') or '').lower().strip()
+        org_norm = (item.get('organizer') or '').lower().strip()
+        if len(title_norm) < 3 or len(org_norm) < 2:
+            continue
 
-        # Deduplication check
-        if dest_url in existing_urls or (title_norm, org_norm) in existing_pairs:
+        if raw_dest in existing_urls or (title_norm, org_norm) in existing_pairs:
             continue
 
         new_id = str(uuid.uuid4())
-        try:
-            # Strictly ensure no Devengers community logo is placed on job/internship listings
-            safe_thumbnail = item.get('thumbnail', 'Assest/company-default-logo.svg')
-            if 'devengers' in safe_thumbnail.lower():
-                safe_thumbnail = 'Assest/company-default-logo.svg'
+        row_tuple = _build_sync_item_row(item, new_id, admin_id, now_iso)
+        rows_to_insert.append((insert_sql, row_tuple))
 
-            safe_org_logo = item.get('org_logo', 'Assest/company-default-logo.svg')
-            if 'devengers' in safe_org_logo.lower():
-                safe_org_logo = 'Assest/company-default-logo.svg'
+        existing_urls.add(raw_dest)
+        existing_pairs.add((title_norm, org_norm))
 
-            cursor.execute("""
-                INSERT INTO events (
-                    id, title, short_description, full_description, category, organizer,
-                    thumbnail, org_logo, banner_fit, location, job_type, experience_level,
-                    reg_open_date, reg_deadline, event_start_date, event_end_date,
-                    prize_amount, prize_currency, prize_description, reg_fee,
-                    destination_url, action_label, status, created_by, created_at, updated_at, source
-                ) VALUES (
-                    ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?,
-                    ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?, ?
-                )
-            """, (
-                new_id,
-                item['title'],
-                item['short_description'],
-                item['full_description'],
-                item['category'],
-                item['organizer'],
-                safe_thumbnail,
-                safe_org_logo,
-                item.get('banner_fit', 'cover'),
-                item.get('location', 'Remote (India)'),
-                item.get('job_type', 'Full Time'),
-                item.get('experience_level', 'Entry Level'),
-                now_iso,
-                item['reg_deadline'],
-                now_iso,
-                None,
-                None,
-                'INR',
-                item.get('prize_description', 'Competitive Package'),
-                0.0,
-                dest_url,
-                '> APPLY NOW',
-                'Published',
-                admin_id,
-                now_iso,
-                now_iso,
-                item.get('source', 'auto-sync')
-            ))
+        cat = item['category']
+        if cat == 'Internships':
+            internships_added += 1
+        elif cat == 'Jobs':
+            jobs_added += 1
+        elif cat == 'Hackathons':
+            hackathons_added += 1
+        else:
+            quizzes_added += 1
 
-            existing_urls.add(dest_url)
-            existing_pairs.add((title_norm, org_norm))
-
-            if item['category'] == 'Internships':
-                internships_added += 1
-            else:
-                jobs_added += 1
-
-        except Exception as insert_err:
-            print(f"[JOB SYNC] Insert error: {insert_err}")
+    if rows_to_insert:
+        if hasattr(conn, 'execute_batch'):
+            for idx in range(0, len(rows_to_insert), 20):
+                try:
+                    conn.execute_batch(rows_to_insert[idx:idx + 20])
+                except Exception as batch_err:
+                    print(f"[AUTO SYNC] Batch insert warning: {batch_err}")
+        else:
+            for sql_stmt, params in rows_to_insert:
+                try:
+                    cursor.execute(sql_stmt, params)
+                except Exception as insert_err:
+                    print(f"[AUTO SYNC] Insert error: {insert_err}")
 
     conn.commit()
     conn.close()
 
-    total_added = jobs_added + internships_added
-    details_msg = f"Added {jobs_added} Jobs and {internships_added} Internships from Unstop, Remote Feeds & Top Tech Drives."
-    print(f"[JOB SYNC] Sync completed: {details_msg}")
+    total_added = jobs_added + internships_added + hackathons_added + quizzes_added
+    details_msg = (
+        f"Added {jobs_added} Jobs, {internships_added} Internships, "
+        f"{hackathons_added} Hackathons, {quizzes_added} Quiz/Extra (Purged {purged_count} expired)."
+    )
+    print(f"[AUTO SYNC] Sync completed: {details_msg}")
 
-    # Record sync log & update settings
     set_setting('last_sync_time', now_iso)
     set_setting('last_sync_count', str(total_added))
     set_setting('last_sync_status', 'success')
-    record_sync_log(f"{source_trigger.title()} (Unstop & Tech Feeds)", jobs_added, internships_added, 'SUCCESS', details_msg)
+    record_sync_log(
+        f"{source_trigger.title()} (Unstop, Devpost, Devfolio, MLH)",
+        jobs_added + hackathons_added,
+        internships_added + quizzes_added,
+        'SUCCESS',
+        details_msg
+    )
 
     return {
         'success': True,
         'jobs_added': jobs_added,
         'internships_added': internships_added,
+        'hackathons_added': hackathons_added,
+        'quizzes_added': quizzes_added,
+        'purged_expired': purged_count,
         'total_added': total_added,
         'timestamp': now_iso,
         'details': details_msg
@@ -596,17 +1106,16 @@ def run_job_sync(source_trigger='scheduled'):
 class JobSyncScheduler(threading.Thread):
     """
     Background daemon that monitors local time in IST (Indian Standard Time).
-    Triggers job sync daily at 11:59 PM IST (23:59 IST), and ensures
-    the database is fresh upon startup if more than 24 hours have elapsed.
+    Triggers daily sync at 11:59 PM IST (23:59 IST), and catches up on startup
+    if >24h elapsed or active Hackathons/Quizzes are missing.
     """
     def __init__(self):
         super().__init__(daemon=True)
         self.last_ran_date = None
 
     def run(self):
-        print("[JOB SYNC SCHEDULER] Started background timer. Target schedule: Daily at 11:59 PM IST.")
+        print("[AUTO SYNC SCHEDULER] Started background timer. Target schedule: Daily at 11:59 PM IST.")
         
-        # Initial check: if last sync is older than 24h or missing, run catch-up
         try:
             last_sync_str = get_setting('last_sync_time', '')
             should_run_startup = False
@@ -619,9 +1128,24 @@ class JobSyncScheduler(threading.Thread):
                         should_run_startup = True
                 except Exception:
                     should_run_startup = True
+
+            # Also run catch-up if no active upcoming synced Hackathons/Quizzes exist yet
+            if not should_run_startup:
+                try:
+                    c = get_connection()
+                    now_str = datetime.now(timezone.utc).isoformat()
+                    row = c.execute(
+                        "SELECT COUNT(*) AS cnt FROM events WHERE category IN ('Hackathons', 'Quizzes') AND status = 'Published' AND reg_deadline >= ?",
+                        (now_str,)
+                    ).fetchone()
+                    c.close()
+                    if not row or (row['cnt'] or 0) < 5:
+                        should_run_startup = True
+                except Exception:
+                    pass
                     
             if should_run_startup:
-                print("[JOB SYNC SCHEDULER] Database listings need fresh daily sync. Running background catch-up...")
+                print("[AUTO SYNC SCHEDULER] Database needs fresh daily Hackathons/Quizzes/Jobs sync. Running background catch-up...")
                 time.sleep(3)
                 run_job_sync(source_trigger='Startup Daily Catchup')
         except Exception as e:
