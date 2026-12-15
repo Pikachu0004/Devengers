@@ -9,6 +9,7 @@ and silent admin rank/score overrides.
 import csv
 import hashlib
 import io
+import json
 import re
 import threading
 import time
