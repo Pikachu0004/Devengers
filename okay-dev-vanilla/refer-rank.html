@@ -72,6 +72,60 @@
             background: #16161b;
             border: 1.5px solid rgba(255, 255, 255, 0.14);
         }
+        /* Crisp High-Contrast Overrides for Bright (Peach/White) Mode */
+        html[data-theme="peach"] .bento-card {
+            background: #FFFFFF !important;
+            border: 1.5px solid #E2E8F0 !important;
+            box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.08);
+        }
+        html[data-theme="peach"] .rr-accent-label { color: #5B21B6 !important; }
+        html[data-theme="peach"] .rr-verified-pill {
+            background: #ECFDF5 !important;
+            border-color: #A7F3D0 !important;
+            color: #047857 !important;
+        }
+        html[data-theme="peach"] .rr-sub-surface {
+            background: #F8FAFC !important;
+            border-color: #E2E8F0 !important;
+        }
+        html[data-theme="peach"] .rr-url-box {
+            background: #F1F5F9 !important;
+            border-color: #CBD5E1 !important;
+            color: #0F172A !important;
+        }
+        html[data-theme="peach"] .rr-table-wrap {
+            border-color: #E2E8F0 !important;
+            background: #FFFFFF !important;
+        }
+        html[data-theme="peach"] .rr-table-head {
+            background: #F8FAFC !important;
+            color: #475569 !important;
+            border-color: #E2E8F0 !important;
+        }
+        html[data-theme="peach"] #lb-table-body {
+            border-color: #E2E8F0 !important;
+        }
+        html[data-theme="peach"] #lb-table-body > tr {
+            border-color: #F1F5F9 !important;
+        }
+        html[data-theme="peach"] #lb-table-body > tr:hover {
+            background: #F8FAFC !important;
+        }
+        html[data-theme="peach"] .rr-my-row {
+            background: #F3E8FF !important;
+        }
+        .rr-my-row { background: rgba(123, 66, 246, 0.22); }
+        html[data-theme="peach"] .rr-rank-top { color: #B45309 !important; }
+        .rr-rank-top { color: #FCE205; }
+        html[data-theme="peach"] .rr-rank-std { color: #334155 !important; }
+        .rr-rank-std { color: #D1D5DB; }
+        html[data-theme="peach"] .rr-uid-cell { color: #475569 !important; }
+        .rr-uid-cell { color: #9CA3AF; }
+        html[data-theme="peach"] .rr-reg-score { color: #15803D !important; }
+        .rr-reg-score { color: #CDFF29; }
+        html[data-theme="peach"] .rr-msg-btn {
+            border: 1.5px solid #CBD5E1 !important;
+        }
     </style>
 </head>
 <body class="bg-grid-mesh text-white antialiased overflow-x-hidden min-h-screen flex flex-col">
@@ -250,39 +304,39 @@
                     <!-- AUTH STATE B: LOGGED IN -->
                     <div id="rr-logged-in-box" class="hidden space-y-5">
                         <!-- Profile Identity + Unique UID -->
-                        <div class="p-4 rounded-2xl bg-black/40 border border-zinc-800 flex items-center justify-between gap-3">
+                        <div class="p-4 rounded-2xl rr-sub-surface bg-black/40 border border-zinc-800 flex items-center justify-between gap-3">
                             <div class="min-w-0">
                                 <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Your Profile &amp; Unique UID</div>
                                 <div id="rr-user-name" class="text-base font-black truncate">Builder</div>
                                 <div class="flex items-center gap-2 mt-1">
                                     <span id="rr-user-uid" class="px-2.5 py-0.5 rounded-md bg-[#FCE205] text-black font-mono text-xs font-black">DEV-XXXXXX</span>
-                                    <button type="button" onclick="copyText('rr-user-uid', 'UID copied!')" class="text-[11px] font-mono text-[#CDFF29] hover:underline cursor-pointer">Copy UID</button>
+                                    <button type="button" onclick="copyText('rr-user-uid', 'UID copied!')" class="rr-accent-label text-[11px] font-mono text-[#CDFF29] font-bold hover:underline cursor-pointer">Copy UID</button>
                                 </div>
                             </div>
                             <div class="text-right shrink-0">
                                 <div class="text-[10px] font-mono uppercase text-gray-400">Live Rank</div>
-                                <div id="rr-my-rank-pill" class="text-2xl font-black text-[#CDFF29]">--</div>
-                                <div id="rr-my-reg-count" class="text-[11px] font-mono text-gray-300">0 Verified</div>
+                                <div id="rr-my-rank-pill" class="rr-reg-score text-2xl font-black">--</div>
+                                <div id="rr-my-reg-count" class="text-[11px] font-mono text-gray-400">0 Verified</div>
                             </div>
                         </div>
 
                         <!-- Instant Short Referral Link Box -->
                         <div id="rr-share-box" class="space-y-3">
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#22C55E]">✓ Your Short Referral Link</span>
+                                <span class="rr-reg-score text-xs font-mono font-bold uppercase tracking-wider">✓ Your Short Referral Link</span>
                                 <span class="text-[10px] font-mono text-gray-400">UID + Domain</span>
                             </div>
-                            <div class="p-3.5 rounded-xl bg-black/60 border border-[#CDFF29]/40 font-mono text-sm font-bold text-[#CDFF29] select-all break-all" id="rr-share-url-display"></div>
+                            <div class="rr-url-box p-3.5 rounded-xl bg-black/60 border border-[#CDFF29]/40 font-mono text-sm font-bold text-[#CDFF29] select-all break-all" id="rr-share-url-display"></div>
 
-                            <div class="p-3 rounded-xl bg-black/40 border border-zinc-800 text-xs text-gray-300 whitespace-pre-line" id="rr-share-message-preview"></div>
+                            <div class="rr-sub-surface p-3 rounded-xl bg-black/40 border border-zinc-800 text-xs text-gray-300 whitespace-pre-line" id="rr-share-message-preview"></div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                 <button type="button" onclick="copyShareUrl()"
-                                        class="py-2.5 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-colors">
+                                        class="py-2.5 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-[11px] uppercase tracking-wider border border-black/20 cursor-pointer transition-colors">
                                     Copy Short Link
                                 </button>
                                 <button type="button" onclick="copyFullInviteMessage()"
-                                        class="py-2.5 px-3 rounded-xl bg-white hover:bg-gray-200 text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-colors">
+                                        class="rr-msg-btn py-2.5 px-3 rounded-xl bg-white hover:bg-gray-200 text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-colors">
                                     Copy Message
                                 </button>
                                 <a id="rr-whatsapp-share-btn" href="#" target="_blank" rel="noopener noreferrer"
@@ -307,25 +361,22 @@
             </div>
 
             <!-- RIGHT: LIVE LEADERBOARD -->
-            <div class="lg:col-span-7 bento-card rounded-3xl p-5 sm:p-7 space-y-6">
+            <div class="lg:col-span-7 bento-card rounded-3xl p-5 sm:p-7 space-y-5">
                 <div class="flex items-center justify-between flex-wrap gap-3 border-b border-zinc-800 pb-4">
                     <div>
-                        <span class="text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">Live Standings</span>
+                        <span class="rr-accent-label text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">Live Standings</span>
                         <h2 id="lb-event-heading" class="text-2xl font-black">Live Leaderboard</h2>
                     </div>
-                    <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold">
+                    <span class="rr-verified-pill px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold">
                         Verified Registrations Only
                     </span>
                 </div>
 
-                <!-- Top 3 Podium Cards -->
-                <div id="lb-podium-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
-
-                <!-- Full Leaderboard Table -->
-                <div class="overflow-x-auto rounded-2xl border border-zinc-800">
+                <!-- Clean Leaderboard Table Only (No Big Name Cards) -->
+                <div class="rr-table-wrap overflow-x-auto rounded-2xl border border-zinc-800">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-black/60 text-[11px] font-mono uppercase tracking-wider text-gray-400 border-b border-zinc-800">
+                            <tr class="rr-table-head bg-black/60 text-[11px] font-mono uppercase tracking-wider text-gray-400 border-b border-zinc-800">
                                 <th class="py-3 px-4">Rank</th>
                                 <th class="py-3 px-4">Participant</th>
                                 <th class="py-3 px-4">UID</th>
@@ -596,38 +647,24 @@
             const evt = data.event;
             if (evt && evt.next_sync_at) NEXT_SYNC_MS = new Date(evt.next_sync_at).getTime();
 
-            const podium = document.getElementById('lb-podium-grid');
             const tbody = document.getElementById('lb-table-body');
             if (!rows.length) {
-                podium.innerHTML = '';
                 tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-gray-400 text-xs font-mono">No participants ranked yet. Sign in &amp; share your short UID link to claim #1!</td></tr>`;
                 return;
             }
-
-            const medals = ['🥇 #1', '🥈 #2', '🥉 #3'];
-            podium.innerHTML = rows.slice(0, 3).map((r, i) => `
-                <div class="rounded-2xl p-4 border ${i === 0 ? 'bg-gradient-to-br from-[#FCE205]/20 to-black/60 border-[#FCE205]' : 'bg-black/40 border-zinc-800'} space-y-1.5">
-                    <div class="flex items-center justify-between text-xs font-mono font-black">
-                        <span class="${i === 0 ? 'text-[#FCE205]' : 'text-gray-300'}">${medals[i]}</span>
-                        <span class="text-[#CDFF29]">${r.registrations} Regs</span>
-                    </div>
-                    <div class="text-base font-black truncate">${esc(r.display_name)}</div>
-                    <div class="text-[11px] font-mono text-gray-400">${esc(r.uid_code)}</div>
-                </div>
-            `).join('');
 
             const myUid = ME_DATA?.uid_code || '';
             tbody.innerHTML = rows.map(r => {
                 const isMe = myUid && r.uid_code === myUid;
                 return `
-                    <tr class="${isMe ? 'bg-[#7B42F6]/20' : 'hover:bg-white/5'} transition-colors">
-                        <td class="py-3 px-4 font-mono font-black ${r.rank <= 3 ? 'text-[#FCE205]' : 'text-gray-300'}">#${r.rank}</td>
+                    <tr class="${isMe ? 'rr-my-row' : 'hover:bg-white/5'} transition-colors">
+                        <td class="py-3 px-4 font-mono font-black ${r.rank <= 3 ? 'rr-rank-top' : 'rr-rank-std'}">#${r.rank}</td>
                         <td class="py-3 px-4 font-bold">
                             ${esc(r.display_name)}
-                            ${isMe ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-[#CDFF29] text-black text-[10px] font-black uppercase">You</span>' : ''}
+                            ${isMe ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-[#CDFF29] text-black border border-black/20 text-[10px] font-black uppercase">You</span>' : ''}
                         </td>
-                        <td class="py-3 px-4 font-mono text-xs text-gray-400">${esc(r.uid_code)}</td>
-                        <td class="py-3 px-4 text-right font-mono font-black text-[#CDFF29]">${r.registrations}</td>
+                        <td class="py-3 px-4 font-mono text-xs rr-uid-cell">${esc(r.uid_code)}</td>
+                        <td class="py-3 px-4 text-right font-mono font-black rr-reg-score">${r.registrations}</td>
                     </tr>
                 `;
             }).join('');
