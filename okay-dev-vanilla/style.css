@@ -1332,35 +1332,44 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
         font-size: 0.8rem !important;
     }
 
-    /* 1. Landing Page Hero & Section Rhythm */
+    /* 1. Landing Page Hero: ultra-compact header + search on phones so Explore grid renders right on first screen */
     body.landing-white main {
-        padding-top: 4.35rem !important;
+        padding-top: 4.1rem !important;
         padding-bottom: 2.5rem !important;
     }
-    body.landing-white main > section + section {
-        margin-top: 1.75rem !important;
+    body.landing-white main > section:first-child {
+        padding-top: 0.15rem !important;
     }
-    body.landing-white main > section:first-child .space-y-6 > * + * {
-        margin-top: 0.8rem !important;
+    body.landing-white main > section:first-child > div.grid {
+        gap: 0 !important;
     }
-    /* Make the 4 proof pills a single-line horizontal swipe strip */
-    body.landing-white main > section:first-child .flex.flex-wrap.items-center.gap-2\.5.pt-1 {
-        flex-wrap: nowrap !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-        scrollbar-width: none !important;
-        padding-bottom: 4px !important;
+    body.landing-white main > section:first-child .lg\:col-span-7 {
+        gap: 0 !important;
     }
-    body.landing-white main > section:first-child .flex.flex-wrap.items-center.gap-2\.5.pt-1::-webkit-scrollbar {
+    body.landing-white main > section:first-child .lg\:col-span-7 > * + * {
+        margin-top: 0.65rem !important;
+    }
+    /* Hide bulky mobile intro badge, paragraph, multi-row CTA pills, proof chips, and below-fold hero illustration */
+    body.landing-white main > section:first-child .lg\:col-span-7 > div:first-child,
+    body.landing-white main > section:first-child .lg\:col-span-7 > p,
+    body.landing-white main > section:first-child .lg\:col-span-7 > div.flex,
+    body.landing-white main > section:first-child .lg\:col-span-5 {
         display: none !important;
     }
-    body.landing-white main > section:first-child .flex.flex-wrap.items-center.gap-2\.5.pt-1 > span {
-        flex-shrink: 0 !important;
+    body.landing-white main > section:first-child h1 {
+        font-size: clamp(1.22rem, 5.4vw, 1.48rem) !important;
+        line-height: 1.15 !important;
+        margin-top: 0 !important;
     }
-    /* Compact action CTAs in hero */
-    body.landing-white main > section:first-child .flex.flex-wrap.items-center.gap-3.pt-1 > a {
-        padding: 0.55rem 0.95rem !important;
-        font-size: 0.72rem !important;
+    body.landing-white main > section:first-child form > div.flex {
+        padding: 0.25rem !important;
+    }
+    body.landing-white main > section:first-child form button[type="submit"] {
+        padding: 0.48rem 0.9rem !important;
+        font-size: 0.68rem !important;
+    }
+    body.landing-white main > section + section {
+        margin-top: 1.25rem !important;
     }
 
     /* 1b. Clean Mobile Section Headers (Heading + View All aligned on 1 line, no sub-description bloat) */
