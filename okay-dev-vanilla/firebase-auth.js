@@ -163,6 +163,9 @@
                     window.DevengersAuth.currentUser = data.user;
                 }
             }
+            if (window.DevengersNotifications && window.DevengersNotifications.resetOwnerConnectOnLogin) {
+                window.DevengersNotifications.resetOwnerConnectOnLogin();
+            }
             return {
                 success: true,
                 user: data.user,
@@ -218,6 +221,9 @@
                     if (data.user) {
                         try { localStorage.setItem("devengers_user_session", JSON.stringify(data.user)); } catch (e) {}
                         if (window.DevengersAuth) window.DevengersAuth.currentUser = data.user;
+                    }
+                    if (window.DevengersNotifications && window.DevengersNotifications.resetOwnerConnectOnLogin) {
+                        window.DevengersNotifications.resetOwnerConnectOnLogin();
                     }
                     return { success: true, user: data.user, redirect: data.redirect || "admin-events.html" };
                 }

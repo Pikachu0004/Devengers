@@ -1425,6 +1425,58 @@ def get_user_dsa_progress(user_id):
 
 # ------------------ Notifications Management ------------------
 
+OWNER_CONNECT_NOTIF_ID = "notif_owner_connect"
+
+
+def ensure_owner_connect_notification():
+    """Ensures the 'Connect with the Owner' notification with direct LinkedIn link exists."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    now_iso = datetime.now(timezone.utc).isoformat()
+    title = "Connect with the Owner — Kishan Nishad"
+    message = "Have feedback, collaboration ideas, or queries? Connect directly with Devengers founder on LinkedIn."
+    link_url = "https://www.linkedin.com/in/kishannishad"
+    try:
+        cursor.execute("SELECT id, title, message, link_url FROM notifications WHERE id = ?", (OWNER_CONNECT_NOTIF_ID,))
+        row = cursor.fetchone()
+        if not row:
+            cursor.execute("""
+                INSERT INTO notifications (id, user_id, title, message, type, link_url, created_at)
+                VALUES (?, NULL, ?, ?, 'owner', ?, ?)
+            """, (OWNER_CONNECT_NOTIF_ID, title, message, link_url, now_iso))
+            conn.commit()
+        elif row["link_url"] != link_url or row["title"] != title:
+            cursor.execute("""
+                UPDATE notifications
+                SET title = ?, message = ?, type = 'owner', link_url = ?
+                WHERE id = ?
+            """, (title, message, link_url, OWNER_CONNECT_NOTIF_ID))
+            conn.commit()
+    except Exception as e:
+        print(f"[NOTIF OWNER INIT] Warning: {e}")
+    finally:
+        conn.close()
+
+
+def reset_owner_connect_notification_for_user(user_id):
+    """Marks the 'Connect with the Owner' notification unread again when a user logs in."""
+    if not user_id:
+        return
+    ensure_owner_connect_notification()
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            DELETE FROM notification_reads
+            WHERE user_id = ? AND notification_id = ?
+        """, (user_id, OWNER_CONNECT_NOTIF_ID))
+        conn.commit()
+    except Exception as e:
+        print(f"[NOTIF OWNER RESET] Warning: {e}")
+    finally:
+        conn.close()
+
+
 def create_notification(title, message, link_url='#', n_type='announcement', user_id=None):
     """Creates a new broadcast (user_id=None) or targeted notification."""
     conn = get_connection()
@@ -1484,6 +1536,7 @@ def ensure_daily_engagement_notifications():
 def get_notifications_for_user(user_id=None, limit=25):
     """Fetches notifications applicable to the user and calculates unread count."""
     try:
+        ensure_owner_connect_notification()
         ensure_daily_engagement_notifications()
     except Exception:
         pass
@@ -1510,17 +1563,17 @@ def get_notifications_for_user(user_id=None, limit=25):
             FROM notifications n
             LEFT JOIN notification_reads r ON n.id = r.notification_id AND r.user_id = ?
             WHERE n.user_id IS NULL OR n.user_id = ?
-            ORDER BY n.created_at DESC
+            ORDER BY CASE WHEN n.id = ? AND r.read_at IS NULL THEN 1 ELSE 0 END DESC, n.created_at DESC
             LIMIT ?
-        """, (user_id, user_id, limit))
+        """, (user_id, user_id, OWNER_CONNECT_NOTIF_ID, limit))
     else:
         cursor.execute("""
             SELECT id, user_id, title, message, type, link_url, created_at, 0 as is_read
             FROM notifications
             WHERE user_id IS NULL
-            ORDER BY created_at DESC
+            ORDER BY CASE WHEN id = ? THEN 1 ELSE 0 END DESC, created_at DESC
             LIMIT ?
-        """, (limit,))
+        """, (OWNER_CONNECT_NOTIF_ID, limit))
 
     rows = cursor.fetchall()
     notifications = []

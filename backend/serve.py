@@ -1739,6 +1739,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         if leetcode: profile_updates["leetcode_handle"] = str(leetcode).strip()
 
         update_user_profile(user_info["id"], profile_updates)
+        db.reset_owner_connect_notification_for_user(user_info["id"])
 
         token = create_session(user_info["id"], user_info["role"], ip_address=client_ip)
         cookie = cookies.SimpleCookie()
@@ -1793,6 +1794,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"success": False, "error": err or "Invalid credentials."}, 401)
             return
 
+        db.reset_owner_connect_notification_for_user(user["id"])
         token = create_session(user["id"], user["role"], ip_address=client_ip)
         cookie = cookies.SimpleCookie()
         cookie['devengers_session'] = token
@@ -1865,6 +1867,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         user = res
+        db.reset_owner_connect_notification_for_user(user["id"])
         token = create_session(user["id"], user["role"], ip_address=client_ip)
         cookie = cookies.SimpleCookie()
         cookie['devengers_session'] = token
@@ -1928,77 +1931,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         user = res
-        token = create_session(user["id"], user["role"], ip_address=client_ip)
-        cookie = cookies.SimpleCookie()
-        cookie['devengers_session'] = token
-        cookie['devengers_session']['path'] = '/'
-        cookie['devengers_session']['httponly'] = True
-        cookie['devengers_session']['samesite'] = 'Lax'
-        cookie['devengers_session']['max-age'] = 604800  # 7 days
-
-        redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
-
-        self.send_json({
-            "success": True,
-            "user": user,
-            "token": token,
-            "redirect": redirect_url
-        }, 200, extra_headers={"Set-Cookie": cookie['devengers_session'].OutputString()})
-
-    def handle_firebase_auth(self):
-        client_ip = self.get_client_ip()
-        if is_rate_limited(client_ip, limit=30, window_sec=60):
-            self.send_json({"success": False, "error": "Too many authentication attempts. Please wait a minute."}, 429)
-            return
-
-        body = self.read_json_body()
-        id_token = (body.get('idToken') or body.get('id_token') or '').strip()
-        provider = (body.get('provider') or 'firebase').strip().lower()
-        github_handle_hint = (body.get('github_handle') or '').strip()
-        otp = (body.get('otp') or '').strip() or None
-
-        if not id_token:
-            self.send_json({"success": False, "error": "Firebase ID token is required."}, 400)
-            return
-
-        fb_info, verify_err = verify_firebase_id_token(id_token)
-        if verify_err or not fb_info:
-            self.send_json({"success": False, "error": verify_err or "Invalid Firebase authentication token."}, 401)
-            return
-
-        email = fb_info.get("email", "").strip().lower()
-        if not email or '@' not in email:
-            self.send_json({
-                "success": False,
-                "error": "No email address was shared by your sign-in provider. Please allow email access (or make your primary GitHub email available) or sign up using Email OTP."
-            }, 400)
-            return
-
-        res, err = authenticate_or_create_oauth_user(
-            email=email,
-            name=fb_info.get("name"),
-            picture=fb_info.get("picture"),
-            provider=fb_info.get("provider") or provider,
-            provider_uid=fb_info.get("uid"),
-            github_handle=fb_info.get("github_handle") or github_handle_hint,
-            otp=otp
-        )
-
-        if err:
-            self.send_json({"success": False, "error": err}, 401 if otp else 400)
-            return
-
-        if isinstance(res, dict) and res.get("requires_otp"):
-            self.send_json({
-                "success": False,
-                "requires_otp": True,
-                "email": email,
-                "dev_otp": res.get("dev_otp", ""),
-                "message": res.get("message", "Admin 2FA Security: 6-digit passcode sent to event@devengers.org")
-            }, 200)
-            return
-
-        user = res
+        db.reset_owner_connect_notification_for_user(user["id"])
         token = create_session(user["id"], user["role"], ip_address=client_ip)
         cookie = cookies.SimpleCookie()
         cookie['devengers_session'] = token

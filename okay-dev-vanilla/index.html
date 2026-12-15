@@ -487,24 +487,40 @@
                     </div>
                 </div>
 
-                <!-- Right Hero Clean Product Frame -->
-                <div class="lg:col-span-5">
-                    <div class="hero-window-frame rounded-[24px] bg-white border border-slate-200/90 shadow-[0_28px_68px_-16px_rgba(15,23,42,0.16)] overflow-hidden">
+                <!-- Right Hero Clean Apple Rewards Product Frame (Hidden in Phone View) -->
+                <div class="hidden md:block lg:col-span-5">
+                    <div class="hero-window-frame rounded-[24px] bg-white border border-slate-200/90 shadow-[0_28px_68px_-16px_rgba(15,23,42,0.16)] overflow-hidden group">
                         <div class="hero-window-bar flex items-center justify-between px-4 py-2.5 bg-slate-50 border-b border-slate-200/80 text-[11px] font-mono text-slate-500">
                             <div class="flex items-center gap-1.5">
                                 <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
                                 <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
                             </div>
-                            <span class="font-semibold tracking-tight">devengers.org — live hub</span>
-                            <span class="text-[10px] font-bold text-emerald-600 uppercase">● Live</span>
+                            <span class="font-semibold tracking-tight">participate &amp; win • tech rewards</span>
+                            <span class="text-[10px] font-bold text-amber-600 uppercase">🏆 Prizes Live</span>
                         </div>
-                        <div class="relative aspect-video bg-white overflow-hidden">
-                            <img src="Assest/hub/hero-showcase.jpg"
-                                 alt="Devengers Engineering Community Platform Showcase"
-                                 width="1280" height="720"
+                        <div class="relative aspect-[16/10] bg-[#F8FAFC] overflow-hidden">
+                            <img src="Assest/hub/hero-apple-rewards.jpg"
+                                 alt="Participate and Win Apple MacBook Pro, iPhone 16 Pro, AirPods Max, and AirPods Pro on Devengers"
+                                 width="1600" height="960"
                                  loading="eager" fetchpriority="high" decoding="sync"
-                                 class="w-full h-full object-cover">
+                                 class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
+                            <div class="absolute inset-x-3 bottom-3 rounded-2xl bg-slate-950/88 backdrop-blur-md border border-white/15 px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-lg">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-500 text-slate-950 flex items-center justify-center shrink-0 shadow-sm">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+                                        </svg>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="text-[11px] font-black tracking-wide uppercase truncate" style="color:#FFFFFF !important;">Participate &amp; Win</div>
+                                        <div class="text-[10px] font-medium truncate" style="color:#CBD5E1 !important;">MacBook • AirPods Max • AirPods Pro • iPhone</div>
+                                    </div>
+                                </div>
+                                <a href="events.html" class="px-3 py-1.5 rounded-full bg-[#CDFF29] hover:bg-white text-slate-950 text-[10px] font-black uppercase tracking-wider shrink-0 transition-colors">
+                                    Win &rarr;
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -522,8 +538,8 @@
 
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5">
                 <a href="events.html?cat=Internships" class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-sky-50/80 to-white hover:border-sky-400 flex flex-col group">
-                    <div class="aspect-[16/10] w-full overflow-hidden bg-sky-50 border-b border-sky-100">
-                        <img src="Assest/hub/thumb-internships.jpg" alt="Engineering Internships" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-sky-50 border-b border-sky-100 relative">
+                        <img src="Assest/hub/thumb-internships-pro.jpg" alt="Engineering Internships" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
                     <div class="p-3 text-center space-y-0.5">
                         <div class="text-xs font-extrabold text-slate-900">Internships</div>
@@ -532,8 +548,8 @@
                 </a>
 
                 <a href="events.html?cat=Jobs" class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-emerald-50/80 to-white hover:border-emerald-400 flex flex-col group">
-                    <div class="aspect-[16/10] w-full overflow-hidden bg-emerald-50 border-b border-emerald-100">
-                        <img src="Assest/hub/thumb-jobs.jpg" alt="Developer Jobs" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-emerald-50 border-b border-emerald-100 relative">
+                        <img src="Assest/hub/thumb-jobs-pro.jpg" alt="Developer Jobs" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
                     <div class="p-3 text-center space-y-0.5">
                         <div class="text-xs font-extrabold text-slate-900">Jobs</div>
@@ -542,8 +558,8 @@
                 </a>
 
                 <a href="events.html?cat=Hackathons" class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-violet-50/80 to-white hover:border-violet-400 flex flex-col group">
-                    <div class="aspect-[16/10] w-full overflow-hidden bg-[#F5F3FF] border-b border-violet-100">
-                        <img src="Assest/hub/thumb-hackathons.svg" alt="Free Hackathons" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-[#1B1035] border-b border-violet-200/80 relative">
+                        <img src="Assest/hub/thumb-hackathons-pro.jpg" alt="Free Hackathons" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
                     <div class="p-3 text-center space-y-0.5">
                         <div class="text-xs font-extrabold text-slate-900">Hackathons</div>
@@ -552,8 +568,8 @@
                 </a>
 
                 <a href="events.html?cat=Quizzes" class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-purple-50/80 to-white hover:border-purple-400 flex flex-col group">
-                    <div class="aspect-[16/10] w-full overflow-hidden bg-purple-50 border-b border-purple-100">
-                        <img src="Assest/hub/thumb-quizzes.jpg" alt="Quiz and Contests" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-purple-50 border-b border-purple-100 relative">
+                        <img src="Assest/hub/thumb-quizzes-pro.jpg" alt="Quiz and Contests" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
                     <div class="p-3 text-center space-y-0.5">
                         <div class="text-xs font-extrabold text-slate-900">Quiz &amp; Extra</div>
@@ -562,8 +578,8 @@
                 </a>
 
                 <a href="dsa.html" class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-orange-50/80 to-white hover:border-orange-400 flex flex-col group">
-                    <div class="aspect-[16/10] w-full overflow-hidden bg-orange-50 border-b border-orange-100">
-                        <img src="Assest/hub/thumb-dsa.jpg" alt="DSA Daily Streak" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-orange-50 border-b border-orange-100 relative">
+                        <img src="Assest/hub/thumb-dsa-pro.jpg" alt="DSA Daily Streak" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
                     <div class="p-3 text-center space-y-0.5">
                         <div class="text-xs font-extrabold text-slate-900">DSA Streak</div>
@@ -572,8 +588,8 @@
                 </a>
 
                 <a href="campus.html" class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-cyan-50/80 to-white hover:border-cyan-400 flex flex-col group">
-                    <div class="aspect-[16/10] w-full overflow-hidden bg-cyan-50 border-b border-cyan-100">
-                        <img src="Assest/hub/thumb-campus.jpg" alt="Campus PYQs" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-cyan-50 border-b border-cyan-100 relative">
+                        <img src="Assest/hub/thumb-campus-pro.jpg" alt="Campus PYQs" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
                     <div class="p-3 text-center space-y-0.5">
                         <div class="text-xs font-extrabold text-slate-900">Campus PYQs</div>
@@ -582,8 +598,8 @@
                 </a>
 
                 <a href="learn.html" class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-pink-50/80 to-white hover:border-pink-400 flex flex-col group">
-                    <div class="aspect-[16/10] w-full overflow-hidden bg-pink-50 border-b border-pink-100">
-                        <img src="Assest/hub/thumb-courses.jpg" alt="Free Courses" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-pink-50 border-b border-pink-100 relative">
+                        <img src="Assest/hub/thumb-courses-pro.jpg" alt="Free Courses" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
                     <div class="p-3 text-center space-y-0.5">
                         <div class="text-xs font-extrabold text-slate-900">Free Courses</div>
@@ -592,8 +608,8 @@
                 </a>
 
                 <a href="certificates.html" class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-amber-50/80 to-white hover:border-amber-400 flex flex-col group">
-                    <div class="aspect-[16/10] w-full overflow-hidden bg-[#FFFBEB] border-b border-amber-100">
-                        <img src="Assest/hub/thumb-certificates.svg" alt="Verified Certificates" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-[#FFFBEB] border-b border-amber-100 relative">
+                        <img src="Assest/hub/thumb-certificates-pro.jpg" alt="Verified Certificates" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
                     <div class="p-3 text-center space-y-0.5">
                         <div class="text-xs font-extrabold text-slate-900">Certificates</div>
@@ -603,7 +619,7 @@
 
                 <!-- 9th Tile ONLY on Mobile (fills 3x3 phone grid cleanly; hidden on md/lg desktop) -->
                 <a href="gallery.html" class="md:hidden card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-indigo-50/80 to-white hover:border-indigo-400 flex flex-col group">
-                    <div class="aspect-[16/10] w-full overflow-hidden bg-indigo-50 border-b border-indigo-100">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-indigo-50 border-b border-indigo-100 relative">
                         <img src="Assest/hub/thumb-gallery.jpg" alt="Gallery and Community Projects" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
                     <div class="p-3 text-center space-y-0.5">
