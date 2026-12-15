@@ -899,7 +899,8 @@
 
             document.getElementById('showcase-cert-no').textContent = p.certificate_number;
             document.getElementById('showcase-participant-name').textContent = p.name;
-            document.getElementById('showcase-role-badge').textContent = `${p.role_or_rank || 'Participant'} • ${c.title}`;
+            const orgSuffix = p.organization ? ` • ${p.organization}` : '';
+            document.getElementById('showcase-role-badge').textContent = `${p.role_or_rank || 'Participant'}${orgSuffix} • ${c.title}`;
             document.getElementById('showcase-date-issued').textContent = c.issue_date || p.issued_at || 'October 20, 2026';
             document.getElementById('showcase-hash').textContent = `${p.certificate_number}-VERIFIED`;
 
@@ -917,6 +918,38 @@
             showcase.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
+        function formatAnchorText(raw, casing) {
+            const val = String(raw || '').trim();
+            if (!val) return '';
+            if (casing === 'uppercase') return val.toUpperCase();
+            if (casing === 'capitalize') {
+                return val.split(' ').map(w => w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : '').join(' ');
+            }
+            return val;
+        }
+
+        function drawAnchorField(ctx, textVal, opts) {
+            if (!textVal) return;
+            const posX = ((opts.x !== undefined && opts.x !== null ? opts.x : 50.0) / 100) * 1920;
+            const posY = ((opts.y !== undefined && opts.y !== null ? opts.y : 50.0) / 100) * 1080;
+            const font = opts.font || 'Playfair Display';
+            const weight = opts.weight || 'bold';
+            const size = opts.size || 48;
+            const color = opts.color || '#F7D070';
+            const align = opts.align || 'center';
+
+            ctx.shadowColor = opts.shadow !== false ? 'rgba(0, 0, 0, 0.75)' : 'transparent';
+            ctx.shadowBlur = opts.shadow !== false ? 10 : 0;
+            ctx.shadowOffsetX = opts.shadow !== false ? 2 : 0;
+            ctx.shadowOffsetY = opts.shadow !== false ? 3 : 0;
+            ctx.font = `${weight} ${size}px "${font}", serif, sans-serif`;
+            ctx.fillStyle = color;
+            ctx.textAlign = align;
+            ctx.textBaseline = 'middle';
+            ctx.fillText(formatAnchorText(textVal, opts.casing || 'none'), posX, posY);
+            ctx.shadowColor = 'transparent';
+        }
+
         function drawCertificateToCanvas(data) {
             return new Promise((resolve, reject) => {
                 const canvas = document.getElementById('certificate-canvas');
@@ -929,64 +962,57 @@
                 img.src = c.template_url;
 
                 img.onload = () => {
-                    // Draw full template background
                     ctx.clearRect(0, 0, 1920, 1080);
                     ctx.drawImage(img, 0, 0, 1920, 1080);
 
-                    // Name Anchor Coordinates
-                    const posX = ((c.name_x !== undefined ? c.name_x : 50.0) / 100) * 1920;
-                    const posY = ((c.name_y !== undefined ? c.name_y : 50.0) / 100) * 1080;
-
-                    const font = c.name_font || "Playfair Display";
-                    const weight = c.name_weight || "bold";
-                    const size = c.name_size || 58;
-                    const color = c.name_color || "#F7D070";
-                    const align = c.name_align || "center";
-                    const casing = c.name_case || "capitalize";
-
-                    // Format Participant Name
-                    let formattedName = p.name || "";
-                    if (casing === 'uppercase') {
-                        formattedName = formattedName.toUpperCase();
-                    } else if (casing === 'capitalize') {
-                        formattedName = formattedName.split(' ')
-                            .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-                            .join(' ');
+                    // 1. Participant Name (enabled unless explicitly disabled)
+                    if (c.show_name !== 0) {
+                        drawAnchorField(ctx, p.name, {
+                            x: c.name_x ?? 50.0, y: c.name_y ?? 50.0,
+                            font: c.name_font || 'Playfair Display', weight: c.name_weight || 'bold',
+                            size: c.name_size || 58, color: c.name_color || '#F7D070',
+                            align: c.name_align || 'center', casing: c.name_case || 'capitalize'
+                        });
                     }
 
-                    // Luxury typographic drop shadow
-                    ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
-                    ctx.shadowBlur = 10;
-                    ctx.shadowOffsetX = 2;
-                    ctx.shadowOffsetY = 3;
+                    // 2. Optional: Rank / Award
+                    if (c.show_rank && p.role_or_rank) {
+                        drawAnchorField(ctx, p.role_or_rank, {
+                            x: c.rank_x ?? 50.0, y: c.rank_y ?? 62.0,
+                            font: c.rank_font || 'Montserrat', weight: c.rank_weight || 'bold',
+                            size: c.rank_size || 32, color: c.rank_color || '#CDFF29',
+                            align: c.rank_align || 'center', casing: c.rank_case || 'uppercase'
+                        });
+                    }
 
-                    ctx.font = `${weight} ${size}px "${font}", serif, sans-serif`;
-                    ctx.fillStyle = color;
-                    ctx.textAlign = align;
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText(formattedName, posX, posY);
+                    // 3. Optional: Organization / College / Team
+                    if (c.show_org && p.organization) {
+                        drawAnchorField(ctx, p.organization, {
+                            x: c.org_x ?? 50.0, y: c.org_y ?? 70.0,
+                            font: c.org_font || 'Space Grotesk', weight: c.org_weight || '600',
+                            size: c.org_size || 28, color: c.org_color || '#FFFFFF',
+                            align: c.org_align || 'center', casing: c.org_case || 'none'
+                        });
+                    }
 
-                    // Reset shadow for metadata
-                    ctx.shadowColor = 'transparent';
-
-                    // Optional: Render Issue Date
+                    // 4. Optional: Issue Date
                     if (c.show_date && c.issue_date) {
-                        const dateX = ((c.date_x !== undefined ? c.date_x : 35.0) / 100) * 1920;
-                        const dateY = ((c.date_y !== undefined ? c.date_y : 77.0) / 100) * 1080;
-                        ctx.font = `600 20px "Space Grotesk", sans-serif`;
-                        ctx.fillStyle = "#E0E0E0";
-                        ctx.textAlign = "center";
-                        ctx.fillText(c.issue_date, dateX, dateY);
+                        drawAnchorField(ctx, c.issue_date, {
+                            x: c.date_x ?? 34.0, y: c.date_y ?? 78.0,
+                            font: 'Space Grotesk', weight: '600',
+                            size: c.date_size || 20, color: c.date_color || '#E0E0E0',
+                            align: 'center', casing: 'none', shadow: false
+                        });
                     }
 
-                    // Optional: Render Certificate Serial Number
+                    // 5. Optional: Certificate Serial Number
                     if (c.show_cert_id && p.certificate_number) {
-                        const idX = ((c.cert_id_x !== undefined ? c.cert_id_x : 80.0) / 100) * 1920;
-                        const idY = ((c.cert_id_y !== undefined ? c.cert_id_y : 86.0) / 100) * 1080;
-                        ctx.font = `bold 18px monospace`;
-                        ctx.fillStyle = "#CDFF29";
-                        ctx.textAlign = "center";
-                        ctx.fillText(p.certificate_number, idX, idY);
+                        drawAnchorField(ctx, p.certificate_number, {
+                            x: c.cert_id_x ?? 82.0, y: c.cert_id_y ?? 88.0,
+                            font: 'monospace', weight: 'bold',
+                            size: c.cert_id_size || 18, color: c.cert_id_color || '#CDFF29',
+                            align: 'center', casing: 'uppercase', shadow: false
+                        });
                     }
 
                     resolve();

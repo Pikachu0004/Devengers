@@ -3808,6 +3808,24 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             body = self.read_json_body()
             replace_existing = bool(body.get("replace_existing", False))
             orig_filename = body.get("filename", "roster.xlsx")
+            direct_records = body.get("records")
+            if isinstance(direct_records, list) and len(direct_records) > 0:
+                cleaned = [
+                    {
+                        "name": (r.get("name") or "").strip(),
+                        "email": (r.get("email") or "").strip(),
+                        "role_or_rank": (r.get("role_or_rank") or "Participant").strip(),
+                        "organization": (r.get("organization") or "").strip(),
+                    }
+                    for r in direct_records
+                    if isinstance(r, dict) and ((r.get("name") or "").strip() or (r.get("email") or "").strip())
+                ]
+                if not cleaned:
+                    self.send_json({"error": "No valid participant records provided."}, 400)
+                    return
+                count = certificate_service.import_participants_bulk(comp_id, cleaned, replace_existing=replace_existing)
+                self.send_json({"success": True, "imported_count": count, "sample": cleaned[:10]})
+                return
             b64_str = body.get("file_base64") or body.get("file_data") or ""
             if "base64," in b64_str:
                 b64_str = b64_str.split("base64,")[1]

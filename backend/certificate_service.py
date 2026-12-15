@@ -89,6 +89,43 @@ def init_certificate_tables():
         )
     """)
 
+    # Safe additive schema migrations for multi-variable template placement (Name, Rank, Organization, Date, Cert ID)
+    comp_migrations = [
+        ("show_name", "INTEGER DEFAULT 1"),
+        ("show_rank", "INTEGER DEFAULT 0"),
+        ("rank_x", "REAL DEFAULT 50.0"),
+        ("rank_y", "REAL DEFAULT 62.0"),
+        ("rank_font", "TEXT DEFAULT 'Montserrat'"),
+        ("rank_size", "INTEGER DEFAULT 32"),
+        ("rank_color", "TEXT DEFAULT '#CDFF29'"),
+        ("rank_align", "TEXT DEFAULT 'center'"),
+        ("rank_case", "TEXT DEFAULT 'uppercase'"),
+        ("rank_weight", "TEXT DEFAULT 'bold'"),
+        ("show_org", "INTEGER DEFAULT 0"),
+        ("org_x", "REAL DEFAULT 50.0"),
+        ("org_y", "REAL DEFAULT 70.0"),
+        ("org_font", "TEXT DEFAULT 'Space Grotesk'"),
+        ("org_size", "INTEGER DEFAULT 28"),
+        ("org_color", "TEXT DEFAULT '#FFFFFF'"),
+        ("org_align", "TEXT DEFAULT 'center'"),
+        ("org_case", "TEXT DEFAULT 'none'"),
+        ("org_weight", "TEXT DEFAULT '600'"),
+        ("date_size", "INTEGER DEFAULT 20"),
+        ("date_color", "TEXT DEFAULT '#E0E0E0'"),
+        ("cert_id_size", "INTEGER DEFAULT 18"),
+        ("cert_id_color", "TEXT DEFAULT '#CDFF29'"),
+    ]
+    cursor.execute("PRAGMA table_info(certificates_competitions);")
+    existing_comp_cols = {row["name"].lower() for row in cursor.fetchall()}
+    for col_name, col_def in comp_migrations:
+        if col_name.lower() not in existing_comp_cols:
+            cursor.execute(f"ALTER TABLE certificates_competitions ADD COLUMN {col_name} {col_def};")
+
+    cursor.execute("PRAGMA table_info(certificate_participants);")
+    existing_part_cols = {row["name"].lower() for row in cursor.fetchall()}
+    if "organization" not in existing_part_cols:
+        cursor.execute("ALTER TABLE certificate_participants ADD COLUMN organization TEXT DEFAULT '';")
+
     conn.commit()
     conn.close()
 
@@ -204,9 +241,13 @@ def get_user_certificates(email):
     cursor = conn.cursor()
     cursor.execute("""
         SELECT p.id, p.competition_id, p.name, p.email, p.role_or_rank, p.certificate_number, p.issued_at,
+               p.organization,
                c.title, c.certificate_type, c.issue_date, c.template_url,
-               c.name_x, c.name_y, c.name_font, c.name_size, c.name_color, c.name_align, c.name_case, c.name_weight,
-               c.show_cert_id, c.cert_id_x, c.cert_id_y, c.show_date, c.date_x, c.date_y
+               c.show_name, c.name_x, c.name_y, c.name_font, c.name_size, c.name_color, c.name_align, c.name_case, c.name_weight,
+               c.show_rank, c.rank_x, c.rank_y, c.rank_font, c.rank_size, c.rank_color, c.rank_align, c.rank_case, c.rank_weight,
+               c.show_org, c.org_x, c.org_y, c.org_font, c.org_size, c.org_color, c.org_align, c.org_case, c.org_weight,
+               c.show_cert_id, c.cert_id_x, c.cert_id_y, c.cert_id_size, c.cert_id_color,
+               c.show_date, c.date_x, c.date_y, c.date_size, c.date_color
         FROM certificate_participants p
         JOIN certificates_competitions c ON p.competition_id = c.id
         WHERE p.email = ? COLLATE NOCASE
@@ -218,31 +259,55 @@ def get_user_certificates(email):
     results = []
     for r in rows:
         results.append({
-            "id": r[0],
-            "competition_id": r[1],
-            "name": r[2],
-            "email": r[3],
-            "role_or_rank": r[4],
-            "certificate_number": r[5],
-            "issued_at": r[6] or r[9],
-            "competition_title": r[7],
-            "certificate_type": r[8],
-            "template_url": r[10],
+            "id": r["id"],
+            "competition_id": r["competition_id"],
+            "name": r["name"],
+            "email": r["email"],
+            "role_or_rank": r["role_or_rank"],
+            "organization": r["organization"] or "",
+            "certificate_number": r["certificate_number"],
+            "issued_at": r["issued_at"] or r["issue_date"],
+            "competition_title": r["title"],
+            "certificate_type": r["certificate_type"],
+            "template_url": r["template_url"],
             "rendering": {
-                "name_x": r[11],
-                "name_y": r[12],
-                "name_font": r[13],
-                "name_size": r[14],
-                "name_color": r[15],
-                "name_align": r[16],
-                "name_case": r[17],
-                "name_weight": r[18],
-                "show_cert_id": bool(r[19]),
-                "cert_id_x": r[20],
-                "cert_id_y": r[21],
-                "show_date": bool(r[22]),
-                "date_x": r[23],
-                "date_y": r[24]
+                "show_name": bool(r["show_name"] if r["show_name"] is not None else 1),
+                "name_x": r["name_x"],
+                "name_y": r["name_y"],
+                "name_font": r["name_font"],
+                "name_size": r["name_size"],
+                "name_color": r["name_color"],
+                "name_align": r["name_align"],
+                "name_case": r["name_case"],
+                "name_weight": r["name_weight"],
+                "show_rank": bool(r["show_rank"]),
+                "rank_x": r["rank_x"],
+                "rank_y": r["rank_y"],
+                "rank_font": r["rank_font"],
+                "rank_size": r["rank_size"],
+                "rank_color": r["rank_color"],
+                "rank_align": r["rank_align"],
+                "rank_case": r["rank_case"],
+                "rank_weight": r["rank_weight"],
+                "show_org": bool(r["show_org"]),
+                "org_x": r["org_x"],
+                "org_y": r["org_y"],
+                "org_font": r["org_font"],
+                "org_size": r["org_size"],
+                "org_color": r["org_color"],
+                "org_align": r["org_align"],
+                "org_case": r["org_case"],
+                "org_weight": r["org_weight"],
+                "show_cert_id": bool(r["show_cert_id"]),
+                "cert_id_x": r["cert_id_x"],
+                "cert_id_y": r["cert_id_y"],
+                "cert_id_size": r["cert_id_size"],
+                "cert_id_color": r["cert_id_color"],
+                "show_date": bool(r["show_date"]),
+                "date_x": r["date_x"],
+                "date_y": r["date_y"],
+                "date_size": r["date_size"],
+                "date_color": r["date_color"],
             }
         })
     return results
@@ -331,7 +396,8 @@ def save_competition(data, user_id=None):
     template_w = int(data.get("template_width") or 1920)
     template_h = int(data.get("template_height") or 1080)
 
-    # Visual Anchor Configuration (Percentage coordinates)
+    # Visual Anchor Configuration (Percentage coordinates for Name, Rank, Organization, Date, Cert ID)
+    show_name = 1 if data.get("show_name", True) else 0
     name_x = float(data.get("name_x", 50.0))
     name_y = float(data.get("name_y", 50.0))
     name_font = data.get("name_font", "Playfair Display")
@@ -341,13 +407,37 @@ def save_competition(data, user_id=None):
     name_case = data.get("name_case", "capitalize")
     name_weight = data.get("name_weight", "bold")
 
+    show_rank = 1 if data.get("show_rank", False) else 0
+    rank_x = float(data.get("rank_x", 50.0))
+    rank_y = float(data.get("rank_y", 62.0))
+    rank_font = data.get("rank_font", "Montserrat")
+    rank_size = int(data.get("rank_size", 32))
+    rank_color = data.get("rank_color", "#CDFF29")
+    rank_align = data.get("rank_align", "center")
+    rank_case = data.get("rank_case", "uppercase")
+    rank_weight = data.get("rank_weight", "bold")
+
+    show_org = 1 if data.get("show_org", False) else 0
+    org_x = float(data.get("org_x", 50.0))
+    org_y = float(data.get("org_y", 70.0))
+    org_font = data.get("org_font", "Space Grotesk")
+    org_size = int(data.get("org_size", 28))
+    org_color = data.get("org_color", "#FFFFFF")
+    org_align = data.get("org_align", "center")
+    org_case = data.get("org_case", "none")
+    org_weight = data.get("org_weight", "600")
+
     show_cert_id = 1 if data.get("show_cert_id", True) else 0
     cert_id_x = float(data.get("cert_id_x", 82.0))
     cert_id_y = float(data.get("cert_id_y", 88.0))
+    cert_id_size = int(data.get("cert_id_size", 18))
+    cert_id_color = data.get("cert_id_color", "#CDFF29")
 
     show_date = 1 if data.get("show_date", True) else 0
     date_x = float(data.get("date_x", 34.0))
     date_y = float(data.get("date_y", 78.0))
+    date_size = int(data.get("date_size", 20))
+    date_color = data.get("date_color", "#E0E0E0")
 
     status = data.get("status", "Published")
 
@@ -359,19 +449,27 @@ def save_competition(data, user_id=None):
             UPDATE certificates_competitions SET
                 title = ?, certificate_type = ?, issue_date = ?, description = ?,
                 template_url = ?, template_width = ?, template_height = ?,
-                name_x = ?, name_y = ?, name_font = ?, name_size = ?, name_color = ?,
+                show_name = ?, name_x = ?, name_y = ?, name_font = ?, name_size = ?, name_color = ?,
                 name_align = ?, name_case = ?, name_weight = ?,
-                show_cert_id = ?, cert_id_x = ?, cert_id_y = ?,
-                show_date = ?, date_x = ?, date_y = ?,
+                show_rank = ?, rank_x = ?, rank_y = ?, rank_font = ?, rank_size = ?, rank_color = ?,
+                rank_align = ?, rank_case = ?, rank_weight = ?,
+                show_org = ?, org_x = ?, org_y = ?, org_font = ?, org_size = ?, org_color = ?,
+                org_align = ?, org_case = ?, org_weight = ?,
+                show_cert_id = ?, cert_id_x = ?, cert_id_y = ?, cert_id_size = ?, cert_id_color = ?,
+                show_date = ?, date_x = ?, date_y = ?, date_size = ?, date_color = ?,
                 status = ?, updated_at = ?
             WHERE id = ?
         """, (
             title, cert_type, issue_date, desc,
             template_url, template_w, template_h,
-            name_x, name_y, name_font, name_size, name_color,
+            show_name, name_x, name_y, name_font, name_size, name_color,
             name_align, name_case, name_weight,
-            show_cert_id, cert_id_x, cert_id_y,
-            show_date, date_x, date_y,
+            show_rank, rank_x, rank_y, rank_font, rank_size, rank_color,
+            rank_align, rank_case, rank_weight,
+            show_org, org_x, org_y, org_font, org_size, org_color,
+            org_align, org_case, org_weight,
+            show_cert_id, cert_id_x, cert_id_y, cert_id_size, cert_id_color,
+            show_date, date_x, date_y, date_size, date_color,
             status, now, comp_id
         ))
     else:
@@ -379,19 +477,21 @@ def save_competition(data, user_id=None):
             INSERT INTO certificates_competitions (
                 id, title, certificate_type, issue_date, description,
                 template_url, template_width, template_height,
-                name_x, name_y, name_font, name_size, name_color,
-                name_align, name_case, name_weight,
-                show_cert_id, cert_id_x, cert_id_y,
-                show_date, date_x, date_y,
+                show_name, name_x, name_y, name_font, name_size, name_color, name_align, name_case, name_weight,
+                show_rank, rank_x, rank_y, rank_font, rank_size, rank_color, rank_align, rank_case, rank_weight,
+                show_org, org_x, org_y, org_font, org_size, org_color, org_align, org_case, org_weight,
+                show_cert_id, cert_id_x, cert_id_y, cert_id_size, cert_id_color,
+                show_date, date_x, date_y, date_size, date_color,
                 status, created_by, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             comp_id, title, cert_type, issue_date, desc,
             template_url, template_w, template_h,
-            name_x, name_y, name_font, name_size, name_color,
-            name_align, name_case, name_weight,
-            show_cert_id, cert_id_x, cert_id_y,
-            show_date, date_x, date_y,
+            show_name, name_x, name_y, name_font, name_size, name_color, name_align, name_case, name_weight,
+            show_rank, rank_x, rank_y, rank_font, rank_size, rank_color, rank_align, rank_case, rank_weight,
+            show_org, org_x, org_y, org_font, org_size, org_color, org_align, org_case, org_weight,
+            show_cert_id, cert_id_x, cert_id_y, cert_id_size, cert_id_color,
+            show_date, date_x, date_y, date_size, date_color,
             status, user_id, now, now
         ))
 
@@ -469,6 +569,7 @@ def parse_roster_file(file_bytes, filename=""):
         name = (r.get("name") or "").strip()
         email = (r.get("email") or "").strip()
         rank = (r.get("role_or_rank") or "Participant").strip()
+        org = (r.get("organization") or "").strip()
 
         # If neither name nor email, skip
         if not name and not email:
@@ -481,7 +582,8 @@ def parse_roster_file(file_bytes, filename=""):
         valid_records.append({
             "name": name,
             "email": email,
-            "role_or_rank": rank
+            "role_or_rank": rank,
+            "organization": org
         })
 
     return valid_records
@@ -522,6 +624,7 @@ def _parse_csv_bytes(file_bytes):
     name_col = -1
     email_col = -1
     rank_col = -1
+    org_col = -1
 
     for idx, col in enumerate(header):
         c = col.replace(' ', '_').replace('-', '_')
@@ -534,6 +637,9 @@ def _parse_csv_bytes(file_bytes):
         elif any(k in c for k in ('rank', 'position', 'role', 'status', 'award')):
             if rank_col == -1:
                 rank_col = idx
+        elif any(k in c for k in ('organization', 'organisation', 'org', 'college', 'institute', 'institution', 'university', 'school', 'team', 'company')):
+            if org_col == -1:
+                org_col = idx
 
     # If headers weren't found, try first row heuristic
     has_header = (name_col != -1 or email_col != -1)
@@ -554,6 +660,7 @@ def _parse_csv_bytes(file_bytes):
         name_val = row[name_col].strip() if 0 <= name_col < len(row) else ""
         email_val = row[email_col].strip() if 0 <= email_col < len(row) else ""
         rank_val = row[rank_col].strip() if 0 <= rank_col < len(row) else "Participant"
+        org_val = row[org_col].strip() if 0 <= org_col < len(row) else ""
 
         # Heuristic fallback if columns weren't strict
         if not email_val:
@@ -571,7 +678,8 @@ def _parse_csv_bytes(file_bytes):
             results.append({
                 "name": name_val,
                 "email": email_val,
-                "role_or_rank": rank_val or "Participant"
+                "role_or_rank": rank_val or "Participant",
+                "organization": org_val
             })
 
     return results
@@ -639,6 +747,7 @@ def _parse_xlsx_bytes(file_bytes):
             name_col = -1
             email_col = -1
             rank_col = -1
+            org_col = -1
 
             for idx, col in enumerate(header):
                 c = col.replace(' ', '_').replace('-', '_')
@@ -651,6 +760,9 @@ def _parse_xlsx_bytes(file_bytes):
                 elif any(k in c for k in ('rank', 'position', 'role', 'status', 'award')):
                     if rank_col == -1:
                         rank_col = idx
+                elif any(k in c for k in ('organization', 'organisation', 'org', 'college', 'institute', 'institution', 'university', 'school', 'team', 'company')):
+                    if org_col == -1:
+                        org_col = idx
 
             has_header = (name_col != -1 or email_col != -1)
             start_idx = 1 if has_header else 0
@@ -660,6 +772,7 @@ def _parse_xlsx_bytes(file_bytes):
                 name_val = row[name_col].strip() if 0 <= name_col < len(row) else ""
                 email_val = row[email_col].strip() if 0 <= email_col < len(row) else ""
                 rank_val = row[rank_col].strip() if 0 <= rank_col < len(row) else "Participant"
+                org_val = row[org_col].strip() if 0 <= org_col < len(row) else ""
 
                 if not email_val:
                     for cell in row:
@@ -677,7 +790,8 @@ def _parse_xlsx_bytes(file_bytes):
                     results.append({
                         "name": name_val,
                         "email": email_val,
-                        "role_or_rank": rank_val or "Participant"
+                        "role_or_rank": rank_val or "Participant",
+                        "organization": org_val
                     })
 
             return results
@@ -707,9 +821,10 @@ def import_participants_bulk(competition_id, records, replace_existing=False):
 
     inserted = 0
     for idx, r in enumerate(records, start=1):
-        name = r.get("name", "").strip()
-        email = r.get("email", "").strip()
-        rank = r.get("role_or_rank", "Participant").strip()
+        name = (r.get("name") or "").strip()
+        email = (r.get("email") or "").strip()
+        rank = (r.get("role_or_rank") or "Participant").strip()
+        org = (r.get("organization") or "").strip()
 
         if not name and not email:
             continue
@@ -720,9 +835,9 @@ def import_participants_bulk(competition_id, records, replace_existing=False):
 
         cursor.execute("""
             INSERT INTO certificate_participants (
-                id, competition_id, name, email, role_or_rank, certificate_number, issued_at, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, (p_id, competition_id, name, email, rank, cert_no, datetime.now().strftime("%Y-%m-%d"), now))
+                id, competition_id, name, email, role_or_rank, organization, certificate_number, issued_at, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (p_id, competition_id, name, email, rank, org, cert_no, datetime.now().strftime("%Y-%m-%d"), now))
         inserted += 1
 
     conn.commit()

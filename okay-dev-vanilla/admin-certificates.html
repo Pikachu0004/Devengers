@@ -101,6 +101,16 @@
             opacity: 1;
         }
 
+        .cert-anchor-tag.anchor-active {
+            border: 2px solid #CDFF29;
+            background: rgba(123, 66, 246, 0.35);
+            box-shadow: 0 0 22px rgba(205, 255, 41, 0.55);
+            z-index: 40;
+        }
+        #stage-hover-guide {
+            pointer-events: none;
+            z-index: 25;
+        }
         /* Custom Scrollbars */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #111; }
@@ -329,7 +339,7 @@
                             <input type="file" id="roster-file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleRosterFileSelect(event)">
                             <div class="text-2xl mb-1">📊</div>
                             <div class="text-xs font-bold text-gray-200">Click to Select Excel / CSV Sheet</div>
-                            <div class="text-[10px] text-gray-500 font-mono mt-0.5">Supports Columns: Name, Email, Rank/Award</div>
+                            <div class="text-[10px] text-gray-500 font-mono mt-0.5">Supports Columns: Name, Email, Rank/Award, Organization/College</div>
                         </div>
 
                         <!-- Parsed Roster Preview Snippet -->
@@ -344,7 +354,8 @@
                                         <tr class="text-[10px] text-gray-400 border-b border-zinc-800">
                                             <th class="p-1">Name</th>
                                             <th class="p-1">Email</th>
-                                            <th class="p-1">Role/Award</th>
+                                            <th class="p-1">Rank</th>
+                                            <th class="p-1">Organization</th>
                                         </tr>
                                     </thead>
                                     <tbody id="roster-preview-rows" class="divide-y divide-zinc-800 text-[11px]">
@@ -362,8 +373,8 @@
                     <!-- Typography & Anchor Style Controls -->
                     <div class="bg-zinc-900/90 border border-zinc-800 p-5 rounded-xl flex flex-col gap-4">
                         <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
-                            <span class="text-xs font-mono font-bold uppercase text-[#CDFF29]">Step 3: Name Anchor Styling</span>
-                            <span class="text-[10px] font-mono text-gray-400">Applied on Canvas</span>
+                            <span class="text-xs font-mono font-bold uppercase text-[#CDFF29]">Step 3: <span id="editing-field-badge" class="text-white">Name</span> Styling &amp; Position</span>
+                            <span class="text-[10px] font-mono text-gray-400">Per-Variable Settings</span>
                         </div>
 
                         <div class="grid grid-cols-2 gap-3">
@@ -479,23 +490,45 @@
                         </div>
                     </div>
 
-                    <!-- Interactive Canvas Container with Draggable Name Anchor Tag -->
-                    <div class="flex flex-col gap-2">
-                        <div class="flex items-center justify-between text-xs font-mono text-gray-400 px-1">
+                    <!-- Interactive Canvas Container with Multi-Field Hover & Drag Anchors -->
+                    <div class="flex flex-col gap-2.5">
+                        <div class="flex items-center justify-between text-xs font-mono text-gray-400 px-1 flex-wrap gap-2">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-yellow-400 animate-ping"></span>
-                                <span class="text-[#F7D070] font-bold">DRAG & DROP ANCHOR TAG BELOW</span>
+                                <span class="text-[#F7D070] font-bold">SELECT FIELD, HOVER &amp; CLICK OR DRAG TAG ON TEMPLATE</span>
                             </div>
-                            <div class="flex items-center gap-3">
-                                <label class="flex items-center gap-1.5 cursor-pointer">
-                                    <input type="checkbox" id="sample-name-toggle" class="rounded bg-zinc-800 border-zinc-700 text-[#CDFF29]" onchange="toggleSamplePreview(this.checked)">
-                                    <span class="text-white text-[11px]">Preview Real Name</span>
-                                </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer">
+                                <input type="checkbox" id="sample-name-toggle" class="rounded bg-zinc-800 border-zinc-700 text-[#CDFF29]" onchange="toggleSamplePreview(this.checked)">
+                                <span class="text-white text-[11px]">Preview Sample Values</span>
+                            </label>
+                        </div>
+
+                        <!-- Variable Selector & Toggle Bar (Name, Rank, Organization, Date, Cert ID) -->
+                        <div id="field-selector-bar" class="flex flex-wrap items-center gap-2 bg-zinc-900/90 border border-zinc-800 p-2.5 rounded-xl">
+                            <div class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-mono border cursor-pointer transition-all" data-field-pill="name" onclick="selectActiveField('name')">
+                                <input type="checkbox" id="toggle-field-name" checked onclick="event.stopPropagation(); toggleFieldEnabled('name', this.checked)" class="accent-[#CDFF29] cursor-pointer">
+                                <span class="font-bold">👤 Name</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-mono border cursor-pointer transition-all" data-field-pill="rank" onclick="selectActiveField('rank')">
+                                <input type="checkbox" id="toggle-field-rank" onclick="event.stopPropagation(); toggleFieldEnabled('rank', this.checked)" class="accent-[#CDFF29] cursor-pointer">
+                                <span class="font-bold">🏆 Rank</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-mono border cursor-pointer transition-all" data-field-pill="org" onclick="selectActiveField('org')">
+                                <input type="checkbox" id="toggle-field-org" onclick="event.stopPropagation(); toggleFieldEnabled('org', this.checked)" class="accent-[#CDFF29] cursor-pointer">
+                                <span class="font-bold">🏛️ Organization</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-mono border cursor-pointer transition-all" data-field-pill="date" onclick="selectActiveField('date')">
+                                <input type="checkbox" id="toggle-field-date" checked onclick="event.stopPropagation(); toggleFieldEnabled('date', this.checked)" class="accent-[#CDFF29] cursor-pointer">
+                                <span class="font-bold">📅 Date</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-mono border cursor-pointer transition-all" data-field-pill="cert_id" onclick="selectActiveField('cert_id')">
+                                <input type="checkbox" id="toggle-field-cert_id" checked onclick="event.stopPropagation(); toggleFieldEnabled('cert_id', this.checked)" class="accent-[#CDFF29] cursor-pointer">
+                                <span class="font-bold">🛡️ Cert ID</span>
                             </div>
                         </div>
 
                         <!-- Certificate Visual Workspace Container -->
-                        <div id="cert-canvas-stage" class="cert-canvas-container rounded-xl w-full aspect-[16/9] relative select-none">
+                        <div id="cert-canvas-stage" class="cert-canvas-container rounded-xl w-full aspect-[16/9] relative select-none cursor-crosshair">
                             
                             <!-- Template Background Image -->
                             <img id="stage-template-img" src="Assest/uploads/cert_template_gold_luxury.jpg"
@@ -503,27 +536,34 @@
                                  class="w-full h-full object-contain pointer-events-none select-none"
                                  onload="onTemplateLoaded()">
 
-                            <!-- THE DRAGGABLE NAME ANCHOR TAG -->
-                            <div id="cert-name-anchor" class="cert-anchor-tag" style="top: 50%; left: 50%;">
-                                <div class="anchor-hud">
-                                    ANCHOR: <span id="hud-coords">X:50% Y:50%</span>
-                                </div>
-                                <div id="anchor-label" class="text-center font-bold tracking-wide"
-                                     style="font-family: 'Playfair Display', serif; color: #F7D070; font-size: 20px;">
-                                    [ PARTICIPANT NAME ]
-                                </div>
+                            <!-- Live Hover Placement Crosshair Guide -->
+                            <div id="stage-hover-guide" class="hidden absolute px-2 py-0.5 rounded bg-black/85 border border-[#CDFF29] text-[10px] font-mono text-[#CDFF29] whitespace-nowrap"
+                                 style="transform: translate(10px, -130%);"></div>
+
+                            <!-- Draggable Anchor Tags -->
+                            <div id="cert-name-anchor" data-field="name" class="cert-anchor-tag anchor-active" style="top: 50%; left: 50%;">
+                                <div class="anchor-hud">NAME: <span id="hud-coords-name">X:50% Y:50%</span></div>
+                                <div id="anchor-label-name" class="text-center font-bold tracking-wide">[ PARTICIPANT NAME ]</div>
                             </div>
 
-                            <!-- Optional Badge for Date Placement -->
-                            <div id="cert-date-anchor" class="absolute pointer-events-none text-[10px] font-mono text-gray-400/80 px-2 py-0.5 rounded border border-gray-500/30 bg-black/60"
-                                 style="top: 77%; left: 35%; transform: translate(-50%, -50%);">
-                                📅 <span id="preview-date-label">October 20, 2026</span>
+                            <div id="cert-rank-anchor" data-field="rank" class="cert-anchor-tag hidden" style="top: 62%; left: 50%;">
+                                <div class="anchor-hud">RANK: <span id="hud-coords-rank">X:50% Y:62%</span></div>
+                                <div id="anchor-label-rank" class="text-center font-bold tracking-wide">[ RANK / AWARD ]</div>
                             </div>
 
-                            <!-- Optional Badge for Cert ID Placement -->
-                            <div id="cert-id-anchor" class="absolute pointer-events-none text-[10px] font-mono text-gray-400/80 px-2 py-0.5 rounded border border-gray-500/30 bg-black/60"
-                                 style="top: 86%; left: 80%; transform: translate(-50%, -50%);">
-                                🛡️ DEV-2026-CERT-XXXX
+                            <div id="cert-org-anchor" data-field="org" class="cert-anchor-tag hidden" style="top: 70%; left: 50%;">
+                                <div class="anchor-hud">ORG: <span id="hud-coords-org">X:50% Y:70%</span></div>
+                                <div id="anchor-label-org" class="text-center font-semibold tracking-wide">[ ORGANIZATION ]</div>
+                            </div>
+
+                            <div id="cert-date-anchor" data-field="date" class="cert-anchor-tag" style="top: 78%; left: 34%;">
+                                <div class="anchor-hud">DATE: <span id="hud-coords-date">X:34% Y:78%</span></div>
+                                <div id="anchor-label-date" class="text-center font-mono">📅 [ ISSUE DATE ]</div>
+                            </div>
+
+                            <div id="cert-cert_id-anchor" data-field="cert_id" class="cert-anchor-tag" style="top: 88%; left: 82%;">
+                                <div class="anchor-hud">CERT ID: <span id="hud-coords-cert_id">X:82% Y:88%</span></div>
+                                <div id="anchor-label-cert_id" class="text-center font-mono">🛡️ DEV-2026-CERT-XXXX</div>
                             </div>
 
                         </div>
@@ -532,7 +572,7 @@
                         <div class="bg-black/40 border border-zinc-800/80 rounded-lg p-3 text-[11px] font-mono text-gray-400 flex items-start gap-2">
                             <span class="text-base leading-none text-[#CDFF29]">💡</span>
                             <span>
-                                <strong>Placement Tip:</strong> Click &amp; hold the <code class="text-white bg-zinc-800 px-1 py-0.5 rounded">[ PARTICIPANT NAME ]</code> tag and place it directly on the certificate's blank award line. The coordinates are automatically recorded in real time.
+                                <strong>How to Configure Any Template:</strong> Check the fields this template has (e.g. <code class="text-white bg-zinc-800 px-1 rounded">Name</code>, <code class="text-white bg-zinc-800 px-1 rounded">Rank</code>, <code class="text-white bg-zinc-800 px-1 rounded">Organization</code>), select a pill, then hover &amp; click anywhere on the template (or drag the tag) to lock it in. Uploaded roster variables fill each enabled slot automatically.
                             </span>
                         </div>
                     </div>
@@ -599,7 +639,8 @@
                                 <th class="p-3">#</th>
                                 <th class="p-3">Participant Name</th>
                                 <th class="p-3">Email Address</th>
-                                <th class="p-3">Role / Award</th>
+                                <th class="p-3">Rank / Award</th>
+                                <th class="p-3">Organization</th>
                                 <th class="p-3">Certificate Number</th>
                             </tr>
                         </thead>
@@ -721,10 +762,24 @@
         let activeCompForRoster = null;
         let cropperInstance = null;
 
-        // Current Anchor State
-        let anchorXPercent = 50.0;
-        let anchorYPercent = 50.0;
-        let isDraggingAnchor = false;
+        // Multi-Variable Template Anchor State (Name, Rank, Organization, Date, Cert ID)
+        const FIELD_LABELS = {
+            name: 'Name',
+            rank: 'Rank / Award',
+            org: 'Organization',
+            date: 'Issue Date',
+            cert_id: 'Certificate ID'
+        };
+        const DEFAULT_ANCHORS = () => ({
+            name: { enabled: true, x: 50.0, y: 50.0, font: 'Playfair Display', weight: 'bold', size: 58, color: '#F7D070', align: 'center', casing: 'capitalize', placeholder: '[ PARTICIPANT NAME ]', sample: 'Kishan Kumar' },
+            rank: { enabled: false, x: 50.0, y: 62.0, font: 'Montserrat', weight: 'bold', size: 32, color: '#CDFF29', align: 'center', casing: 'uppercase', placeholder: '[ RANK / AWARD ]', sample: '1st Place — Winner' },
+            org: { enabled: false, x: 50.0, y: 70.0, font: 'Space Grotesk', weight: '600', size: 28, color: '#FFFFFF', align: 'center', casing: 'none', placeholder: '[ ORGANIZATION ]', sample: 'Devengers Institute' },
+            date: { enabled: true, x: 34.0, y: 78.0, font: 'Space Grotesk', weight: '600', size: 22, color: '#E0E0E0', align: 'center', casing: 'none', placeholder: '📅 [ ISSUE DATE ]', sample: 'October 20, 2026' },
+            cert_id: { enabled: true, x: 82.0, y: 88.0, font: 'Space Grotesk', weight: 'bold', size: 20, color: '#CDFF29', align: 'center', casing: 'uppercase', placeholder: '🛡️ DEV-2026-CERT-XXXX', sample: 'DEV-2026-CERT-9F2A1B' }
+        });
+        let anchorConfigs = DEFAULT_ANCHORS();
+        let activeAnchorField = 'name';
+        let draggingField = null;
 
         document.addEventListener('DOMContentLoaded', async () => {
             // Check admin authentication
@@ -867,110 +922,175 @@
         }
 
         // ==========================================
-        // 2. DRAGGABLE NAME ANCHOR LOGIC
+        // 2. MULTI-FIELD HOVER, CLICK & DRAG ANCHOR STUDIO
         // ==========================================
-        function initDraggableAnchor() {
-            const anchor = document.getElementById('cert-name-anchor');
-            const stage = document.getElementById('cert-canvas-stage');
-            if (!anchor || !stage) return;
-
-            anchor.addEventListener('mousedown', startDrag);
-            anchor.addEventListener('touchstart', startDrag, { passive: false });
-
-            window.addEventListener('mousemove', onDrag);
-            window.addEventListener('touchmove', onDrag, { passive: false });
-
-            window.addEventListener('mouseup', stopDrag);
-            window.addEventListener('touchend', stopDrag);
-
-            function startDrag(e) {
-                e.preventDefault();
-                isDraggingAnchor = true;
+        function selectActiveField(field) {
+            if (!anchorConfigs[field]) return;
+            activeAnchorField = field;
+            if (!anchorConfigs[field].enabled) {
+                anchorConfigs[field].enabled = true;
+                const chk = document.getElementById(`toggle-field-${field}`);
+                if (chk) chk.checked = true;
             }
+            const cfg = anchorConfigs[field];
+            document.getElementById('editing-field-badge').textContent = FIELD_LABELS[field] || field;
+            document.getElementById('anchor-font').value = cfg.font;
+            document.getElementById('anchor-weight').value = cfg.weight;
+            document.getElementById('anchor-size').value = Math.min(110, Math.max(16, cfg.size));
+            document.getElementById('anchor-size').min = 16;
+            document.getElementById('anchor-color').value = cfg.color;
+            document.getElementById('anchor-color-hex').value = cfg.color;
+            document.getElementById('anchor-align').value = cfg.align;
+            document.getElementById('anchor-case').value = cfg.casing;
+            updateAnchorPositionUI();
+            updateAnchorPreview();
+        }
+
+        function toggleFieldEnabled(field, checked) {
+            if (!anchorConfigs[field]) return;
+            anchorConfigs[field].enabled = checked;
+            updateAnchorPositionUI();
+            updateAnchorPreview();
+        }
+
+        function initDraggableAnchor() {
+            const stage = document.getElementById('cert-canvas-stage');
+            const hoverGuide = document.getElementById('stage-hover-guide');
+            if (!stage) return;
+
+            stage.querySelectorAll('.cert-anchor-tag').forEach(el => {
+                const field = el.dataset.field;
+                const onStart = (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    draggingField = field;
+                    selectActiveField(field);
+                };
+                el.addEventListener('mousedown', onStart);
+                el.addEventListener('touchstart', onStart, { passive: false });
+            });
+
+            // Hover & click anywhere on canvas to place the currently selected field
+            stage.addEventListener('mousemove', (e) => {
+                if (draggingField || !hoverGuide) return;
+                const rect = stage.getBoundingClientRect();
+                const x = Math.max(5, Math.min(95, ((e.clientX - rect.left) / rect.width) * 100)).toFixed(1);
+                const y = Math.max(5, Math.min(95, ((e.clientY - rect.top) / rect.height) * 100)).toFixed(1);
+                hoverGuide.textContent = `Click to place ${FIELD_LABELS[activeAnchorField]} (${x}%, ${y}%)`;
+                hoverGuide.style.left = `${x}%`;
+                hoverGuide.style.top = `${y}%`;
+                hoverGuide.classList.remove('hidden');
+            });
+
+            stage.addEventListener('mouseleave', () => {
+                if (hoverGuide) hoverGuide.classList.add('hidden');
+            });
+
+            stage.addEventListener('click', (e) => {
+                if (e.target.closest('.cert-anchor-tag')) return;
+                const rect = stage.getBoundingClientRect();
+                const x = Math.max(5, Math.min(95, ((e.clientX - rect.left) / rect.width) * 100));
+                const y = Math.max(5, Math.min(95, ((e.clientY - rect.top) / rect.height) * 100));
+                anchorConfigs[activeAnchorField].enabled = true;
+                const chk = document.getElementById(`toggle-field-${activeAnchorField}`);
+                if (chk) chk.checked = true;
+                anchorConfigs[activeAnchorField].x = parseFloat(x.toFixed(1));
+                anchorConfigs[activeAnchorField].y = parseFloat(y.toFixed(1));
+                updateAnchorPositionUI();
+                updateAnchorPreview();
+            });
 
             function onDrag(e) {
-                if (!isDraggingAnchor) return;
+                if (!draggingField) return;
                 const rect = stage.getBoundingClientRect();
                 const clientX = e.touches ? e.touches[0].clientX : e.clientX;
                 const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-                let x = ((clientX - rect.left) / rect.width) * 100;
-                let y = ((clientY - rect.top) / rect.height) * 100;
-
-                // Clamp between 5% and 95%
-                x = Math.max(5, Math.min(95, x));
-                y = Math.max(5, Math.min(95, y));
-
-                anchorXPercent = parseFloat(x.toFixed(1));
-                anchorYPercent = parseFloat(y.toFixed(1));
-
+                const x = Math.max(5, Math.min(95, ((clientX - rect.left) / rect.width) * 100));
+                const y = Math.max(5, Math.min(95, ((clientY - rect.top) / rect.height) * 100));
+                anchorConfigs[draggingField].x = parseFloat(x.toFixed(1));
+                anchorConfigs[draggingField].y = parseFloat(y.toFixed(1));
                 updateAnchorPositionUI();
             }
 
-            function stopDrag() {
-                isDraggingAnchor = false;
-            }
+            window.addEventListener('mousemove', onDrag);
+            window.addEventListener('touchmove', onDrag, { passive: false });
+            window.addEventListener('mouseup', () => { draggingField = null; });
+            window.addEventListener('touchend', () => { draggingField = null; });
         }
 
         function updateAnchorPositionUI() {
-            const anchor = document.getElementById('cert-name-anchor');
-            if (!anchor) return;
-
-            anchor.style.left = `${anchorXPercent}%`;
-            anchor.style.top = `${anchorYPercent}%`;
-
-            document.getElementById('anchor-x').value = anchorXPercent;
-            document.getElementById('anchor-y').value = anchorYPercent;
-            document.getElementById('anchor-x-display').textContent = `${anchorXPercent}%`;
-            document.getElementById('anchor-y-display').textContent = `${anchorYPercent}%`;
-            document.getElementById('hud-coords').textContent = `X:${anchorXPercent}% Y:${anchorYPercent}%`;
+            for (const [field, cfg] of Object.entries(anchorConfigs)) {
+                const tag = document.getElementById(`cert-${field}-anchor`);
+                const pill = document.querySelector(`[data-field-pill="${field}"]`);
+                const chk = document.getElementById(`toggle-field-${field}`);
+                if (chk) chk.checked = !!cfg.enabled;
+                if (tag) {
+                    tag.style.left = `${cfg.x}%`;
+                    tag.style.top = `${cfg.y}%`;
+                    tag.classList.toggle('hidden', !cfg.enabled);
+                    tag.classList.toggle('anchor-active', field === activeAnchorField);
+                    const hud = document.getElementById(`hud-coords-${field}`);
+                    if (hud) hud.textContent = `X:${cfg.x}% Y:${cfg.y}%`;
+                }
+                if (pill) {
+                    if (field === activeAnchorField) {
+                        pill.className = 'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-mono border cursor-pointer transition-all bg-[#CDFF29] text-black border-black font-black';
+                    } else if (cfg.enabled) {
+                        pill.className = 'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-mono border cursor-pointer transition-all bg-zinc-800 text-white border-[#CDFF29]/50';
+                    } else {
+                        pill.className = 'flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-mono border cursor-pointer transition-all bg-black/50 text-gray-400 border-zinc-800 opacity-75';
+                    }
+                }
+            }
+            const cur = anchorConfigs[activeAnchorField];
+            document.getElementById('anchor-x').value = cur.x;
+            document.getElementById('anchor-y').value = cur.y;
+            document.getElementById('anchor-x-display').textContent = `${cur.x}%`;
+            document.getElementById('anchor-y-display').textContent = `${cur.y}%`;
         }
 
         function syncManualCoordinates() {
             const x = parseFloat(document.getElementById('anchor-x').value) || 50;
             const y = parseFloat(document.getElementById('anchor-y').value) || 50;
-            anchorXPercent = Math.max(5, Math.min(95, x));
-            anchorYPercent = Math.max(5, Math.min(95, y));
+            anchorConfigs[activeAnchorField].x = Math.max(5, Math.min(95, x));
+            anchorConfigs[activeAnchorField].y = Math.max(5, Math.min(95, y));
             updateAnchorPositionUI();
         }
 
         function updateAnchorPreview() {
-            const font = document.getElementById('anchor-font').value;
-            const weight = document.getElementById('anchor-weight').value;
-            const size = document.getElementById('anchor-size').value;
-            const color = document.getElementById('anchor-color').value;
-            const align = document.getElementById('anchor-align').value;
-            const casing = document.getElementById('anchor-case').value;
+            const cur = anchorConfigs[activeAnchorField];
+            cur.font = document.getElementById('anchor-font').value;
+            cur.weight = document.getElementById('anchor-weight').value;
+            cur.size = parseInt(document.getElementById('anchor-size').value) || 40;
+            cur.color = document.getElementById('anchor-color').value;
+            cur.align = document.getElementById('anchor-align').value;
+            cur.casing = document.getElementById('anchor-case').value;
+            document.getElementById('font-size-val').textContent = `${cur.size}px`;
 
-            document.getElementById('font-size-val').textContent = `${size}px`;
-
-            const label = document.getElementById('anchor-label');
-            if (!label) return;
-
-            label.style.fontFamily = `"${font}", serif, sans-serif`;
-            label.style.fontWeight = weight;
-            label.style.color = color;
-            label.style.textAlign = align;
-
-            let displayText = "[ PARTICIPANT NAME ]";
             const sampleActive = document.getElementById('sample-name-toggle').checked;
-            if (sampleActive) {
-                displayText = "Kishan Kumar";
+            const firstRow = currentRosterRecords && currentRosterRecords[0];
+            const dateInputVal = document.getElementById('comp-date')?.value?.trim();
+
+            for (const [field, cfg] of Object.entries(anchorConfigs)) {
+                const label = document.getElementById(`anchor-label-${field}`);
+                if (!label) continue;
+                label.style.fontFamily = `"${cfg.font}", serif, sans-serif`;
+                label.style.fontWeight = cfg.weight;
+                label.style.color = cfg.color;
+                label.style.textAlign = cfg.align;
+                label.style.textTransform = cfg.casing === 'uppercase' ? 'uppercase' : (cfg.casing === 'capitalize' ? 'capitalize' : 'none');
+
+                let txt = cfg.placeholder;
+                if (sampleActive) {
+                    if (field === 'name') txt = firstRow?.name || cfg.sample;
+                    else if (field === 'rank') txt = firstRow?.role_or_rank || cfg.sample;
+                    else if (field === 'org') txt = firstRow?.organization || cfg.sample;
+                    else if (field === 'date') txt = dateInputVal || cfg.sample;
+                    else txt = cfg.sample;
+                }
+                label.textContent = txt;
+                label.style.fontSize = `${Math.max(11, Math.round(cfg.size * 0.40))}px`;
             }
-
-            if (casing === 'uppercase') {
-                label.style.textTransform = 'uppercase';
-            } else if (casing === 'capitalize') {
-                label.style.textTransform = 'capitalize';
-            } else {
-                label.style.textTransform = 'none';
-            }
-
-            label.textContent = displayText;
-
-            // Scale font size proportionally for stage preview
-            const previewSize = Math.max(14, Math.round(parseInt(size) * 0.42));
-            label.style.fontSize = `${previewSize}px`;
         }
 
         function syncColorInput(val) {
@@ -1007,11 +1127,12 @@
                         const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
                         const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
 
-                        // Map columns
+                        // Map columns dynamically
                         records = jsonRows.map(row => {
                             let name = "";
                             let email = "";
                             let role = "Participant";
+                            let organization = "";
 
                             for (const [k, v] of Object.entries(row)) {
                                 const key = k.toLowerCase().replace(/[\s_-]/g, '');
@@ -1019,12 +1140,13 @@
                                     if (!name) name = String(v).trim();
                                 } else if (key.includes('email') || key.includes('mail')) {
                                     if (!email) email = String(v).trim();
-                                } else if (key.includes('rank') || key.includes('role') || key.includes('award')) {
-                                    role = String(v).trim();
+                                } else if (key.includes('rank') || key.includes('role') || key.includes('award') || key.includes('position')) {
+                                    role = String(v).trim() || "Participant";
+                                } else if (key.includes('org') || key.includes('college') || key.includes('institute') || key.includes('university') || key.includes('school') || key.includes('team') || key.includes('company')) {
+                                    if (!organization) organization = String(v).trim();
                                 }
                             }
 
-                            // Fallback heuristic if headers were not named
                             if (!email) {
                                 for (const v of Object.values(row)) {
                                     if (typeof v === 'string' && v.includes('@') && v.includes('.')) {
@@ -1034,24 +1156,30 @@
                                 }
                             }
 
-                            return { name, email, role_or_rank: role };
+                            return { name, email, role_or_rank: role, organization };
                         }).filter(r => r.name || r.email);
 
                     } else {
-                        // CSV parsing
+                        // Smart CSV parsing supporting Name, Email, Rank, Organization columns in any order
                         const text = e.target.result;
                         const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
                         if (lines.length > 0) {
                             const delim = lines[0].includes('\t') ? '\t' : (lines[0].includes(';') ? ';' : ',');
-                            const headers = lines[0].split(delim).map(h => h.trim().toLowerCase());
-                            for (let i = 1; i < lines.length; i++) {
-                                const cols = lines[i].split(delim);
-                                if (cols.length >= 1) {
-                                    records.push({
-                                        name: cols[0] ? cols[0].trim() : "",
-                                        email: cols[1] ? cols[1].trim() : "",
-                                        role_or_rank: cols[2] ? cols[2].trim() : "Participant"
-                                    });
+                            const headers = lines[0].split(delim).map(h => h.trim().toLowerCase().replace(/[\s_-]/g, ''));
+                            const nIdx = headers.findIndex(h => h.includes('name') || h.includes('player') || h.includes('student'));
+                            const eIdx = headers.findIndex(h => h.includes('email') || h.includes('mail'));
+                            const rIdx = headers.findIndex(h => h.includes('rank') || h.includes('role') || h.includes('award') || h.includes('position'));
+                            const oIdx = headers.findIndex(h => h.includes('org') || h.includes('college') || h.includes('institute') || h.includes('university') || h.includes('team') || h.includes('company'));
+                            const hasHdr = (nIdx !== -1 || eIdx !== -1);
+                            const startRow = hasHdr ? 1 : 0;
+                            for (let i = startRow; i < lines.length; i++) {
+                                const cols = lines[i].split(delim).map(c => c.trim().replace(/^"|"$/g, ''));
+                                const nameVal = (hasHdr && nIdx !== -1 ? cols[nIdx] : cols[0]) || "";
+                                const emailVal = (hasHdr && eIdx !== -1 ? cols[eIdx] : cols[1]) || "";
+                                const rankVal = (hasHdr && rIdx !== -1 ? cols[rIdx] : cols[2]) || "Participant";
+                                const orgVal = (hasHdr && oIdx !== -1 ? cols[oIdx] : cols[3]) || "";
+                                if (nameVal || emailVal) {
+                                    records.push({ name: nameVal, email: emailVal, role_or_rank: rankVal, organization: orgVal });
                                 }
                             }
                         }
@@ -1087,6 +1215,7 @@
                     <td class="p-1 text-white font-bold">${r.name || '<span class="text-gray-500">None</span>'}</td>
                     <td class="p-1 text-gray-300">${r.email || '<span class="text-gray-500">None</span>'}</td>
                     <td class="p-1 text-[#F7D070]">${r.role_or_rank || 'Participant'}</td>
+                    <td class="p-1 text-sky-300">${r.organization || '<span class="text-gray-600">-</span>'}</td>
                 </tr>
             `).join('');
 
@@ -1223,19 +1352,9 @@
             document.getElementById('roster-file-input').value = "";
 
             // Reset Anchor defaults
-            anchorXPercent = 50.0;
-            anchorYPercent = 50.0;
-            document.getElementById('anchor-font').value = "Playfair Display";
-            document.getElementById('anchor-weight').value = "bold";
-            document.getElementById('anchor-size').value = 56;
-            document.getElementById('anchor-color').value = "#F7D070";
-            document.getElementById('anchor-color-hex').value = "#F7D070";
-            document.getElementById('anchor-align').value = "center";
-            document.getElementById('anchor-case').value = "capitalize";
-
+            anchorConfigs = DEFAULT_ANCHORS();
             setTemplateUrl("Assest/uploads/cert_template_gold_luxury.jpg");
-            updateAnchorPositionUI();
-            updateAnchorPreview();
+            selectActiveField('name');
 
             document.getElementById('cert-editor-modal').classList.remove('hidden');
         }
@@ -1258,20 +1377,49 @@
             document.getElementById('roster-count-badge').textContent = `${comp.participant_count || 0} existing`;
             document.getElementById('roster-file-input').value = "";
 
-            // Restore Anchor
-            anchorXPercent = comp.name_x !== undefined ? comp.name_x : 50.0;
-            anchorYPercent = comp.name_y !== undefined ? comp.name_y : 50.0;
-            document.getElementById('anchor-font').value = comp.name_font || "Playfair Display";
-            document.getElementById('anchor-weight').value = comp.name_weight || "bold";
-            document.getElementById('anchor-size').value = comp.name_size || 56;
-            document.getElementById('anchor-color').value = comp.name_color || "#F7D070";
-            document.getElementById('anchor-color-hex').value = comp.name_color || "#F7D070";
-            document.getElementById('anchor-align').value = comp.name_align || "center";
-            document.getElementById('anchor-case').value = comp.name_case || "capitalize";
+            // Restore All Field Anchors (Name, Rank, Organization, Date, Cert ID)
+            const def = DEFAULT_ANCHORS();
+            anchorConfigs = {
+                name: {
+                    ...def.name,
+                    enabled: comp.show_name !== undefined ? Boolean(comp.show_name) : true,
+                    x: comp.name_x ?? 50.0, y: comp.name_y ?? 50.0,
+                    font: comp.name_font || 'Playfair Display', weight: comp.name_weight || 'bold',
+                    size: comp.name_size || 58, color: comp.name_color || '#F7D070',
+                    align: comp.name_align || 'center', casing: comp.name_case || 'capitalize'
+                },
+                rank: {
+                    ...def.rank,
+                    enabled: Boolean(comp.show_rank),
+                    x: comp.rank_x ?? 50.0, y: comp.rank_y ?? 62.0,
+                    font: comp.rank_font || 'Montserrat', weight: comp.rank_weight || 'bold',
+                    size: comp.rank_size || 32, color: comp.rank_color || '#CDFF29',
+                    align: comp.rank_align || 'center', casing: comp.rank_case || 'uppercase'
+                },
+                org: {
+                    ...def.org,
+                    enabled: Boolean(comp.show_org),
+                    x: comp.org_x ?? 50.0, y: comp.org_y ?? 70.0,
+                    font: comp.org_font || 'Space Grotesk', weight: comp.org_weight || '600',
+                    size: comp.org_size || 28, color: comp.org_color || '#FFFFFF',
+                    align: comp.org_align || 'center', casing: comp.org_case || 'none'
+                },
+                date: {
+                    ...def.date,
+                    enabled: comp.show_date !== undefined ? Boolean(comp.show_date) : true,
+                    x: comp.date_x ?? 34.0, y: comp.date_y ?? 78.0,
+                    size: comp.date_size || 20, color: comp.date_color || '#E0E0E0'
+                },
+                cert_id: {
+                    ...def.cert_id,
+                    enabled: comp.show_cert_id !== undefined ? Boolean(comp.show_cert_id) : true,
+                    x: comp.cert_id_x ?? 82.0, y: comp.cert_id_y ?? 88.0,
+                    size: comp.cert_id_size || 18, color: comp.cert_id_color || '#CDFF29'
+                }
+            };
 
             setTemplateUrl(comp.template_url || "Assest/uploads/cert_template_gold_luxury.jpg");
-            updateAnchorPositionUI();
-            updateAnchorPreview();
+            selectActiveField('name');
 
             document.getElementById('cert-editor-modal').classList.remove('hidden');
         }
@@ -1294,14 +1442,7 @@
             const status = document.getElementById('comp-status').value;
             const templateUrl = document.getElementById('current-template-url').value;
 
-            // Anchor Coordinates & Styling
-            const nameFont = document.getElementById('anchor-font').value;
-            const nameWeight = document.getElementById('anchor-weight').value;
-            const nameSize = parseInt(document.getElementById('anchor-size').value);
-            const nameColor = document.getElementById('anchor-color').value;
-            const nameAlign = document.getElementById('anchor-align').value;
-            const nameCase = document.getElementById('anchor-case').value;
-
+            const { name, rank, org, date, cert_id } = anchorConfigs;
             const payload = {
                 id: compId,
                 title,
@@ -1310,16 +1451,19 @@
                 description: desc,
                 status,
                 template_url: templateUrl,
-                name_x: anchorXPercent,
-                name_y: anchorYPercent,
-                name_font: nameFont,
-                name_weight: nameWeight,
-                name_size: nameSize,
-                name_color: nameColor,
-                name_align: nameAlign,
-                name_case: nameCase,
-                show_cert_id: 1,
-                show_date: 1
+                show_name: name.enabled ? 1 : 0,
+                name_x: name.x, name_y: name.y, name_font: name.font, name_weight: name.weight,
+                name_size: name.size, name_color: name.color, name_align: name.align, name_case: name.casing,
+                show_rank: rank.enabled ? 1 : 0,
+                rank_x: rank.x, rank_y: rank.y, rank_font: rank.font, rank_weight: rank.weight,
+                rank_size: rank.size, rank_color: rank.color, rank_align: rank.align, rank_case: rank.casing,
+                show_org: org.enabled ? 1 : 0,
+                org_x: org.x, org_y: org.y, org_font: org.font, org_weight: org.weight,
+                org_size: org.size, org_color: org.color, org_align: org.align, org_case: org.casing,
+                show_date: date.enabled ? 1 : 0,
+                date_x: date.x, date_y: date.y, date_size: date.size, date_color: date.color,
+                show_cert_id: cert_id.enabled ? 1 : 0,
+                cert_id_x: cert_id.x, cert_id_y: cert_id.y, cert_id_size: cert_id.size, cert_id_color: cert_id.color
             };
 
             const spinner = document.getElementById('save-btn-spinner');
@@ -1425,6 +1569,7 @@
                     <td class="p-3 font-bold text-white">${p.name}</td>
                     <td class="p-3 text-gray-300">${p.email || '<span class="text-gray-600">N/A</span>'}</td>
                     <td class="p-3 text-[#F7D070]">${p.role_or_rank || 'Participant'}</td>
+                    <td class="p-3 text-sky-300">${p.organization || '<span class="text-gray-600">-</span>'}</td>
                     <td class="p-3 font-mono text-[11px] text-[#CDFF29]">${p.certificate_number}</td>
                 </tr>
             `).join('');
@@ -1527,47 +1672,47 @@
         // ==========================================
         // 8. FULLSCREEN TEST CANVAS RENDER
         // ==========================================
+        function formatFieldValue(val, casing) {
+            const s = String(val || '');
+            if (casing === 'uppercase') return s.toUpperCase();
+            if (casing === 'capitalize') {
+                return s.split(' ').map(w => w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : '').join(' ');
+            }
+            return s;
+        }
+
         function testLiveCertificateModal() {
             const modal = document.getElementById('test-render-modal');
             const canvas = document.getElementById('fullscreen-test-canvas');
             const ctx = canvas.getContext('2d');
-
             const templateImg = document.getElementById('stage-template-img');
-            const font = document.getElementById('anchor-font').value;
-            const weight = document.getElementById('anchor-weight').value;
-            const size = parseInt(document.getElementById('anchor-size').value);
-            const color = document.getElementById('anchor-color').value;
-            const align = document.getElementById('anchor-align').value;
-            const casing = document.getElementById('anchor-case').value;
+            const firstRow = currentRosterRecords && currentRosterRecords[0];
+            const values = {
+                name: firstRow?.name || 'Kishan Kumar',
+                rank: firstRow?.role_or_rank || '1st Place — Winner',
+                org: firstRow?.organization || 'Devengers Institute',
+                date: document.getElementById('comp-date')?.value?.trim() || 'October 20, 2026',
+                cert_id: 'DEV-2026-CERT-9F2A1B'
+            };
 
-            // Clear and draw template
             ctx.clearRect(0, 0, 1920, 1080);
             ctx.drawImage(templateImg, 0, 0, 1920, 1080);
 
-            // Compute exact pixel coordinates from percentage
-            const posX = (anchorXPercent / 100) * 1920;
-            const posY = (anchorYPercent / 100) * 1080;
-
-            // Configure text
-            ctx.font = `${weight} ${size}px "${font}", serif, sans-serif`;
-            ctx.fillStyle = color;
-            ctx.textAlign = align;
-            ctx.textBaseline = 'middle';
-
-            // Add subtle luxury drop shadow
-            ctx.shadowColor = 'rgba(0,0,0,0.7)';
-            ctx.shadowBlur = 8;
-            ctx.shadowOffsetX = 2;
-            ctx.shadowOffsetY = 2;
-
-            let sampleName = "Kishan Kumar";
-            if (casing === 'uppercase') sampleName = sampleName.toUpperCase();
-
-            ctx.fillText(sampleName, posX, posY);
-
-            // Reset shadow
+            for (const [field, cfg] of Object.entries(anchorConfigs)) {
+                if (!cfg.enabled) continue;
+                const textVal = formatFieldValue(values[field], cfg.casing);
+                if (!textVal) continue;
+                ctx.font = `${cfg.weight} ${cfg.size}px "${cfg.font}", serif, sans-serif`;
+                ctx.fillStyle = cfg.color;
+                ctx.textAlign = cfg.align;
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = 'rgba(0,0,0,0.7)';
+                ctx.shadowBlur = 8;
+                ctx.shadowOffsetX = 2;
+                ctx.shadowOffsetY = 2;
+                ctx.fillText(textVal, (cfg.x / 100) * 1920, (cfg.y / 100) * 1080);
+            }
             ctx.shadowColor = 'transparent';
-
             modal.classList.remove('hidden');
         }
     </script>
