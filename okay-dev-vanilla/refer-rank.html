@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
     <title>Refer Rank | Verified Event Referral Leaderboard | Devengers</title>
-    <meta name="description" content="Join Devengers Refer Rank for Hacktivengers and partner Unstop events. Sign in to get your unique UID, link your Unstop profile, share with builders, and climb the live 10-minute leaderboard.">
+    <meta name="description" content="Join Devengers Refer Rank for Hackdevengers 3.0 and live partner events. Sign in to get your unique UID, grab your short referral link, share with builders, and climb the live 10-minute leaderboard.">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://www.devengers.org/refer-rank">
 
@@ -12,12 +13,12 @@
     <meta property="og:url" content="https://www.devengers.org/refer-rank">
     <meta property="og:site_name" content="Devengers">
     <meta property="og:title" content="Refer Rank | Live Event Referral Leaderboard | Devengers">
-    <meta property="og:description" content="Sign in, get your unique UID, share Hacktivengers & partner Unstop events, and track live verified registration ranks.">
+    <meta property="og:description" content="Sign in, get your unique UID, share Hackdevengers 3.0 & live Devengers opportunities, and track verified registration ranks.">
     <meta property="og:image" content="https://www.devengers.org/og-image.jpg">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Refer Rank | Live Event Referral Leaderboard | Devengers">
-    <meta name="twitter:description" content="Sign in, get your unique UID, share Hacktivengers & partner Unstop events, and track live verified registration ranks.">
+    <meta name="twitter:description" content="Sign in, get your unique UID, share Hackdevengers 3.0 & live Devengers opportunities, and track verified registration ranks.">
     <meta name="twitter:image" content="https://www.devengers.org/og-image.jpg">
 
     <link rel="icon" type="image/x-icon" href="favicon.ico?v=3">
@@ -140,7 +141,7 @@
                     Refer <span class="bg-[#FCE205] text-black px-2.5 py-0.5 rounded-xl inline-block">Rank</span>
                 </h1>
                 <p class="text-sm sm:text-base text-gray-300 max-w-2xl leading-relaxed">
-                    Sign in, pick an active campaign managed by Devengers, paste your Unstop link, share with your unique UID, and climb the leaderboard based on <strong class="text-white">verified event registrations</strong> — never empty clicks.
+                    Sign in, select the live opportunity (like <strong class="text-white">Hackdevengers 3.0</strong>), copy your short UID referral link, and climb the leaderboard based on <strong class="text-white">verified registrations</strong> — zero extra link pasting needed.
                 </p>
             </div>
 
@@ -161,7 +162,7 @@
             </div>
         </section>
 
-        <!-- INVITED FRIEND VERIFICATION BANNER (Shown cleanly when arriving via ?ref=DEV-XXXXXX) -->
+        <!-- INVITED FRIEND VERIFICATION BANNER (Shown cleanly when arriving via /r/DEV-XXXXXX) -->
         <section id="referral-invite-banner" class="hidden bento-card rounded-3xl p-5 sm:p-7 border-2 border-[#CDFF29]/70 space-y-4">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div class="space-y-1">
@@ -169,11 +170,11 @@
                         🤝 Invited via Refer Rank
                     </span>
                     <h2 id="invite-headline" class="text-xl sm:text-2xl font-black">You were invited by a Devengers Builder</h2>
-                    <p id="invite-subline" class="text-xs sm:text-sm text-gray-300">Complete sign in and register on Unstop so your registration counts cleanly toward their rank.</p>
+                    <p id="invite-subline" class="text-xs sm:text-sm text-gray-300">Complete sign in to credit your registration &amp; proceed straight to the official opportunity page.</p>
                 </div>
                 <a id="invite-unstop-open-btn" href="#" target="_blank" rel="noopener noreferrer"
-                   class="px-5 py-3 rounded-full bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-brutal-sm shrink-0 text-center">
-                    1. Register on Unstop &#8599;
+                   class="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-black text-xs uppercase tracking-wider border border-white/25 shrink-0 text-center">
+                    View Official Unstop Page &#8599;
                 </a>
             </div>
 
@@ -181,27 +182,25 @@
                 <a id="invite-login-btn" href="login.html" class="px-5 py-2.5 rounded-full bg-[#7B42F6] text-white font-bold text-xs uppercase tracking-wider hover:opacity-95">
                     Sign In with Google / Email &rarr;
                 </a>
-                <a id="invite-signup-btn" href="register.html" class="px-5 py-2.5 rounded-full bg-white text-black font-bold text-xs uppercase tracking-wider hover:bg-[#CDFF29]">
+                <a id="invite-signup-btn" href="register.html" class="px-5 py-2.5 rounded-full bg-[#CDFF29] text-black font-black text-xs uppercase tracking-wider hover:bg-white">
                     Create Free Account &rarr;
                 </a>
             </div>
 
-            <form id="invite-verify-form" onsubmit="submitReferralConfirmation(event)" class="hidden pt-3 border-t border-zinc-800 flex flex-col sm:flex-row gap-3">
-                <input type="url" id="invite-unstop-confirm-input" required
-                       placeholder="2. Paste your Unstop profile or registration link to verify (https://unstop.com/...)"
-                       class="flex-1 px-4 py-3 rounded-xl bg-black/50 border border-zinc-700 text-sm text-white outline-none focus:border-[#CDFF29]">
-                <button type="submit" id="invite-verify-submit-btn"
-                        class="px-6 py-3 rounded-xl bg-[#22C55E] hover:bg-emerald-400 text-black font-black text-xs uppercase tracking-wider cursor-pointer shrink-0">
-                    ✓ Verify Registration
+            <div id="invite-verify-box" class="hidden pt-3 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+                <p class="text-xs text-gray-300">Signed in! Click below to confirm your entry &amp; jump directly to the registration page.</p>
+                <button type="button" id="invite-verify-submit-btn" onclick="confirmFriendRegistration()"
+                        class="px-6 py-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase tracking-wider cursor-pointer shrink-0 border-2 border-black shadow-brutal-sm">
+                    ✓ Confirm &amp; Register on Unstop &#8599;
                 </button>
-            </form>
+            </div>
             <div id="invite-status-msg" class="hidden text-xs font-mono"></div>
         </section>
 
-        <!-- EVENT SELECTOR BAR (Admin-Managed Campaigns like Hacktivengers) -->
+        <!-- EVENT SELECTOR BAR (Admin-Managed Live Campaigns like Hackdevengers 3.0) -->
         <section class="space-y-3">
             <div class="flex items-center justify-between gap-3 flex-wrap">
-                <h2 class="text-sm font-mono font-bold uppercase tracking-widest text-gray-400">Select Active Campaign</h2>
+                <h2 class="text-sm font-mono font-bold uppercase tracking-widest text-gray-400">Live Opportunity • Click to Get Your Short Referral Link</h2>
                 <a id="admin-rr-shortcut" href="admin-refer-rank.html" class="admin-only hidden px-3.5 py-1.5 rounded-full bg-[#7B42F6] text-white text-xs font-bold uppercase tracking-wider">
                     ⚙ Manage in Admin Panel
                 </a>
@@ -211,29 +210,29 @@
             </div>
         </section>
 
-        <!-- PARTICIPATE / SIGN IN / UID / UNSTOP SHARE PANEL + LIVE LEADERBOARD -->
+        <!-- PARTICIPATE / SIGN IN / UID / SHORT SHARE LINK + LIVE LEADERBOARD -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- LEFT: STEP 1-2-3 USER REFERRAL WORKBENCH -->
+            <!-- LEFT: STEP 1-2 USER REFERRAL WORKBENCH -->
             <div class="lg:col-span-5 space-y-5">
                 <div class="bento-card rounded-3xl p-5 sm:p-6 space-y-5">
                     <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
                         <div>
-                            <span class="text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">Your Refer Rank Pass</span>
-                            <h2 id="selected-event-title-card" class="text-xl font-black mt-0.5">Hacktivengers</h2>
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">Live Opportunity</span>
+                            <h2 id="selected-event-title-card" class="text-xl font-black mt-0.5">Hackdevengers 3.0</h2>
                         </div>
                         <a id="event-official-unstop-link" href="#" target="_blank" rel="noopener noreferrer"
-                           class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold whitespace-nowrap">
-                            Event Page &#8599;
+                           class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-[#CDFF29] hover:text-black text-xs font-bold whitespace-nowrap transition-colors">
+                            Register on Unstop &#8599;
                         </a>
                     </div>
 
                     <!-- AUTH STATE A: LOGGED OUT -->
                     <div id="rr-logged-out-box" class="space-y-4">
                         <div class="p-4 rounded-2xl bg-[#7B42F6]/15 border border-[#7B42F6]/40 space-y-2">
-                            <h3 class="text-base font-black">Step 1: Sign In or Sign Up</h3>
+                            <h3 class="text-base font-black">Sign In or Sign Up to Get Your UID</h3>
                             <p class="text-xs text-gray-300 leading-relaxed">
-                                Sign in with Google, GitHub, or Email to generate your permanent unique UID (fetched with your profile name) and get your trackable referral link.
+                                Sign in with Google or Email to instantly receive your unique UID and short shareable link with your profile name — no external link pasting needed.
                             </p>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -253,7 +252,7 @@
                         <!-- Profile Identity + Unique UID -->
                         <div class="p-4 rounded-2xl bg-black/40 border border-zinc-800 flex items-center justify-between gap-3">
                             <div class="min-w-0">
-                                <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Your Profile &amp; UID</div>
+                                <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Your Profile &amp; Unique UID</div>
                                 <div id="rr-user-name" class="text-base font-black truncate">Builder</div>
                                 <div class="flex items-center gap-2 mt-1">
                                     <span id="rr-user-uid" class="px-2.5 py-0.5 rounded-md bg-[#FCE205] text-black font-mono text-xs font-black">DEV-XXXXXX</span>
@@ -267,34 +266,20 @@
                             </div>
                         </div>
 
-                        <!-- Step 2: Paste Your Unstop Link -->
-                        <form onsubmit="enrollUserWithUnstopLink(event)" class="space-y-3">
-                            <label for="rr-unstop-input" class="block text-xs font-mono font-bold uppercase tracking-wider text-gray-300">
-                                Step 2: Paste Your Unstop Link (Profile or Event Link)
-                            </label>
-                            <input type="url" id="rr-unstop-input" required
-                                   placeholder="https://unstop.com/u/your-username"
-                                   class="w-full px-4 py-3 rounded-xl bg-black/50 border border-zinc-700 text-sm text-white outline-none focus:border-[#CDFF29]">
-                            <button type="submit" id="rr-save-link-btn"
-                                    class="w-full py-3 px-4 rounded-xl bg-[#7B42F6] hover:bg-[#6D28D9] text-white font-black text-xs uppercase tracking-wider border-2 border-black shadow-brutal-sm cursor-pointer transition-all">
-                                Save Unstop Link &amp; Activate My Refer Link
-                            </button>
-                        </form>
-
-                        <!-- Step 3: Copy & Share Referral Box (Visible once enrolled) -->
-                        <div id="rr-share-box" class="hidden pt-4 border-t border-zinc-800 space-y-3">
+                        <!-- Instant Short Referral Link Box -->
+                        <div id="rr-share-box" class="space-y-3">
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#22C55E]">✓ Active Refer Link Ready</span>
-                                <span class="text-[10px] font-mono text-gray-400">Includes your Name + UID</span>
+                                <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#22C55E]">✓ Your Short Referral Link</span>
+                                <span class="text-[10px] font-mono text-gray-400">UID + Domain</span>
                             </div>
-                            <div class="p-3 rounded-xl bg-black/60 border border-zinc-800 font-mono text-xs text-sky-300 break-all" id="rr-share-url-display"></div>
+                            <div class="p-3.5 rounded-xl bg-black/60 border border-[#CDFF29]/40 font-mono text-sm font-bold text-[#CDFF29] select-all break-all" id="rr-share-url-display"></div>
 
                             <div class="p-3 rounded-xl bg-black/40 border border-zinc-800 text-xs text-gray-300 whitespace-pre-line" id="rr-share-message-preview"></div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                 <button type="button" onclick="copyShareUrl()"
                                         class="py-2.5 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-colors">
-                                    Copy Link
+                                    Copy Short Link
                                 </button>
                                 <button type="button" onclick="copyFullInviteMessage()"
                                         class="py-2.5 px-3 rounded-xl bg-white hover:bg-gray-200 text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-colors">
@@ -326,7 +311,7 @@
                 <div class="flex items-center justify-between flex-wrap gap-3 border-b border-zinc-800 pb-4">
                     <div>
                         <span class="text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">Live Standings</span>
-                        <h2 id="lb-event-heading" class="text-2xl font-black">Hacktivengers Leaderboard</h2>
+                        <h2 id="lb-event-heading" class="text-2xl font-black">Hackdevengers 3.0 Leaderboard</h2>
                     </div>
                     <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold">
                         Verified Registrations Only
@@ -412,14 +397,32 @@
             return h;
         }
 
+        let AUTO_ENROLLING_SET = new Set();
+
+        function extractRefAndEvent() {
+            const params = new URLSearchParams(window.location.search);
+            let refCode = (params.get('ref') || '').trim().toUpperCase();
+            let eventSlug = (params.get('event') || params.get('event_id') || '').trim();
+            const pathMatch = window.location.pathname.match(/^\/r\/([A-Za-z0-9_-]+)(?:\/([A-Za-z0-9_-]+))?\/?$/i);
+            if (pathMatch) {
+                refCode = refCode || pathMatch[1].toUpperCase();
+                if (pathMatch[2]) eventSlug = eventSlug || pathMatch[2];
+            }
+            if (refCode) {
+                try { sessionStorage.setItem('devengers_pending_ref', refCode); } catch (_) {}
+            } else {
+                try { refCode = (sessionStorage.getItem('devengers_pending_ref') || '').trim().toUpperCase(); } catch (_) {}
+            }
+            return { refCode, eventSlug };
+        }
+
         async function loadEvents() {
             const res = await fetch('/api/refer-rank/events');
             const data = await res.json();
             ALL_EVENTS = (res.ok && data.success) ? (data.events || []) : [];
-            const params = new URLSearchParams(window.location.search);
-            const paramEvt = params.get('event') || params.get('event_id') || '';
+            const { eventSlug } = extractRefAndEvent();
             if (!SELECTED_EVENT) {
-                const match = ALL_EVENTS.find(e => e.slug === paramEvt || e.id === paramEvt);
+                const match = ALL_EVENTS.find(e => e.slug === eventSlug || e.id === eventSlug);
                 SELECTED_EVENT = match ? match.slug : (ALL_EVENTS[0]?.slug || '');
             }
             renderEventCards();
@@ -442,7 +445,7 @@
                             <span class="text-xs font-mono ${active ? 'text-white/90' : 'text-gray-400'}">${e.participant_count || 0} Ranked</span>
                         </div>
                         <div class="text-lg font-black">${esc(e.title)}</div>
-                        <div class="text-xs ${active ? 'text-white/85' : 'text-gray-400'} line-clamp-2">${esc(e.prize_label || e.subtitle || 'Verified Unstop Referral Challenge')}</div>
+                        <div class="text-xs ${active ? 'text-white/85' : 'text-gray-400'} line-clamp-2">${esc(e.prize_label || e.subtitle || 'Verified Registration Challenge')}</div>
                     </button>
                 `;
             }).join('');
@@ -451,12 +454,28 @@
         async function selectEvent(slug) {
             SELECTED_EVENT = slug;
             renderEventCards();
+            await ensureAutoEnrolled();
             await Promise.all([loadMeAndInvite(), loadLeaderboard()]);
         }
 
+        async function ensureAutoEnrolled() {
+            if (!SELECTED_EVENT || !localStorage.getItem('devengers_token')) return;
+            const key = SELECTED_EVENT;
+            if (AUTO_ENROLLING_SET.has(key)) return;
+            AUTO_ENROLLING_SET.add(key);
+            try {
+                await fetch('/api/refer-rank/join', {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({ event: SELECTED_EVENT })
+                });
+            } catch (_) {
+                AUTO_ENROLLING_SET.delete(key);
+            }
+        }
+
         async function loadMeAndInvite() {
-            const params = new URLSearchParams(window.location.search);
-            const refCode = (params.get('ref') || '').trim();
+            const { refCode } = extractRefAndEvent();
             const q = new URLSearchParams();
             if (SELECTED_EVENT) q.set('event', SELECTED_EVENT);
             if (refCode) q.set('ref', refCode);
@@ -477,9 +496,9 @@
                 }
             }
 
-            // Invite Banner
+            // Invite Banner (for friends arriving via /r/DEV-XXXXXX)
             const invBanner = document.getElementById('referral-invite-banner');
-            if (refCode && data.referrer && invBanner) {
+            if (refCode && data.referrer && invBanner && (!data.authenticated || data.uid_code !== refCode)) {
                 invBanner.classList.remove('hidden');
                 document.getElementById('invite-headline').textContent = `Invited by ${data.referrer.display_name} (${data.referrer.uid_code})`;
                 const unstopOpen = document.getElementById('invite-unstop-open-btn');
@@ -488,14 +507,14 @@
                     unstopOpen.href = `${data.referrer.unstop_url}${sep}utm_source=devengers&utm_medium=refer&utm_campaign=${encodeURIComponent(data.referrer.uid_code)}`;
                 }
                 const backUrl = encodeURIComponent(window.location.pathname + window.location.search);
-                document.getElementById('invite-login-btn').href = `login.html?redirect=${backUrl}`;
-                document.getElementById('invite-signup-btn').href = `register.html?redirect=${backUrl}`;
+                document.getElementById('invite-login-btn').href = `/login.html?redirect=${backUrl}`;
+                document.getElementById('invite-signup-btn').href = `/register.html?redirect=${backUrl}`;
                 if (data.authenticated) {
                     document.getElementById('invite-auth-gate').classList.add('hidden');
-                    document.getElementById('invite-verify-form').classList.remove('hidden');
+                    document.getElementById('invite-verify-box').classList.remove('hidden');
                 } else {
                     document.getElementById('invite-auth-gate').classList.remove('hidden');
-                    document.getElementById('invite-verify-form').classList.add('hidden');
+                    document.getElementById('invite-verify-box').classList.add('hidden');
                 }
             } else if (invBanner) {
                 invBanner.classList.add('hidden');
@@ -505,8 +524,8 @@
             const loggedOutBox = document.getElementById('rr-logged-out-box');
             const loggedInBox = document.getElementById('rr-logged-in-box');
             const backUrl = encodeURIComponent(window.location.pathname + window.location.search);
-            document.getElementById('rr-login-cta').href = `login.html?redirect=${backUrl}`;
-            document.getElementById('rr-signup-cta').href = `register.html?redirect=${backUrl}`;
+            document.getElementById('rr-login-cta').href = `/login.html?redirect=${backUrl}`;
+            document.getElementById('rr-signup-cta').href = `/register.html?redirect=${backUrl}`;
 
             if (!data.authenticated) {
                 loggedOutBox.classList.remove('hidden');
@@ -514,75 +533,58 @@
                 return;
             }
 
+            // Auto-enroll signed-in user on the live campaign so UID + Short Link work in 1 click without extra inputs
+            if (!data.enrolled && SELECTED_EVENT && !AUTO_ENROLLING_SET.has(`done:${SELECTED_EVENT}`)) {
+                AUTO_ENROLLING_SET.add(`done:${SELECTED_EVENT}`);
+                await ensureAutoEnrolled();
+                return loadMeAndInvite();
+            }
+
             loggedOutBox.classList.add('hidden');
             loggedInBox.classList.remove('hidden');
 
             document.getElementById('rr-user-name').textContent = data.display_name || 'Devengers Builder';
             document.getElementById('rr-user-uid').textContent = data.uid_code || 'DEV-XXXXXX';
-            document.getElementById('rr-my-rank-pill').textContent = data.my_rank ? `#${data.my_rank}` : 'Unranked';
+            document.getElementById('rr-my-rank-pill').textContent = data.my_rank ? `#${data.my_rank}` : 'Ranked';
             document.getElementById('rr-my-reg-count').textContent = `${data.my_registrations || 0} Verified`;
 
-            const unstopInput = document.getElementById('rr-unstop-input');
-            if (data.user_unstop_link && !unstopInput.value) {
-                unstopInput.value = data.user_unstop_link;
-            }
-
-            const shareBox = document.getElementById('rr-share-box');
-            if (data.enrolled) {
-                shareBox.classList.remove('hidden');
-                const fullShareUrl = `${window.location.origin}/refer-rank?ref=${encodeURIComponent(data.uid_code)}&event=${encodeURIComponent(evt?.slug || SELECTED_EVENT)}`;
-                const msg = `Hey! Join ${evt?.title || 'Hacktivengers'} on Devengers & Unstop.\nReferred by: ${data.display_name} (UID: ${data.uid_code})\nRegister here: ${fullShareUrl}`;
-                document.getElementById('rr-share-url-display').textContent = fullShareUrl;
-                document.getElementById('rr-share-message-preview').textContent = msg;
-                document.getElementById('rr-whatsapp-share-btn').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-            } else {
-                shareBox.classList.add('hidden');
-            }
+            const isPrimaryEvent = ALL_EVENTS.length <= 1 || (ALL_EVENTS[0]?.slug === (evt?.slug || SELECTED_EVENT));
+            const shortPath = isPrimaryEvent
+                ? `/r/${encodeURIComponent(data.uid_code)}`
+                : `/r/${encodeURIComponent(data.uid_code)}/${encodeURIComponent(evt?.slug || SELECTED_EVENT)}`;
+            const fullShareUrl = `${window.location.origin}${shortPath}`;
+            const msg = `Join ${evt?.title || 'Hackdevengers 3.0'} on Devengers!\nInvited by: ${data.display_name} (${data.uid_code})\nRegister here: ${fullShareUrl}`;
+            document.getElementById('rr-share-url-display').textContent = fullShareUrl;
+            document.getElementById('rr-share-message-preview').textContent = msg;
+            document.getElementById('rr-whatsapp-share-btn').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
         }
 
-        async function enrollUserWithUnstopLink(e) {
-            e.preventDefault();
-            const url = document.getElementById('rr-unstop-input').value.trim();
-            const btn = document.getElementById('rr-save-link-btn');
-            btn.disabled = true;
+        async function confirmFriendRegistration() {
+            const { refCode } = extractRefAndEvent();
+            const btn = document.getElementById('invite-verify-submit-btn');
+            const msgEl = document.getElementById('invite-status-msg');
+            if (btn) btn.disabled = true;
             try {
-                const res = await fetch('/api/refer-rank/join', {
+                const res = await fetch('/api/refer-rank/confirm-referral', {
                     method: 'POST',
                     headers: authHeaders(),
-                    body: JSON.stringify({ event: SELECTED_EVENT, user_unstop_link: url })
+                    body: JSON.stringify({ event: SELECTED_EVENT, referrer_uid: refCode })
                 });
                 const data = await res.json();
-                if (!res.ok || !data.success) {
-                    showToast(data.error || 'Could not save Unstop link');
+                msgEl.classList.remove('hidden');
+                if (res.ok && data.success) {
+                    try { sessionStorage.removeItem('devengers_pending_ref'); } catch (_) {}
+                    msgEl.className = 'text-xs font-mono text-[#CDFF29] font-bold';
+                    msgEl.textContent = '✓ Verified! Opening official Unstop registration page...';
+                    await loadLeaderboard();
+                    const offUrl = ME_DATA?.referrer?.unstop_url || ME_DATA?.event?.unstop_url;
+                    if (offUrl) window.open(offUrl, '_blank', 'noopener,noreferrer');
                 } else {
-                    showToast('Unstop link linked! Share your UID referral link.');
-                    await Promise.all([loadMeAndInvite(), loadLeaderboard()]);
+                    msgEl.className = 'text-xs font-mono text-rose-400 font-bold';
+                    msgEl.textContent = data.error || 'Verification failed.';
                 }
             } finally {
-                btn.disabled = false;
-            }
-        }
-
-        async function submitReferralConfirmation(e) {
-            e.preventDefault();
-            const params = new URLSearchParams(window.location.search);
-            const refCode = params.get('ref') || '';
-            const unstopLink = document.getElementById('invite-unstop-confirm-input').value.trim();
-            const msgEl = document.getElementById('invite-status-msg');
-            const res = await fetch('/api/refer-rank/confirm-referral', {
-                method: 'POST',
-                headers: authHeaders(),
-                body: JSON.stringify({ event: SELECTED_EVENT, referrer_uid: refCode, referred_unstop_link: unstopLink })
-            });
-            const data = await res.json();
-            msgEl.classList.remove('hidden');
-            if (res.ok && data.success) {
-                msgEl.className = 'text-xs font-mono text-[#CDFF29] font-bold';
-                msgEl.textContent = '✓ Registration verified and credited!';
-                await loadLeaderboard();
-            } else {
-                msgEl.className = 'text-xs font-mono text-rose-400 font-bold';
-                msgEl.textContent = data.error || 'Verification failed.';
+                if (btn) btn.disabled = false;
             }
         }
 
@@ -598,7 +600,7 @@
             const tbody = document.getElementById('lb-table-body');
             if (!rows.length) {
                 podium.innerHTML = '';
-                tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-gray-400 text-xs font-mono">No participants enrolled yet. Be the first to paste your Unstop link and claim #1!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-gray-400 text-xs font-mono">No participants ranked yet. Sign in &amp; share your short UID link to claim #1!</td></tr>`;
                 return;
             }
 

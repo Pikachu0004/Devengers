@@ -100,7 +100,7 @@ def init_refer_rank_tables():
 
 
 def seed_default_refer_rank_event():
-    """Seeds Hacktivengers if no Refer Rank events exist yet."""
+    """Seeds Hackdevengers 3.0 if no Refer Rank events exist yet (and migrates initial seed title)."""
     conn = get_connection()
     cursor = conn.cursor()
     try:
@@ -113,10 +113,10 @@ def seed_default_refer_rank_event():
                     prize_label, status, last_synced_at, created_at, updated_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, 'Active', ?, ?, ?)
             """, (
-                "rre_hacktivengers",
-                "hacktivengers",
-                "Hacktivengers",
-                "Refer builders via your unique UID. Verified Unstop registrations climb the live 10-min leaderboard.",
+                "rre_hackdevengers30",
+                "hackdevengers-30",
+                "Hackdevengers 3.0",
+                "Refer builders via your unique UID. Verified registrations climb the live 10-min leaderboard.",
                 "https://unstop.com/hackathons/hack-devengers-30-devengers-1607572",
                 "",
                 "Top Referrers Win Exclusive Devengers Swags & Prizes",
@@ -125,6 +125,14 @@ def seed_default_refer_rank_event():
                 now_iso,
             ))
             conn.commit()
+        else:
+            cursor.execute("""
+                UPDATE refer_rank_events
+                SET title = 'Hackdevengers 3.0', slug = 'hackdevengers-30'
+                WHERE id = 'rre_hacktivengers' AND title = 'Hacktivengers'
+            """)
+            if cursor.rowcount:
+                conn.commit()
     finally:
         conn.close()
 
@@ -422,11 +430,11 @@ def get_user_refer_status(user: dict | None, event_id_or_slug: str = "") -> dict
             "uid_code": uid_code,
             "display_name": display_name,
             "email": (u_row["email"] if u_row else user.get("email")) or "",
-            "enrolled": bool(entry and (entry["user_unstop_link"] or "").strip()),
+            "enrolled": bool(entry),
             "user_unstop_link": (entry["user_unstop_link"] or "") if entry else "",
             "my_rank": my_row["rank"] if my_row else None,
             "my_registrations": my_row["registrations"] if my_row else 0,
-            "share_path": f"/refer-rank?ref={urllib.parse.quote(uid_code)}&event={urllib.parse.quote(evt['slug'])}",
+            "share_path": f"/r/{urllib.parse.quote(uid_code)}",
         }
     finally:
         conn.close()
@@ -484,16 +492,16 @@ def record_raw_click(event_id_or_slug: str, referrer_uid: str):
 
 def confirm_verified_referral(referred_user: dict, event_id_or_slug: str, referrer_uid: str, referred_unstop_link: str = "") -> dict:
     """
-    Records a real registration attribution ONLY after the referred friend signs in
-    with their own account and submits their Unstop profile/registration link.
+    Records a real registration attribution once the referred friend signs in
+    with their own account and confirms registration for the campaign.
     Prevents self-referrals and duplicate counting per event + user.
     """
     code = (referrer_uid or "").strip().upper()
     if not code:
         raise ValueError("Missing referral UID code.")
     ref_link = (referred_unstop_link or "").strip()
-    if not ref_link or not re.match(r'^https?://', ref_link, re.I):
-        raise ValueError("Please paste your Unstop profile or registration confirmation link to verify.")
+    if ref_link and not re.match(r'^https?://', ref_link, re.I):
+        ref_link = ""
 
     my_uid = get_or_create_user_uid(referred_user["id"])
     if my_uid.upper() == code:

@@ -24,6 +24,8 @@
     { "source": "/profile", "destination": "/profile.html" },
     { "source": "/events", "destination": "/events.html" },
     { "source": "/refer-rank", "destination": "/refer-rank.html" },
+    { "source": "/r/:uid", "destination": "/refer-rank.html?ref=:uid" },
+    { "source": "/r/:uid/:slug", "destination": "/refer-rank.html?ref=:uid&event=:slug" },
     { "source": "/refer", "destination": "/refer-rank.html" },
     { "source": "/rank", "destination": "/refer-rank.html" },
     { "source": "/admin-refer-rank", "destination": "/admin-refer-rank.html" },

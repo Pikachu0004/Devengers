@@ -579,7 +579,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             super().do_GET()
             return
 
-        if path in ('/refer-rank', '/refer', '/rank'):
+        if path in ('/refer-rank', '/refer', '/rank') or re.match(r'^/r/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)?/?$', path):
             self.path = '/refer-rank.html'
             super().do_GET()
             return
