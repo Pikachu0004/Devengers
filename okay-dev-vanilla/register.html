@@ -801,10 +801,12 @@
                 });
                 const data = await res.json();
                 if (res.ok && data.success) {
-                    succText.textContent = '✓ Account created! Redirecting to your developer profile...';
+                    succText.textContent = '✓ Account created! Redirecting...';
                     succBox.classList.remove('hidden');
                     setTimeout(() => {
-                        window.location.href = data.redirect || 'profile.html';
+                        const rp = new URLSearchParams(window.location.search).get('redirect');
+                        const safeDest = (rp && !rp.startsWith('http') && !rp.startsWith('//')) ? rp : (data.redirect || 'profile.html');
+                        window.location.href = safeDest;
                     }, 700);
                 } else {
                     errText.textContent = data.error || 'Failed to create account. Please try again.';

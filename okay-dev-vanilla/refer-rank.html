@@ -226,7 +226,7 @@
                     <h2 id="invite-headline" class="text-xl sm:text-2xl font-black">You were invited by a Devengers Builder</h2>
                     <p id="invite-subline" class="text-xs sm:text-sm text-gray-300">Complete sign in to credit your registration &amp; proceed straight to the official opportunity page.</p>
                 </div>
-                <a id="invite-unstop-open-btn" href="#" target="_blank" rel="noopener noreferrer"
+                <a id="invite-unstop-open-btn" href="#" target="_blank" rel="noopener noreferrer" onclick="handleInviteUnstopClick(event)"
                    class="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-black text-xs uppercase tracking-wider border border-white/25 shrink-0 text-center">
                     View Official Unstop Page &#8599;
                 </a>
@@ -610,6 +610,13 @@
             document.getElementById('rr-whatsapp-share-btn').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
         }
 
+        async function handleInviteUnstopClick(e) {
+            if (ME_DATA && ME_DATA.authenticated) {
+                e.preventDefault();
+                await confirmFriendRegistration();
+            }
+        }
+
         async function confirmFriendRegistration() {
             const { refCode } = extractRefAndEvent();
             const btn = document.getElementById('invite-verify-submit-btn');
@@ -625,13 +632,13 @@
                 msgEl.classList.remove('hidden');
                 if (res.ok && data.success) {
                     try { sessionStorage.removeItem('devengers_pending_ref'); } catch (_) {}
-                    msgEl.className = 'text-xs font-mono text-[#CDFF29] font-bold';
+                    msgEl.className = 'rr-reg-score text-xs font-mono font-bold';
                     msgEl.textContent = '✓ Verified! Opening official Unstop registration page...';
                     await loadLeaderboard();
                     const offUrl = ME_DATA?.referrer?.unstop_url || ME_DATA?.event?.unstop_url;
                     if (offUrl) window.open(offUrl, '_blank', 'noopener,noreferrer');
                 } else {
-                    msgEl.className = 'text-xs font-mono text-rose-400 font-bold';
+                    msgEl.className = 'text-xs font-mono text-rose-500 font-bold';
                     msgEl.textContent = data.error || 'Verification failed.';
                 }
             } finally {
