@@ -100,18 +100,18 @@ def seed_gallery_defaults_if_empty():
     conn = get_connection()
     cursor = conn.cursor()
 
-    # 1. Seed Posters if empty
+    # 1. Seed accurate platform showcase posters only if posters table is completely empty
     cursor.execute("SELECT COUNT(*) AS cnt FROM gallery_posters")
     if cursor.fetchone()["cnt"] == 0:
         now = datetime.now(timezone.utc).isoformat()
         starter_posters = [
             (
                 "poster_1",
-                "Devengers National Hackathon 2026",
-                "₹1,50,000 Prize Pool • 36h Code Sprint • Mentors from Top Tech",
-                "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1200&auto=format&fit=crop",
+                "Hackathons, Quizzes & Developer Openings",
+                "Explore verified free hackathons, tech quizzes, internships, and engineering jobs synced daily.",
+                "Assest/hub/poster-hackathons.jpg",
                 "events.html",
-                "FEATURED",
+                "LIVE EVENTS",
                 1,
                 1,
                 now,
@@ -119,11 +119,11 @@ def seed_gallery_defaults_if_empty():
             ),
             (
                 "poster_2",
-                "Summer SDE & AI Internship Drive",
-                "Direct Interviews with 40+ Product Companies & Funded Startups",
-                "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1200&auto=format&fit=crop",
-                "jobs.html",
-                "HIRING NOW",
+                "Real IIT, NIT & University PYQs (2022–2026)",
+                "Browse and download official previous year exam papers across 90+ institutes and 40+ B.Tech subjects.",
+                "Assest/hub/poster-campus.jpg",
+                "campus.html",
+                "CAMPUS PYQS",
                 2,
                 1,
                 now,
@@ -131,11 +131,11 @@ def seed_gallery_defaults_if_empty():
             ),
             (
                 "poster_3",
-                "100 Days of DSA & System Design",
-                "Daily Curated Problems, LeetCode Streaks & Live Leaderboard",
-                "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1200&auto=format&fit=crop",
+                "Daily DSA Streak & 500+ Coding Sheet",
+                "Solve today's Problem of the Day, track your 52-week streak heatmap, and master key patterns.",
+                "Assest/hub/poster-dsa.jpg",
                 "dsa.html",
-                "STREAK LIVE",
+                "DSA STREAK",
                 3,
                 1,
                 now,
@@ -143,11 +143,11 @@ def seed_gallery_defaults_if_empty():
             ),
             (
                 "poster_4",
-                "Global Open Source & AI Fellowship",
-                "Contribute to High-Impact Repositories & Win Global Developer Grants",
-                "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1200&auto=format&fit=crop",
-                "campus.html",
-                "APPLY NOW",
+                "Weekly Authentic Free Tech Courses",
+                "Curated free computer science tracks from MIT OCW, Harvard, Microsoft Learn, and official docs.",
+                "Assest/hub/poster-learn.jpg",
+                "learn.html",
+                "FREE LEARN",
                 4,
                 1,
                 now,
@@ -159,217 +159,8 @@ def seed_gallery_defaults_if_empty():
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, starter_posters)
 
-    # 2. Seed Previous Events if empty
-    cursor.execute("SELECT COUNT(*) AS cnt FROM previous_events")
-    if cursor.fetchone()["cnt"] == 0:
-        now = datetime.now(timezone.utc).isoformat()
-        starter_events = [
-            (
-                "prev_evt_1",
-                "DevCon Global Hackfest 2025",
-                "Google Developer Groups & Devengers",
-                "https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=800&auto=format&fit=crop",
-                "Nov 2025",
-                "Hackathon",
-                "events.html",
-                1,
-                now,
-                now
-            ),
-            (
-                "prev_evt_2",
-                "Winter Code Blitz 2.0",
-                "Polygon Guild & TechNext",
-                "https://images.unsplash.com/photo-1531482615713-2afd69097998?q=80&w=800&auto=format&fit=crop",
-                "Dec 2025",
-                "Coding Sprint",
-                "events.html",
-                2,
-                now,
-                now
-            ),
-            (
-                "prev_evt_3",
-                "Open Source AI Innovation Summit",
-                "Devengers Core Foundation",
-                "https://images.unsplash.com/photo-1528605248644-14dd04022da1?q=80&w=800&auto=format&fit=crop",
-                "Jan 2026",
-                "Tech Summit",
-                "events.html",
-                3,
-                now,
-                now
-            ),
-            (
-                "prev_evt_4",
-                "Algorithmic Masterclass & Hiring Expo",
-                "Amazon & Microsoft Mentors x Devengers",
-                "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800&auto=format&fit=crop",
-                "Feb 2026",
-                "Masterclass",
-                "events.html",
-                4,
-                now,
-                now
-            )
-        ]
-        cursor.executemany("""
-            INSERT INTO previous_events (id, title, organization, thumbnail, event_date, category, link_url, order_index, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, starter_events)
-
-    # 3. Seed Starter Community Projects if empty
-    cursor.execute("SELECT COUNT(*) AS cnt FROM community_projects")
-    if cursor.fetchone()["cnt"] == 0:
-        # Get admin user ID for authoring seed projects
-        cursor.execute("SELECT id FROM users WHERE role = 'admin' LIMIT 1")
-        admin = cursor.fetchone()
-        if not admin:
-            cursor.execute("SELECT id FROM users LIMIT 1")
-            admin = cursor.fetchone()
-        admin_id = admin["id"] if admin else None
-
-        if not admin_id:
-            conn.close()
-            return
-
-        now = datetime.now(timezone.utc).isoformat()
-        starter_projects = [
-            (
-                "proj_1",
-                admin_id,
-                "KODE Immersive 3D Engine",
-                "Next-gen WebGL interactive spatial computing engine for developer portfolios.",
-                "KODE Immersive is a high-performance WebGL sandbox built with Three.js and WebGPU shaders. Enables creators to visualize complex architectures in real-time 3D spaces with zero lag.",
-                "Three.js, WebGPU, TypeScript, Vite, TailwindCSS",
-                "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=800&auto=format&fit=crop",
-                "https://github.com",
-                "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-                "https://github.com",
-                "Web & 3D",
-                24,
-                now,
-                now
-            ),
-            (
-                "proj_2",
-                admin_id,
-                "Ascension Cloud Orchestrator",
-                "Serverless microservices deployment pipeline with automated rollback and canary testing.",
-                "Ascension provides autonomous canary analysis, real-time metrics telemetry, and automated Kubernetes traffic routing for modern engineering teams.",
-                "Go, Docker, Kubernetes, Prometheus, React",
-                "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop",
-                "https://github.com",
-                "",
-                "https://github.com",
-                "DevOps & Cloud",
-                19,
-                now,
-                now
-            ),
-            (
-                "proj_3",
-                admin_id,
-                "Allies AI Pair Programmer",
-                "Context-aware neural coding assistant optimized for competitive programming and DSA.",
-                "Allies uses deep AST parsing to detect code smells, optimize time complexity from O(N^2) to O(N log N), and explain edge-case bugs in simple English.",
-                "Python, FastAPI, Transformers, PyTorch, Next.js",
-                "https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?q=80&w=800&auto=format&fit=crop",
-                "https://github.com",
-                "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-                "https://github.com",
-                "AI / ML",
-                37,
-                now,
-                now
-            ),
-            (
-                "proj_4",
-                admin_id,
-                "Super Evil Genius Corp Web Suite",
-                "Cyberpunk brutalist portfolio framework designed for unconventional digital artists.",
-                "A modular frontend showcase emphasizing hyper-kinetic typography, brutalist box-shadows, audio-reactive micro-interactions, and accessible keyboard navigation.",
-                "Vanilla JS, Web Audio API, CSS Custom Properties, Canvas",
-                "https://images.unsplash.com/photo-1544256718-3b621d15024c?q=80&w=800&auto=format&fit=crop",
-                "https://github.com",
-                "",
-                "https://github.com",
-                "Design & UI",
-                14,
-                now,
-                now
-            ),
-            (
-                "proj_5",
-                admin_id,
-                "Money in Check — FinTech Tracker",
-                "Privacy-first decentralized expense tracking and crypto portfolio dashboard.",
-                "Zero third-party tracking. All financial records are encrypted client-side using WebCrypto AES-GCM and synchronized via encrypted peer-to-peer WebRTC channels.",
-                "React, IndexedDB, WebCrypto, TailwindCSS, Chart.js",
-                "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=800&auto=format&fit=crop",
-                "https://github.com",
-                "",
-                "https://github.com",
-                "FinTech",
-                28,
-                now,
-                now
-            ),
-            (
-                "proj_6",
-                admin_id,
-                "Cloudstudio Realtime IDE",
-                "Collaborative in-browser code editor with terminal emulation and instant container execution.",
-                "Cloudstudio turns your browser into a full Linux workstation. Supports simultaneous multi-cursor pairing, video huddles, and sub-10ms keystroke synchronization.",
-                "Node.js, WebSockets, xterm.js, Monaco Editor, Rust",
-                "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop",
-                "https://github.com",
-                "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-                "https://github.com",
-                "Developer Tools",
-                42,
-                now,
-                now
-            )
-        ]
-
-        cursor.executemany("""
-            INSERT INTO community_projects (id, user_id, title, tagline, description, tech_stack, thumbnail, demo_url, video_url, github_url, category, likes_count, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, starter_projects)
-
-        # Seed sample starter questions & answers
-        starter_comments = [
-            (
-                "comm_1",
-                "proj_1",
-                admin_id,
-                None,
-                "Hey everyone! Welcome to KODE Immersive. Feel free to ask any questions about WebGPU shader pipeline or performance tuning!",
-                now
-            ),
-            (
-                "comm_2",
-                "proj_3",
-                admin_id,
-                None,
-                "Does Allies support custom AST rules for competitive programming platforms like Codeforces?",
-                now
-            ),
-            (
-                "comm_3",
-                "proj_3",
-                admin_id,
-                "comm_2",
-                "Yes! We have custom scrapers and problem parser plugins for both Codeforces and LeetCode.",
-                now
-            )
-        ]
-        cursor.executemany("""
-            INSERT INTO project_comments (id, project_id, user_id, parent_id, message, created_at)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """, starter_comments)
-
+    # Note: Do NOT seed fabricated previous_events or mock community_projects.
+    # Real previous events come only from admin additions, and Community Projects come only from signed-in users.
     conn.commit()
     conn.close()
 

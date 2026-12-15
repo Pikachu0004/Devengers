@@ -83,7 +83,7 @@
               "name": "How can I showcase my project in the Devengers Gallery?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Sign in to your Devengers account, open your profile dashboard, and click 'Submit Project'. Provide your GitHub repository URL, live demo link, and project description for community review."
+                "text": "Sign in to your Devengers account, open the Gallery page, and click 'Submit Your Project'. Provide your project title, description, optional screenshot thumbnail, live demo link, and GitHub repository URL to publish immediately."
               }
             },
             {
@@ -113,33 +113,42 @@
         .shadow-brutal { box-shadow: 4px 4px 0px 0px rgba(0,0,0,1); }
         .shadow-brutal-sm { box-shadow: 2px 2px 0px 0px rgba(0,0,0,1); }
         .shadow-brutal-lime { box-shadow: 4px 4px 0px 0px #CDFF29; }
-        
-        /* Smooth horizontal carousel marquee */
-        .ad-carousel-track {
-            display: flex;
-            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        .ad-carousel-track { display: flex; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+        @keyframes autoSlideLeft { 0% { transform: translateX(0); } 100% { transform: translateX(calc(-100% / 2)); } }
+        .carousel-marquee:hover { animation-play-state: paused; }
+        .modal-glass { background-color: rgba(10, 10, 10, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        .bg-grid-gallery {
+            background-color: #0b0b0b;
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+                linear-gradient(rgba(123, 66, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(123, 66, 246, 0.03) 1px, transparent 1px);
+            background-size: 24px 24px, 96px 96px, 96px 96px;
         }
-        
-        /* Auto continuous scrolling track animation */
-        @keyframes autoSlideLeft {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(calc(-100% / 2)); }
+        [data-theme="peach"] .bg-grid-gallery,
+        body.theme-peach .bg-grid-gallery {
+            background-color: #FFF6EE !important;
+            background-image:
+                radial-gradient(rgba(180, 110, 80, 0.12) 1.5px, transparent 1.5px),
+                linear-gradient(rgba(180, 110, 80, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(180, 110, 80, 0.05) 1px, transparent 1px) !important;
         }
-        
-        .carousel-marquee:hover {
-            animation-play-state: paused;
+        [data-theme="peach"] .gal-section-alt,
+        body.theme-peach .gal-section-alt {
+            background-color: #F9EDE1 !important;
+            border-color: #E5CCB6 !important;
+            color: #24160F !important;
         }
-
-        /* Modal backdrop blur */
-        .modal-glass {
-            background-color: rgba(10, 10, 10, 0.88);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+        [data-theme="peach"] .gal-card,
+        body.theme-peach .gal-card {
+            background-color: #FFFBF7 !important;
+            border-color: #24160F !important;
+            color: #24160F !important;
         }
     </style>
 </head>
 
-<body class="bg-white m-0 p-0 overflow-x-hidden antialiased text-black">
+<body class="bg-grid-gallery m-0 p-0 overflow-x-hidden antialiased text-white">
 
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-black/95 border-2 border-[#CDFF29] text-white px-5 py-3 rounded-2xl shadow-brutal-lime font-mono text-xs flex items-center gap-3">
@@ -153,8 +162,8 @@
         <div class="devengers-navbar-notch bg-[#7B42F6] shadow-brutal border-4 border-black rounded-full px-6 md:px-8 py-3 w-full max-w-[1400px] flex items-center justify-between">
             <!-- Avengers Animated Logo -->
             <a href="index.html" class="flex items-center group select-none" title="Devengers Home">
-                <div class="devengers-nav-logo font-black text-2xl md:text-[30px] tracking-tighter uppercase rounded-full transition-transform duration-300"
-                    style="-webkit-text-stroke: 2px black; color: #CDFF29; text-shadow: 3px 3px 0px black; line-height: 1;">
+                <div class="devengers-nav-logo font-black text-2xl md:text-[28px] uppercase rounded-full transition-transform duration-300"
+                    style="paint-order: stroke fill; -webkit-text-stroke: 4px #000000; color: #CDFF29; letter-spacing: -0.015em; text-shadow: 0 3px 0 #000000; line-height: 1;">
                     <span class="devengers-badge-icon">
                         <svg class="w-3.5 h-3.5 text-[#CDFF29]" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
@@ -178,8 +187,8 @@
             <!-- Right Links & Action Buttons -->
             <div class="flex items-center gap-3 sm:gap-4">
                 <!-- Theme Toggle Button -->
-                <button type="button" onclick="window.DevengersTheme.toggleTheme()" class="theme-toggle-btn" title="Toggle Eye-Comfort Peach Theme" aria-label="Toggle Theme">
-                    <div class="toggle-thumb">🌙</div>
+                <button type="button" onclick="window.DevengersTheme.toggleTheme()" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
+                    <div class="toggle-thumb"></div>
                 </button>
 
                 <!-- Notifications Bell with Dynamic Red Dot -->
@@ -215,9 +224,9 @@
     <!-- 1. GALLERY HERO SECTION (LATEST OPPORTUNITY ADVERTISING PANEL) -->
     <!-- ========================================================================= -->
     <!-- ========================================================================= -->
-    <section class="relative pt-32 sm:pt-40 pb-16 sm:pb-20 w-full flex flex-col items-center px-3 sm:px-4 bg-gradient-to-b from-white via-white to-gray-100">
+    <section class="relative pt-32 sm:pt-40 pb-16 sm:pb-20 w-full flex flex-col items-center px-3 sm:px-4">
         <!-- Giant Title -->
-        <h1 class="font-black text-5xl sm:text-7xl md:text-[120px] lg:text-[180px] text-black uppercase tracking-tighter leading-none mb-6 sm:mb-10 select-none">
+        <h1 class="font-black text-5xl sm:text-7xl md:text-[120px] lg:text-[180px] text-white uppercase tracking-tighter leading-none mb-6 sm:mb-10 select-none">
             GALLERY
         </h1>
 
@@ -267,93 +276,98 @@
             </div>
         </div>
 
-        <!-- Latest Opportunity Title & Founder Credit (Replaces Jesper Landberg & Chess, Blair) -->
-        <h2 class="text-2xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight mb-4 text-center text-black">
-            LATEST OPPORTUNITIES &amp; TECH SHOWCASES
+        <!-- Latest Opportunity Title -->
+        <h2 class="text-2xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight mb-4 text-center text-white">
+            FEATURED TRACKS &amp; STUDENT SHOWCASES
         </h2>
         
         <!-- Devengers Community Showcase Badge -->
-        <div class="flex items-center gap-3 bg-white/90 backdrop-blur-md px-5 py-2.5 rounded-full border-2 border-black shadow-brutal-sm hover:scale-105 transition-transform duration-200">
+        <div class="gal-card flex items-center gap-3 bg-[#141418] px-5 py-2.5 rounded-full border-2 border-black shadow-brutal-sm hover:scale-105 transition-transform duration-200">
             <img src="Assest/devengers-logo.png" onerror="this.src='favicon.png'"
                  class="w-8 h-8 rounded-full object-cover border-2 border-black shadow-sm bg-black" alt="Devengers Community">
             <div class="flex flex-col text-left">
-                <span class="text-xs font-black uppercase tracking-tight text-gray-900 leading-tight">Devengers</span>
-                <span class="text-[10px] font-mono text-gray-600 uppercase font-bold tracking-wider">Student Engineering Community</span>
+                <span class="text-xs font-black uppercase tracking-tight text-white leading-tight">Devengers</span>
+                <span class="text-[10px] font-mono text-gray-400 uppercase font-bold tracking-wider">Student Engineering Community</span>
             </div>
         </div>
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 2. OUR PREVIOUS EVENTS SECTION (REPLACES "ON THE WEB") -->
+    <!-- 2. PREVIOUS EVENTS ARCHIVE SECTION -->
     <!-- ========================================================================= -->
-    <section class="bg-[#0e0e0e] w-full py-24 px-6 md:px-12 lg:px-16 text-white border-y-4 border-black">
+    <section class="gal-section-alt bg-[#0e0e0e] w-full py-20 px-6 md:px-12 lg:px-16 text-white border-y-4 border-black">
         <div class="max-w-[1400px] mx-auto flex flex-col">
             <!-- Header & Scroll Navigation -->
-            <div class="flex justify-between items-center mb-10 flex-wrap gap-4">
+            <div class="flex justify-between items-center mb-8 flex-wrap gap-4">
                 <div>
                     <h2 class="text-3xl md:text-4xl font-black tracking-tight uppercase text-white flex items-center gap-3">
                         <span>Our Previous Events</span>
                         <span class="text-xs font-mono bg-[#CDFF29] text-black px-3 py-1 rounded-full font-bold uppercase tracking-wider">Archive</span>
                     </h2>
                     <p class="text-gray-400 text-xs font-mono mt-1">
-                        Past hackathons, coding sprints, and tech summits hosted with partner organizations.
+                        Verified past Devengers events and community highlights published from our archive.
                     </p>
                 </div>
                 <div class="flex items-center gap-3">
                     <button type="button" onclick="scrollPrevEvents(-1)" aria-label="Scroll Left"
-                        class="w-11 h-11 rounded-full border-2 border-zinc-700 bg-zinc-900 flex items-center justify-center hover:bg-[#CDFF29] hover:text-black hover:border-black transition-colors font-bold text-lg shadow-brutal-sm cursor-pointer">
+                        class="gal-card w-11 h-11 rounded-full border-2 border-zinc-700 bg-zinc-900 flex items-center justify-center hover:bg-[#CDFF29] hover:text-black hover:border-black transition-colors font-bold text-lg shadow-brutal-sm cursor-pointer">
                         &larr;
                     </button>
                     <button type="button" onclick="scrollPrevEvents(1)" aria-label="Scroll Right"
-                        class="w-11 h-11 rounded-full border-2 border-zinc-700 bg-zinc-900 flex items-center justify-center hover:bg-[#CDFF29] hover:text-black hover:border-black transition-colors font-bold text-lg shadow-brutal-sm cursor-pointer">
+                        class="gal-card w-11 h-11 rounded-full border-2 border-zinc-700 bg-zinc-900 flex items-center justify-center hover:bg-[#CDFF29] hover:text-black hover:border-black transition-colors font-bold text-lg shadow-brutal-sm cursor-pointer">
                         &rarr;
                     </button>
                 </div>
             </div>
 
             <!-- Horizontal Scrollable Events Row -->
-            <div id="prev-events-container" class="flex gap-6 overflow-x-auto pb-6 scroll-smooth snap-x snap-mandatory">
+            <div id="prev-events-container" class="flex gap-6 overflow-x-auto pb-4 scroll-smooth snap-x snap-mandatory">
                 <!-- Dynamically loaded from /api/gallery/previous-events -->
             </div>
         </div>
     </section>
 
     <!-- ========================================================================= -->
-    <!-- 3. COMMUNITY PROJECTS SECTION (MAIN SECTION - FOR ALL USERS) -->
+    <!-- 3. COMMUNITY PROJECTS SECTION (USER-SUBMITTED AFTER SIGN-IN) -->
     <!-- ========================================================================= -->
-    <section class="bg-[#fbfbfb] w-full py-24 px-6 md:px-12 lg:px-16 text-black" id="community-section">
+    <section class="w-full py-20 px-6 md:px-12 lg:px-16 text-white" id="community-section">
         <div class="max-w-[1400px] mx-auto flex flex-col">
             
             <!-- Header & Submit Project CTA -->
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6 border-b-2 border-black pb-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-6 border-b-2 border-gray-800 pb-7">
                 <div>
                     <div class="inline-flex items-center gap-2 bg-[#7B42F6] text-white text-[11px] font-mono font-bold uppercase px-3 py-1 rounded-full mb-3 shadow-brutal-sm">
-                        <span>🚀 Community Showcase</span>
+                        <span>🚀 Member Builds</span>
                     </div>
-                    <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight text-black">
+                    <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight text-white">
                         Community Projects
                     </h2>
-                    <p class="text-gray-600 text-sm max-w-2xl mt-1">
-                        Built and shared by members of DEVENGERS. Click any project to inspect the tech stack, test live demos, and chat with the creator!
+                    <p class="text-gray-400 text-sm max-w-2xl mt-1">
+                        Real projects submitted by signed-in Devengers members. Publish your GitHub repo, live demo link, and discuss builds directly with creators.
                     </p>
                 </div>
 
                 <!-- Action Button for Uploading Projects -->
                 <button type="button" onclick="handleOpenUploadModal()"
-                        class="bg-[#CDFF29] hover:bg-black hover:text-white text-black font-black uppercase tracking-wider text-xs md:text-sm px-6 py-3.5 rounded-full border-2 border-black shadow-brutal hover:translate-x-0.5 hover:translate-y-0.5 transition-all flex items-center gap-2 cursor-pointer shrink-0">
+                        class="bg-[#CDFF29] hover:bg-white text-black font-black uppercase tracking-wider text-xs md:text-sm px-6 py-3.5 rounded-full border-2 border-black shadow-brutal hover:translate-x-0.5 hover:translate-y-0.5 transition-all flex items-center gap-2 cursor-pointer shrink-0">
                     <span class="text-base font-bold">+</span>
                     <span>Submit Your Project</span>
                 </button>
             </div>
 
+            <!-- Live Sign-In / Creator Status Strip -->
+            <div id="creator-auth-strip" class="gal-card bg-[#141418] border-2 border-black rounded-2xl px-5 py-3.5 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-brutal-sm">
+                <span class="text-xs font-mono text-gray-300">Checking sign-in status...</span>
+            </div>
+
             <!-- Search & Filter Controls -->
             <div class="flex flex-wrap items-center justify-between gap-4 mb-10">
                 <!-- Search Box -->
-                <div class="flex items-center border-2 border-black rounded-full px-4 py-2.5 bg-white shadow-brutal-sm flex-1 min-w-[260px] max-w-md focus-within:border-[#7B42F6] transition-colors">
+                <div class="gal-card flex items-center border-2 border-black rounded-full px-4 py-2.5 bg-[#141418] shadow-brutal-sm flex-1 min-w-[260px] max-w-md focus-within:border-[#7B42F6] transition-colors">
                     <input type="text" id="project-search-input" placeholder="Search projects by title, tech stack, or author..."
                            oninput="filterCommunityProjects()"
-                           class="outline-none w-full text-xs font-mono font-bold bg-transparent">
-                    <svg class="w-4 h-4 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           class="outline-none w-full text-xs font-mono font-bold bg-transparent text-white placeholder:text-gray-500">
+                    <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                               d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
@@ -362,23 +376,23 @@
                 <!-- Category Pills -->
                 <div class="flex items-center gap-2 overflow-x-auto pb-2 max-w-full">
                     <button type="button" onclick="setCategoryFilter('All', this)"
-                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-black text-white shadow-brutal-sm transition-all shrink-0">
+                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-[#CDFF29] text-black shadow-brutal-sm transition-all shrink-0">
                         All
                     </button>
                     <button type="button" onclick="setCategoryFilter('Web & App', this)"
-                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-white text-black hover:bg-[#CDFF29] transition-all shrink-0">
+                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-[#16161a] text-white hover:bg-[#CDFF29] hover:text-black transition-all shrink-0">
                         Web &amp; App
                     </button>
                     <button type="button" onclick="setCategoryFilter('AI / ML', this)"
-                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-white text-black hover:bg-[#CDFF29] transition-all shrink-0">
+                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-[#16161a] text-white hover:bg-[#CDFF29] hover:text-black transition-all shrink-0">
                         AI &amp; ML
                     </button>
                     <button type="button" onclick="setCategoryFilter('DevOps & Cloud', this)"
-                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-white text-black hover:bg-[#CDFF29] transition-all shrink-0">
+                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-[#16161a] text-white hover:bg-[#CDFF29] hover:text-black transition-all shrink-0">
                         Cloud &amp; DevOps
                     </button>
                     <button type="button" onclick="setCategoryFilter('Developer Tools', this)"
-                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-white text-black hover:bg-[#CDFF29] transition-all shrink-0">
+                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-[#16161a] text-white hover:bg-[#CDFF29] hover:text-black transition-all shrink-0">
                         Dev Tools
                     </button>
                 </div>
@@ -491,12 +505,18 @@
                 </div>
 
                 <!-- Admin & Author Moderation Bar -->
-                <div id="pv-moderation-bar" class="hidden justify-between items-center bg-red-950/20 border border-red-500/30 p-4 rounded-2xl">
-                    <span class="text-xs font-mono text-red-300 font-bold">Moderation Actions</span>
-                    <button type="button" id="pv-delete-btn"
-                            class="bg-red-500 hover:bg-red-600 text-white font-mono font-bold text-xs px-4 py-2 rounded-xl transition-all shadow-brutal-sm cursor-pointer">
-                        🗑️ Delete Project
-                    </button>
+                <div id="pv-moderation-bar" class="hidden justify-between items-center flex-wrap gap-3 bg-zinc-900/90 border border-zinc-700 p-4 rounded-2xl">
+                    <span id="pv-moderation-label" class="text-xs font-mono text-gray-300 font-bold">Manage Project</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="pv-edit-btn"
+                                class="bg-[#CDFF29] hover:bg-white text-black font-mono font-bold text-xs px-4 py-2 rounded-xl border border-black transition-all shadow-brutal-sm cursor-pointer">
+                            Edit Project
+                        </button>
+                        <button type="button" id="pv-delete-btn"
+                                class="bg-red-500 hover:bg-red-600 text-white font-mono font-bold text-xs px-4 py-2 rounded-xl transition-all shadow-brutal-sm cursor-pointer">
+                            Delete Project
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -510,17 +530,18 @@
             
             <div class="flex justify-between items-center mb-6 pb-3 border-b border-zinc-800">
                 <div>
-                    <h3 class="font-black text-2xl uppercase tracking-tight text-white">
+                    <h3 id="up-modal-heading" class="font-black text-2xl uppercase tracking-tight text-white">
                         Upload Your Community Project
                     </h3>
-                    <p class="text-xs font-mono text-gray-400 mt-0.5">
-                        Share your work with thousands of developers in the DEVENGERS community!
+                    <p id="up-modal-sub" class="text-xs font-mono text-gray-400 mt-0.5">
+                        Publish your real build directly to the DEVENGERS community showcase.
                     </p>
                 </div>
                 <button type="button" onclick="closeProjectUploadModal()" class="text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
             </div>
 
             <form id="project-upload-form" onsubmit="handleSaveCommunityProject(event)" class="flex flex-col gap-4">
+                <input type="hidden" id="up-project-id" value="">
                 <div>
                     <label class="block text-xs font-mono text-gray-300 font-bold mb-1">Project Title *</label>
                     <input type="text" id="up-title" required placeholder="e.g., CodeWeaver AI IDE"
@@ -560,20 +581,20 @@
 
                 <!-- Thumbnail Upload -->
                 <div>
-                    <label class="block text-xs font-mono text-gray-300 font-bold mb-1.5">Project Thumbnail Image *</label>
+                    <label class="block text-xs font-mono text-gray-300 font-bold mb-1.5">Project Thumbnail Image (optional)</label>
                     <div class="flex items-center gap-3 mb-2">
                         <label class="bg-[#CDFF29] hover:bg-white text-black px-4 py-2 rounded-xl text-xs font-mono font-bold cursor-pointer transition-colors shadow-brutal-sm">
-                            <span>📸 Upload Image</span>
+                            <span>Upload Image</span>
                             <input type="file" id="up-thumb-file" accept="image/*" class="hidden" onchange="handleProjectThumbnailUpload(this)">
                         </label>
-                        <span class="text-xs text-gray-500 font-mono">or enter image URL:</span>
+                        <span class="text-xs text-gray-500 font-mono">or paste an image URL:</span>
                     </div>
-                    <input type="url" id="up-thumb-url" required placeholder="https://images.unsplash.com/... or uploaded URL"
-                           oninput="document.getElementById('up-thumb-preview').src = this.value"
+                    <input type="url" id="up-thumb-url" placeholder="https://... or uploaded URL (defaults to showcase cover)"
+                           oninput="document.getElementById('up-thumb-preview').src = this.value || 'Assest/hub/hero-showcase.jpg'"
                            class="form-input w-full px-3.5 py-2 rounded-xl text-xs font-mono bg-zinc-900 border-2 border-zinc-700 text-white focus:border-[#CDFF29] outline-none">
                     
                     <div class="mt-2 aspect-video bg-black rounded-xl overflow-hidden border border-zinc-800 max-w-sm">
-                        <img id="up-thumb-preview" src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=800&auto=format&fit=crop"
+                        <img id="up-thumb-preview" src="Assest/hub/hero-showcase.jpg"
                              alt="Thumbnail Preview" class="w-full h-full object-cover">
                     </div>
                 </div>
@@ -710,12 +731,12 @@
             <!-- Navigation Links Row 2 -->
             <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-gray-400 font-normal text-[13px] md:text-[14px] tracking-normal mb-8">
                 <a href="about.html" class="hover:text-white transition-colors">About</a>
-                <a href="index.html#faq-section" class="hover:text-white transition-colors">FAQs</a>
+                <a href="about.html#faq-section" class="hover:text-white transition-colors">FAQs</a>
                 <a href="mailto:event@devengers.org?subject=Campus%20Event%20or%20Hackathon%20Inquiry" class="hover:text-white transition-colors">Partnerships</a>
                 <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
                 <a href="login.html" class="hover:text-white transition-colors">Login</a>
                 <a href="register.html" class="hover:text-white transition-colors">Sign up</a>
-                <a href="index.html#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
+                <a href="about.html#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
             </div>
 
             <!-- Social Media Icons Row -->
@@ -815,15 +836,49 @@
         let currentPosterIndex = 0;
         let autoSlideTimer = null;
         let activeModalProject = null;
+        let editingProjectId = null;
         let currentUser = null;
+        const DEFAULT_PROJECT_THUMB = 'Assest/hub/hero-showcase.jpg';
 
-        // Toast Helper
+        function esc(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function safeUrl(value, fallback = '') {
+            const raw = String(value || '').trim();
+            if (!raw) return fallback;
+            if (raw.startsWith('/') || raw.startsWith('Assest/') || raw.startsWith('./') || raw.endsWith('.html')) {
+                return raw;
+            }
+            try {
+                const parsed = new URL(raw, window.location.origin);
+                if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                    return parsed.href;
+                }
+            } catch (_) {}
+            return fallback;
+        }
+
+        function getGalleryAuthHeaders(extra = {}) {
+            const headers = Object.assign({}, extra);
+            try {
+                const token = localStorage.getItem('devengers_token');
+                if (token) headers['Authorization'] = 'Bearer ' + token;
+            } catch (_) {}
+            return headers;
+        }
+
         function showToast(message, isError = false) {
             const toast = document.getElementById('toast');
             const toastMsg = document.getElementById('toast-message');
             const toastIcon = document.getElementById('toast-icon');
             toastMsg.textContent = message;
-            toastIcon.textContent = isError ? '⚠️' : '✓';
+            toastIcon.textContent = isError ? '!' : '✓';
             toast.className = toast.className.replace(/border-\[\#CDFF29\]|border-red-500/, isError ? 'border-red-500' : 'border-[#CDFF29]');
             toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
             setTimeout(() => {
@@ -831,8 +886,36 @@
             }, 3200);
         }
 
+        function renderCreatorAuthStrip() {
+            const strip = document.getElementById('creator-auth-strip');
+            if (!strip) return;
+            if (currentUser) {
+                const firstName = esc((currentUser.name || currentUser.email || 'Member').split(' ')[0]);
+                strip.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-xs font-mono text-gray-300">
+                            Signed in as <strong class="text-white">${firstName}</strong> — publish, edit, and manage your own community builds here.
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <a href="profile.html#projects" class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold border border-zinc-700 text-gray-200 hover:border-[#CDFF29] hover:text-[#CDFF29] transition-colors">My Builds</a>
+                            <button type="button" onclick="handleOpenUploadModal()" class="px-4 py-1.5 rounded-full text-xs font-black uppercase bg-[#CDFF29] text-black border border-black hover:bg-white transition-colors cursor-pointer">+ New Project</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                strip.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-xs font-mono text-gray-400">
+                            Sign in to publish your project, upload thumbnails, and join creator Q&amp;A.
+                        </span>
+                        <a href="login.html?redirect=gallery.html%23submit" class="px-4 py-1.5 rounded-full text-xs font-black uppercase bg-[#CDFF29] text-black border border-black hover:bg-white transition-colors">Sign In to Submit &rarr;</a>
+                    </div>
+                `;
+            }
+        }
+
         // -------------------------------------------------------------
-        // 1. LATEST OPPORTUNITIES ADVERTISING CAROUSEL
+        // 1. FEATURED PLATFORM SPOTLIGHT CAROUSEL
         // -------------------------------------------------------------
         async function loadPosters() {
             try {
@@ -843,11 +926,32 @@
                 } else {
                     posters = [
                         {
-                            title: "Devengers National Hackathon 2026",
-                            subtitle: "₹1,50,000 Prize Pool • 36h Code Sprint",
-                            image_url: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1200&auto=format&fit=crop",
+                            title: "Verified Hackathons & Tech Quizzes",
+                            subtitle: "Direct official registration links for Hackathons, Coding Quizzes, Internships & Jobs.",
+                            image_url: "Assest/hub/poster-events.jpg",
                             link_url: "events.html",
-                            badge_text: "FEATURED"
+                            badge_text: "LIVE ARENA"
+                        },
+                        {
+                            title: "Real IIT, NIT & University Exam Papers",
+                            subtitle: "Previous-year semester papers verified up to 5 years across Indian institutes.",
+                            image_url: "Assest/hub/poster-campus.jpg",
+                            link_url: "campus.html",
+                            badge_text: "CAMPUS ARCHIVE"
+                        },
+                        {
+                            title: "Daily DSA Streak & Sheet Tracker",
+                            subtitle: "Track consistent problem solving and compare progress on your developer profile.",
+                            image_url: "Assest/hub/poster-dsa.jpg",
+                            link_url: "dsa.html",
+                            badge_text: "DAILY PRACTICE"
+                        },
+                        {
+                            title: "Weekly Free Learning Courses",
+                            subtitle: "Curated free developer courses, university playlists, and official documentation.",
+                            image_url: "Assest/hub/poster-learn.jpg",
+                            link_url: "learn.html",
+                            badge_text: "FREE LEARN"
                         }
                     ];
                 }
@@ -862,36 +966,32 @@
             const track = document.getElementById('ad-carousel-track');
             const dots = document.getElementById('carousel-dots');
 
-            track.innerHTML = posters.map((p, idx) => `
-                <div class="w-full h-full shrink-0 relative flex items-center justify-center overflow-hidden cursor-pointer"
-                     onclick="window.open('${p.link_url || 'events.html'}', '_self')">
-                    <!-- High-Res Background Image -->
-                    <img src="${p.image_url}" alt="${p.title}" class="w-full h-full object-cover">
-                    
-                    <!-- Dark Gradient Overlay -->
-                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent flex flex-col justify-end p-6 md:p-12 z-10">
-                        <div class="max-w-2xl">
-                            <span class="inline-block bg-[#CDFF29] text-black text-[10px] md:text-xs font-mono font-black uppercase px-3 py-1 rounded-full mb-3 shadow-brutal-sm">
-                                ${p.badge_text || 'OPPORTUNITY'}
-                            </span>
-                            <h3 class="text-xl md:text-3xl lg:text-4xl font-black text-white uppercase tracking-tight leading-tight mb-2 drop-shadow-md">
-                                ${p.title}
-                            </h3>
-                            ${p.subtitle ? `
-                                <p class="text-xs md:text-sm font-mono text-gray-300 mb-4 line-clamp-2">
-                                    ${p.subtitle}
-                                </p>
-                            ` : ''}
-                            <button type="button" class="bg-white hover:bg-[#CDFF29] text-black font-black uppercase text-xs px-5 py-2.5 rounded-full border-2 border-black shadow-brutal-sm transition-transform hover:scale-105 inline-flex items-center gap-1.5">
-                                <span>Explore Opportunity</span>
-                                <span>&rarr;</span>
-                            </button>
+            track.innerHTML = posters.map((p) => {
+                const targetUrl = esc(safeUrl(p.link_url, 'events.html'));
+                const imgUrl = esc(safeUrl(p.image_url, DEFAULT_PROJECT_THUMB));
+                return `
+                    <div class="w-full h-full shrink-0 relative flex items-center justify-center overflow-hidden cursor-pointer"
+                         onclick="window.location.href='${targetUrl}'">
+                        <img src="${imgUrl}" alt="${esc(p.title)}" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent flex flex-col justify-end p-6 md:p-12 z-10">
+                            <div class="max-w-2xl">
+                                <span class="inline-block bg-[#CDFF29] text-black text-[10px] md:text-xs font-mono font-black uppercase px-3 py-1 rounded-full mb-3 shadow-brutal-sm">
+                                    ${esc(p.badge_text || 'SPOTLIGHT')}
+                                </span>
+                                <h3 class="text-xl md:text-3xl lg:text-4xl font-black text-white uppercase tracking-tight leading-tight mb-2 drop-shadow-md">
+                                    ${esc(p.title)}
+                                </h3>
+                                ${p.subtitle ? `<p class="text-xs md:text-sm font-mono text-gray-300 mb-4 line-clamp-2">${esc(p.subtitle)}</p>` : ''}
+                                <button type="button" class="bg-white hover:bg-[#CDFF29] text-black font-black uppercase text-xs px-5 py-2.5 rounded-full border-2 border-black shadow-brutal-sm transition-transform hover:scale-105 inline-flex items-center gap-1.5">
+                                    <span>Explore Hub</span>
+                                    <span>&rarr;</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
 
-            // Dots
             dots.innerHTML = posters.map((_, idx) => `
                 <button type="button" onclick="goToPoster(${idx})" aria-label="Slide ${idx + 1}"
                         class="w-2.5 h-2.5 rounded-full transition-all ${idx === 0 ? 'bg-[#CDFF29] w-6' : 'bg-white/40'}"></button>
@@ -901,15 +1001,11 @@
         function updateCarouselPosition() {
             const track = document.getElementById('ad-carousel-track');
             track.style.transform = `translateX(-${currentPosterIndex * 100}%)`;
-
-            // Update dots
             const dots = document.querySelectorAll('#carousel-dots button');
             dots.forEach((dot, idx) => {
-                if (idx === currentPosterIndex) {
-                    dot.className = "w-6 h-2.5 rounded-full bg-[#CDFF29] transition-all";
-                } else {
-                    dot.className = "w-2.5 h-2.5 rounded-full bg-white/40 transition-all";
-                }
+                dot.className = idx === currentPosterIndex
+                    ? 'w-6 h-2.5 rounded-full bg-[#CDFF29] transition-all'
+                    : 'w-2.5 h-2.5 rounded-full bg-white/40 transition-all';
             });
         }
 
@@ -936,9 +1032,7 @@
         function startAutoSlide() {
             if (autoSlideTimer) clearInterval(autoSlideTimer);
             if (posters.length <= 1) return;
-            autoSlideTimer = setInterval(() => {
-                nextPoster();
-            }, 5000); // Rotates every 5 seconds
+            autoSlideTimer = setInterval(() => { nextPoster(); }, 5000);
         }
 
         function restartAutoSlide() {
@@ -947,14 +1041,14 @@
         }
 
         // -------------------------------------------------------------
-        // 2. OUR PREVIOUS EVENTS SECTION
+        // 2. VERIFIED PREVIOUS EVENTS ARCHIVE
         // -------------------------------------------------------------
         async function loadPreviousEvents() {
             try {
                 const res = await fetch('/api/gallery/previous-events');
                 const data = await res.json();
                 if (data.success) {
-                    previousEvents = data.events;
+                    previousEvents = data.events || [];
                     renderPreviousEvents();
                 }
             } catch (err) {
@@ -966,41 +1060,44 @@
             const container = document.getElementById('prev-events-container');
             if (!previousEvents.length) {
                 container.innerHTML = `
-                    <div class="w-full text-center py-12 text-gray-500 font-mono text-xs">
-                        No previous events archived yet.
+                    <div class="w-full py-10 px-6 text-center rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40">
+                        <p class="font-bold text-sm text-gray-300 mb-1">No previous events archived yet</p>
+                        <p class="text-xs font-mono text-gray-500">
+                            Completed events archived by verified organizers or admins will appear here.
+                            <a href="events.html" class="text-[#CDFF29] hover:underline ml-1">Browse Live Events &rarr;</a>
+                        </p>
                     </div>
                 `;
                 return;
             }
 
-            container.innerHTML = previousEvents.map(e => `
-                <div class="w-[300px] md:w-[360px] shrink-0 flex flex-col group cursor-pointer snap-start"
-                     onclick="window.open('${e.link_url || 'events.html'}', '_self')">
-                    
-                    <!-- Cropped 16:9 Thumbnail Box -->
-                    <div class="aspect-video bg-zinc-900 rounded-2xl mb-4 overflow-hidden relative border-2 border-zinc-800 group-hover:border-[#CDFF29] transition-all">
-                        <img src="${e.thumbnail}" alt="${e.title}"
-                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        
-                        <span class="absolute top-3 right-3 bg-black/80 backdrop-blur-md text-[#CDFF29] text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border border-[#CDFF29]/40">
-                            ${e.category || 'Event'}
-                        </span>
-                        ${e.event_date ? `
-                            <span class="absolute bottom-3 left-3 bg-black/80 text-white text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full">
-                                ${e.event_date}
+            container.innerHTML = previousEvents.map(e => {
+                const targetUrl = esc(safeUrl(e.link_url, 'events.html'));
+                const thumbUrl = esc(safeUrl(e.thumbnail, DEFAULT_PROJECT_THUMB));
+                return `
+                    <div class="w-[300px] md:w-[360px] shrink-0 flex flex-col group cursor-pointer snap-start"
+                         onclick="window.location.href='${targetUrl}'">
+                        <div class="aspect-video bg-zinc-900 rounded-2xl mb-4 overflow-hidden relative border-2 border-zinc-800 group-hover:border-[#CDFF29] transition-all">
+                            <img src="${thumbUrl}" alt="${esc(e.title)}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <span class="absolute top-3 right-3 bg-black/80 backdrop-blur-md text-[#CDFF29] text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border border-[#CDFF29]/40">
+                                ${esc(e.category || 'Event')}
                             </span>
-                        ` : ''}
+                            ${e.event_date ? `
+                                <span class="absolute bottom-3 left-3 bg-black/80 text-white text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full">
+                                    ${esc(e.event_date)}
+                                </span>
+                            ` : ''}
+                        </div>
+                        <h3 class="font-bold text-white text-base md:text-lg mb-1 leading-snug group-hover:text-[#CDFF29] transition-colors line-clamp-2">
+                            ${esc(e.title)}
+                        </h3>
+                        <p class="text-gray-400 text-xs font-mono tracking-wider uppercase">
+                            BY ${esc(e.organization || 'Devengers')}
+                        </p>
                     </div>
-
-                    <!-- Title & Organization ("BY XYZ") -->
-                    <h3 class="font-bold text-white text-base md:text-lg mb-1 leading-snug group-hover:text-[#CDFF29] transition-colors line-clamp-2">
-                        ${e.title}
-                    </h3>
-                    <p class="text-gray-400 text-xs font-mono tracking-wider uppercase">
-                        BY ${e.organization}
-                    </p>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function scrollPrevEvents(direction) {
@@ -1009,14 +1106,14 @@
         }
 
         // -------------------------------------------------------------
-        // 3. COMMUNITY PROJECTS SECTION
+        // 3. COMMUNITY PROJECTS SECTION (USER-SUBMITTED ONLY)
         // -------------------------------------------------------------
         async function loadCommunityProjects() {
             try {
                 const res = await fetch('/api/community/projects');
                 const data = await res.json();
                 if (data.success) {
-                    allProjects = data.projects;
+                    allProjects = data.projects || [];
                     renderCommunityProjects();
                 }
             } catch (err) {
@@ -1026,7 +1123,28 @@
 
         function renderCommunityProjects() {
             const grid = document.getElementById('community-projects-grid');
-            const search = (document.getElementById('project-search-input').value || '').toLowerCase();
+            const search = (document.getElementById('project-search-input').value || '').toLowerCase().trim();
+
+            if (!allProjects.length) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-14 px-6 text-center border-2 border-dashed border-zinc-700 rounded-3xl bg-[#121216]/70 gal-card">
+                        <span class="inline-block bg-[#CDFF29] text-black text-[10px] font-mono font-black uppercase px-3 py-1 rounded-full border border-black mb-3">
+                            Community Showcase Ready
+                        </span>
+                        <h4 class="font-black text-xl md:text-2xl uppercase text-white mb-2">
+                            No Community Projects Published Yet
+                        </h4>
+                        <p class="text-xs font-mono text-gray-400 max-w-md mx-auto mb-5">
+                            Every build displayed here comes directly from signed-in Devengers members. Publish yours to get featured and receive peer feedback.
+                        </p>
+                        <button type="button" onclick="handleOpenUploadModal()"
+                                class="bg-[#CDFF29] hover:bg-white text-black font-black uppercase text-xs px-6 py-3 rounded-full border-2 border-black shadow-brutal transition-all cursor-pointer">
+                            ${currentUser ? 'Submit Your Project +' : 'Sign In & Submit Project'}
+                        </button>
+                    </div>
+                `;
+                return;
+            }
 
             const filtered = allProjects.filter(p => {
                 const matchCat = activeCategory === 'All' || p.category === activeCategory;
@@ -1041,57 +1159,60 @@
 
             if (!filtered.length) {
                 grid.innerHTML = `
-                    <div class="col-span-full py-16 text-center border-2 border-dashed border-gray-300 rounded-3xl">
-                        <span class="text-4xl block mb-2">🔍</span>
-                        <h4 class="font-black text-lg uppercase text-gray-800">No Projects Found</h4>
-                        <p class="text-xs font-mono text-gray-500 mt-1">Try adjusting your search terms or filter category.</p>
+                    <div class="col-span-full py-14 px-6 text-center border-2 border-dashed border-zinc-700 rounded-3xl bg-[#121216]/70 gal-card">
+                        <h4 class="font-black text-lg uppercase text-white">No Matching Projects</h4>
+                        <p class="text-xs font-mono text-gray-400 mt-1">Try clearing your search query or selecting another category.</p>
                     </div>
                 `;
                 return;
             }
 
-            grid.innerHTML = filtered.map(p => `
-                <div class="flex flex-col bg-white border-3 border-black rounded-[24px] p-5 shadow-brutal hover:translate-x-1 hover:translate-y-1 transition-all group cursor-pointer"
-                     onclick="openProjectViewModal('${p.id}')">
-                    
-                    <!-- 4:3 Aspect Ratio Thumbnail -->
-                    <div class="aspect-[4/3] bg-zinc-900 rounded-2xl mb-4 overflow-hidden relative border-2 border-black">
-                        <img src="${p.thumbnail}" alt="${p.title}"
-                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        <span class="absolute top-2.5 right-2.5 bg-black text-[#CDFF29] text-[10px] font-mono font-black uppercase px-2.5 py-0.5 rounded-full border border-[#CDFF29]/30">
-                            ${p.category || 'Project'}
-                        </span>
-                    </div>
+            grid.innerHTML = filtered.map(p => {
+                const thumb = esc(safeUrl(p.thumbnail, DEFAULT_PROJECT_THUMB));
+                const authorName = esc(p.author_name || 'Member');
+                const authorInitial = esc((p.author_name || 'D').charAt(0).toUpperCase());
+                const authorBadge = p.author_avatar
+                    ? `<img src="${esc(safeUrl(p.author_avatar))}" alt="${authorName}" class="w-6 h-6 rounded-full object-cover border border-zinc-700">`
+                    : `<span class="w-6 h-6 rounded-full bg-[#7B42F6] text-white text-[10px] font-black flex items-center justify-center">${authorInitial}</span>`;
 
-                    <!-- Title & Tagline -->
-                    <h3 class="font-black text-lg text-black mb-1 leading-snug group-hover:text-[#7B42F6] transition-colors line-clamp-1">
-                        ${p.title}
-                    </h3>
-                    <p class="text-xs text-gray-600 font-mono mb-4 line-clamp-2 leading-relaxed">
-                        ${p.tagline || p.description}
-                    </p>
-
-                    <!-- Tech Stack Badges -->
-                    <div class="flex flex-wrap gap-1.5 mb-4">
-                        ${(p.tech_stack || '').split(',').filter(Boolean).slice(0, 3).map(t => `
-                            <span class="bg-gray-100 text-gray-800 border border-gray-200 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold">
-                                ${t.trim()}
+                return `
+                    <div class="gal-card flex flex-col bg-[#141418] border-2 border-zinc-800 rounded-[24px] p-5 shadow-lg hover:border-[#CDFF29] transition-all group cursor-pointer"
+                         onclick="openProjectViewModal('${esc(p.id)}')">
+                        <div class="aspect-[4/3] bg-zinc-900 rounded-2xl mb-4 overflow-hidden relative border border-zinc-800">
+                            <img src="${thumb}" alt="${esc(p.title)}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <span class="absolute top-2.5 right-2.5 bg-black/90 text-[#CDFF29] text-[10px] font-mono font-black uppercase px-2.5 py-0.5 rounded-full border border-[#CDFF29]/30">
+                                ${esc(p.category || 'Project')}
                             </span>
-                        `).join('')}
-                    </div>
-
-                    <!-- Creator Card & Discussion Counter -->
-                    <div class="flex items-center justify-between pt-3 border-t border-gray-100 mt-auto">
-                        <div class="flex items-center gap-2">
-                            <span class="text-base">${p.author_emoji || '⚡'}</span>
-                            <span class="text-xs font-bold text-gray-800">${p.author_name || 'Member'}</span>
                         </div>
-                        <span class="text-xs font-mono font-bold text-[#7B42F6] bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200 flex items-center gap-1">
-                            💬 ${p.comments_count || 0}
-                        </span>
+
+                        <h3 class="font-black text-lg text-white mb-1 leading-snug group-hover:text-[#CDFF29] transition-colors line-clamp-1">
+                            ${esc(p.title)}
+                        </h3>
+                        <p class="text-xs text-gray-400 font-mono mb-4 line-clamp-2 leading-relaxed">
+                            ${esc(p.tagline || p.description)}
+                        </p>
+
+                        <div class="flex flex-wrap gap-1.5 mb-4">
+                            ${(p.tech_stack || '').split(',').filter(Boolean).slice(0, 3).map(t => `
+                                <span class="bg-zinc-900 text-gray-200 border border-zinc-700 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold">
+                                    ${esc(t.trim())}
+                                </span>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex items-center justify-between pt-3 border-t border-zinc-800 mt-auto">
+                            <div class="flex items-center gap-2 min-w-0">
+                                ${authorBadge}
+                                <span class="text-xs font-bold text-gray-200 truncate">${authorName}</span>
+                            </div>
+                            <span class="text-xs font-mono font-bold text-[#CDFF29] bg-zinc-900 px-2.5 py-1 rounded-full border border-zinc-700 shrink-0">
+                                ${Number(p.comments_count || 0)} Replies
+                            </span>
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function filterCommunityProjects() {
@@ -1101,9 +1222,9 @@
         function setCategoryFilter(cat, btn) {
             activeCategory = cat;
             document.querySelectorAll('.category-filter-btn').forEach(b => {
-                b.className = "category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-white text-black hover:bg-[#CDFF29] transition-all shrink-0";
+                b.className = 'category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border border-zinc-700 bg-[#141418] text-gray-200 hover:border-[#CDFF29] hover:text-[#CDFF29] transition-all shrink-0';
             });
-            btn.className = "category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-black text-white shadow-brutal-sm transition-all shrink-0";
+            btn.className = 'category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border border-[#CDFF29] bg-[#CDFF29] text-black shadow-brutal-sm transition-all shrink-0';
             renderCommunityProjects();
         }
 
@@ -1112,7 +1233,7 @@
         // -------------------------------------------------------------
         async function openProjectViewModal(projectId) {
             try {
-                const res = await fetch(`/api/community/projects/${projectId}`);
+                const res = await fetch(`/api/community/projects/${encodeURIComponent(projectId)}`);
                 const data = await res.json();
                 if (!data.success) {
                     showToast('Project details could not be loaded', true);
@@ -1123,49 +1244,55 @@
                 const comments = data.comments || [];
                 activeModalProject = p;
 
-                document.getElementById('pv-title').textContent = p.title;
+                document.getElementById('pv-title').textContent = p.title || '';
                 document.getElementById('pv-tagline').textContent = p.tagline || '';
                 document.getElementById('pv-category').textContent = p.category || 'Web & App';
-                document.getElementById('pv-date').textContent = new Date(p.created_at).toLocaleDateString();
-                document.getElementById('pv-thumbnail').src = p.thumbnail;
-                document.getElementById('pv-description').textContent = p.description;
+                document.getElementById('pv-date').textContent = p.created_at ? new Date(p.created_at).toLocaleDateString() : '';
+                document.getElementById('pv-thumbnail').src = safeUrl(p.thumbnail, DEFAULT_PROJECT_THUMB);
+                document.getElementById('pv-description').textContent = p.description || '';
 
-                // Author Info
                 document.getElementById('pv-author-name').textContent = p.author_name || 'Community Member';
-                document.getElementById('pv-author-avatar').innerHTML = p.author_avatar ?
-                    `<img src="${p.author_avatar}" class="w-full h-full object-cover rounded-full">` :
-                    `<span>${p.author_emoji || '⚡'}</span>`;
+                const avatarEl = document.getElementById('pv-author-avatar');
+                if (p.author_avatar) {
+                    avatarEl.innerHTML = `<img src="${esc(safeUrl(p.author_avatar))}" alt="${esc(p.author_name || 'Creator')}" class="w-full h-full object-cover rounded-full">`;
+                } else {
+                    avatarEl.textContent = (p.author_name || 'D').charAt(0).toUpperCase();
+                }
 
-                // Tech stack
                 const stackContainer = document.getElementById('pv-tech-stack');
                 stackContainer.innerHTML = (p.tech_stack || '').split(',').filter(Boolean).map(t => `
                     <span class="bg-zinc-800 text-[#CDFF29] border border-[#CDFF29]/40 px-3 py-1 rounded-full text-xs font-mono font-bold">
-                        ${t.trim()}
+                        ${esc(t.trim())}
                     </span>
                 `).join('') || '<span class="text-xs text-gray-500 font-mono">No tech stack listed</span>';
 
-                // Links
                 const demoBtn = document.getElementById('pv-demo-btn');
                 const videoBtn = document.getElementById('pv-video-btn');
                 const ghBtn = document.getElementById('pv-github-btn');
+                const demoHref = safeUrl(p.demo_url);
+                const videoHref = safeUrl(p.video_url);
+                const ghHref = safeUrl(p.github_url);
 
-                if (p.demo_url) { demoBtn.href = p.demo_url; demoBtn.style.display = 'inline-flex'; } else { demoBtn.style.display = 'none'; }
-                if (p.video_url) { videoBtn.href = p.video_url; videoBtn.style.display = 'inline-flex'; } else { videoBtn.style.display = 'none'; }
-                if (p.github_url) { ghBtn.href = p.github_url; ghBtn.style.display = 'inline-flex'; } else { ghBtn.style.display = 'none'; }
+                if (demoHref) { demoBtn.href = demoHref; demoBtn.style.display = 'inline-flex'; } else { demoBtn.style.display = 'none'; }
+                if (videoHref) { videoBtn.href = videoHref; videoBtn.style.display = 'inline-flex'; } else { videoBtn.style.display = 'none'; }
+                if (ghHref) { ghBtn.href = ghHref; ghBtn.style.display = 'inline-flex'; } else { ghBtn.style.display = 'none'; }
 
-                // Comments
                 renderDiscussionComments(comments);
                 renderCommentInputBox();
 
-                // Moderation
                 const modBar = document.getElementById('pv-moderation-bar');
+                const modLabel = document.getElementById('pv-moderation-label');
+                const editBtn = document.getElementById('pv-edit-btn');
                 const delBtn = document.getElementById('pv-delete-btn');
                 const isAdmin = currentUser && currentUser.role === 'admin';
                 const isAuthor = currentUser && currentUser.id === p.user_id;
 
-                if (isAdmin) {
+                if (isAdmin || isAuthor) {
                     modBar.classList.remove('hidden');
                     modBar.classList.add('flex');
+                    modLabel.textContent = isAuthor ? 'Your Project Controls' : 'Admin Moderation Controls';
+                    editBtn.style.display = 'inline-flex';
+                    editBtn.onclick = () => openEditProjectModal(p);
                     delBtn.onclick = () => deleteProject(p.id);
                 } else {
                     modBar.classList.add('hidden');
@@ -1201,20 +1328,19 @@
             container.innerHTML = comments.map(c => {
                 const isAuthor = activeModalProject && activeModalProject.user_id === c.user_id;
                 const isAdmin = c.author_role === 'admin';
+                const initial = esc((c.author_name || 'M').charAt(0).toUpperCase());
                 return `
                     <div class="bg-zinc-900/90 border border-zinc-800 p-3.5 rounded-2xl flex flex-col gap-1.5">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
-                                <span class="text-sm">${c.author_emoji || '⚡'}</span>
-                                <span class="font-bold text-xs text-white">${c.author_name || 'Member'}</span>
+                                <span class="w-5 h-5 rounded-full bg-zinc-800 text-[#CDFF29] text-[10px] font-black flex items-center justify-center">${initial}</span>
+                                <span class="font-bold text-xs text-white">${esc(c.author_name || 'Member')}</span>
                                 ${isAuthor ? '<span class="bg-[#CDFF29] text-black text-[9px] font-black uppercase font-mono px-1.5 py-0.2 rounded">Creator</span>' : ''}
                                 ${isAdmin ? '<span class="bg-purple-500 text-white text-[9px] font-black uppercase font-mono px-1.5 py-0.2 rounded">Admin</span>' : ''}
                             </div>
-                            <span class="text-[10px] font-mono text-gray-500">${new Date(c.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                            <span class="text-[10px] font-mono text-gray-500">${c.created_at ? new Date(c.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
                         </div>
-                        <p class="text-xs text-gray-300 font-mono pl-6 whitespace-pre-line leading-relaxed">
-                            ${c.message}
-                        </p>
+                        <p class="text-xs text-gray-300 font-mono pl-7 whitespace-pre-line leading-relaxed">${esc(c.message)}</p>
                     </div>
                 `;
             }).join('');
@@ -1228,10 +1354,10 @@
                         <textarea id="comment-input-msg" required rows="2" placeholder="Ask the project creator a question, leave feedback, or say hi..."
                                   class="w-full bg-zinc-900 border-2 border-zinc-700 text-white font-mono text-xs p-3 rounded-xl focus:border-[#CDFF29] outline-none"></textarea>
                         <div class="flex justify-between items-center">
-                            <span class="text-[11px] font-mono text-gray-500">Posting as ${currentUser.name || currentUser.email}</span>
+                            <span class="text-[11px] font-mono text-gray-500">Posting as ${esc(currentUser.name || currentUser.email)}</span>
                             <button type="submit"
                                     class="bg-[#CDFF29] hover:bg-white text-black font-mono font-bold text-xs px-5 py-2 rounded-xl transition-all shadow-brutal-sm cursor-pointer">
-                                Send Message / Reply
+                                Send Reply
                             </button>
                         </div>
                     </form>
@@ -1239,11 +1365,10 @@
             } else {
                 container.innerHTML = `
                     <div class="bg-zinc-900 p-4 rounded-2xl border border-zinc-800 flex items-center justify-between flex-wrap gap-3">
-                        <div class="flex items-center gap-2 text-xs font-mono text-gray-300">
-                            <span>🔒</span>
-                            <span>Login is compulsory to comment or ask questions from the project creator.</span>
+                        <div class="text-xs font-mono text-gray-300">
+                            Sign in to ask questions or reply to the creator.
                         </div>
-                        <a href="login.html"
+                        <a href="login.html?redirect=gallery.html"
                            class="bg-[#CDFF29] hover:bg-white text-black font-black uppercase text-xs px-4 py-2 rounded-full border border-black shadow-brutal-sm transition-all">
                             Log In &rarr;
                         </a>
@@ -1260,20 +1385,17 @@
             if (!msg) return;
 
             try {
-                const res = await fetch(`/api/community/projects/${activeModalProject.id}/comments`, {
+                const res = await fetch(`/api/community/projects/${encodeURIComponent(activeModalProject.id)}/comments`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: getGalleryAuthHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify({ message: msg })
                 });
                 const data = await res.json();
                 if (data.success) {
                     input.value = '';
-                    // Reload comments
-                    const r = await fetch(`/api/community/projects/${activeModalProject.id}`);
+                    const r = await fetch(`/api/community/projects/${encodeURIComponent(activeModalProject.id)}`);
                     const d = await r.json();
-                    if (d.success) {
-                        renderDiscussionComments(d.comments || []);
-                    }
+                    if (d.success) renderDiscussionComments(d.comments || []);
                     loadCommunityProjects();
                     showToast('Comment posted successfully!');
                 } else {
@@ -1285,9 +1407,12 @@
         }
 
         async function deleteProject(projectId) {
-            if (!confirm('Are you sure you want to delete this project?')) return;
+            if (!confirm('Delete this project from the Community Showcase?')) return;
             try {
-                const res = await fetch(`/api/community/projects/${projectId}`, { method: 'DELETE' });
+                const res = await fetch(`/api/community/projects/${encodeURIComponent(projectId)}`, {
+                    method: 'DELETE',
+                    headers: getGalleryAuthHeaders()
+                });
                 const data = await res.json();
                 if (data.success) {
                     showToast('Project deleted successfully');
@@ -1302,15 +1427,47 @@
         }
 
         // -------------------------------------------------------------
-        // 5. UPLOAD COMMUNITY PROJECT MODAL LOGIC
+        // 5. UPLOAD & EDIT COMMUNITY PROJECT MODAL LOGIC
         // -------------------------------------------------------------
+        function resetProjectModalForm() {
+            editingProjectId = null;
+            document.getElementById('up-project-id').value = '';
+            document.getElementById('project-upload-form').reset();
+            document.getElementById('up-thumb-preview').src = DEFAULT_PROJECT_THUMB;
+            document.getElementById('up-modal-heading').textContent = 'Upload Your Community Project';
+            document.getElementById('up-modal-sub').textContent = 'Publish your real build directly to the DEVENGERS community showcase.';
+            document.getElementById('up-submit-btn').textContent = 'Publish Project';
+        }
+
         function handleOpenUploadModal() {
             if (!currentUser) {
-                if (confirm('Login is required to upload a project to the Community Showcase. Would you like to log in now?')) {
-                    location.href = 'login.html';
-                }
+                showToast('Sign in required — redirecting to login...', false);
+                setTimeout(() => { location.href = 'login.html?redirect=gallery.html%23submit'; }, 600);
                 return;
             }
+            resetProjectModalForm();
+            document.getElementById('project-upload-modal').classList.remove('hidden');
+            document.getElementById('project-upload-modal').classList.add('flex');
+        }
+
+        function openEditProjectModal(project) {
+            if (!currentUser || !project) return;
+            closeProjectViewModal();
+            editingProjectId = project.id;
+            document.getElementById('up-project-id').value = project.id || '';
+            document.getElementById('up-title').value = project.title || '';
+            document.getElementById('up-tagline').value = project.tagline || '';
+            document.getElementById('up-category').value = project.category || 'Web & App';
+            document.getElementById('up-tech').value = project.tech_stack || '';
+            document.getElementById('up-desc').value = project.description || '';
+            document.getElementById('up-thumb-url').value = project.thumbnail || '';
+            document.getElementById('up-thumb-preview').src = safeUrl(project.thumbnail, DEFAULT_PROJECT_THUMB);
+            document.getElementById('up-demo').value = project.demo_url || '';
+            document.getElementById('up-video').value = project.video_url || '';
+            document.getElementById('up-github').value = project.github_url || '';
+            document.getElementById('up-modal-heading').textContent = 'Edit Community Project';
+            document.getElementById('up-modal-sub').textContent = 'Update your project details, links, or thumbnail.';
+            document.getElementById('up-submit-btn').textContent = 'Save Changes';
             document.getElementById('project-upload-modal').classList.remove('hidden');
             document.getElementById('project-upload-modal').classList.add('flex');
         }
@@ -1318,6 +1475,7 @@
         function closeProjectUploadModal() {
             document.getElementById('project-upload-modal').classList.add('hidden');
             document.getElementById('project-upload-modal').classList.remove('flex');
+            resetProjectModalForm();
         }
 
         async function handleProjectThumbnailUpload(input) {
@@ -1331,13 +1489,16 @@
                     showToast('Uploading thumbnail image...');
                     const res = await fetch('/api/gallery/upload', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: getGalleryAuthHeaders({ 'Content-Type': 'application/json' }),
                         body: JSON.stringify({ image_base64: base64, media_type: 'proj_thumb' })
                     });
                     const data = await res.json();
-                    if (data.success) {
+                    if (data.success && data.url) {
                         document.getElementById('up-thumb-url').value = data.url;
+                        document.getElementById('up-thumb-preview').src = data.url;
                         showToast('Thumbnail uploaded successfully!');
+                    } else {
+                        showToast(data.error || 'Thumbnail upload failed', true);
                     }
                 } catch (err) {
                     showToast('Failed to upload thumbnail', true);
@@ -1359,29 +1520,32 @@
                 category: document.getElementById('up-category').value,
                 tech_stack: document.getElementById('up-tech').value.trim(),
                 description: document.getElementById('up-desc').value.trim(),
-                thumbnail: document.getElementById('up-thumb-url').value.trim() || 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=800&auto=format&fit=crop',
+                thumbnail: document.getElementById('up-thumb-url').value.trim() || DEFAULT_PROJECT_THUMB,
                 demo_url: document.getElementById('up-demo').value.trim(),
                 video_url: document.getElementById('up-video').value.trim(),
                 github_url: document.getElementById('up-github').value.trim()
             };
 
+            const isEditing = Boolean(editingProjectId);
+            const url = isEditing ? `/api/community/projects/${encodeURIComponent(editingProjectId)}` : '/api/community/projects';
+            const method = isEditing ? 'PUT' : 'POST';
+
             try {
-                const res = await fetch('/api/community/projects', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                const res = await fetch(url, {
+                    method,
+                    headers: getGalleryAuthHeaders({ 'Content-Type': 'application/json' }),
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
                 if (data.success) {
-                    showToast('Project published to Community Showcase!');
+                    showToast(isEditing ? 'Project updated!' : 'Project published to Community Showcase!');
                     closeProjectUploadModal();
-                    document.getElementById('project-upload-form').reset();
                     loadCommunityProjects();
                 } else {
-                    showToast(data.error || 'Failed to upload project', true);
+                    showToast(data.error || 'Failed to save project', true);
                 }
             } catch (err) {
-                showToast('Failed to publish project', true);
+                showToast('Failed to save project', true);
             }
         }
 
@@ -1392,9 +1556,13 @@
             if (window.DevengersAuth) {
                 currentUser = await window.DevengersAuth.checkSession();
             }
+            renderCreatorAuthStrip();
             loadPosters();
             loadPreviousEvents();
             loadCommunityProjects();
+            if (window.location.hash === '#submit' && currentUser) {
+                handleOpenUploadModal();
+            }
         });
     </script>
 </body>

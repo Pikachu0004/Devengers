@@ -122,8 +122,24 @@
             box-shadow: 0 0 0 2px #CDFF29, 0 0 10px rgba(205, 255, 41, 0.7);
         }
 
-        /* Peach Theme adjustments */
-        [data-theme="peach"] .heat-lvl-0, body.theme-peach .heat-lvl-0 { background-color: #E8D5C4 !important; }
+        /* Bright Eye-Comfort Theme adjustments */
+        [data-theme="peach"] .bg-grid-mesh, body.theme-peach.bg-grid-mesh {
+            background-color: #f8f7f3 !important;
+            background-image:
+                linear-gradient(rgba(17, 24, 39, 0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(17, 24, 39, 0.045) 1px, transparent 1px) !important;
+            background-size: 40px 40px !important;
+        }
+        [data-theme="peach"] .bento-card {
+            background: rgba(255, 255, 255, 0.94) !important;
+            border: 1.5px solid #e2ddd3 !important;
+            box-shadow: 0 10px 28px -10px rgba(17, 24, 39, 0.08) !important;
+        }
+        [data-theme="peach"] .bento-card:hover {
+            border-color: #7B42F6 !important;
+            box-shadow: 0 14px 32px -10px rgba(123, 66, 246, 0.14) !important;
+        }
+        [data-theme="peach"] .heat-lvl-0, body.theme-peach .heat-lvl-0 { background-color: #e6e2d8 !important; }
         [data-theme="peach"] .heat-lvl-1, body.theme-peach .heat-lvl-1 { background-color: #bbf7d0 !important; }
         [data-theme="peach"] .heat-lvl-2, body.theme-peach .heat-lvl-2 { background-color: #4ade80 !important; }
         [data-theme="peach"] .heat-lvl-3, body.theme-peach .heat-lvl-3 { background-color: #22c55e !important; }
@@ -161,6 +177,15 @@
             color: #ffffff !important;
             border-color: rgba(255, 255, 255, 0.25) !important;
         }
+        [data-theme="peach"] .tab-btn-inactive {
+            background-color: #ffffff !important;
+            color: #475569 !important;
+            border-color: #d6d1c6 !important;
+        }
+        [data-theme="peach"] .tab-btn-inactive:hover {
+            color: #111827 !important;
+            border-color: #7B42F6 !important;
+        }
     </style>
 </head>
 <body class="m-0 p-0 overflow-x-hidden antialiased text-white min-h-screen flex flex-col bg-grid-mesh relative">
@@ -189,7 +214,7 @@
             <!-- Avengers Animated Logo -->
             <a href="index.html" class="flex items-center group select-none" title="Devengers Home">
                 <div class="devengers-nav-logo font-black text-2xl md:text-[30px] tracking-tighter uppercase rounded-full transition-transform duration-300"
-                    style="-webkit-text-stroke: 2px black; color: #CDFF29; text-shadow: 3px 3px 0px black; line-height: 1;">
+                    style="-webkit-text-stroke: 2px black; paint-order: stroke fill; color: #CDFF29; text-shadow: 3px 3px 0px black; line-height: 1;">
                     <span class="devengers-badge-icon">
                         <svg class="w-3.5 h-3.5 text-[#CDFF29]" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
@@ -213,8 +238,8 @@
             <!-- Right Controls -->
             <div class="flex items-center gap-3 md:gap-4">
                 <!-- Theme Toggle Button -->
-                <button type="button" onclick="window.DevengersTheme.toggleTheme()" class="theme-toggle-btn" title="Toggle Eye-Comfort Peach Theme" aria-label="Toggle Theme">
-                    <div class="toggle-thumb">🌙</div>
+                <button type="button" onclick="window.DevengersTheme.toggleTheme()" class="theme-toggle-btn" title="Toggle Light / Dark Theme" aria-label="Toggle Theme">
+                    <div class="toggle-thumb"></div>
                 </button>
 
                 <!-- Notifications Bell with Dynamic Red Dot -->
@@ -239,10 +264,7 @@
                 </a>
                 
                 <div id="auth-nav-slot" class="flex items-center gap-2">
-                    <button onclick="openEditProfileModal()" class="bg-[#CDFF29] text-black px-3.5 py-1.5 rounded-full text-xs font-mono font-black uppercase tracking-wider hover:bg-white transition-colors shadow-brutal-sm flex items-center gap-1.5 cursor-pointer">
-                        <span>⚙️ Edit Profile</span>
-                    </button>
-                    <button onclick="handleLogout()" class="border border-white/30 text-white hover:bg-white/10 px-3 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer">
+                    <button onclick="handleLogout()" class="border border-white/30 text-white hover:bg-white/10 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer">
                         Logout
                     </button>
                 </div>
@@ -298,19 +320,18 @@
                             B.Tech CSE &bull; Full Stack &amp; Systems Developer
                         </p>
 
-                        <!-- Meta Chips: College, Grad Year, Email, Member Since -->
+                        <!-- Meta Chips: College, Grad Year, Email -->
                         <div class="flex items-center gap-2.5 mt-3 flex-wrap text-xs font-mono text-gray-400">
                             <span id="profile-college-badge" class="flex items-center gap-1.5 bg-black/60 px-3 py-1 rounded-xl border border-gray-800">
-                                🎓 Engineering Institute
+                                Engineering Institute
                             </span>
                             <span id="profile-grad-badge" class="flex items-center gap-1.5 bg-black/60 px-3 py-1 rounded-xl border border-gray-800">
-                                🗓️ Class of 2027
+                                Class of 2027
                             </span>
                             <div class="flex items-center gap-1.5 bg-black/60 px-3 py-1 rounded-xl border border-gray-800 text-gray-300">
-                                <span>📧</span>
                                 <span id="profile-email">student@devengers.org</span>
-                                <button type="button" onclick="copyProfileEmail()" class="text-gray-400 hover:text-[#CDFF29] ml-1 transition-colors cursor-pointer" title="Copy email address">
-                                    📋
+                                <button type="button" onclick="copyProfileEmail()" class="text-[#CDFF29] hover:text-white ml-1 text-[10px] font-bold uppercase transition-colors cursor-pointer" title="Copy email address">
+                                    Copy
                                 </button>
                             </div>
                         </div>
@@ -318,16 +339,13 @@
                     </div>
                 </div>
 
-                <!-- Quick Action Buttons -->
+                <!-- Clean Action Buttons -->
                 <div class="flex items-center gap-2.5 flex-wrap w-full lg:w-auto justify-start lg:justify-end">
-                    <button type="button" onclick="triggerAvatarUpload()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-mono font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer">
-                        <span>📸 Change Photo</span>
+                    <button type="button" onclick="openEditProfileModal()" class="px-4 py-2.5 rounded-xl bg-[#CDFF29] hover:bg-white text-black text-xs font-mono font-black uppercase tracking-wider transition-colors shadow-brutal-sm cursor-pointer">
+                        Edit Profile
                     </button>
-                    <button type="button" onclick="openEditProfileModal()" class="px-4 py-2.5 rounded-xl bg-[#CDFF29] hover:bg-white text-black text-xs font-mono font-black uppercase tracking-wider transition-colors shadow-brutal-sm flex items-center gap-1.5 cursor-pointer">
-                        <span>⚙️ Manage Profile</span>
-                    </button>
-                    <button type="button" onclick="shareProfileLink()" class="px-3.5 py-2.5 rounded-xl bg-[#17171c] hover:bg-[#222228] border border-gray-700 text-gray-300 hover:text-white text-xs font-mono font-bold transition-colors flex items-center gap-1.5 cursor-pointer" title="Copy public profile link">
-                        <span>🔗 Share</span>
+                    <button type="button" onclick="shareProfileLink()" class="px-3.5 py-2.5 rounded-xl bg-[#17171c] hover:bg-[#222228] border border-gray-700 text-gray-300 hover:text-white text-xs font-mono font-bold transition-colors cursor-pointer" title="Copy profile link">
+                        Share
                     </button>
                 </div>
 
@@ -393,21 +411,21 @@
                 </div>
             </div>
 
-            <!-- Bento 4: Opportunities Applied -->
+            <!-- Bento 4: My Community Projects -->
             <div class="bento-card rounded-2xl p-5 border border-white/10 flex flex-col justify-between">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-mono font-bold text-sky-400 uppercase tracking-widest flex items-center gap-1.5">
-                        <span class="text-base">🎯</span> APPLICATIONS
+                    <span class="text-xs font-mono font-bold text-sky-400 uppercase tracking-widest">
+                        MY PROJECTS
                     </span>
-                    <button onclick="switchDashboardTab('applied')" class="text-[10px] font-mono text-sky-400 hover:underline uppercase cursor-pointer">
-                        Tracked &rarr;
+                    <button onclick="switchDashboardTab('projects')" class="text-[10px] font-mono text-sky-400 hover:underline uppercase cursor-pointer">
+                        Manage &rarr;
                     </button>
                 </div>
                 <div>
-                    <div id="profile-applications-count" class="text-3xl font-black text-white font-mono tracking-tight">
-                        0 Active
+                    <div id="profile-projects-count" class="text-3xl font-black text-white font-mono tracking-tight">
+                        0
                     </div>
-                    <p class="text-[11px] font-mono text-gray-400 mt-1">Active applications</p>
+                    <p class="text-[11px] font-mono text-gray-400 mt-1">Published on Gallery</p>
                 </div>
             </div>
 
@@ -424,47 +442,39 @@
                 <!-- About Me / Bio Card -->
                 <div class="bento-card rounded-3xl p-6 border border-white/10">
                     <div class="flex items-center justify-between mb-3 border-b border-gray-800 pb-2">
-                        <h3 class="text-xs font-mono font-bold text-gray-300 uppercase tracking-widest flex items-center gap-1.5">
-                            <span>📝</span> ABOUT DEVELOPER
+                        <h3 class="text-xs font-mono font-bold text-gray-300 uppercase tracking-widest">
+                            About
                         </h3>
                         <button onclick="openEditProfileModal()" class="text-[10px] font-mono text-[#CDFF29] hover:underline cursor-pointer">Edit</button>
                     </div>
                     <p id="profile-bio" class="text-gray-300 text-sm leading-relaxed whitespace-pre-line">
-                        Computer Science student exploring scalable software architectures, algorithms, and hackathons.
+                        Building software, solving DSA, and shipping real projects.
                     </p>
                 </div>
 
                 <!-- Developer Handles & Profiles -->
                 <div class="bento-card rounded-3xl p-6 border border-white/10">
                     <div class="flex items-center justify-between mb-3 border-b border-gray-800 pb-2">
-                        <h3 class="text-xs font-mono font-bold text-gray-300 uppercase tracking-widest flex items-center gap-1.5">
-                            <span>🌐</span> DEVELOPER PROFILES
+                        <h3 class="text-xs font-mono font-bold text-gray-300 uppercase tracking-widest">
+                            Coding Profiles
                         </h3>
                         <button onclick="openEditProfileModal()" class="text-[10px] font-mono text-[#CDFF29] hover:underline cursor-pointer">Edit</button>
                     </div>
                     <div class="flex flex-col gap-2.5" id="developer-links-container">
                         <a id="link-github" href="#" target="_blank" rel="noopener noreferrer" class="hidden p-3 rounded-xl bg-black/40 border border-gray-800 hover:border-gray-600 text-gray-300 hover:text-white text-xs font-mono flex items-center justify-between transition-colors">
-                            <span class="flex items-center gap-2"><span>🐙</span> <span id="label-github">GitHub</span></span>
+                            <span id="label-github">GitHub</span>
                             <span class="text-gray-500">&nearr;</span>
                         </a>
                         <a id="link-leetcode" href="#" target="_blank" rel="noopener noreferrer" class="hidden p-3 rounded-xl bg-black/40 border border-yellow-500/20 hover:border-yellow-500/60 text-yellow-400 hover:text-white text-xs font-mono flex items-center justify-between transition-colors">
-                            <span class="flex items-center gap-2"><span>🧠</span> <span id="label-leetcode">LeetCode</span></span>
+                            <span id="label-leetcode">LeetCode</span>
                             <span class="text-gray-500">&nearr;</span>
                         </a>
                         <a id="link-linkedin" href="#" target="_blank" rel="noopener noreferrer" class="hidden p-3 rounded-xl bg-black/40 border border-blue-500/20 hover:border-blue-500/60 text-blue-400 hover:text-white text-xs font-mono flex items-center justify-between transition-colors">
-                            <span class="flex items-center gap-2"><span>💼</span> <span>LinkedIn</span></span>
-                            <span class="text-gray-500">&nearr;</span>
-                        </a>
-                        <a id="link-portfolio" href="#" target="_blank" rel="noopener noreferrer" class="hidden p-3 rounded-xl bg-black/40 border border-purple-500/20 hover:border-purple-500/60 text-purple-400 hover:text-white text-xs font-mono flex items-center justify-between transition-colors">
-                            <span class="flex items-center gap-2"><span>🌐</span> <span>Personal Portfolio</span></span>
-                            <span class="text-gray-500">&nearr;</span>
-                        </a>
-                        <a id="link-twitter" href="#" target="_blank" rel="noopener noreferrer" class="hidden p-3 rounded-xl bg-black/40 border border-sky-500/20 hover:border-sky-500/60 text-sky-400 hover:text-white text-xs font-mono flex items-center justify-between transition-colors">
-                            <span class="flex items-center gap-2"><span>🐦</span> <span id="label-twitter">X (Twitter)</span></span>
+                            <span>LinkedIn</span>
                             <span class="text-gray-500">&nearr;</span>
                         </a>
                         <div id="no-links-placeholder" class="text-gray-500 text-xs font-mono py-2">
-                            No links added. Click Edit to add GitHub, LeetCode, or LinkedIn.
+                            No profiles added. Click Edit to connect GitHub, LeetCode, or LinkedIn.
                         </div>
                     </div>
                 </div>
@@ -472,19 +482,13 @@
                 <!-- Tech Stack & Skills Chips -->
                 <div class="bento-card rounded-3xl p-6 border border-white/10">
                     <div class="flex items-center justify-between mb-3 border-b border-gray-800 pb-2">
-                        <h3 class="text-xs font-mono font-bold text-gray-300 uppercase tracking-widest flex items-center gap-1.5">
-                            <span>🛠️</span> TECH STACK &amp; SKILLS
+                        <h3 class="text-xs font-mono font-bold text-gray-300 uppercase tracking-widest">
+                            Skills
                         </h3>
                         <button onclick="promptAddSkill()" class="text-[10px] font-mono text-[#CDFF29] hover:underline cursor-pointer">+ Add Skill</button>
                     </div>
                     <div class="flex flex-wrap gap-2" id="skills-cloud">
-                        <!-- Populated by JS -->
-                        <span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-gray-300">Python</span>
-                        <span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-gray-300">JavaScript</span>
-                        <span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-gray-300">React</span>
-                        <span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-gray-300">Data Structures</span>
-                        <span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-gray-300">SQL</span>
-                        <span class="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-mono text-gray-300">Git &amp; GitHub</span>
+                        <span class="text-xs font-mono text-gray-500">Loading your skills...</span>
                     </div>
                 </div>
 
@@ -558,30 +562,50 @@
 
                 <!-- TAB SWITCHER NAVIGATION -->
                 <div class="mobile-chips-scroll flex items-center gap-2 border-b border-gray-800 pb-2 overflow-x-auto">
-                    <button id="tab-btn-certificates" onclick="switchDashboardTab('certificates')" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider tab-btn-active transition-all flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer">
-                        <span>🏆 My Certificates</span>
-                        <span id="badge-certs-tab" class="bg-black text-[#CDFF29] text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+                    <button id="tab-btn-projects" onclick="switchDashboardTab('projects')" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider tab-btn-active transition-all flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer">
+                        <span>My Projects</span>
+                        <span id="badge-projects-tab" class="bg-black text-[#CDFF29] text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
                     </button>
-                    <button id="tab-btn-courses" onclick="switchDashboardTab('courses')" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider tab-btn-inactive transition-all flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer">
-                        <span>📖 Learning Tracks</span>
-                        <span id="badge-courses-tab" class="bg-gray-800 text-gray-300 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+                    <button id="tab-btn-certificates" onclick="switchDashboardTab('certificates')" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider tab-btn-inactive transition-all flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer">
+                        <span>Certificates</span>
+                        <span id="badge-certs-tab" class="bg-gray-800 text-gray-300 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
                     </button>
                     <button id="tab-btn-applied" onclick="switchDashboardTab('applied')" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider tab-btn-inactive transition-all flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer">
-                        <span>🎯 Tracked Applications</span>
+                        <span>Tracked Events</span>
                         <span id="badge-applied-tab" class="bg-gray-800 text-gray-300 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
-                    </button>
-                    <button id="tab-btn-settings" onclick="switchDashboardTab('settings')" class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider tab-btn-inactive transition-all flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer">
-                        <span>⚙️ Settings</span>
                     </button>
                 </div>
 
-                <!-- TAB CONTENT 1: MY CERTIFICATES (REAL BACKEND INTEGRATION) -->
-                <div id="tab-panel-certificates" class="block">
+                <!-- TAB CONTENT 1: MY COMMUNITY PROJECTS -->
+                <div id="tab-panel-projects" class="block">
                     <div class="bento-card rounded-3xl p-6 border border-white/10">
                         <div class="flex items-center justify-between mb-4 border-b border-gray-800 pb-3">
                             <div>
-                                <h3 class="text-base font-bold text-white uppercase font-mono flex items-center gap-2">
-                                    <span>🏆</span> Earned Certificates &amp; Credentials
+                                <h3 class="text-base font-bold text-white uppercase font-mono">
+                                    My Published Builds
+                                </h3>
+                                <p class="text-gray-400 text-xs font-mono mt-0.5">
+                                    Projects you shipped to the Devengers Community Gallery.
+                                </p>
+                            </div>
+                            <a href="gallery.html#submit" class="px-3.5 py-2 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-black uppercase tracking-wider transition-colors">
+                                + Submit Project
+                            </a>
+                        </div>
+
+                        <div id="user-projects-container" class="flex flex-col gap-3 min-h-[140px]">
+                            <div class="text-center text-gray-500 font-mono text-xs py-8">Loading your projects...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB CONTENT 2: MY CERTIFICATES -->
+                <div id="tab-panel-certificates" class="hidden">
+                    <div class="bento-card rounded-3xl p-6 border border-white/10">
+                        <div class="flex items-center justify-between mb-4 border-b border-gray-800 pb-3">
+                            <div>
+                                <h3 class="text-base font-bold text-white uppercase font-mono">
+                                    Earned Certificates
                                 </h3>
                                 <p class="text-gray-400 text-xs font-mono mt-0.5">
                                     Official certificates for <span id="cert-email-display" class="text-white"></span>.
@@ -592,70 +616,24 @@
                             </a>
                         </div>
 
-                        <!-- Certificates List Container -->
                         <div id="user-certificates-container" class="flex flex-col gap-3 min-h-[160px]">
-                            <!-- Populated dynamically via loadUserCertificates() -->
                             <div class="flex flex-col items-center justify-center p-8 text-center text-gray-500 font-mono text-xs border border-dashed border-gray-800 rounded-2xl">
-                                <span class="text-3xl mb-2">📜</span>
                                 <span>Checking for issued certificates...</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- TAB CONTENT 2: LEARNING TRACKS & CURRICULUM -->
-                <div id="tab-panel-courses" class="hidden">
-                    <div class="bento-card rounded-3xl p-6 border border-white/10">
-                        <div class="flex items-center justify-between mb-4 border-b border-gray-800 pb-3">
-                            <div>
-                                <h3 class="text-base font-bold text-white uppercase font-mono flex items-center gap-2">
-                                    <span>📖</span> Computer Science Curriculum
-                                </h3>
-                                <p class="text-gray-400 text-xs font-mono mt-0.5">
-                                    Tracked modules and completion status.
-                                </p>
-                            </div>
-                            <a href="learn.html" class="text-xs font-mono text-[#CDFF29] hover:underline flex items-center gap-1">
-                                <span>Explore Learn Library</span> &rarr;
-                            </a>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <!-- Completed Column -->
-                            <div class="p-4 rounded-2xl bg-black/40 border border-green-500/30">
-                                <div class="flex items-center justify-between mb-3 text-xs font-mono font-bold text-green-400">
-                                    <span>COMPLETED (✓)</span>
-                                    <span id="count-completed-tracks">0 Done</span>
-                                </div>
-                                <div id="list-completed-tracks" class="flex flex-col gap-2.5">
-                                    <div class="text-gray-500 font-mono text-xs py-4 text-center">No completed tracks yet.</div>
-                                </div>
-                            </div>
-
-                            <!-- In Progress Column -->
-                            <div class="p-4 rounded-2xl bg-black/40 border border-gray-800">
-                                <div class="flex items-center justify-between mb-3 text-xs font-mono font-bold text-yellow-400">
-                                    <span>IN PROGRESS</span>
-                                    <span id="count-inprog-tracks">0 Tracks</span>
-                                </div>
-                                <div id="list-inprog-tracks" class="flex flex-col gap-2.5">
-                                    <!-- Injected by JS -->
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- TAB CONTENT 3: TRACKED APPLICATIONS & EVENTS -->
+                <!-- TAB CONTENT 3: TRACKED EVENTS & OPPORTUNITIES -->
                 <div id="tab-panel-applied" class="hidden">
                     <div class="bento-card rounded-3xl p-6 border border-white/10">
                         <div class="flex items-center justify-between mb-4 border-b border-gray-800 pb-3">
                             <div>
-                                <h3 class="text-base font-bold text-white uppercase font-mono flex items-center gap-2">
-                                    <span>🎯</span> Tracked Opportunities &amp; Events
+                                <h3 class="text-base font-bold text-white uppercase font-mono">
+                                    Tracked Opportunities &amp; Events
                                 </h3>
                                 <p class="text-gray-400 text-xs font-mono mt-0.5">
-                                    Registered hackathons, challenges, and jobs.
+                                    Saved hackathons, quizzes, internships, and jobs.
                                 </p>
                             </div>
                             <a href="events.html" class="text-xs font-mono text-[#CDFF29] hover:underline flex items-center gap-1">
@@ -664,144 +642,7 @@
                         </div>
 
                         <div id="applied-opportunities-container" class="flex flex-col gap-3 min-h-[140px]">
-                            <!-- Populated dynamically -->
                         </div>
-                    </div>
-                </div>
-
-                <!-- TAB CONTENT 4: ACCOUNT MANAGEMENT & SECURITY (INLINE FULL PROFILE MANAGEMENT) -->
-                <div id="tab-panel-settings" class="hidden">
-                    <div class="bento-card rounded-3xl p-6 md:p-8 border border-white/10">
-                        <div class="flex items-center justify-between mb-6 border-b border-gray-800 pb-4">
-                            <div>
-                                <h3 class="text-base font-bold text-white uppercase font-mono flex items-center gap-2">
-                                    <span>⚙️</span> Manage Full Developer Profile
-                                </h3>
-                                <p class="text-gray-400 text-xs font-mono mt-0.5">
-                                    Update your public identity, academic details, coding handles, and skills.
-                                </p>
-                            </div>
-                            <button onclick="handleLogout()" class="px-3.5 py-1.5 rounded-xl border border-red-800 text-red-400 hover:bg-red-950/60 text-xs font-mono font-bold transition-colors cursor-pointer">
-                                Log Out
-                            </button>
-                        </div>
-
-                        <form id="inline-settings-form" onsubmit="handleSaveProfileInline(event)" class="space-y-6">
-                            
-                            <!-- Profile Photo Card (NO BANNER) -->
-                            <div class="p-4 bg-black/60 border border-gray-800 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                                <div class="flex items-center gap-4">
-                                    <div id="settings-avatar-preview" class="w-16 h-16 rounded-2xl bg-black border-2 border-gray-700 flex items-center justify-center text-3xl overflow-hidden shrink-0">
-                                        ⚡
-                                    </div>
-                                    <div>
-                                        <h4 class="text-xs font-mono font-bold text-white uppercase">Profile Avatar Photo</h4>
-                                        <p class="text-[11px] font-mono text-gray-400 mt-0.5">Upload a high-resolution square photo (PNG, JPG, WebP max 5MB).</p>
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <button type="button" onclick="triggerAvatarUpload()" class="px-4 py-2 bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-black uppercase rounded-xl transition-colors cursor-pointer">
-                                        📸 Upload Photo
-                                    </button>
-                                    <button type="button" id="btn-settings-remove-avatar" onclick="handleRemoveAvatarPhoto(event)" class="hidden px-3.5 py-2 bg-red-950/60 hover:bg-red-900 border border-red-800 text-red-300 font-mono text-xs font-bold rounded-xl transition-colors cursor-pointer">
-                                        ✕ Remove Photo
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Basic Information -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1.5 font-bold">
-                                        Full Name <span class="text-red-500">*</span>
-                                    </label>
-                                    <input type="text" id="settings-input-name" required class="w-full bg-[#111116] border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm outline-none focus:border-[#CDFF29]">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1.5 font-bold">
-                                        Target Role / Specialization
-                                    </label>
-                                    <input type="text" id="settings-input-role" placeholder="e.g. Full Stack Developer • Systems" class="w-full bg-[#111116] border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm outline-none focus:border-[#CDFF29]">
-                                </div>
-                            </div>
-
-                            <!-- Academics -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1.5 font-bold">
-                                        College / University
-                                    </label>
-                                    <input type="text" id="settings-input-college" placeholder="e.g. IIT, VIT, SRM, Stanford" class="w-full bg-[#111116] border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm outline-none focus:border-[#CDFF29]">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1.5 font-bold">
-                                        Graduation Year
-                                    </label>
-                                    <input type="text" id="settings-input-gradyear" placeholder="e.g. 2027" class="w-full bg-[#111116] border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm outline-none focus:border-[#CDFF29]">
-                                </div>
-                            </div>
-
-                            <!-- Developer Handles -->
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <div>
-                                    <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1.5 font-bold">
-                                        GitHub Username
-                                    </label>
-                                    <input type="text" id="settings-input-github" placeholder="username" class="w-full bg-[#111116] border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm outline-none focus:border-[#CDFF29]">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1.5 font-bold">
-                                        LeetCode Username
-                                    </label>
-                                    <input type="text" id="settings-input-leetcode" placeholder="username" class="w-full bg-[#111116] border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm outline-none focus:border-[#CDFF29]">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1.5 font-bold">
-                                        LinkedIn Profile URL
-                                    </label>
-                                    <input type="url" id="settings-input-linkedin" placeholder="https://linkedin.com/in/username" class="w-full bg-[#111116] border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm outline-none focus:border-[#CDFF29]">
-                                </div>
-                            </div>
-
-                            <!-- Portfolio & Twitter -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1.5 font-bold">
-                                        Personal Portfolio Website URL
-                                    </label>
-                                    <input type="url" id="settings-input-portfolio" placeholder="https://myportfolio.dev" class="w-full bg-[#111116] border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm outline-none focus:border-[#CDFF29]">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1.5 font-bold">
-                                        Twitter / X Username
-                                    </label>
-                                    <input type="text" id="settings-input-twitter" placeholder="@handle" class="w-full bg-[#111116] border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm outline-none focus:border-[#CDFF29]">
-                                </div>
-                            </div>
-
-                            <!-- Skills Tag String -->
-                            <div>
-                                <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1.5 font-bold">
-                                    Skills (Comma-Separated)
-                                </label>
-                                <input type="text" id="settings-input-skills" placeholder="Python, JavaScript, React, SQL, Git, Docker" class="w-full bg-[#111116] border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm outline-none focus:border-[#CDFF29]">
-                                <p class="text-[11px] font-mono text-gray-500 mt-1">Separate technologies with commas. These will be formatted into interactive tags.</p>
-                            </div>
-
-                            <!-- Bio -->
-                            <div>
-                                <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1.5 font-bold">
-                                    About Developer / Bio
-                                </label>
-                                <textarea id="settings-input-bio" rows="3" placeholder="Tell other Devengers about your focus, achievements, and open source projects..." class="w-full bg-[#111116] border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm outline-none focus:border-[#CDFF29] resize-none"></textarea>
-                            </div>
-
-                            <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-800">
-                                <button type="submit" id="btn-save-settings" class="px-7 py-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black text-xs font-mono font-black uppercase tracking-wider transition-colors shadow-brutal-sm cursor-pointer">
-                                    Save Profile Changes
-                                </button>
-                            </div>
-                        </form>
                     </div>
                 </div>
 
@@ -857,8 +698,8 @@
     <div id="edit-profile-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-[#18181c] border-2 border-white/20 rounded-3xl p-6 md:p-8 max-w-xl w-full shadow-2xl text-white relative my-8">
             <div class="flex items-center justify-between border-b border-gray-800 pb-4 mb-5">
-                <h3 class="text-lg font-black uppercase tracking-tight flex items-center gap-2">
-                    <span>⚙️</span> Customize Developer Profile
+                <h3 class="text-lg font-black uppercase tracking-tight">
+                    Edit Profile
                 </h3>
                 <button onclick="closeEditProfileModal()" class="text-gray-400 hover:text-white text-2xl font-mono leading-none cursor-pointer">&times;</button>
             </div>
@@ -867,19 +708,19 @@
                 
                 <!-- Profile Avatar Photo Section (NO BANNER) -->
                 <div class="p-4 bg-black/50 border border-gray-800 rounded-2xl flex items-center gap-4">
-                    <div id="modal-avatar-preview" class="w-16 h-16 rounded-2xl bg-black border-2 border-gray-700 flex items-center justify-center text-3xl overflow-hidden shrink-0">
-                        ⚡
+                    <div id="modal-avatar-preview" class="w-16 h-16 rounded-2xl bg-black border-2 border-gray-700 flex items-center justify-center text-2xl overflow-hidden shrink-0">
+                        D
                     </div>
                     <div class="flex-1 min-w-0">
                         <label class="block text-xs font-mono text-gray-300 uppercase tracking-widest font-bold mb-1">
                             Profile Photo
                         </label>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <button type="button" onclick="document.getElementById('modal-avatar-file-input').click()" class="px-3.5 py-1.5 bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-bold rounded-xl border border-black shadow-sm flex items-center gap-1.5 transition-colors cursor-pointer">
-                                <span>📸</span> <span>Upload Photo</span>
+                            <button type="button" onclick="document.getElementById('modal-avatar-file-input').click()" class="px-3.5 py-1.5 bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-bold rounded-xl border border-black shadow-sm transition-colors cursor-pointer">
+                                Upload Photo
                             </button>
                             <button type="button" id="btn-modal-remove-avatar" onclick="modalRemoveAvatarPhoto()" class="px-3.5 py-1.5 bg-red-950/60 hover:bg-red-900 border border-red-800 text-red-300 font-mono text-xs rounded-xl hidden transition-colors cursor-pointer">
-                                ✕ Remove Photo
+                                Remove Photo
                             </button>
                         </div>
                         <input type="file" id="modal-avatar-file-input" accept="image/png, image/jpeg, image/webp" class="hidden" onchange="handleModalAvatarFileSelect(event)">
@@ -887,7 +728,6 @@
                     </div>
                 </div>
 
-                <!-- Hidden avatar inputs -->
                 <input type="hidden" id="edit-input-avatar-url" value="">
 
                 <!-- Display Name & College -->
@@ -902,11 +742,11 @@
                     </div>
                 </div>
 
-                <!-- Target Role & Grad Year -->
+                <!-- Course / Role & Grad Year -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1 font-bold">Target Role / Specialization</label>
-                        <input type="text" id="edit-input-role" placeholder="e.g. Full Stack Developer • Systems" class="w-full bg-[#111] border border-gray-700 rounded-xl px-4 py-2 text-white text-sm outline-none focus:border-[#CDFF29]">
+                        <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1 font-bold">Course / Target Role</label>
+                        <input type="text" id="edit-input-role" placeholder="e.g. B.Tech CSE • Full Stack" class="w-full bg-[#111] border border-gray-700 rounded-xl px-4 py-2 text-white text-sm outline-none focus:border-[#CDFF29]">
                     </div>
                     <div>
                         <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1 font-bold">Graduation Year</label>
@@ -914,7 +754,7 @@
                     </div>
                 </div>
 
-                <!-- Coding Handles (LeetCode & GitHub) -->
+                <!-- Coding Handles -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1 font-bold">GitHub Username</label>
@@ -926,23 +766,11 @@
                     </div>
                 </div>
 
-                <!-- LinkedIn & Portfolio -->
+                <!-- LinkedIn & Skills -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1 font-bold">LinkedIn Profile URL</label>
                         <input type="url" id="edit-input-linkedin" placeholder="https://linkedin.com/in/username" class="w-full bg-[#111] border border-gray-700 rounded-xl px-4 py-2 text-white text-sm outline-none focus:border-[#CDFF29]">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1 font-bold">Portfolio Website URL</label>
-                        <input type="url" id="edit-input-portfolio" placeholder="https://myportfolio.dev" class="w-full bg-[#111] border border-gray-700 rounded-xl px-4 py-2 text-white text-sm outline-none focus:border-[#CDFF29]">
-                    </div>
-                </div>
-
-                <!-- Twitter / X & Skills -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1 font-bold">Twitter / X Username</label>
-                        <input type="text" id="edit-input-twitter" placeholder="@handle" class="w-full bg-[#111] border border-gray-700 rounded-xl px-4 py-2 text-white text-sm outline-none focus:border-[#CDFF29]">
                     </div>
                     <div>
                         <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1 font-bold">Skills (Comma-Separated)</label>
@@ -952,8 +780,8 @@
 
                 <!-- Bio -->
                 <div>
-                    <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1 font-bold">About Me / Bio</label>
-                    <textarea id="edit-input-bio" rows="3" placeholder="Tell other Devengers about your focus, achievements, and projects..." class="w-full bg-[#111] border border-gray-700 rounded-xl px-4 py-2 text-white text-sm outline-none focus:border-[#CDFF29] resize-none"></textarea>
+                    <label class="block text-xs font-mono text-gray-400 uppercase tracking-widest mb-1 font-bold">Bio</label>
+                    <textarea id="edit-input-bio" rows="3" placeholder="Tell Devengers about your focus, projects, and goals..." class="w-full bg-[#111] border border-gray-700 rounded-xl px-4 py-2 text-white text-sm outline-none focus:border-[#CDFF29] resize-none"></textarea>
                 </div>
 
                 <!-- Modal Actions -->
@@ -1231,10 +1059,10 @@
                     renderAppliedOpportunities(appliedEvents);
                     renderSkillsCloud(currentUser.skills);
                     
-                    // Fetch real user certificates & courses independently
+                    // Fetch real user certificates & published projects independently
                     await Promise.allSettled([
                         loadUserCertificates(currentUser.email),
-                        loadCoursesCatalog()
+                        loadUserProjects()
                     ]);
                 } else {
                     showToast(data.error || 'Failed to load profile. Please log in again.', '❌');
@@ -1253,9 +1081,9 @@
             document.getElementById('profile-name').textContent = profile.name || 'Student Developer';
             document.getElementById('profile-email').textContent = profile.email || '';
             document.getElementById('profile-target-role').textContent = profile.target_role || 'B.Tech CSE / Full Stack Developer';
-            document.getElementById('profile-college-badge').textContent = `🎓 ${profile.college_name || 'Engineering Institute'}`;
-            document.getElementById('profile-grad-badge').textContent = `🗓️ Class of ${profile.grad_year || '2027'}`;
-            document.getElementById('profile-bio').textContent = profile.bio || 'Building scalable systems, mastering algorithms, and exploring hackathons.';
+            document.getElementById('profile-college-badge').textContent = profile.college_name || 'Engineering Institute';
+            document.getElementById('profile-grad-badge').textContent = `Class of ${profile.grad_year || '2027'}`;
+            document.getElementById('profile-bio').textContent = profile.bio || 'Building software, solving DSA, and shipping real projects.';
             
             // Strictly set role badge (regular members will never see admin)
             const roleBadge = document.getElementById('role-badge');
@@ -1274,14 +1102,13 @@
             const streak = profile.streak_count || 1;
             document.getElementById('profile-streak-count').textContent = `${streak} Day${streak === 1 ? '' : 's'}`;
             document.getElementById('profile-questions-count').textContent = `${profile.questions_solved_total || 0} Solved`;
-            document.getElementById('profile-applications-count').textContent = `${appliedEvents.length} Active`;
+            const appCountEl = document.getElementById('profile-applications-count');
+            if (appCountEl) appCountEl.textContent = `${appliedEvents.length} Active`;
 
             // Coding & Social Handles
             const leetLink = document.getElementById('link-leetcode');
             const gitLink = document.getElementById('link-github');
             const linkedLink = document.getElementById('link-linkedin');
-            const portLink = document.getElementById('link-portfolio');
-            const twitLink = document.getElementById('link-twitter');
             const placeholder = document.getElementById('no-links-placeholder');
             let hasAnyLink = false;
 
@@ -1312,49 +1139,14 @@
                 linkedLink.classList.add('hidden');
             }
 
-            if (profile.portfolio_url) {
-                portLink.href = profile.portfolio_url.startsWith('http') ? profile.portfolio_url : `https://${profile.portfolio_url}`;
-                portLink.classList.remove('hidden');
-                hasAnyLink = true;
-            } else {
-                portLink.classList.add('hidden');
-            }
-
-            if (profile.twitter_handle) {
-                const twUser = profile.twitter_handle.replace(/^@/, '');
-                twitLink.href = `https://x.com/${encodeURIComponent(twUser)}`;
-                document.getElementById('label-twitter').textContent = `X: @${twUser}`;
-                twitLink.classList.remove('hidden');
-                hasAnyLink = true;
-            } else {
-                twitLink.classList.add('hidden');
-            }
-
             if (placeholder) {
                 if (hasAnyLink) placeholder.classList.add('hidden');
                 else placeholder.classList.remove('hidden');
             }
 
-            // Sync with settings form
-            populateSettingsForm(profile);
-
             // Update badge counts
-            document.getElementById('badge-courses-tab').textContent = completedCourseIds.size;
-            document.getElementById('badge-applied-tab').textContent = appliedEvents.length;
-        }
-
-        function populateSettingsForm(profile) {
-            document.getElementById('settings-input-name').value = profile.name || '';
-            document.getElementById('settings-input-role').value = profile.target_role || '';
-            document.getElementById('settings-input-college').value = profile.college_name || '';
-            document.getElementById('settings-input-gradyear').value = profile.grad_year || '';
-            document.getElementById('settings-input-github').value = profile.github_handle || '';
-            document.getElementById('settings-input-leetcode').value = profile.leetcode_handle || '';
-            document.getElementById('settings-input-linkedin').value = profile.linkedin_url || '';
-            document.getElementById('settings-input-portfolio').value = profile.portfolio_url || '';
-            document.getElementById('settings-input-twitter').value = profile.twitter_handle || '';
-            document.getElementById('settings-input-skills').value = profile.skills || '';
-            document.getElementById('settings-input-bio').value = profile.bio || '';
+            const appliedBadge = document.getElementById('badge-applied-tab');
+            if (appliedBadge) appliedBadge.textContent = appliedEvents.length;
         }
 
         function renderAvatarVisual(url, name) {
@@ -2026,7 +1818,79 @@
         }
 
         // =========================================================
-        // EDIT PROFILE MODAL & INLINE SETTINGS
+        // USER COMMUNITY PROJECTS (FROM GALLERY)
+        // =========================================================
+        async function loadUserProjects() {
+            const container = document.getElementById('user-projects-container');
+            if (!container) return;
+            try {
+                const res = await fetch('/api/user/projects', {
+                    headers: getProfileAuthHeaders()
+                });
+                const data = await parseJsonSafe(res);
+                const projects = (res.ok && data && data.success) ? (data.projects || []) : [];
+                const countEl = document.getElementById('profile-projects-count');
+                const badgeEl = document.getElementById('badge-projects-tab');
+                if (countEl) countEl.textContent = projects.length;
+                if (badgeEl) badgeEl.textContent = projects.length;
+
+                if (!projects.length) {
+                    container.innerHTML = `
+                        <div class="flex flex-col items-center justify-center p-8 text-center text-gray-500 font-mono text-xs border border-dashed border-gray-800 rounded-2xl">
+                            <span class="text-white font-bold text-sm mb-1">No Projects Published Yet</span>
+                            <span class="max-w-md text-gray-400">Ship a project to the Community Gallery showcase directly after sign-in and manage it here.</span>
+                            <a href="gallery.html#submit" class="mt-4 px-5 py-2 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-black uppercase tracking-wider transition-colors">
+                                Submit Project +
+                            </a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">` + projects.map(p => `
+                    <div class="bento-card rounded-2xl p-4 flex flex-col gap-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] font-mono uppercase font-bold text-[#CDFF29]">${escapeHtml(p.category || 'Project')}</span>
+                                <h4 class="font-bold text-white text-base leading-snug mt-0.5">${escapeHtml(p.title)}</h4>
+                            </div>
+                            <button type="button" onclick="deleteOwnProject('${escapeHtml(p.id)}')" class="text-[11px] font-mono text-red-400 hover:text-red-300 px-2 py-1 rounded border border-red-500/30 cursor-pointer">
+                                Delete
+                            </button>
+                        </div>
+                        <p class="text-xs font-mono text-gray-400 line-clamp-2">${escapeHtml(p.tagline || p.description || '')}</p>
+                        <div class="flex items-center justify-between pt-2 border-t border-white/10 mt-auto text-xs font-mono">
+                            <a href="gallery.html" class="text-[#CDFF29] hover:underline font-bold">View in Gallery &rarr;</a>
+                            <span class="text-gray-500">${Number(p.comments_count || 0)} replies</span>
+                        </div>
+                    </div>
+                `).join('') + `</div>`;
+            } catch (err) {
+                console.error('[Projects] Error:', err);
+            }
+        }
+
+        async function deleteOwnProject(projectId) {
+            if (!confirm('Remove this project from the Gallery?')) return;
+            try {
+                const res = await fetch('/api/community/projects/' + encodeURIComponent(projectId), {
+                    method: 'DELETE',
+                    headers: getProfileAuthHeaders()
+                });
+                const data = await parseJsonSafe(res);
+                if (res.ok && data && data.success) {
+                    showToast('Project removed from showcase', '✓');
+                    loadUserProjects();
+                } else {
+                    showToast((data && data.error) || 'Failed to delete project', '!');
+                }
+            } catch (err) {
+                showToast('Network error deleting project', '!');
+            }
+        }
+
+        // =========================================================
+        // EDIT PROFILE MODAL (SINGLE UNIFIED EDITOR)
         // =========================================================
         function openEditProfileModal() {
             if (currentUser) {
@@ -2037,12 +1901,13 @@
                 document.getElementById('edit-input-leetcode').value = currentUser.leetcode_handle || '';
                 document.getElementById('edit-input-github').value = currentUser.github_handle || '';
                 document.getElementById('edit-input-linkedin').value = currentUser.linkedin_url || '';
-                document.getElementById('edit-input-portfolio').value = currentUser.portfolio_url || '';
-                document.getElementById('edit-input-twitter').value = currentUser.twitter_handle || '';
+                const portEl = document.getElementById('edit-input-portfolio');
+                if (portEl) portEl.value = currentUser.portfolio_url || '';
+                const twEl = document.getElementById('edit-input-twitter');
+                if (twEl) twEl.value = currentUser.twitter_handle || '';
                 document.getElementById('edit-input-skills').value = currentUser.skills || '';
                 document.getElementById('edit-input-bio').value = currentUser.bio || '';
                 document.getElementById('edit-input-avatar-url').value = currentUser.avatar_url || '';
-                
                 renderAvatarVisual(currentUser.avatar_url, currentUser.name);
             }
             document.getElementById('edit-profile-modal').classList.remove('hidden');
@@ -2066,8 +1931,8 @@
                 leetcode_handle: document.getElementById('edit-input-leetcode').value.trim(),
                 github_handle: document.getElementById('edit-input-github').value.trim(),
                 linkedin_url: document.getElementById('edit-input-linkedin').value.trim(),
-                portfolio_url: document.getElementById('edit-input-portfolio').value.trim(),
-                twitter_handle: document.getElementById('edit-input-twitter').value.trim(),
+                portfolio_url: (document.getElementById('edit-input-portfolio')?.value || '').trim(),
+                twitter_handle: (document.getElementById('edit-input-twitter')?.value || '').trim(),
                 skills: document.getElementById('edit-input-skills').value.trim(),
                 bio: document.getElementById('edit-input-bio').value.trim(),
                 avatar_url: document.getElementById('edit-input-avatar-url').value.trim()
@@ -2095,64 +1960,13 @@
                     closeEditProfileModal();
                     if (window.DevengersAuth) window.DevengersAuth.checkSession();
                 } else {
-                    showToast(data.error || 'Failed to save changes', '❌');
+                    showToast(data.error || 'Failed to save changes', '!');
                 }
             } catch (err) {
-                showToast('Network error saving profile', '❌');
+                showToast('Network error saving profile', '!');
             } finally {
                 btn.disabled = false;
                 btn.textContent = 'Save Changes';
-            }
-        }
-
-        async function handleSaveProfileInline(e) {
-            e.preventDefault();
-            const btn = document.getElementById('btn-save-settings');
-            btn.disabled = true;
-            btn.textContent = 'Saving Changes...';
-
-            const payload = {
-                name: document.getElementById('settings-input-name').value.trim(),
-                target_role: document.getElementById('settings-input-role').value.trim(),
-                college_name: document.getElementById('settings-input-college').value.trim(),
-                grad_year: document.getElementById('settings-input-gradyear').value.trim(),
-                github_handle: document.getElementById('settings-input-github').value.trim(),
-                leetcode_handle: document.getElementById('settings-input-leetcode').value.trim(),
-                linkedin_url: document.getElementById('settings-input-linkedin').value.trim(),
-                portfolio_url: document.getElementById('settings-input-portfolio').value.trim(),
-                twitter_handle: document.getElementById('settings-input-twitter').value.trim(),
-                skills: document.getElementById('settings-input-skills').value.trim(),
-                bio: document.getElementById('settings-input-bio').value.trim()
-            };
-
-            try {
-                const res = await fetch('/api/user/profile', {
-                    method: 'POST',
-                    headers: getProfileAuthHeaders({ 'Content-Type': 'application/json' }),
-                    body: JSON.stringify(payload)
-                });
-                const data = await res.json();
-                if (res.ok && data.success) {
-                    currentUser = data.profile;
-                    try {
-                        localStorage.setItem('devengers_user_session', JSON.stringify(currentUser));
-                    } catch(e) {}
-                    renderProfileHeader(currentUser);
-                    renderSkillsCloud(currentUser.skills);
-                    if (window.DevengersAuth) {
-                        window.DevengersAuth.currentUser = currentUser;
-                        window.DevengersAuth.updateNavbar(currentUser);
-                    }
-                    showToast('Full profile updated successfully!', '✓');
-                    if (window.DevengersAuth) window.DevengersAuth.checkSession();
-                } else {
-                    showToast(data.error || 'Failed to save changes', '❌');
-                }
-            } catch (err) {
-                showToast('Network error saving profile', '❌');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'Save Profile Changes';
             }
         }
 
@@ -2160,7 +1974,7 @@
         // UTILITIES
         // =========================================================
         function switchDashboardTab(tabId) {
-            const tabs = ['certificates', 'courses', 'applied', 'settings'];
+            const tabs = ['projects', 'certificates', 'applied'];
             tabs.forEach(t => {
                 const btn = document.getElementById(`tab-btn-${t}`);
                 const panel = document.getElementById(`tab-panel-${t}`);
@@ -2176,17 +1990,22 @@
             });
         }
 
+        window.addEventListener('DOMContentLoaded', () => {
+            loadUserProjects();
+            if (window.location.hash === '#projects') switchDashboardTab('projects');
+        });
+
         function copyProfileEmail() {
             const email = document.getElementById('profile-email').textContent;
             navigator.clipboard.writeText(email).then(() => {
-                showToast('Email copied to clipboard!', '📋');
+                showToast('Email copied to clipboard!', '✓');
             });
         }
 
         function shareProfileLink() {
             const url = window.location.href;
             navigator.clipboard.writeText(url).then(() => {
-                showToast('Profile link copied to clipboard!', '🔗');
+                showToast('Profile link copied to clipboard!', '✓');
             });
         }
 

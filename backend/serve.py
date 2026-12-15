@@ -891,7 +891,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         # 16. User My Projects API
-        if path == '/api/user/my-projects':
+        if path in ('/api/user/my-projects', '/api/user/projects'):
             user = self.get_current_user()
             if not user:
                 self.send_json({"error": "Unauthorized"}, 401)
@@ -1209,6 +1209,8 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             if not user:
                 self.send_json({"error": "Login required to upload media"}, 401)
                 return
+            self.handle_gallery_upload(user)
+            return
         # 28. Public: Verify & Fetch Certificate
         if path == '/api/certificates/verify':
             self.handle_certificate_verify()
