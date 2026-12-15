@@ -10,6 +10,14 @@
   ],
   "routes": [
     {
+      "src": "/__/auth/(.*)",
+      "dest": "https://devengersbykishan.firebaseapp.com/__/auth/$1"
+    },
+    {
+      "src": "/__/firebase/(.*)",
+      "dest": "https://devengersbykishan.firebaseapp.com/__/firebase/$1"
+    },
+    {
       "src": "/api/(.*)",
       "dest": "https://devengers-api.onrender.com/api/$1"
     },

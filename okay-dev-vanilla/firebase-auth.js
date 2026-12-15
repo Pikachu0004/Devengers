@@ -64,6 +64,10 @@
                 // Fallback to built-in config
             }
 
+            if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+                cfg.authDomain = DEFAULT_FIREBASE_CONFIG.authDomain;
+            }
+
             if (!firebase.apps.length) {
                 firebase.initializeApp(cfg);
             }
