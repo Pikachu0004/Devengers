@@ -41,6 +41,7 @@ import campus_service
 import dsa_service
 import gallery_service
 import certificate_service
+import refer_rank_service
 from cloudinary_service import save_media_file
 import base64
 
@@ -578,6 +579,16 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             super().do_GET()
             return
 
+        if path in ('/refer-rank', '/refer', '/rank'):
+            self.path = '/refer-rank.html'
+            super().do_GET()
+            return
+
+        if path in ('/admin-refer-rank',):
+            self.path = '/admin-refer-rank.html'
+            super().do_GET()
+            return
+
         if path in ('/directory', '/directory.html'):
             self.send_response(302)
             self.send_header('Location', '/')
@@ -735,6 +746,43 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             if not ok:
                 return
             self.send_json({"success": True, "issues": certificate_service.get_all_issues()})
+            return
+
+        # 4e. Refer Rank Public & Admin APIs
+        if path == '/api/refer-rank/events':
+            self.send_json({"success": True, "events": refer_rank_service.list_events(include_admin=False)})
+            return
+
+        if path == '/api/refer-rank/me':
+            user = self.get_current_user()
+            event_q = query.get('event', [''])[0] or query.get('event_id', [''])[0]
+            ref_q = query.get('ref', [''])[0].strip().upper()
+            payload = refer_rank_service.get_user_refer_status(user, event_q)
+            if ref_q:
+                refer_rank_service.record_raw_click(event_q, ref_q)
+                payload["referrer"] = refer_rank_service.get_referrer_preview(ref_q, event_q)
+            self.send_json({"success": True, **payload})
+            return
+
+        if path == '/api/refer-rank/leaderboard':
+            event_q = query.get('event', [''])[0] or query.get('event_id', [''])[0]
+            data = refer_rank_service.get_public_leaderboard(event_q)
+            self.send_json({"success": True, **data})
+            return
+
+        if path == '/api/admin/refer-rank/events':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            self.send_json({"success": True, "events": refer_rank_service.list_events(include_admin=True)})
+            return
+
+        if path == '/api/admin/refer-rank/participants':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            event_q = query.get('event', [''])[0] or query.get('event_id', [''])[0]
+            self.send_json({"success": True, **refer_rank_service.admin_list_participants(event_q)})
             return
 
         # 5. Admin API: List All Events with Stats
@@ -1321,6 +1369,79 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_certificate_roster_upload(comp_id)
             return
 
+        # 33. Refer Rank User Endpoints
+        if path == '/api/refer-rank/join':
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Please sign in first to get your UID and join Refer Rank."}, 401)
+                return
+            body = self.read_json_body()
+            try:
+                res = refer_rank_service.enroll_user_in_event(
+                    user,
+                    body.get('event_id') or body.get('event') or '',
+                    body.get('user_unstop_link') or body.get('unstop_link') or ''
+                )
+                self.send_json({"success": True, **res})
+            except ValueError as ve:
+                self.send_json({"success": False, "error": str(ve)}, 400)
+            return
+
+        if path == '/api/refer-rank/confirm-referral':
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Please sign in first to verify your registration."}, 401)
+                return
+            body = self.read_json_body()
+            try:
+                res = refer_rank_service.confirm_verified_referral(
+                    user,
+                    body.get('event_id') or body.get('event') or '',
+                    body.get('referrer_uid') or body.get('ref') or '',
+                    body.get('referred_unstop_link') or body.get('unstop_link') or ''
+                )
+                self.send_json(res)
+            except ValueError as ve:
+                self.send_json({"success": False, "error": str(ve)}, 400)
+            return
+
+        # 34. Refer Rank Admin Endpoints
+        if path == '/api/admin/refer-rank/events':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            body = self.read_json_body()
+            try:
+                res = refer_rank_service.admin_upsert_event(body)
+                self.send_json({"success": True, **res})
+            except ValueError as ve:
+                self.send_json({"success": False, "error": str(ve)}, 400)
+            return
+
+        if path == '/api/admin/refer-rank/participants/upsert':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            body = self.read_json_body()
+            try:
+                res = refer_rank_service.admin_upsert_participant(body)
+                self.send_json({"success": True, **res})
+            except ValueError as ve:
+                self.send_json({"success": False, "error": str(ve)}, 400)
+            return
+
+        if path == '/api/admin/refer-rank/sync':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            body = self.read_json_body()
+            res = refer_rank_service.sync_event_from_sheet_or_csv(
+                body.get('event_id') or body.get('event') or '',
+                csv_text=body.get('csv_text')
+            )
+            self.send_json(res, 200 if res.get("success") else 400)
+            return
+
         self.send_json({"error": "Not Found"}, 404)
 
     def do_PUT(self):
@@ -1420,6 +1541,26 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             comp_id = match_cert.group(1)
             certificate_service.delete_competition(comp_id)
             self.send_json({"success": True})
+            return
+
+        # Admin: Delete Refer Rank Event
+        match_rr_evt = re.match(r'^/api/admin/refer-rank/events/([a-zA-Z0-9_\-]+)$', path)
+        if match_rr_evt:
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            deleted = refer_rank_service.admin_delete_event(match_rr_evt.group(1))
+            self.send_json({"success": deleted})
+            return
+
+        # Admin: Delete Refer Rank Participant
+        match_rr_part = re.match(r'^/api/admin/refer-rank/participants/([a-zA-Z0-9_\-]+)$', path)
+        if match_rr_part:
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            deleted = refer_rank_service.admin_delete_participant(match_rr_part.group(1))
+            self.send_json({"success": deleted})
             return
 
         # Admin: Delete Event
@@ -3752,6 +3893,12 @@ def ensure_initial_setup():
     except Exception as e:
         print(f"[Certificate Init] Error: {e}")
 
+    try:
+        refer_rank_service.init_refer_rank_tables()
+        refer_rank_service.seed_default_refer_rank_event()
+    except Exception as e:
+        print(f"[Refer Rank Init] Error: {e}")
+
 
 if __name__ == '__main__':
     ensure_initial_setup()
@@ -3762,6 +3909,12 @@ if __name__ == '__main__':
         start_daily_scheduler()
     except Exception as e:
         print(f"[JOB SYNC] Could not start scheduler: {e}")
+
+    # Start 10-minute background Refer Rank Google Sheet / Unstop leaderboard sync
+    try:
+        refer_rank_service.start_refer_rank_scheduler()
+    except Exception as e:
+        print(f"[REFER RANK] Could not start scheduler: {e}")
 
     socketserver.ThreadingTCPServer.allow_reuse_address = True
     with socketserver.ThreadingTCPServer(("", PORT), DevengersHandler) as httpd:

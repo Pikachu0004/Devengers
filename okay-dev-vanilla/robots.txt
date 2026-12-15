@@ -4,6 +4,7 @@
 User-agent: *
 Allow: /
 Allow: /events
+Allow: /refer-rank
 Allow: /dsa
 Allow: /learn
 Allow: /campus

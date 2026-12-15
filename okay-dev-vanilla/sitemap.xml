@@ -40,6 +40,14 @@
     </image:image>
   </url>
 
+  <!-- Refer Rank Leaderboard -->
+  <url>
+    <loc>https://www.devengers.org/refer-rank</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+  </url>
+
   <!-- Campus PYQs & Subject Notes -->
   <url>
     <loc>https://www.devengers.org/campus</loc>

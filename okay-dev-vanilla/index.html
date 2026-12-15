@@ -95,7 +95,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;900&display=swap"
         rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="style.css?v=20261019">
@@ -321,17 +321,26 @@
             color: transparent;
         }
 
-        /* Hero Title Devengers Yellow Highlight + Apple Hardware Theme Shadows */
+        /* Hero Title Pure Devengers Solid Yellow Highlight + Apple Hardware Theme Shadows */
+        .hero-headline-display {
+            font-family: 'Bricolage Grotesque', 'Outfit', 'Space Grotesk', system-ui, sans-serif;
+            letter-spacing: -0.028em;
+        }
+        .hero-unlock-bold {
+            font-weight: 900;
+            letter-spacing: -0.035em;
+        }
         .hero-devengers-highlight {
-            background: linear-gradient(115deg, #FCE205 0%, #FFE838 72%, #CDFF29 100%) !important;
+            background: #FCE205 !important;
+            background-color: #FCE205 !important;
+            background-image: none !important;
             color: #0F172A !important;
             -webkit-text-fill-color: #0F172A !important;
-            padding: 0.02em 0.30em;
+            padding: 0.03em 0.28em;
             border-radius: 0.22em;
-            box-decoration-break: clone;
-            -webkit-box-decoration-break: clone;
             box-shadow: 0 3px 0 #0F172A;
             display: inline-block;
+            white-space: nowrap;
         }
         html:not([data-theme="peach"]) body.landing-white .hero-devengers-highlight {
             box-shadow: 0 0 18px rgba(252, 226, 5, 0.35), 0 3px 0 #000000 !important;
@@ -480,8 +489,9 @@
             </a>
 
             <!-- Center Links -->
-            <div class="hidden md:flex gap-5 lg:gap-7 text-[11px] font-bold uppercase tracking-widest text-white/90">
+            <div class="hidden md:flex gap-4 lg:gap-6 text-[11px] font-bold uppercase tracking-widest text-white/90 whitespace-nowrap">
                 <a href="events.html" class="nav-link hover:text-[#CDFF29] transition-colors">Events</a>
+                <a href="refer-rank.html" class="nav-link hover:text-[#CDFF29] transition-colors">Refer Rank</a>
                 <a href="learn.html" class="nav-link hover:text-[#CDFF29] transition-colors">Learn</a>
                 <a href="campus.html" class="nav-link hover:text-[#CDFF29] transition-colors">Campus Resource</a>
                 <a href="dsa.html" class="nav-link hover:text-[#CDFF29] transition-colors">DSA Streak</a>
@@ -545,9 +555,9 @@
                     </div>
 
                     <h1
-                        class="font-black text-3xl sm:text-5xl xl:text-[52px] uppercase tracking-tight leading-[1.06] text-slate-900">
-                        Unlock Your <span class="hero-devengers-highlight">Tech Career</span><br
-                            class="hidden sm:block"> &amp; Campus Edge.
+                        class="hero-headline-display font-extrabold text-[19px] sm:text-[32px] lg:text-[33px] xl:text-[41px] uppercase leading-[1.16] text-slate-900">
+                        <span class="inline-flex flex-nowrap items-baseline gap-x-2 whitespace-nowrap"><strong class="hero-unlock-bold">Unlock</strong> <span>Your</span> <span class="hero-devengers-highlight">Tech Career</span></span><br>
+                        <span class="font-extrabold">&amp; Campus Edge.</span>
                     </h1>
                     <!-- Mobile-Only Unique Interactive Edge Strip (Hidden on Laptop/Desktop) -->
                     <div
@@ -1509,6 +1519,7 @@
                 class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-white font-medium text-[15px] md:text-[16px] tracking-normal mb-4">
                 <a href="index.html" class="hover:text-[#CDFF29] transition-colors">Home</a>
                 <a href="events.html" class="hover:text-[#CDFF29] transition-colors">Events</a>
+                <a href="refer-rank.html" class="hover:text-[#CDFF29] transition-colors">Refer Rank</a>
                 <a href="learn.html" class="hover:text-[#CDFF29] transition-colors">Learn</a>
                 <a href="campus.html" class="hover:text-[#CDFF29] transition-colors">Campus Resource</a>
                 <a href="gallery.html" class="hover:text-[#CDFF29] transition-colors">Gallery</a>

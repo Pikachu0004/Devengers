@@ -164,6 +164,7 @@ pages_to_audit = [
     ("/", "index.html", True),
     ("/dsa", "dsa.html", True),
     ("/events", "events.html", True),
+    ("/refer-rank", "refer-rank.html", True),
     ("/campus", "campus.html", True),
     ("/learn", "learn.html", True),
     ("/certificates", "certificates.html", True),

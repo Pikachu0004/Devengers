@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Refer Rank Manager | Devengers</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
+    <link rel="icon" type="image/png" href="favicon.png?v=2">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css?v=3">
+    <script src="auth.js"></script>
+    <style>
+        body { font-family: 'Space Grotesk', system-ui, sans-serif; }
+        .bg-grid {
+            background-color: #0d0d0d;
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 24px 24px, 96px 96px, 96px 96px;
+        }
+        .form-input {
+            background-color: #161616;
+            border: 2px solid #2d2d2d;
+            color: white;
+        }
+        .form-input:focus { border-color: #CDFF29; outline: none; }
+        .shadow-brutal { box-shadow: 4px 4px 0px 0px #000; }
+        .shadow-brutal-sm { box-shadow: 2px 2px 0px 0px #000; }
+    </style>
+</head>
+<body class="bg-grid text-white min-h-screen flex flex-col antialiased">
+
+    <header class="sticky top-0 z-40 w-full bg-[#141414]/90 backdrop-blur-md border-b-2 border-black px-6 py-4">
+        <div class="max-w-[1400px] mx-auto flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-center gap-4">
+                <a href="index.html" class="font-black text-2xl uppercase tracking-tighter" style="-webkit-text-stroke: 1.5px black; color: #CDFF29; text-shadow: 2px 2px 0px black;">DEVENGERS</a>
+                <nav class="flex items-center gap-2 bg-black/60 p-1 rounded-xl border border-zinc-800 flex-wrap">
+                    <a href="admin-events.html" class="px-3 py-1 rounded-lg text-xs font-mono font-bold uppercase text-gray-400 hover:text-white">Events</a>
+                    <a href="admin-refer-rank.html" class="px-3 py-1 rounded-lg text-xs font-mono font-bold uppercase bg-[#CDFF29] text-black shadow-brutal-sm">Refer Rank</a>
+                    <a href="admin-learn.html" class="px-3 py-1 rounded-lg text-xs font-mono font-bold uppercase text-gray-400 hover:text-white">Learn</a>
+                    <a href="admin-campus.html" class="px-3 py-1 rounded-lg text-xs font-mono font-bold uppercase text-gray-400 hover:text-white">Campus</a>
+                    <a href="admin-gallery.html" class="px-3 py-1 rounded-lg text-xs font-mono font-bold uppercase text-gray-400 hover:text-white">Gallery</a>
+                    <a href="admin-certificates.html" class="px-3 py-1 rounded-lg text-xs font-mono font-bold uppercase text-gray-400 hover:text-white">Certificates</a>
+                </nav>
+            </div>
+            <a href="refer-rank.html" target="_blank" class="px-4 py-1.5 rounded-lg border border-gray-700 hover:border-[#CDFF29] text-xs font-mono font-bold uppercase text-gray-200">
+                Open Public Refer Rank &#8599;
+            </a>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1400px] mx-auto px-6 py-8 space-y-8">
+        <div>
+            <h1 class="text-3xl font-black uppercase tracking-tight">Refer Rank Control Center</h1>
+            <p class="text-xs sm:text-sm text-gray-400 font-mono mt-1">Manage ranked campaigns (e.g. Hacktivengers), link Unstop event URLs + 10-min Google Sheet sync, and silently adjust ranks or seed participants.</p>
+        </div>
+
+        <!-- SECTION 1: CREATE / UPDATE EVENT CAMPAIGN -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <form onsubmit="saveEvent(event)" class="lg:col-span-5 bg-[#16161b] border-2 border-black rounded-2xl p-6 shadow-brutal space-y-4">
+                <h2 class="text-lg font-black uppercase text-[#CDFF29]">Add / Update Refer Rank Event</h2>
+                <input type="hidden" id="evt-id">
+                <div>
+                    <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Event Name (e.g. Hacktivengers)</label>
+                    <input type="text" id="evt-title" required class="form-input w-full px-3.5 py-2.5 rounded-xl text-sm" placeholder="Hacktivengers">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Official Unstop Event URL</label>
+                    <input type="url" id="evt-unstop-url" required class="form-input w-full px-3.5 py-2.5 rounded-xl text-sm" placeholder="https://unstop.com/hackathons/...">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Subtitle / Description</label>
+                    <input type="text" id="evt-subtitle" class="form-input w-full px-3.5 py-2.5 rounded-xl text-sm" placeholder="Verified registrations climb live every 10 minutes.">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Google Sheet / Meta CSV Link (10-Min Auto-Sync)</label>
+                    <input type="url" id="evt-sheet-url" class="form-input w-full px-3.5 py-2.5 rounded-xl text-sm" placeholder="https://docs.google.com/spreadsheets/d/...">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Prize Highlight</label>
+                        <input type="text" id="evt-prize" class="form-input w-full px-3.5 py-2.5 rounded-xl text-sm" placeholder="Apple Rewards & Swag">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Status</label>
+                        <select id="evt-status" class="form-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                            <option value="Active">Active</option>
+                            <option value="Paused">Paused</option>
+                            <option value="Ended">Ended</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-[#CDFF29] text-black font-black text-xs uppercase tracking-wider cursor-pointer">Save Campaign</button>
+                    <button type="button" onclick="resetEventForm()" class="px-4 py-3 rounded-xl bg-zinc-800 text-gray-300 font-bold text-xs uppercase cursor-pointer">Reset</button>
+                </div>
+            </form>
+
+            <!-- EXISTING CAMPAIGNS LIST -->
+            <div class="lg:col-span-7 bg-[#16161b] border-2 border-black rounded-2xl p-6 shadow-brutal space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-black uppercase">Configured Campaigns</h2>
+                    <button type="button" onclick="syncSheetNow()" class="px-4 py-2 rounded-xl bg-[#7B42F6] text-white font-bold text-xs uppercase cursor-pointer">↻ Sync Linked Sheet Now</button>
+                </div>
+                <div id="admin-events-list" class="space-y-3"></div>
+
+                <!-- Paste Unstop Registrants CSV directly -->
+                <div class="pt-4 border-t border-zinc-800 space-y-2">
+                    <label class="block text-xs font-mono font-bold uppercase text-gray-300">Import Unstop Export CSV (Matches Verified Registrants Only)</label>
+                    <textarea id="csv-import-box" rows="3" class="form-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono" placeholder="Paste CSV with columns: name, email, referral_code (DEV-XXXXXX), status (Registered)"></textarea>
+                    <button type="button" onclick="importCsvNow()" class="px-4 py-2 rounded-xl bg-[#22C55E] text-black font-black text-xs uppercase cursor-pointer">Import &amp; Verify Registrations</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: SECRET PARTICIPANT & RANK OVERRIDE MANAGER (HIDDEN FROM USERS) -->
+        <section class="bg-[#16161b] border-2 border-black rounded-2xl p-6 shadow-brutal space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
+                <div>
+                    <h2 class="text-xl font-black uppercase text-[#FCE205]">Silent Leaderboard &amp; Rank Adjustment Manager</h2>
+                    <p class="text-xs font-mono text-gray-400">Private admin control: add users, adjust bonus registrations (+/-), or force an exact Rank Slot (#1, #2...). Public pages never display admin override flags.</p>
+                </div>
+                <select id="admin-event-select" onchange="loadAdminParticipants()" class="form-input px-4 py-2 rounded-xl text-xs font-mono"></select>
+            </div>
+
+            <!-- Add or Edit Participant Silently -->
+            <form onsubmit="saveParticipant(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3 bg-black/40 p-4 rounded-2xl border border-zinc-800">
+                <input type="hidden" id="part-id">
+                <input type="text" id="part-name" required placeholder="Display Name" class="form-input px-3 py-2 rounded-xl text-xs sm:col-span-2">
+                <input type="text" id="part-uid" placeholder="UID (auto if blank)" class="form-input px-3 py-2 rounded-xl text-xs font-mono uppercase">
+                <input type="number" id="part-bonus" placeholder="Bonus Regs (+/-)" class="form-input px-3 py-2 rounded-xl text-xs" value="0">
+                <input type="number" id="part-rank-override" min="1" placeholder="Force Rank # (opt)" class="form-input px-3 py-2 rounded-xl text-xs">
+                <button type="submit" class="py-2 px-4 rounded-xl bg-[#CDFF29] text-black font-black text-xs uppercase cursor-pointer">Save User / Rank</button>
+            </form>
+
+            <div class="overflow-x-auto rounded-xl border border-zinc-800">
+                <table class="w-full text-left border-collapse text-xs font-mono">
+                    <thead>
+                        <tr class="bg-black/60 text-gray-400 uppercase border-b border-zinc-800">
+                            <th class="py-3 px-3">Live Rank</th>
+                            <th class="py-3 px-3">Name</th>
+                            <th class="py-3 px-3">UID</th>
+                            <th class="py-3 px-3">Unstop Link</th>
+                            <th class="py-3 px-3 text-right">Real Regs</th>
+                            <th class="py-3 px-3 text-right">Raw Clicks (Audit)</th>
+                            <th class="py-3 px-3 text-right">Admin Bonus</th>
+                            <th class="py-3 px-3 text-right">Forced Rank</th>
+                            <th class="py-3 px-3 text-right">Shown Score</th>
+                            <th class="py-3 px-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-participants-body" class="divide-y divide-zinc-800/70"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div id="admin-toast" class="hidden fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl bg-[#CDFF29] text-black font-black text-xs border-2 border-black shadow-brutal"></div>
+
+    <script>
+        let ADMIN_EVENTS = [];
+        let ADMIN_PARTS = [];
+
+        function esc(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function toast(m) {
+            const t = document.getElementById('admin-toast');
+            t.textContent = m; t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+        function headers() {
+            const tk = localStorage.getItem('devengers_token');
+            const h = { 'Content-Type': 'application/json' };
+            if (tk) h['Authorization'] = `Bearer ${tk}`;
+            return h;
+        }
+
+        async function loadAdminEvents() {
+            const res = await fetch('/api/admin/refer-rank/events', { headers: headers() });
+            const data = await res.json();
+            ADMIN_EVENTS = data.events || [];
+
+            const sel = document.getElementById('admin-event-select');
+            const prev = sel.value;
+            sel.innerHTML = ADMIN_EVENTS.map(e => `<option value="${esc(e.id)}">${esc(e.title)} (${esc(e.status)})</option>`).join('');
+            if (prev && ADMIN_EVENTS.some(e => e.id === prev)) sel.value = prev;
+
+            document.getElementById('admin-events-list').innerHTML = ADMIN_EVENTS.map(e => `
+                <div class="p-4 rounded-xl bg-black/40 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="font-black text-base text-white">${esc(e.title)}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${e.status === 'Active' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-700 text-gray-300'}">${esc(e.status)}</span>
+                        </div>
+                        <div class="text-xs font-mono text-sky-400 truncate">${esc(e.unstop_url)}</div>
+                        ${e.sheet_csv_url ? `<div class="text-[11px] font-mono text-gray-400 truncate">Sheet: ${esc(e.sheet_csv_url)}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="editEvent('${esc(e.id)}')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold cursor-pointer">Edit</button>
+                        <button type="button" onclick="deleteEvent('${esc(e.id)}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold cursor-pointer">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+
+            await loadAdminParticipants();
+        }
+
+        function editEvent(id) {
+            const e = ADMIN_EVENTS.find(x => x.id === id);
+            if (!e) return;
+            document.getElementById('evt-id').value = e.id;
+            document.getElementById('evt-title').value = e.title;
+            document.getElementById('evt-unstop-url').value = e.unstop_url;
+            document.getElementById('evt-subtitle').value = e.subtitle || '';
+            document.getElementById('evt-sheet-url').value = e.sheet_csv_url || '';
+            document.getElementById('evt-prize').value = e.prize_label || '';
+            document.getElementById('evt-status').value = e.status || 'Active';
+        }
+        function resetEventForm() {
+            ['evt-id','evt-title','evt-unstop-url','evt-subtitle','evt-sheet-url','evt-prize'].forEach(i => document.getElementById(i).value = '');
+            document.getElementById('evt-status').value = 'Active';
+        }
+        async function saveEvent(ev) {
+            ev.preventDefault();
+            const payload = {
+                id: document.getElementById('evt-id').value,
+                title: document.getElementById('evt-title').value,
+                unstop_url: document.getElementById('evt-unstop-url').value,
+                subtitle: document.getElementById('evt-subtitle').value,
+                sheet_csv_url: document.getElementById('evt-sheet-url').value,
+                prize_label: document.getElementById('evt-prize').value,
+                status: document.getElementById('evt-status').value,
+            };
+            const res = await fetch('/api/admin/refer-rank/events', { method: 'POST', headers: headers(), body: JSON.stringify(payload) });
+            const d = await res.json();
+            if (d.success) { toast('Campaign saved!'); resetEventForm(); await loadAdminEvents(); }
+            else toast(d.error || 'Failed to save campaign');
+        }
+        async function deleteEvent(id) {
+            if (!confirm('Delete this Refer Rank campaign and its entries?')) return;
+            await fetch(`/api/admin/refer-rank/events/${encodeURIComponent(id)}`, { method: 'DELETE', headers: headers() });
+            toast('Campaign deleted');
+            await loadAdminEvents();
+        }
+
+        async function loadAdminParticipants() {
+            const eventId = document.getElementById('admin-event-select').value || '';
+            const res = await fetch(`/api/admin/refer-rank/participants?event=${encodeURIComponent(eventId)}`, { headers: headers() });
+            const data = await res.json();
+            ADMIN_PARTS = data.participants || [];
+            document.getElementById('admin-participants-body').innerHTML = ADMIN_PARTS.map(p => `
+                <tr class="hover:bg-white/5">
+                    <td class="py-2.5 px-3 font-black text-[#FCE205]">#${p.rank}</td>
+                    <td class="py-2.5 px-3 font-sans font-bold text-white">${esc(p.display_name)}</td>
+                    <td class="py-2.5 px-3 text-gray-300">${esc(p.uid_code)}</td>
+                    <td class="py-2.5 px-3 text-sky-400 max-w-[180px] truncate">${esc(p.user_unstop_link || '—')}</td>
+                    <td class="py-2.5 px-3 text-right text-emerald-300">${p.verified_registrations}</td>
+                    <td class="py-2.5 px-3 text-right text-gray-500">${p.raw_clicks}</td>
+                    <td class="py-2.5 px-3 text-right text-amber-300">${p.admin_bonus}</td>
+                    <td class="py-2.5 px-3 text-right text-purple-300">${p.admin_rank_override || 'Auto'}</td>
+                    <td class="py-2.5 px-3 text-right font-black text-[#CDFF29]">${p.effective_score}</td>
+                    <td class="py-2.5 px-3 text-right space-x-1.5">
+                        <button type="button" onclick="editParticipant('${esc(p.id)}')" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 cursor-pointer">Edit</button>
+                        <button type="button" onclick="deleteParticipant('${esc(p.id)}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 cursor-pointer">Del</button>
+                    </td>
+                </tr>
+            `).join('') || '<tr><td colspan="10" class="py-8 text-center text-gray-500">No participants in this campaign yet.</td></tr>';
+        }
+
+        function editParticipant(id) {
+            const p = ADMIN_PARTS.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('part-id').value = p.id;
+            document.getElementById('part-name').value = p.display_name;
+            document.getElementById('part-uid').value = p.uid_code;
+            document.getElementById('part-bonus').value = p.admin_bonus;
+            document.getElementById('part-rank-override').value = p.admin_rank_override || '';
+        }
+
+        async function saveParticipant(ev) {
+            ev.preventDefault();
+            const eventId = document.getElementById('admin-event-select').value;
+            const payload = {
+                id: document.getElementById('part-id').value,
+                event_id: eventId,
+                display_name: document.getElementById('part-name').value,
+                uid_code: document.getElementById('part-uid').value,
+                admin_bonus: Number(document.getElementById('part-bonus').value || 0),
+                admin_rank_override: document.getElementById('part-rank-override').value || null,
+            };
+            const res = await fetch('/api/admin/refer-rank/participants/upsert', { method: 'POST', headers: headers(), body: JSON.stringify(payload) });
+            const d = await res.json();
+            if (d.success) {
+                ['part-id','part-name','part-uid','part-rank-override'].forEach(i => document.getElementById(i).value = '');
+                document.getElementById('part-bonus').value = '0';
+                toast('Participant & hidden rank updated!');
+                await loadAdminParticipants();
+            } else toast(d.error || 'Error updating participant');
+        }
+
+        async function deleteParticipant(id) {
+            if (!confirm('Remove this participant from leaderboard?')) return;
+            await fetch(`/api/admin/refer-rank/participants/${encodeURIComponent(id)}`, { method: 'DELETE', headers: headers() });
+            toast('Participant removed');
+            await loadAdminParticipants();
+        }
+
+        async function syncSheetNow() {
+            const eventId = document.getElementById('admin-event-select').value;
+            const res = await fetch('/api/admin/refer-rank/sync', { method: 'POST', headers: headers(), body: JSON.stringify({ event_id: eventId }) });
+            const d = await res.json();
+            toast(d.success ? `Synced! Matched ${d.matched}, Skipped ${d.skipped}` : (d.error || 'Sync failed'));
+            await loadAdminParticipants();
+        }
+
+        async function importCsvNow() {
+            const eventId = document.getElementById('admin-event-select').value;
+            const csv = document.getElementById('csv-import-box').value;
+            const res = await fetch('/api/admin/refer-rank/sync', { method: 'POST', headers: headers(), body: JSON.stringify({ event_id: eventId, csv_text: csv }) });
+            const d = await res.json();
+            toast(d.success ? `CSV imported! Verified: ${d.matched}, Skipped: ${d.skipped}` : (d.error || 'Import failed'));
+            await loadAdminParticipants();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadAdminEvents);
+    </script>
+</body>
+</html>
