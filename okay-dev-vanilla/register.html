@@ -257,7 +257,7 @@
                     <span id="otp-timer-label" class="text-[#CDFF29] font-normal normal-case hidden">Code sent!</span>
                 </label>
                 <div class="flex gap-2">
-                    <input type="email" id="reg-email" placeholder="student@devengers.org" class="form-input rounded-xl px-4 py-3 flex-1 text-sm" required>
+                    <input type="email" id="reg-email" placeholder="student@devengers.org" class="form-input rounded-xl px-4 py-3 flex-1 min-w-0 text-sm" required>
                     <button type="button" id="btn-send-otp" onclick="handleSendOtp()" class="bg-[#7B42F6] hover:bg-[#6833d8] text-white px-4 py-3 rounded-xl text-xs font-mono font-bold uppercase tracking-wider shrink-0 transition-colors shadow-brutal-sm cursor-pointer">
                         Send OTP
                     </button>
@@ -278,7 +278,7 @@
                 <!-- OTP input + Verify button row -->
                 <div class="flex gap-2">
                     <input type="text" id="reg-otp" maxlength="6" pattern="\d{6}" placeholder="Enter 6-digit code"
-                        class="form-input rounded-xl px-4 py-3 flex-1 text-center tracking-[0.4em] font-mono text-lg font-bold border-[#7B42F6]/70 focus:border-[#CDFF29]"
+                        class="form-input rounded-xl px-3 sm:px-4 py-3 flex-1 min-w-0 text-center tracking-[0.2em] sm:tracking-[0.4em] font-mono text-base sm:text-lg font-bold border-[#7B42F6]/70 focus:border-[#CDFF29]"
                         oninput="handleOtpInput(this)" required>
                     <button type="button" id="btn-verify-otp" onclick="handleVerifyOtp()"
                         class="bg-[#CDFF29] hover:bg-[#b8e620] text-black px-4 py-3 rounded-xl text-xs font-mono font-bold uppercase tracking-wider shrink-0 transition-colors shadow-brutal-sm cursor-pointer opacity-50 pointer-events-none" disabled>

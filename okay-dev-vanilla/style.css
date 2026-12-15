@@ -664,8 +664,8 @@ body.theme-peach #log-practice-modal > div {
         max-width: 100% !important;
     }
 
-    /* 4. PhonePe-Inspired Mobile Spacing & Compact Card Architecture */
-    section:not(.hero-bg-grid):not(#studio-section) {
+    /* 4. Compact Section Spacing on About Hero & Static Sections (do not inflate inner app cards/carousels) */
+    body.about-static-theme section:not(.hero-bg-grid):not(#studio-section) {
         padding-top: 3rem !important;
         padding-bottom: 3rem !important;
     }
@@ -1122,3 +1122,185 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
     background-color: #18181B !important;
     color: #CDFF29 !important;
 }
+
+/* ========================================================= */
+/* COMPREHENSIVE MOBILE & TABLET RESPONSIVENESS REPAIR       */
+/* Strictly isolated to <=1180px so desktop stays untouched  */
+/* ========================================================= */
+
+/* Prevent horizontal overflow from ambient glows without breaking sticky layouts */
+@media (max-width: 1180px) {
+    html, body {
+        overflow-x: clip !important;
+        max-width: 100vw !important;
+    }
+    .ambient-glow {
+        max-width: 90vw !important;
+        max-height: 75vw !important;
+    }
+}
+
+/* Small Laptop / iPad Landscape (1024px–1180px): keep navbar links uncrowded */
+@media (min-width: 1024px) and (max-width: 1180px) {
+    .devengers-navbar-notch > div.hidden.md\:flex {
+        gap: 1rem !important;
+        font-size: 10px !important;
+    }
+    .devengers-navbar-notch {
+        padding-left: 1.25rem !important;
+        padding-right: 1.25rem !important;
+    }
+}
+
+/* Tablet Breakpoint (768px–1023px): use hamburger drawer to prevent 7-link notch overflow */
+@media (max-width: 1023px) {
+    .devengers-navbar-notch > div.hidden.md\:flex {
+        display: none !important;
+    }
+    #devengers-mobile-menu-btn {
+        display: flex !important;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+    .floating-image {
+        transform: scale(0.82);
+        opacity: 0.48 !important;
+    }
+}
+
+/* Phones & Small Tablets (<= 639px) */
+@media (max-width: 639px) {
+    /* Constrain floating toasts and notifications dropdown cleanly inside viewport */
+    #toast {
+        left: 12px !important;
+        right: 12px !important;
+        bottom: 14px !important;
+        max-width: calc(100vw - 24px) !important;
+    }
+    #nav-notifications-dropdown {
+        left: 12px !important;
+        right: 12px !important;
+        top: 64px !important;
+        width: auto !important;
+        max-width: calc(100vw - 24px) !important;
+    }
+
+    /* Prevent flex inputs & search wrappers from pushing containers wider */
+    :not(.mobile-chips-scroll) > input,
+    :not(.mobile-chips-scroll) > select,
+    :not(.mobile-chips-scroll) > textarea {
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+    .gal-card.min-w-\[260px\],
+    .relative.min-w-\[220px\] {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    /* Modals comfortably sized on 320px–430px screens */
+    #project-view-modal > div,
+    #project-upload-modal > div,
+    #edit-profile-modal > div,
+    #log-practice-modal > div,
+    #feature-email-modal > div,
+    #raise-issue-modal > div,
+    #filter-modal > div,
+    #forgot-password-modal > div {
+        max-width: calc(100vw - 1.25rem) !important;
+        max-height: 90dvh !important;
+        padding: 1.125rem !important;
+        border-radius: 1.25rem !important;
+    }
+
+    /* Landing page compact top clearance and clean carousels */
+    body.landing-white main {
+        padding-top: 4.75rem !important;
+        padding-bottom: 3rem !important;
+    }
+    .carousel-track {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    /* Events page clearance below stacked mobile sub-nav */
+    body:has(#events-feed-list) main {
+        padding-top: 11rem !important;
+    }
+
+    /* Profile / DSA / Campus top spacing below compact 48px navbar */
+    body:not(.landing-white):not(.about-static-theme):not(:has(#events-feed-list)) main {
+        padding-top: 5.5rem !important;
+    }
+
+    /* Gallery previous-event card sizing */
+    #prev-events-container > div {
+        width: min(275px, 78vw) !important;
+    }
+
+    /* Blur accents clipped inside screen bounds */
+    [class*="blur-["] {
+        max-width: 90vw !important;
+        max-height: 90vw !important;
+    }
+
+    /* About static sections comfortable horizontal padding */
+    body.about-static-theme .px-8 {
+        padding-left: 1.25rem !important;
+        padding-right: 1.25rem !important;
+    }
+}
+
+/* Small & Standard Mobile Phones (<= 480px) */
+@media (max-width: 480px) {
+    .carousel-track > article.hub-card {
+        min-width: min(258px, 78vw) !important;
+    }
+    #events-feed-list article {
+        padding: 1rem !important;
+    }
+    #events-feed-list article > div:first-child {
+        gap: 0.75rem !important;
+    }
+    #events-feed-list article .w-16.h-16 {
+        width: 3rem !important;
+        height: 3rem !important;
+    }
+
+    /* About page 3-card social strip: horizontal swipe on small phones instead of 84px squished cols */
+    body.about-static-theme .grid-cols-3:has(.social-preview-card) {
+        display: flex !important;
+        overflow-x: auto !important;
+        gap: 0.75rem !important;
+        padding-bottom: 0.5rem !important;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+    body.about-static-theme .grid-cols-3:has(.social-preview-card) > a {
+        min-width: 165px !important;
+        flex-shrink: 0 !important;
+        scroll-snap-align: start;
+    }
+}
+
+/* Ultra-Small Mobile Phones (320px–374px) */
+@media (max-width: 374px) {
+    .devengers-navbar-fixed {
+        padding-left: 0.35rem !important;
+        padding-right: 0.35rem !important;
+    }
+    .devengers-navbar-notch {
+        padding-left: 0.55rem !important;
+        padding-right: 0.55rem !important;
+    }
+    .devengers-nav-logo {
+        font-size: 0.95rem !important;
+    }
+    .devengers-navbar-notch .flex.items-center:last-child {
+        gap: 0.25rem !important;
+    }
+}
+
