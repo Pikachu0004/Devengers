@@ -1349,24 +1349,45 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
     body.landing-white main > section:first-child .lg\:col-span-7 > * + * {
         margin-top: 0.65rem !important;
     }
-    /* Hide bulky mobile intro badge, paragraph, multi-row CTA pills, proof chips, and below-fold hero illustration */
+    /* Hide bulky mobile intro badge, paragraph, search bar, multi-row CTA pills, and below-fold hero illustration */
     body.landing-white main > section:first-child .lg\:col-span-7 > div:first-child,
     body.landing-white main > section:first-child .lg\:col-span-7 > p,
-    body.landing-white main > section:first-child .lg\:col-span-7 > div.flex,
+    body.landing-white main > section:first-child .lg\:col-span-7 > form,
+    body.landing-white main > section:first-child .lg\:col-span-7 > div.flex:not(.mobile-hero-pill),
     body.landing-white main > section:first-child .lg\:col-span-5 {
         display: none !important;
     }
     body.landing-white main > section:first-child h1 {
-        font-size: clamp(1.22rem, 5.4vw, 1.48rem) !important;
+        font-size: clamp(1.28rem, 5.6vw, 1.54rem) !important;
         line-height: 1.15 !important;
         margin-top: 0 !important;
     }
-    body.landing-white main > section:first-child form > div.flex {
-        padding: 0.25rem !important;
+    /* Animated mobile accent headline & micro-interactions */
+    @keyframes mobileGradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
     }
-    body.landing-white main > section:first-child form button[type="submit"] {
-        padding: 0.48rem 0.9rem !important;
-        font-size: 0.68rem !important;
+    @keyframes mobileCardFloatIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        body.landing-white .mobile-hero-accent {
+            background: linear-gradient(90deg, #7B42F6, #2563EB, #EC4899, #7B42F6);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent !important;
+            animation: mobileGradientShift 4.5s ease infinite;
+        }
+        body.landing-white main > section:nth-child(-n+3) {
+            animation: mobileCardFloatIn 0.38s ease-out both;
+        }
+        body.landing-white section:has(#tile-count-intern) > div.grid > a:active {
+            transform: scale(0.95) !important;
+            transition: transform 0.12s ease !important;
+        }
     }
     body.landing-white main > section + section {
         margin-top: 1.25rem !important;
@@ -1385,10 +1406,12 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
     body.landing-white main > section > div.flex:first-child .sec-pill,
     body.landing-white main > section > div.flex:first-child p,
     body.landing-white #featured-section > div.flex:first-child .sec-pill,
-    body.landing-white #featured-section > div.flex:first-child p {
+    body.landing-white #featured-section > div.flex:first-child p,
+    body.landing-white section:has(.hub-pyq-tabs-row) > div.rounded-3xl .sec-pill,
+    body.landing-white section:has(.hub-pyq-tabs-row) > div.rounded-3xl p {
         display: none !important;
     }
-    /* Force header + action link onto one horizontal line on mobile */
+    /* Force header + action link onto one horizontal line cleanly without overlapping */
     body.landing-white main > section > div.flex:first-child,
     body.landing-white #featured-section > div.flex:first-child {
         flex-direction: row !important;
@@ -1416,6 +1439,125 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
         background: linear-gradient(180deg, #7B42F6 0%, #2563EB 100%);
         flex-shrink: 0;
     }
+    /* My Opportunities tabs: My Tracked FIRST (default), Devengers Live second, Recently Added third + horizontal scroll */
+    .myopp-tabs-bar,
+    .hub-pyq-tabs-row {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        scrollbar-width: none !important;
+        gap: 0.45rem !important;
+        padding-bottom: 0.25rem !important;
+    }
+    .myopp-tabs-bar::-webkit-scrollbar,
+    .hub-pyq-tabs-row::-webkit-scrollbar {
+        display: none !important;
+    }
+    .myopp-tabs-bar > button,
+    .hub-pyq-tabs-row > button {
+        flex: 0 0 auto !important;
+        white-space: nowrap !important;
+        padding: 0.4rem 0.75rem !important;
+        font-size: 0.7rem !important;
+    }
+    #myopp-tab-tracked { order: 1 !important; }
+    #myopp-tab-devengers { order: 2 !important; }
+    #myopp-tab-recent { order: 3 !important; }
+
+    /* Campus PYQs banner compact mobile layout (no overlap between title and Explore All Papers button) */
+    body.landing-white section:has(.hub-pyq-tabs-row) > div.rounded-3xl {
+        padding: 0.9rem !important;
+        gap: 0.75rem !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+    }
+    body.landing-white section:has(.hub-pyq-tabs-row) > div.rounded-3xl > div.flex {
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 0.65rem !important;
+        min-width: 0 !important;
+        flex: 1 !important;
+    }
+    body.landing-white section:has(.hub-pyq-tabs-row) > div.rounded-3xl .w-full.sm\:w-44 {
+        width: 56px !important;
+        height: 44px !important;
+        border-radius: 0.75rem !important;
+    }
+    body.landing-white section:has(.hub-pyq-tabs-row) > div.rounded-3xl h2 {
+        font-size: 0.94rem !important;
+        line-height: 1.2 !important;
+    }
+    body.landing-white section:has(.hub-pyq-tabs-row) > div.rounded-3xl > a {
+        padding: 0.42rem 0.7rem !important;
+        font-size: 0.64rem !important;
+        align-self: center !important;
+    }
+
+    /* Compact DSA Streak & Interview Prep 3 cards (prevent oversizing mobile page) */
+    body.landing-white section:has(#hub-potd-card) {
+        padding: 0.9rem !important;
+        gap: 0.75rem !important;
+    }
+    body.landing-white section:has(#hub-potd-card) > div.flex:first-child > a {
+        padding: 0.4rem 0.75rem !important;
+        font-size: 0.65rem !important;
+        white-space: nowrap !important;
+    }
+    body.landing-white section:has(#hub-potd-card) > div.grid > * {
+        width: min(62vw, 224px) !important;
+        min-width: min(62vw, 224px) !important;
+        max-width: 228px !important;
+    }
+    body.landing-white section:has(#hub-potd-card) .h-36 {
+        height: 5.25rem !important;
+    }
+    body.landing-white section:has(#hub-potd-card) .p-5 {
+        padding: 0.72rem !important;
+        gap: 0.45rem !important;
+    }
+    body.landing-white section:has(#hub-potd-card) h3 {
+        font-size: 0.85rem !important;
+        line-height: 1.2 !important;
+    }
+    body.landing-white section:has(#hub-potd-card) p {
+        font-size: 0.68rem !important;
+        line-height: 1.3 !important;
+        margin-top: 0.25rem !important;
+    }
+
+    /* Built By Students Banner: Simpler compact showcase card on phones */
+    #hub-showcase-banner {
+        padding: 1rem !important;
+        gap: 0.9rem !important;
+    }
+    #hub-showcase-banner p {
+        display: none !important;
+    }
+    #hub-showcase-banner h2 {
+        font-size: 1.08rem !important;
+        line-height: 1.22 !important;
+    }
+    #hub-showcase-banner .hub-banner-actions {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+        gap: 0.45rem !important;
+    }
+    #hub-showcase-banner .hub-banner-actions::-webkit-scrollbar {
+        display: none !important;
+    }
+    #hub-showcase-banner .hub-banner-actions > a {
+        flex-shrink: 0 !important;
+        padding: 0.5rem 0.85rem !important;
+        font-size: 0.65rem !important;
+        white-space: nowrap !important;
+    }
+    #hub-showcase-banner .aspect-\[16\/10\] {
+        aspect-ratio: 16 / 9 !important;
+    }
+
     /* Touch swipe handles horizontal scroll on phones; keep clean View All pill instead of < > clutter */
     body.landing-white main > section button[onclick*="scrollCarousel"] {
         display: none !important;
@@ -1555,9 +1697,9 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
         display: none !important;
     }
 
-    body.landing-white #my-opportunities-grid > *,
-    body.landing-white #hub-pyqs-grid > *,
-    body.landing-white #hub-courses-grid > *,
+    body.landing-white #my-opportunities-grid > *:not(.col-span-full),
+    body.landing-white #hub-pyqs-grid > *:not(.col-span-full),
+    body.landing-white #hub-courses-grid > *:not(.col-span-full),
     body.landing-white section:has(#hub-potd-card) > div.grid > *,
     #courses-grid:not(:has(.col-span-full)) > *,
     #section-paid-courses .grid.grid-cols-1.md\:grid-cols-3 > *,
@@ -1575,6 +1717,10 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
         min-width: min(76vw, 282px) !important;
         max-width: 288px !important;
         scroll-snap-align: start !important;
+    }
+    body.landing-white #my-opportunities-grid > .col-span-full {
+        flex: 0 0 100% !important;
+        width: 100% !important;
     }
 
     /* Events sidebar horizontal cards on mobile */

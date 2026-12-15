@@ -418,8 +418,16 @@
                     </div>
 
                     <h1 class="font-black text-3xl sm:text-5xl xl:text-[56px] uppercase tracking-tighter leading-[1.03] text-slate-900">
-                        Unlock Your <span class="text-[#7B42F6] underline decoration-[#CDFF29] decoration-[5px] underline-offset-[6px]">Tech Career,</span><br class="hidden sm:block"> Code &amp; Campus Edge!
+                        Unlock Your <span class="text-[#7B42F6] underline decoration-[#CDFF29] decoration-[5px] underline-offset-[6px] mobile-hero-accent">Tech Career,</span><br class="hidden sm:block"> Code &amp; Campus Edge!
                     </h1>
+                    <!-- Mobile-Only Unique Interactive Edge Strip (Hidden on Laptop/Desktop) -->
+                    <div class="md:hidden mobile-hero-pill flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 text-white shadow-md">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2 h-2 rounded-full bg-[#CDFF29] animate-pulse shrink-0"></span>
+                            <span class="text-[11px] font-extrabold tracking-wide truncate">All-in-One Free Hackathons, DSA &amp; PYQs</span>
+                        </div>
+                        <a href="events.html" class="px-2.5 py-1 rounded-full bg-[#CDFF29] text-slate-950 text-[10px] font-black uppercase tracking-wider shrink-0">Explore &rarr;</a>
+                    </div>
 
                     <p class="text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed font-medium">
                         Discover verified <strong class="text-slate-900">Free Hackathons</strong>, engineering <strong class="text-blue-600">Internships &amp; Jobs</strong>, <strong class="text-orange-600">Daily DSA Streaks</strong>, <strong class="text-cyan-700">1,200+ Real IIT/NIT PYQs</strong>, and <strong class="text-pink-600">Authentic Free Courses</strong> — all synced daily in one bright hub.
@@ -588,6 +596,17 @@
                         <div class="text-[11px] font-bold text-amber-600">Verify ID</div>
                     </div>
                 </a>
+
+                <!-- 9th Tile ONLY on Mobile (fills 3x3 phone grid cleanly; hidden on md/lg desktop) -->
+                <a href="gallery.html" class="md:hidden card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-indigo-50/80 to-white hover:border-indigo-400 flex flex-col group">
+                    <div class="aspect-[16/10] w-full overflow-hidden bg-indigo-50 border-b border-indigo-100">
+                        <img src="Assest/hub/thumb-gallery.jpg" alt="Gallery and Community Projects" loading="eager" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-3 text-center space-y-0.5">
+                        <div class="text-xs font-extrabold text-slate-900">Gallery</div>
+                        <div class="text-[11px] font-bold text-indigo-600">Past Events</div>
+                    </div>
+                </a>
             </div>
         </section>
 
@@ -634,17 +653,20 @@
         <!-- 5. MY OPPORTUNITIES & DEVENGERS LIVE BENTO BOX -->
         <section class="bg-gradient-to-br from-white via-violet-50/45 to-sky-50/50 border border-slate-300/85 rounded-3xl p-5 sm:p-8 shadow-[0_16px_42px_-12px_rgba(15,23,42,0.13)] space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="space-y-1">
+                <div class="space-y-1 min-w-0">
                     <span class="sec-pill bg-lime-100 text-lime-900 border border-lime-300">⚡ Live Tracker</span>
-                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">My Opportunities &amp; Devengers Live</h2>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+                        <span class="md:hidden">My Opportunities</span>
+                        <span class="hidden md:inline">My Opportunities &amp; Devengers Live</span>
+                    </h2>
                     <p class="text-xs sm:text-sm text-slate-500">Switch between live Devengers hostings, saved bookmarks, and newest verified additions.</p>
                 </div>
-                <a href="events.html" class="self-start sm:self-auto px-4 py-2 rounded-full bg-white hover:bg-slate-900 text-slate-800 hover:text-white text-xs font-bold border border-slate-200 shadow-sm transition-colors">
+                <a href="events.html" class="self-start sm:self-auto px-4 py-2 rounded-full bg-white hover:bg-slate-900 text-slate-800 hover:text-white text-xs font-bold border border-slate-200 shadow-sm transition-colors shrink-0 whitespace-nowrap">
                     View All &rarr;
                 </a>
             </div>
 
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="myopp-tabs-bar flex items-center gap-2 flex-wrap">
                 <button type="button" id="myopp-tab-devengers" onclick="switchMyOppTab('devengers')" class="px-4 py-2 rounded-full text-xs font-extrabold border border-violet-600 bg-violet-600 text-white shadow-sm cursor-pointer transition-all">
                     ⚡ Devengers Live
                 </button>
@@ -782,20 +804,23 @@
                     <div class="w-full sm:w-44 aspect-[16/10] rounded-2xl overflow-hidden border border-cyan-200 bg-white shadow-sm shrink-0">
                         <img src="Assest/hub/thumb-campus.jpg" alt="Real IIT NIT University Question Papers" loading="lazy" class="w-full h-full object-cover">
                     </div>
-                    <div class="space-y-1.5">
+                    <div class="space-y-1.5 min-w-0">
                         <span class="sec-pill bg-cyan-100 text-cyan-800 border border-cyan-300">🏛️ Verified Official PDFs (2022–2026)</span>
-                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Real University &amp; IIT / NIT Question Papers</h2>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+                            <span class="md:hidden">IIT, NIT &amp; Uni PYQs</span>
+                            <span class="hidden md:inline">Real University &amp; IIT / NIT Question Papers</span>
+                        </h2>
                         <p class="text-xs sm:text-sm text-slate-600 max-w-xl">
                             Covering <strong class="text-slate-900">All 23 IITs, 31 NITs, IIITs &amp; State Tech Universities</strong> across 40+ B.Tech/CSE/ECE/AI subjects — real downloadable exam papers synced weekly.
                         </p>
                     </div>
                 </div>
-                <a href="campus.html" class="self-start lg:self-center px-5 py-2.5 rounded-full bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm transition-colors shrink-0">
+                <a href="campus.html" class="self-start lg:self-center px-5 py-2.5 rounded-full bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm transition-colors shrink-0 whitespace-nowrap">
                     Explore All Papers &rarr;
                 </a>
             </div>
 
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="hub-pyq-tabs-row flex items-center gap-2 flex-wrap">
                 <button type="button" onclick="loadHubPyqs('all')" data-pyqtab="all" class="hub-pyq-tab px-4 py-2 rounded-full text-xs font-extrabold bg-slate-900 text-white border border-slate-900 cursor-pointer shadow-sm">Latest Real PDFs</button>
                 <button type="button" onclick="loadHubPyqs('IIT')" data-pyqtab="IIT" class="hub-pyq-tab px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-cyan-500 cursor-pointer">IIT Papers</button>
                 <button type="button" onclick="loadHubPyqs('NIT')" data-pyqtab="NIT" class="hub-pyq-tab px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-cyan-500 cursor-pointer">NIT Papers</button>
@@ -819,18 +844,19 @@
         </section>
 
         <!-- 12. CERTIFICATES, COMMUNITY GALLERY & ABOUT DEVENGERS SHOWCASE BANNER -->
-        <section class="rounded-3xl bg-gradient-to-r from-[#7B42F6] via-[#5B21B6] to-[#2563EB] p-6 sm:p-10 shadow-[0_24px_55px_-15px_rgba(91,33,182,0.45)] grid grid-cols-1 lg:grid-cols-12 items-center gap-8 text-white">
+        <section id="hub-showcase-banner" class="rounded-3xl bg-gradient-to-r from-[#7B42F6] via-[#5B21B6] to-[#2563EB] p-6 sm:p-10 shadow-[0_24px_55px_-15px_rgba(91,33,182,0.45)] grid grid-cols-1 lg:grid-cols-12 items-center gap-8 text-white">
             <div class="lg:col-span-7 space-y-4">
                 <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur border border-white/25 text-[#CDFF29] text-[11px] font-extrabold uppercase tracking-widest">
                     Built By Students, For Engineers
                 </span>
                 <h2 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
-                    Want to explore verified credentials, project highlights &amp; the story behind Devengers?
+                    <span class="md:hidden">Verify Certificates &amp; Community Wins</span>
+                    <span class="hidden md:inline">Want to explore verified credentials, project highlights &amp; the story behind Devengers?</span>
                 </h2>
                 <p class="text-sm sm:text-base text-white/85 leading-relaxed max-w-2xl">
                     Verify community event certificates, browse student project wins in our gallery, or dive into Devengers' mission and interactive roadmap on our About page.
                 </p>
-                <div class="flex flex-wrap items-center gap-3 pt-1">
+                <div class="hub-banner-actions flex flex-wrap items-center gap-3 pt-1">
                     <a href="about.html" class="px-6 py-3 rounded-full bg-[#CDFF29] hover:bg-white text-slate-950 text-xs font-black uppercase tracking-wider shadow-md transition-colors">
                         Explore About Devengers &rarr;
                     </a>
@@ -844,8 +870,8 @@
             </div>
 
             <div class="lg:col-span-5">
-                <div class="rounded-2xl overflow-hidden border-2 border-white/25 shadow-2xl bg-[#FFFBEB] aspect-[16/10]">
-                    <img src="Assest/hub/thumb-certificates.svg" alt="Verified Certificates and Community Gallery" loading="lazy" class="w-full h-full object-cover">
+                <div class="rounded-2xl overflow-hidden border-2 border-white/25 shadow-2xl bg-[#1E1B4B] aspect-[16/10]">
+                    <img src="Assest/hub/banner-certificates-showcase.jpg" alt="Verified Certificates and Community Gallery" loading="lazy" class="w-full h-full object-cover">
                 </div>
             </div>
         </section>
@@ -1034,11 +1060,14 @@
         let allHubPyqs = [];
         let allHubCourses = [];
         let hubAppliedIds = new Set();
-        let activeMyOppTab = 'devengers';
+        let activeMyOppTab = window.innerWidth < 768 ? 'tracked' : 'devengers';
         let featuredAutoTimer = null;
         let featuredAutoPaused = false;
 
         document.addEventListener('DOMContentLoaded', async () => {
+            if (activeMyOppTab !== 'devengers') {
+                switchMyOppTab(activeMyOppTab);
+            }
             renderPartnerLogos();
             await loadAppliedSet();
             await Promise.all([
