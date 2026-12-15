@@ -39,29 +39,47 @@
         return nextTheme;
     }
 
-    const CYBER_ECLIPSE_SVG = '<svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11.5" cy="12.5" r="6.5" fill="currentColor" fill-opacity="0.18"/><path d="M15.5 7.2A6.5 6.5 0 0 1 7.2 15.5"/><path d="M18.5 3.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor" stroke="none"/></svg>';
-    const SOLAR_COMPASS_SVG = '<svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 14.4 7.8 20.5 6.5 16.6 11.5 22 14 16 15.5 17 21.5 12 17.5 7 21.5 8 15.5 2 14 7.4 11.5 3.5 6.5 9.6 7.8 12 2" fill="currentColor" fill-opacity="0.22"/><circle cx="12" cy="12.2" r="2.6" fill="currentColor"/></svg>';
+    const SUN_TRACK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4"><circle cx="12" cy="12" r="4.5" fill="#FBBF24"/><g stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="2.2" x2="12" y2="4.6"/><line x1="12" y1="19.4" x2="12" y2="21.8"/><line x1="2.2" y1="12" x2="4.6" y2="12"/><line x1="19.4" y1="12" x2="21.8" y2="12"/><line x1="5.07" y1="5.07" x2="6.77" y2="6.77"/><line x1="17.23" y1="17.23" x2="18.93" y2="18.93"/><line x1="18.93" y1="5.07" x2="17.23" y2="6.77"/><line x1="6.77" y1="17.23" x2="5.07" y2="18.93"/></g></svg>';
+    const MOON_TRACK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4"><path d="M19.8 14.4A7.6 7.6 0 0 1 9.6 4.2a7.8 7.8 0 1 0 10.2 10.2z" fill="#FBBF24"/><polygon points="16.5,4.2 17.3,6.3 19.5,6.5 17.8,7.9 18.3,10.1 16.5,8.9 14.7,10.1 15.2,7.9 13.5,6.5 15.7,6.3" fill="#FBBF24"/></svg>';
+
+    function ensureTactileTrackMarkup(btn) {
+        if (!btn.querySelector('.toggle-icon-sun')) {
+            const sunSpan = document.createElement('span');
+            sunSpan.className = 'toggle-icon-sun';
+            sunSpan.innerHTML = SUN_TRACK_SVG;
+            btn.insertBefore(sunSpan, btn.firstChild);
+        }
+        if (!btn.querySelector('.toggle-icon-moon')) {
+            const moonSpan = document.createElement('span');
+            moonSpan.className = 'toggle-icon-moon';
+            moonSpan.innerHTML = MOON_TRACK_SVG;
+            btn.appendChild(moonSpan);
+        }
+        const thumb = btn.querySelector('.toggle-thumb');
+        if (thumb && thumb.innerHTML !== '') {
+            thumb.innerHTML = '';
+        }
+    }
 
     function updateToggleButtons(theme) {
         const toggles = document.querySelectorAll('.theme-toggle-btn');
         toggles.forEach(btn => {
+            ensureTactileTrackMarkup(btn);
             const isPeach = theme === 'peach';
             btn.setAttribute('aria-pressed', isPeach ? 'true' : 'false');
             btn.setAttribute('title', isPeach ? 'Switch to Dark Dotted Mode' : 'Switch to Bright Mode');
             
             const thumb = btn.querySelector('.toggle-thumb');
             if (thumb) {
-                if (isPeach) {
-                    thumb.style.transform = 'translateX(24px)';
-                    thumb.innerHTML = SOLAR_COMPASS_SVG;
-                    btn.classList.add('is-warm');
-                    btn.classList.remove('is-dark');
-                } else {
-                    thumb.style.transform = 'translateX(0px)';
-                    thumb.innerHTML = CYBER_ECLIPSE_SVG;
-                    btn.classList.remove('is-warm');
-                    btn.classList.add('is-dark');
-                }
+                thumb.style.transform = '';
+                thumb.innerHTML = '';
+            }
+            if (isPeach) {
+                btn.classList.add('is-warm');
+                btn.classList.remove('is-dark');
+            } else {
+                btn.classList.remove('is-warm');
+                btn.classList.add('is-dark');
             }
         });
     }
