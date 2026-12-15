@@ -104,6 +104,14 @@
     <priority>0.80</priority>
   </url>
 
+  <!-- Founder & Platform Details -->
+  <url>
+    <loc>https://www.devengers.org/details</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
   <!-- Contact Us -->
   <url>
     <loc>https://www.devengers.org/contact</loc>

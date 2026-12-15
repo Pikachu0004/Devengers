@@ -594,6 +594,11 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             super().do_GET()
             return
 
+        if path in ('/details', '/founder'):
+            self.path = '/details.html'
+            super().do_GET()
+            return
+
         if path in ('/contact',):
             self.path = '/contact.html'
             super().do_GET()
