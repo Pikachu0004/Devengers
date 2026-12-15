@@ -1025,6 +1025,15 @@ body.is-admin button[data-action="delete"] {
     transform: translateY(-5px) rotate(-45deg);
 }
 
+/* Subtle Dark-Mode Whitish Glow Shadows on Inner Page Cards */
+html:not([data-theme="peach"]) body:not(.landing-white):not(.about-static-theme) :is(
+    .pyq-card, .curriculum-box, .bento-card, .dsa-card, .topic-section,
+    .gal-card, .course-card, .potd-banner, article.rounded-2xl
+) {
+    box-shadow: 0 0 18px -5px rgba(255, 255, 255, 0.13), 0 6px 18px -6px rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
 /* ========================================================= */
 /* UNIVERSAL DARK <-> BRIGHT EYE-COMFORT THEME POLISH        */
 /* ========================================================= */
