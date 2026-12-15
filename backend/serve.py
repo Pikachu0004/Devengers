@@ -1437,7 +1437,11 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             body = self.read_json_body()
             res = refer_rank_service.sync_event_from_sheet_or_csv(
                 body.get('event_id') or body.get('event') or '',
-                csv_text=body.get('csv_text')
+                csv_text=body.get('csv_text'),
+                rows_list=body.get('rows'),
+                file_base64=body.get('file_base64'),
+                filename=body.get('filename') or '',
+                reconcile_strict=bool(body.get('reconcile_strict', False))
             )
             self.send_json(res, 200 if res.get("success") else 400)
             return

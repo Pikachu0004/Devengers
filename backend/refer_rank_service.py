@@ -6,6 +6,7 @@ verified registration tracking (excluding simple link clicks),
 and silent admin rank/score overrides.
 """
 
+import base64
 import csv
 import hashlib
 import io
@@ -16,6 +17,8 @@ import time
 import urllib.parse
 import urllib.request
 import uuid
+import xml.etree.ElementTree as ET
+import zipfile
 from datetime import datetime, timezone, timedelta
 
 from db import get_connection
@@ -937,12 +940,65 @@ def _fetch_unstop_metabase_bi_counts(bi_url: str) -> dict:
     return counts_map
 
 
-def sync_event_from_sheet_or_csv(event_id_or_slug: str, csv_text: str | None = None) -> dict:
+def _parse_xlsx_dict_rows(file_bytes: bytes) -> list:
+    """Extracts list of {header: value} dicts from an .xlsx workbook using Python stdlib only."""
+    rows_out = []
+    with zipfile.ZipFile(io.BytesIO(file_bytes)) as z:
+        shared_strings = []
+        if 'xl/sharedStrings.xml' in z.namelist():
+            ss_tree = ET.fromstring(z.read('xl/sharedStrings.xml'))
+            ns = {'x': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+            for si in ss_tree.findall('.//x:si', ns) or ss_tree.findall('.//{*}si'):
+                t_nodes = si.findall('.//x:t', ns) or si.findall('.//{*}t')
+                shared_strings.append("".join(t.text or "" for t in t_nodes))
+        ws_names = [n for n in z.namelist() if n.startswith('xl/worksheets/sheet') and n.endswith('.xml')]
+        if not ws_names:
+            return []
+        ws_tree = ET.fromstring(z.read(sorted(ws_names)[0]))
+        ns = {'x': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+        raw_rows = []
+        for r_node in ws_tree.findall('.//x:row', ns) or ws_tree.findall('.//{*}row'):
+            cells = []
+            for c in r_node.findall('.//x:c', ns) or r_node.findall('.//{*}c'):
+                c_type = c.get('t')
+                v_node = c.find('.//x:v', ns) or c.find('.//{*}v')
+                val = ""
+                if v_node is not None and v_node.text:
+                    rv = v_node.text.strip()
+                    if c_type == 's':
+                        try:
+                            val = shared_strings[int(rv)]
+                        except (IndexError, ValueError):
+                            val = rv
+                    else:
+                        val = rv
+                cells.append(val)
+            if any(str(x).strip() for x in cells):
+                raw_rows.append(cells)
+        if len(raw_rows) < 2:
+            return []
+        hdrs = [str(h).strip() or f"col_{i}" for i, h in enumerate(raw_rows[0])]
+        for r in raw_rows[1:]:
+            row_dict = {}
+            for i, h in enumerate(hdrs):
+                row_dict[h] = str(r[i]).strip() if i < len(r) else ""
+            rows_out.append(row_dict)
+    return rows_out
+
+
+def sync_event_from_sheet_or_csv(
+    event_id_or_slug: str,
+    csv_text: str | None = None,
+    rows_list: list | None = None,
+    file_base64: str | None = None,
+    filename: str = "",
+    reconcile_strict: bool = False,
+) -> dict:
     """
     Syncs verified event registrations from:
     1) Unstop Public BI / Metabase URL (public-bi.unstop.works),
     2) A linked Google Sheet CSV export URL, or
-    3) Admin-pasted Unstop registration export CSV.
+    3) Admin-uploaded Unstop All-Registrations Excel (.xlsx) / CSV export (with optional strict reconciliation).
     Counts ONLY actual registrations (never link clicks).
     """
     conn = get_connection()
@@ -956,7 +1012,9 @@ def sync_event_from_sheet_or_csv(event_id_or_slug: str, csv_text: str | None = N
         raw_source = (evt["sheet_csv_url"] or "").strip()
 
         # Path A: Live Unstop Metabase Public BI Sync (e.g. public-bi.unstop.works/public/question/<uuid>)
-        if csv_text is None and ("metabase" in raw_source.lower() or "unstop.works/public/" in raw_source.lower() or "/public/question/" in raw_source.lower()):
+        if csv_text is None and rows_list is None and not file_base64 and (
+            "metabase" in raw_source.lower() or "unstop.works/public/" in raw_source.lower() or "/public/question/" in raw_source.lower()
+        ):
             bi_counts = _fetch_unstop_metabase_bi_counts(raw_source)
             cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
             parts = cursor.fetchall()
@@ -982,7 +1040,6 @@ def sync_event_from_sheet_or_csv(event_id_or_slug: str, csv_text: str | None = N
                         synced_total = max(synced_total, bi_counts[cand])
                         matched_here = True
                 if not matched_here:
-                    # Also check partial ref_id containment if prefix+UID used inside Unstop ref_id
                     for bi_ref, bi_val in bi_counts.items():
                         if uid_code.lower() in bi_ref or compact_uid.lower() in bi_ref:
                             synced_total += bi_val
@@ -999,86 +1056,154 @@ def sync_event_from_sheet_or_csv(event_id_or_slug: str, csv_text: str | None = N
             conn.commit()
             return {"success": True, "matched": matched, "skipped": max(0, len(bi_counts) - matched), "bi_rows": len(bi_counts), "last_synced_at": now_iso}
 
-        raw_csv = csv_text
-        if raw_csv is None:
-            sheet_url = _normalize_google_sheet_csv_url(raw_source)
-            if not sheet_url:
-                # Just touch last_synced_at for the 10-minute heartbeat even without an external sheet
-                cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
-                conn.commit()
-                return {"success": True, "matched": 0, "skipped": 0, "message": "Heartbeat synced (no external Sheet/BI URL linked)."}
-            req = urllib.request.Request(sheet_url, headers={"User-Agent": "DevengersReferSync/1.0"})
-            raw_csv = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
+        parsed_rows = []
+        if isinstance(rows_list, list) and rows_list:
+            parsed_rows = [r for r in rows_list if isinstance(r, dict)]
+        elif file_base64:
+            b64_clean = file_base64.split("base64,", 1)[-1].strip()
+            file_bytes = base64.b64decode(b64_clean)
+            if filename.lower().endswith(".xlsx") or file_bytes.startswith(b"PK\x03\x04"):
+                parsed_rows = _parse_xlsx_dict_rows(file_bytes)
+            else:
+                text_data = ""
+                for enc in ("utf-8", "utf-8-sig", "latin-1", "cp1252"):
+                    try:
+                        text_data = file_bytes.decode(enc)
+                        break
+                    except Exception:
+                        continue
+                parsed_rows = list(csv.DictReader(io.StringIO(text_data)))
+        else:
+            raw_csv = csv_text
+            if raw_csv is None:
+                sheet_url = _normalize_google_sheet_csv_url(raw_source)
+                if not sheet_url:
+                    cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
+                    conn.commit()
+                    return {"success": True, "matched": 0, "skipped": 0, "message": "Heartbeat synced (no external Sheet/BI URL linked)."}
+                req = urllib.request.Request(sheet_url, headers={"User-Agent": "DevengersReferSync/1.0"})
+                raw_csv = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
+            parsed_rows = list(csv.DictReader(io.StringIO(raw_csv)))
 
-        reader = csv.DictReader(io.StringIO(raw_csv))
-        if not reader.fieldnames:
-            return {"success": False, "error": "CSV appears empty or lacks header row."}
+        if not parsed_rows:
+            return {"success": False, "error": "Spreadsheet/CSV appears empty or lacks data rows."}
 
-        # Build lookup maps from current participants
+        # Build lookup maps from current participants AND existing referral conversions
         cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
         parts = cursor.fetchall()
         uid_set = {p["uid_code"].upper(): p["uid_code"] for p in parts}
+        compact_to_uid = {p["uid_code"].upper().replace("-", ""): p["uid_code"] for p in parts}
         email_to_uid = {(p["email"] or "").strip().lower(): p["uid_code"] for p in parts if (p["email"] or "").strip()}
         unstop_to_uid = {_extract_unstop_slug(p["user_unstop_link"] or ""): p["uid_code"] for p in parts if (p["user_unstop_link"] or "").strip()}
+        ref_prefix = ((evt["ref_prefix"] if "ref_prefix" in evt.keys() else "") or "").strip().lower()
+
+        cursor.execute("SELECT id, referrer_uid, referred_email, source FROM refer_rank_conversions WHERE event_id = ?", (evt["id"],))
+        existing_convs = cursor.fetchall()
+        known_ref_by_email = {
+            (c["referred_email"] or "").strip().lower(): c["referrer_uid"]
+            for c in existing_convs
+            if (c["referred_email"] or "").strip()
+        }
 
         matched = 0
         skipped = 0
+        confirmed_emails = set()
         touched_uids = set()
 
-        for row in reader:
-            norm = {(k or "").strip().lower(): (v or "").strip() for k, v in row.items()}
+        for row in parsed_rows:
+            norm = {(str(k) or "").strip().lower().replace("_", " "): (str(v) if v is not None else "").strip() for k, v in row.items()}
             status_val = (
                 norm.get("status")
                 or norm.get("registration status")
-                or norm.get("reg_status")
+                or norm.get("reg status")
                 or norm.get("candidate status")
+                or norm.get("team status")
                 or "registered"
             ).lower()
-            if any(bad in status_val for bad in ("cancel", "draft", "reject", "incomplete", "click_only", "not registered")):
+            if any(bad in status_val for bad in ("cancel", "draft", "reject", "incomplete", "click only", "click_only", "not registered")):
                 skipped += 1
                 continue
 
+            reg_email = (
+                norm.get("email")
+                or norm.get("candidate email")
+                or norm.get("user email")
+                or norm.get("participant email")
+                or norm.get("registered email")
+                or norm.get("leader email")
+                or ""
+            ).lower()
+            reg_name = (
+                norm.get("name")
+                or norm.get("candidate name")
+                or norm.get("full name")
+                or norm.get("participant name")
+                or norm.get("player name")
+                or norm.get("user name")
+                or "Registered Participant"
+            )
+            reg_unstop = norm.get("unstop") or norm.get("unstop link") or norm.get("profile link") or norm.get("username") or ""
+            if reg_email:
+                confirmed_emails.add(reg_email)
+
             # Find matching referrer UID from UTM / referral column
             ref_candidate = (
-                norm.get("referrer_uid")
+                norm.get("referrer uid")
                 or norm.get("ref")
-                or norm.get("ref_code")
-                or norm.get("referral_code")
-                or norm.get("utm_campaign")
+                or norm.get("ref id")
+                or norm.get("ref code")
+                or norm.get("referral code")
+                or norm.get("utm campaign")
+                or norm.get("utm source")
+                or norm.get("source")
+                or norm.get("p1")
+                or norm.get("sub1")
                 or norm.get("referral")
                 or ""
             ).upper()
             m_uid = re.search(r'(DEV-[A-Z0-9]{4,10})', ref_candidate)
-            matched_uid = m_uid.group(1) if m_uid else (ref_candidate if ref_candidate in uid_set else None)
-
-            reg_email = (norm.get("email") or norm.get("candidate email") or norm.get("user email") or "").lower()
-            reg_name = norm.get("name") or norm.get("candidate name") or norm.get("full name") or "Registered Participant"
-            reg_unstop = norm.get("unstop") or norm.get("unstop_link") or norm.get("profile_link") or norm.get("username") or ""
+            matched_uid = m_uid.group(1) if m_uid else None
+            if not matched_uid:
+                m_compact = re.search(r'(DEV[A-Z0-9]{4,10})', ref_candidate)
+                if m_compact and m_compact.group(1) in compact_to_uid:
+                    matched_uid = compact_to_uid[m_compact.group(1)]
+            if not matched_uid and ref_candidate in uid_set:
+                matched_uid = ref_candidate
+            if not matched_uid and ref_prefix and ref_prefix in ref_candidate.lower():
+                tail = ref_candidate.lower().split(ref_prefix, 1)[-1].upper().replace("-", "")
+                matched_uid = compact_to_uid.get(tail)
 
             if not matched_uid:
-                # Try matching referrer via organizer referrer email/link columns if present
-                ref_email = (norm.get("referrer_email") or "").lower()
-                ref_unstop = _extract_unstop_slug(norm.get("referrer_unstop") or "")
+                ref_email = (norm.get("referrer email") or "").lower()
+                ref_unstop = _extract_unstop_slug(norm.get("referrer unstop") or "")
                 if ref_email and ref_email in email_to_uid:
                     matched_uid = email_to_uid[ref_email]
                 elif ref_unstop and ref_unstop in unstop_to_uid:
                     matched_uid = unstop_to_uid[ref_unstop]
+                elif reg_email and reg_email in known_ref_by_email:
+                    # Cross-match friend who arrived on devengers.org/r/UID and then completed Unstop registration!
+                    matched_uid = known_ref_by_email[reg_email]
 
             if not matched_uid or matched_uid not in uid_set:
                 skipped += 1
                 continue
 
-            # Deduplicate per registrant email or unstop slug inside this event
             dedupe_key = reg_email or _extract_unstop_slug(reg_unstop) or f"row:{reg_name.lower()}:{matched_uid}"
             cursor.execute("""
-                SELECT id FROM refer_rank_conversions
+                SELECT id, status FROM refer_rank_conversions
                 WHERE event_id = ? AND (
                     (referred_email != '' AND referred_email = ?) OR
                     (referred_unstop_link != '' AND referred_unstop_link = ?)
                 )
             """, (evt["id"], reg_email, reg_unstop or dedupe_key))
-            if cursor.fetchone():
-                skipped += 1
+            existing_conv = cursor.fetchone()
+            if existing_conv:
+                if existing_conv["status"] != "Verified":
+                    cursor.execute("UPDATE refer_rank_conversions SET status = 'Verified', updated_at = ? WHERE id = ?", (now_iso, existing_conv["id"]))
+                    touched_uids.add(matched_uid)
+                    matched += 1
+                else:
+                    skipped += 1
                 continue
 
             cursor.execute("""
@@ -1099,12 +1224,21 @@ def sync_event_from_sheet_or_csv(event_id_or_slug: str, csv_text: str | None = N
             touched_uids.add(matched_uid)
             matched += 1
 
+        removed = 0
+        if reconcile_strict and confirmed_emails:
+            for c in existing_convs:
+                em = (c["referred_email"] or "").strip().lower()
+                if em and em not in confirmed_emails and c["source"] == "referral_flow":
+                    cursor.execute("DELETE FROM refer_rank_conversions WHERE id = ?", (c["id"],))
+                    touched_uids.add(c["referrer_uid"])
+                    removed += 1
+
         for uid_c in touched_uids:
             _recount_participant_verified(cursor, evt["id"], uid_c)
 
         cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
         conn.commit()
-        return {"success": True, "matched": matched, "skipped": skipped, "last_synced_at": now_iso}
+        return {"success": True, "matched": matched, "skipped": skipped, "removed": removed, "last_synced_at": now_iso}
     except Exception as e:
         return {"success": False, "error": str(e)}
     finally:

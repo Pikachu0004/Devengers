@@ -110,10 +110,26 @@
                 </div>
                 <div id="admin-events-list" class="space-y-3"></div>
 
-                <!-- Paste Unstop Registrants CSV directly -->
-                <div class="pt-4 border-t border-zinc-800 space-y-2">
-                    <label class="block text-xs font-mono font-bold uppercase text-gray-300">Import Unstop Export CSV (Matches Verified Registrants Only)</label>
-                    <textarea id="csv-import-box" rows="3" class="form-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono" placeholder="Paste CSV with columns: name, email, referral_code (DEV-XXXXXX), status (Registered)"></textarea>
+                <!-- Upload or Paste Unstop All-Registrations (.xlsx / .csv) -->
+                <div class="pt-4 border-t border-zinc-800 space-y-2.5">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <label class="block text-xs font-mono font-bold uppercase text-gray-300">Unstop All-Registrations Import (.xlsx / .csv)</label>
+                        <a href="https://unstop.com/manage/opportunity/1857389/profiles/all-registrations" id="unstop-manage-reg-link" target="_blank" rel="noopener noreferrer"
+                           class="text-[11px] font-mono text-[#CDFF29] hover:underline">
+                            Open Unstop All-Registrations &#8599;
+                        </a>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs font-mono font-bold text-white cursor-pointer">
+                            📊 Choose Unstop .xlsx / .csv File
+                            <input type="file" id="unstop-export-file" accept=".xlsx,.xls,.csv" class="hidden" onchange="uploadUnstopExportFile(event)">
+                        </label>
+                        <label class="flex items-center gap-1.5 text-[11px] font-mono text-gray-300 cursor-pointer">
+                            <input type="checkbox" id="unstop-strict-reconcile" class="accent-[#CDFF29]">
+                            <span>Strict Reconcile (Keep only emails present in this export)</span>
+                        </label>
+                    </div>
+                    <textarea id="csv-import-box" rows="2" class="form-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono" placeholder="Or paste CSV text directly (columns: name, email, referral_code/ref/utm_campaign, status)"></textarea>
                     <button type="button" onclick="importCsvNow()" class="px-4 py-2 rounded-xl bg-[#22C55E] text-black font-black text-xs uppercase cursor-pointer">Import &amp; Verify Registrations</button>
                 </div>
             </div>
@@ -325,10 +341,36 @@
             await loadAdminParticipants();
         }
 
+        async function uploadUnstopExportFile(ev) {
+            const file = ev.target.files[0];
+            if (!file) return;
+            const eventId = document.getElementById('admin-event-select').value;
+            const strict = document.getElementById('unstop-strict-reconcile')?.checked || false;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const res = await fetch('/api/admin/refer-rank/sync', {
+                    method: 'POST',
+                    headers: headers(),
+                    body: JSON.stringify({
+                        event_id: eventId,
+                        file_base64: e.target.result,
+                        filename: file.name,
+                        reconcile_strict: strict
+                    })
+                });
+                const d = await res.json();
+                toast(d.success ? `Unstop export synced! Verified: ${d.matched}, Skipped: ${d.skipped}${d.removed ? `, Unverified removed: ${d.removed}` : ''}` : (d.error || 'Import failed'));
+                ev.target.value = '';
+                await loadAdminParticipants();
+            };
+            reader.readAsDataURL(file);
+        }
+
         async function importCsvNow() {
             const eventId = document.getElementById('admin-event-select').value;
             const csv = document.getElementById('csv-import-box').value;
-            const res = await fetch('/api/admin/refer-rank/sync', { method: 'POST', headers: headers(), body: JSON.stringify({ event_id: eventId, csv_text: csv }) });
+            const strict = document.getElementById('unstop-strict-reconcile')?.checked || false;
+            const res = await fetch('/api/admin/refer-rank/sync', { method: 'POST', headers: headers(), body: JSON.stringify({ event_id: eventId, csv_text: csv, reconcile_strict: strict }) });
             const d = await res.json();
             toast(d.success ? `CSV imported! Verified: ${d.matched}, Skipped: ${d.skipped}` : (d.error || 'Import failed'));
             await loadAdminParticipants();
