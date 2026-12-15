@@ -1381,8 +1381,13 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
             color: transparent !important;
             animation: mobileGradientShift 4.5s ease infinite;
         }
-        body.landing-white main > section:nth-child(-n+3) {
-            animation: mobileCardFloatIn 0.38s ease-out both;
+        body.landing-white main > section:nth-child(-n+2) {
+            animation: mobileCardFloatIn 0.35s ease-out both;
+        }
+        #featured-section {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
         }
         body.landing-white section:has(#tile-count-intern) > div.grid > a:active {
             transform: scale(0.95) !important;
@@ -1572,8 +1577,8 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
         border-radius: 0.9rem !important;
     }
     body.landing-white section:has(#tile-count-intern) > div.grid > a > div:first-child {
-        aspect-ratio: 16 / 9 !important;
-        max-height: 54px !important;
+        aspect-ratio: 4 / 3 !important;
+        max-height: 88px !important;
     }
     body.landing-white section:has(#tile-count-intern) > div.grid > a > div:last-child {
         padding: 0.42rem 0.3rem !important;
@@ -1586,13 +1591,20 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
         font-size: 0.6rem !important;
     }
 
-    /* 3. Featured 9:16 Posters: 2-up side-by-side peeking Unstop layout */
+    /* 3. Featured 9:16 Posters: 2-up side-by-side peeking layout, always visible right below Explore grid */
+    #featured-section {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
     #featured-carousel-track {
+        display: flex !important;
         gap: 0.65rem !important;
         padding-bottom: 0.75rem !important;
     }
     #featured-carousel-track > article.hub-card,
     #featured-carousel-track > div {
+        width: calc(45.5vw - 8px) !important;
         min-width: calc(45.5vw - 8px) !important;
         max-width: 176px !important;
         flex: 0 0 auto !important;
