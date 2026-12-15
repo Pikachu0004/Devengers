@@ -94,6 +94,20 @@ def init_refer_rank_tables():
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_rrp_event ON refer_rank_participants(event_id);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_rrp_uid ON refer_rank_participants(uid_code);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_rrc_event_ref ON refer_rank_conversions(event_id, referrer_uid);")
+
+        # Safe additive migrations for Unstop Metabase BI & Trackier sub-tracking
+        cursor.execute("PRAGMA table_info(refer_rank_events);")
+        ev_cols = {r["name"].lower() for r in cursor.fetchall()}
+        if "ref_prefix" not in ev_cols:
+            cursor.execute("ALTER TABLE refer_rank_events ADD COLUMN ref_prefix TEXT DEFAULT '';")
+
+        cursor.execute("PRAGMA table_info(refer_rank_participants);")
+        part_cols = {r["name"].lower() for r in cursor.fetchall()}
+        if "custom_ref_tag" not in part_cols:
+            cursor.execute("ALTER TABLE refer_rank_participants ADD COLUMN custom_ref_tag TEXT DEFAULT '';")
+        if "external_bi_count" not in part_cols:
+            cursor.execute("ALTER TABLE refer_rank_participants ADD COLUMN external_bi_count INTEGER NOT NULL DEFAULT 0;")
+
         conn.commit()
     finally:
         conn.close()
@@ -239,6 +253,7 @@ def list_events(include_admin: bool = False) -> list:
             }
             if include_admin:
                 item["sheet_csv_url"] = r["sheet_csv_url"] or ""
+                item["ref_prefix"] = r["ref_prefix"] if "ref_prefix" in r.keys() else ""
                 item["created_at"] = r["created_at"]
             results.append(item)
         return results
@@ -261,6 +276,7 @@ def admin_upsert_event(payload: dict) -> dict:
     unstop_url = (payload.get("unstop_url") or "").strip()
     subtitle = (payload.get("subtitle") or "").strip()
     sheet_csv_url = (payload.get("sheet_csv_url") or "").strip()
+    ref_prefix = (payload.get("ref_prefix") or "").strip()
     prize_label = (payload.get("prize_label") or "").strip()
     status = (payload.get("status") or "Active").strip()
     if status not in ("Active", "Paused", "Ended"):
@@ -284,9 +300,9 @@ def admin_upsert_event(payload: dict) -> dict:
                 cursor.execute("""
                     UPDATE refer_rank_events
                     SET title = ?, subtitle = ?, unstop_url = ?, sheet_csv_url = ?,
-                        prize_label = ?, status = ?, updated_at = ?
+                        ref_prefix = ?, prize_label = ?, status = ?, updated_at = ?
                     WHERE id = ?
-                """, (title, subtitle, unstop_url, sheet_csv_url, prize_label, status, now_iso, event_id))
+                """, (title, subtitle, unstop_url, sheet_csv_url, ref_prefix, prize_label, status, now_iso, event_id))
                 conn.commit()
                 return {"id": event_id, "slug": existing["slug"]}
 
@@ -298,10 +314,10 @@ def admin_upsert_event(payload: dict) -> dict:
 
         cursor.execute("""
             INSERT INTO refer_rank_events (
-                id, slug, title, subtitle, unstop_url, sheet_csv_url,
+                id, slug, title, subtitle, unstop_url, sheet_csv_url, ref_prefix,
                 prize_label, status, last_synced_at, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (new_id, slug, title, subtitle, unstop_url, sheet_csv_url, prize_label, status, now_iso, now_iso, now_iso))
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (new_id, slug, title, subtitle, unstop_url, sheet_csv_url, ref_prefix, prize_label, status, now_iso, now_iso, now_iso))
         conn.commit()
         return {"id": new_id, "slug": slug}
     finally:
@@ -327,12 +343,53 @@ def _recount_participant_verified(cursor, event_id: str, uid_code: str):
         SELECT COUNT(*) FROM refer_rank_conversions
         WHERE event_id = ? AND referrer_uid = ? AND status IN ('Registered', 'Verified')
     """, (event_id, uid_code))
-    cnt = cursor.fetchone()[0]
+    conv_cnt = int(cursor.fetchone()[0] or 0)
+    cursor.execute("""
+        SELECT external_bi_count FROM refer_rank_participants
+        WHERE event_id = ? AND uid_code = ?
+        LIMIT 1
+    """, (event_id, uid_code))
+    row = cursor.fetchone()
+    bi_cnt = int(row["external_bi_count"] or 0) if row and "external_bi_count" in row.keys() else 0
+    best_cnt = max(conv_cnt, bi_cnt)
     cursor.execute("""
         UPDATE refer_rank_participants
         SET verified_registrations = ?, updated_at = ?
         WHERE event_id = ? AND uid_code = ?
-    """, (cnt, datetime.now(timezone.utc).isoformat(), event_id, uid_code))
+    """, (best_cnt, datetime.now(timezone.utc).isoformat(), event_id, uid_code))
+
+
+def build_outbound_unstop_url(unstop_url: str, uid_code: str, ref_prefix: str = "", custom_ref_tag: str = "") -> str:
+    """
+    Builds the exact outbound tracking URL for Unstop / Trackier (gotrackier.io):
+    - Supports `{UID}` placeholder directly inside Admin's URL.
+    - Preserves Trackier campaign_id/pub_id/source while attaching p1/sub1.
+    - Attaches `ref=<ref_prefix><uid>` (matching Unstop Metabase referral_details.ref_id) cleanly.
+    """
+    base = (unstop_url or "").strip()
+    if not base:
+        return ""
+    clean_uid = re.sub(r'[^A-Za-z0-9_-]', '', (uid_code or "").upper())
+    compact_uid = clean_uid.replace("-", "")
+    tag = (custom_ref_tag or "").strip() or (f"{ref_prefix.strip()}{compact_uid}" if (ref_prefix or "").strip() else clean_uid)
+
+    if "{UID}" in base or "{uid}" in base:
+        return base.replace("{UID}", urllib.parse.quote(tag)).replace("{uid}", urllib.parse.quote(tag))
+
+    parsed = urllib.parse.urlparse(base)
+    qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+    if "gotrackier.io" in parsed.netloc.lower():
+        qs["p1"] = [tag]
+        qs["sub1"] = [tag]
+        qs["sub_id"] = [clean_uid]
+    else:
+        if "ref" not in qs:
+            qs["ref"] = [tag]
+        qs["utm_source"] = ["devengers"]
+        qs["utm_medium"] = ["refer"]
+        qs["utm_campaign"] = [clean_uid]
+    new_query = urllib.parse.urlencode(qs, doseq=True)
+    return urllib.parse.urlunparse((parsed.scheme, parsed.netloc, parsed.path, parsed.params, new_query, parsed.fragment))
 
 
 def enroll_user_in_event(user: dict, event_id_or_slug: str, user_unstop_link: str = "") -> dict:
@@ -455,18 +512,36 @@ def get_referrer_preview(uid_code: str, event_id_or_slug: str = "") -> dict | No
         if not evt:
             return None
         cursor.execute("""
-            SELECT display_name, uid_code FROM refer_rank_participants
+            SELECT display_name, uid_code, custom_ref_tag FROM refer_rank_participants
             WHERE event_id = ? AND uid_code = ?
             LIMIT 1
         """, (evt["id"], code))
         row = cursor.fetchone()
+        ref_prefix = evt["ref_prefix"] if "ref_prefix" in evt.keys() else ""
         if row:
-            return {"uid_code": row["uid_code"], "display_name": row["display_name"], "event_id": evt["id"], "event_slug": evt["slug"], "event_title": evt["title"], "unstop_url": evt["unstop_url"]}
+            c_tag = row["custom_ref_tag"] if "custom_ref_tag" in row.keys() else ""
+            return {
+                "uid_code": row["uid_code"],
+                "display_name": row["display_name"],
+                "event_id": evt["id"],
+                "event_slug": evt["slug"],
+                "event_title": evt["title"],
+                "unstop_url": evt["unstop_url"],
+                "outbound_unstop_url": build_outbound_unstop_url(evt["unstop_url"], row["uid_code"], ref_prefix, c_tag),
+            }
 
         cursor.execute("SELECT name, referral_uid FROM users WHERE referral_uid = ? LIMIT 1", (code,))
         u = cursor.fetchone()
         if u:
-            return {"uid_code": u["referral_uid"], "display_name": u["name"] or "Devengers Member", "event_id": evt["id"], "event_slug": evt["slug"], "event_title": evt["title"], "unstop_url": evt["unstop_url"]}
+            return {
+                "uid_code": u["referral_uid"],
+                "display_name": u["name"] or "Devengers Member",
+                "event_id": evt["id"],
+                "event_slug": evt["slug"],
+                "event_title": evt["title"],
+                "unstop_url": evt["unstop_url"],
+                "outbound_unstop_url": build_outbound_unstop_url(evt["unstop_url"], u["referral_uid"], ref_prefix, ""),
+            }
         return None
     finally:
         conn.close()
@@ -698,6 +773,8 @@ def admin_list_participants(event_id_or_slug: str = "") -> dict:
                 "display_name": r["display_name"],
                 "email": r["email"] or "",
                 "user_unstop_link": r["user_unstop_link"] or "",
+                "custom_ref_tag": r["custom_ref_tag"] if "custom_ref_tag" in r.keys() else "",
+                "external_bi_count": int(r["external_bi_count"] or 0) if "external_bi_count" in r.keys() else 0,
                 "verified_registrations": int(r["verified_registrations"] or 0),
                 "raw_clicks": int(r["raw_clicks"] or 0),
                 "admin_bonus": int(r["admin_bonus"] or 0),
@@ -721,6 +798,7 @@ def admin_upsert_participant(payload: dict) -> dict:
     uid_code = (payload.get("uid_code") or "").strip().upper()
     email = (payload.get("email") or "").strip().lower()
     user_unstop_link = (payload.get("user_unstop_link") or "").strip()
+    custom_ref_tag = (payload.get("custom_ref_tag") or "").strip()
     admin_bonus = int(payload.get("admin_bonus") or 0)
     raw_override = payload.get("admin_rank_override")
     rank_override = None
@@ -750,10 +828,10 @@ def admin_upsert_participant(payload: dict) -> dict:
             if cursor.fetchone():
                 cursor.execute("""
                     UPDATE refer_rank_participants
-                    SET display_name = ?, uid_code = ?, email = ?, user_unstop_link = ?,
+                    SET display_name = ?, uid_code = ?, email = ?, user_unstop_link = ?, custom_ref_tag = ?,
                         admin_bonus = ?, admin_rank_override = ?, is_admin_managed = 1, updated_at = ?
                     WHERE id = ?
-                """, (display_name, uid_code, email, user_unstop_link, admin_bonus, rank_override, now_iso, entry_id))
+                """, (display_name, uid_code, email, user_unstop_link, custom_ref_tag, admin_bonus, rank_override, now_iso, entry_id))
                 conn.commit()
                 return {"id": entry_id, "uid_code": uid_code}
 
@@ -763,10 +841,10 @@ def admin_upsert_participant(payload: dict) -> dict:
         if dup:
             cursor.execute("""
                 UPDATE refer_rank_participants
-                SET display_name = ?, email = ?, user_unstop_link = ?,
+                SET display_name = ?, email = ?, user_unstop_link = ?, custom_ref_tag = ?,
                     admin_bonus = ?, admin_rank_override = ?, is_admin_managed = 1, updated_at = ?
                 WHERE id = ?
-            """, (display_name, email, user_unstop_link, admin_bonus, rank_override, now_iso, dup["id"]))
+            """, (display_name, email, user_unstop_link, custom_ref_tag, admin_bonus, rank_override, now_iso, dup["id"]))
             conn.commit()
             return {"id": dup["id"], "uid_code": uid_code}
 
@@ -774,10 +852,10 @@ def admin_upsert_participant(payload: dict) -> dict:
         cursor.execute("""
             INSERT INTO refer_rank_participants (
                 id, event_id, user_id, uid_code, display_name, email, avatar_url,
-                user_unstop_link, verified_registrations, raw_clicks,
+                user_unstop_link, custom_ref_tag, external_bi_count, verified_registrations, raw_clicks,
                 admin_bonus, admin_rank_override, is_admin_managed, created_at, updated_at
-            ) VALUES (?, ?, NULL, ?, ?, ?, '', ?, 0, 0, ?, ?, 1, ?, ?)
-        """, (new_id, event_id, uid_code, display_name, email, user_unstop_link, admin_bonus, rank_override, now_iso, now_iso))
+            ) VALUES (?, ?, NULL, ?, ?, ?, '', ?, ?, 0, 0, 0, ?, ?, 1, ?, ?)
+        """, (new_id, event_id, uid_code, display_name, email, user_unstop_link, custom_ref_tag, admin_bonus, rank_override, now_iso, now_iso))
         conn.commit()
         return {"id": new_id, "uid_code": uid_code}
     finally:
@@ -796,10 +874,75 @@ def admin_delete_participant(entry_id: str) -> bool:
         conn.close()
 
 
+def _fetch_unstop_metabase_bi_counts(bi_url: str) -> dict:
+    """
+    Queries an Unstop Metabase public question (e.g.
+    https://public-bi.unstop.works/public/question/<uuid>?Start=2026-11-01&End=2026-12-31)
+    and returns {ref_id_lower: registration_count} from Unstop's referral_details (action='register').
+    Zero authentication required; uses Metabase's official public card query API.
+    """
+    parsed = urllib.parse.urlparse((bi_url or "").strip())
+    m_uuid = re.search(r'/(?:question|card)/([a-f0-9-]{16,})', parsed.path, re.I)
+    if not m_uuid:
+        raise ValueError("Invalid Unstop public BI / Metabase URL (missing question UUID).")
+    card_uuid = m_uuid.group(1)
+    base_origin = f"{parsed.scheme or 'https'}://{parsed.netloc}"
+
+    qs_raw = urllib.parse.parse_qs(parsed.query)
+    qs_lower = {k.lower(): v[0] for k, v in qs_raw.items() if v}
+
+    # Fetch public card metadata to resolve parameter definitions (e.g. Start / End date tags)
+    meta_req = urllib.request.Request(
+        f"{base_origin}/api/public/card/{card_uuid}",
+        headers={"User-Agent": "DevengersReferSync/1.0"}
+    )
+    meta = json.loads(urllib.request.urlopen(meta_req, timeout=15).read().decode("utf-8"))
+    params_payload = []
+    for p in meta.get("parameters") or []:
+        p_slug = (p.get("slug") or p.get("name") or "").strip()
+        p_val = qs_raw.get(p_slug, [None])[0] or qs_lower.get(p_slug.lower()) or p.get("default")
+        if p_val:
+            params_payload.append({
+                "id": p.get("id"),
+                "type": p.get("type") or "date/single",
+                "target": p.get("target"),
+                "value": p_val,
+            })
+
+    query_url = f"{base_origin}/api/public/card/{card_uuid}/query/json"
+    if params_payload:
+        query_url += "?parameters=" + urllib.parse.quote(json.dumps(params_payload))
+    data_req = urllib.request.Request(query_url, headers={"User-Agent": "DevengersReferSync/1.0"})
+    rows = json.loads(urllib.request.urlopen(data_req, timeout=20).read().decode("utf-8"))
+    if not isinstance(rows, list):
+        return {}
+
+    counts_map = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        ref_val = None
+        reg_num = None
+        for k, v in row.items():
+            kl = str(k).lower()
+            if ref_val is None and (kl in ("ref_id", "source", "referral_code", "ref", "sub1", "p1", "utm_campaign") or isinstance(v, str)):
+                if isinstance(v, str) and v.strip():
+                    ref_val = v.strip()
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                reg_num = int(v)
+        if ref_val and reg_num is not None:
+            key = ref_val.lower()
+            counts_map[key] = counts_map.get(key, 0) + reg_num
+    return counts_map
+
+
 def sync_event_from_sheet_or_csv(event_id_or_slug: str, csv_text: str | None = None) -> dict:
     """
-    Syncs verified event registrations from a linked Google Sheet CSV or admin-pasted Unstop export CSV.
-    Counts only registered/verified statuses (never mere link clicks).
+    Syncs verified event registrations from:
+    1) Unstop Public BI / Metabase URL (public-bi.unstop.works),
+    2) A linked Google Sheet CSV export URL, or
+    3) Admin-pasted Unstop registration export CSV.
+    Counts ONLY actual registrations (never link clicks).
     """
     conn = get_connection()
     cursor = conn.cursor()
@@ -809,14 +952,60 @@ def sync_event_from_sheet_or_csv(event_id_or_slug: str, csv_text: str | None = N
         if not evt:
             return {"success": False, "error": "Event not found."}
 
+        raw_source = (evt["sheet_csv_url"] or "").strip()
+
+        # Path A: Live Unstop Metabase Public BI Sync (e.g. public-bi.unstop.works/public/question/<uuid>)
+        if csv_text is None and ("metabase" in raw_source.lower() or "unstop.works/public/" in raw_source.lower() or "/public/question/" in raw_source.lower()):
+            bi_counts = _fetch_unstop_metabase_bi_counts(raw_source)
+            cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
+            parts = cursor.fetchall()
+            ref_prefix = (evt["ref_prefix"] if "ref_prefix" in evt.keys() else "") or ""
+            matched = 0
+            for p in parts:
+                uid_code = (p["uid_code"] or "").upper()
+                compact_uid = uid_code.replace("-", "")
+                c_tag = ((p["custom_ref_tag"] if "custom_ref_tag" in p.keys() else "") or "").strip().lower()
+                candidates = []
+                if c_tag:
+                    candidates.append(c_tag)
+                if ref_prefix.strip():
+                    candidates.append(f"{ref_prefix.strip()}{compact_uid}".lower())
+                    candidates.append(f"{ref_prefix.strip()}{uid_code}".lower())
+                candidates.append(uid_code.lower())
+                candidates.append(compact_uid.lower())
+
+                synced_total = 0
+                matched_here = False
+                for cand in dict.fromkeys(candidates):
+                    if cand in bi_counts:
+                        synced_total = max(synced_total, bi_counts[cand])
+                        matched_here = True
+                if not matched_here:
+                    # Also check partial ref_id containment if prefix+UID used inside Unstop ref_id
+                    for bi_ref, bi_val in bi_counts.items():
+                        if uid_code.lower() in bi_ref or compact_uid.lower() in bi_ref:
+                            synced_total += bi_val
+                            matched_here = True
+                if matched_here:
+                    cursor.execute(
+                        "UPDATE refer_rank_participants SET external_bi_count = ?, updated_at = ? WHERE id = ?",
+                        (synced_total, now_iso, p["id"])
+                    )
+                    _recount_participant_verified(cursor, evt["id"], uid_code)
+                    matched += 1
+
+            cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
+            conn.commit()
+            return {"success": True, "matched": matched, "skipped": max(0, len(bi_counts) - matched), "bi_rows": len(bi_counts), "last_synced_at": now_iso}
+
         raw_csv = csv_text
         if raw_csv is None:
-            sheet_url = _normalize_google_sheet_csv_url(evt["sheet_csv_url"] or "")
+            sheet_url = _normalize_google_sheet_csv_url(raw_source)
             if not sheet_url:
                 # Just touch last_synced_at for the 10-minute heartbeat even without an external sheet
                 cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
                 conn.commit()
-                return {"success": True, "matched": 0, "skipped": 0, "message": "Heartbeat synced (no external Sheet URL linked)."}
+                return {"success": True, "matched": 0, "skipped": 0, "message": "Heartbeat synced (no external Sheet/BI URL linked)."}
             req = urllib.request.Request(sheet_url, headers={"User-Agent": "DevengersReferSync/1.0"})
             raw_csv = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
 

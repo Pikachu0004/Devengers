@@ -67,16 +67,20 @@
                     <input type="text" id="evt-title" required class="form-input w-full px-3.5 py-2.5 rounded-xl text-sm" placeholder="Enter live event title">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Official Unstop Event URL</label>
-                    <input type="url" id="evt-unstop-url" required class="form-input w-full px-3.5 py-2.5 rounded-xl text-sm" placeholder="https://unstop.com/hackathons/...">
+                    <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Official Unstop / Trackier Event URL (Supports {UID} Placeholder)</label>
+                    <input type="url" id="evt-unstop-url" required class="form-input w-full px-3.5 py-2.5 rounded-xl text-sm" placeholder="https://unstop.com/... or https://unstop.gotrackier.io/click?...">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Unstop Ref Prefix (Optional, e.g. AffAradhya_)</label>
+                    <input type="text" id="evt-ref-prefix" class="form-input w-full px-3.5 py-2.5 rounded-xl text-sm font-mono" placeholder="AffAradhya_">
                 </div>
                 <div>
                     <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Subtitle / Description</label>
                     <input type="text" id="evt-subtitle" class="form-input w-full px-3.5 py-2.5 rounded-xl text-sm" placeholder="Verified registrations climb live every 10 minutes.">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Google Sheet / Meta CSV Link (10-Min Auto-Sync)</label>
-                    <input type="url" id="evt-sheet-url" class="form-input w-full px-3.5 py-2.5 rounded-xl text-sm" placeholder="https://docs.google.com/spreadsheets/d/...">
+                    <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Unstop BI (Metabase) or Google Sheet CSV Link (10-Min Auto-Sync)</label>
+                    <input type="url" id="evt-sheet-url" class="form-input w-full px-3.5 py-2.5 rounded-xl text-sm" placeholder="https://public-bi.unstop.works/public/question/... or Google Sheet">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -126,10 +130,11 @@
             </div>
 
             <!-- Add or Edit Participant Silently -->
-            <form onsubmit="saveParticipant(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3 bg-black/40 p-4 rounded-2xl border border-zinc-800">
+            <form onsubmit="saveParticipant(event)" class="grid grid-cols-1 sm:grid-cols-7 gap-3 bg-black/40 p-4 rounded-2xl border border-zinc-800">
                 <input type="hidden" id="part-id">
                 <input type="text" id="part-name" required placeholder="Display Name" class="form-input px-3 py-2 rounded-xl text-xs sm:col-span-2">
                 <input type="text" id="part-uid" placeholder="UID (auto if blank)" class="form-input px-3 py-2 rounded-xl text-xs font-mono uppercase">
+                <input type="text" id="part-custom-tag" placeholder="Exact BI ref_id (opt)" class="form-input px-3 py-2 rounded-xl text-xs font-mono">
                 <input type="number" id="part-bonus" placeholder="Bonus Regs (+/-)" class="form-input px-3 py-2 rounded-xl text-xs" value="0">
                 <input type="number" id="part-rank-override" min="1" placeholder="Force Rank # (opt)" class="form-input px-3 py-2 rounded-xl text-xs">
                 <button type="submit" class="py-2 px-4 rounded-xl bg-[#CDFF29] text-black font-black text-xs uppercase cursor-pointer">Save User / Rank</button>
@@ -142,7 +147,7 @@
                             <th class="py-3 px-3">Live Rank</th>
                             <th class="py-3 px-3">Name</th>
                             <th class="py-3 px-3">UID</th>
-                            <th class="py-3 px-3">Unstop Link</th>
+                            <th class="py-3 px-3">BI / Ref Tag</th>
                             <th class="py-3 px-3 text-right">Real Regs</th>
                             <th class="py-3 px-3 text-right">Raw Clicks (Audit)</th>
                             <th class="py-3 px-3 text-right">Admin Bonus</th>
@@ -214,13 +219,14 @@
             document.getElementById('evt-id').value = e.id;
             document.getElementById('evt-title').value = e.title;
             document.getElementById('evt-unstop-url').value = e.unstop_url;
+            document.getElementById('evt-ref-prefix').value = e.ref_prefix || '';
             document.getElementById('evt-subtitle').value = e.subtitle || '';
             document.getElementById('evt-sheet-url').value = e.sheet_csv_url || '';
             document.getElementById('evt-prize').value = e.prize_label || '';
             document.getElementById('evt-status').value = e.status || 'Active';
         }
         function resetEventForm() {
-            ['evt-id','evt-title','evt-unstop-url','evt-subtitle','evt-sheet-url','evt-prize'].forEach(i => document.getElementById(i).value = '');
+            ['evt-id','evt-title','evt-unstop-url','evt-ref-prefix','evt-subtitle','evt-sheet-url','evt-prize'].forEach(i => document.getElementById(i).value = '');
             document.getElementById('evt-status').value = 'Active';
         }
         async function saveEvent(ev) {
@@ -229,6 +235,7 @@
                 id: document.getElementById('evt-id').value,
                 title: document.getElementById('evt-title').value,
                 unstop_url: document.getElementById('evt-unstop-url').value,
+                ref_prefix: document.getElementById('evt-ref-prefix').value,
                 subtitle: document.getElementById('evt-subtitle').value,
                 sheet_csv_url: document.getElementById('evt-sheet-url').value,
                 prize_label: document.getElementById('evt-prize').value,
@@ -256,7 +263,7 @@
                     <td class="py-2.5 px-3 font-black text-[#FCE205]">#${p.rank}</td>
                     <td class="py-2.5 px-3 font-sans font-bold text-white">${esc(p.display_name)}</td>
                     <td class="py-2.5 px-3 text-gray-300">${esc(p.uid_code)}</td>
-                    <td class="py-2.5 px-3 text-sky-400 max-w-[180px] truncate">${esc(p.user_unstop_link || '—')}</td>
+                    <td class="py-2.5 px-3 text-sky-400 max-w-[180px] truncate">${esc(p.custom_ref_tag || p.user_unstop_link || '—')}</td>
                     <td class="py-2.5 px-3 text-right text-emerald-300">${p.verified_registrations}</td>
                     <td class="py-2.5 px-3 text-right text-gray-500">${p.raw_clicks}</td>
                     <td class="py-2.5 px-3 text-right text-amber-300">${p.admin_bonus}</td>
@@ -276,6 +283,7 @@
             document.getElementById('part-id').value = p.id;
             document.getElementById('part-name').value = p.display_name;
             document.getElementById('part-uid').value = p.uid_code;
+            document.getElementById('part-custom-tag').value = p.custom_ref_tag || '';
             document.getElementById('part-bonus').value = p.admin_bonus;
             document.getElementById('part-rank-override').value = p.admin_rank_override || '';
         }
@@ -288,13 +296,14 @@
                 event_id: eventId,
                 display_name: document.getElementById('part-name').value,
                 uid_code: document.getElementById('part-uid').value,
+                custom_ref_tag: document.getElementById('part-custom-tag').value,
                 admin_bonus: Number(document.getElementById('part-bonus').value || 0),
                 admin_rank_override: document.getElementById('part-rank-override').value || null,
             };
             const res = await fetch('/api/admin/refer-rank/participants/upsert', { method: 'POST', headers: headers(), body: JSON.stringify(payload) });
             const d = await res.json();
             if (d.success) {
-                ['part-id','part-name','part-uid','part-rank-override'].forEach(i => document.getElementById(i).value = '');
+                ['part-id','part-name','part-uid','part-custom-tag','part-rank-override'].forEach(i => document.getElementById(i).value = '');
                 document.getElementById('part-bonus').value = '0';
                 toast('Participant & hidden rank updated!');
                 await loadAdminParticipants();

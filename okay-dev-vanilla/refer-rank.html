@@ -553,9 +553,8 @@
                 invBanner.classList.remove('hidden');
                 document.getElementById('invite-headline').textContent = `Invited by ${data.referrer.display_name} (${data.referrer.uid_code})`;
                 const unstopOpen = document.getElementById('invite-unstop-open-btn');
-                if (unstopOpen && data.referrer.unstop_url) {
-                    const sep = data.referrer.unstop_url.includes('?') ? '&' : '?';
-                    unstopOpen.href = `${data.referrer.unstop_url}${sep}utm_source=devengers&utm_medium=refer&utm_campaign=${encodeURIComponent(data.referrer.uid_code)}`;
+                if (unstopOpen && (data.referrer.outbound_unstop_url || data.referrer.unstop_url)) {
+                    unstopOpen.href = data.referrer.outbound_unstop_url || data.referrer.unstop_url;
                 }
                 const backUrl = encodeURIComponent(window.location.pathname + window.location.search);
                 document.getElementById('invite-login-btn').href = `/login.html?redirect=${backUrl}`;
@@ -635,7 +634,7 @@
                     msgEl.className = 'rr-reg-score text-xs font-mono font-bold';
                     msgEl.textContent = '✓ Verified! Opening official Unstop registration page...';
                     await loadLeaderboard();
-                    const offUrl = ME_DATA?.referrer?.unstop_url || ME_DATA?.event?.unstop_url;
+                    const offUrl = ME_DATA?.referrer?.outbound_unstop_url || ME_DATA?.referrer?.unstop_url || ME_DATA?.event?.unstop_url;
                     if (offUrl) window.open(offUrl, '_blank', 'noopener,noreferrer');
                 } else {
                     msgEl.className = 'text-xs font-mono text-rose-500 font-bold';
