@@ -276,7 +276,6 @@ window.DevengersAuth = {
             { label: 'Gallery', href: 'gallery.html', icon: '🖼️' },
             { label: 'Certificates', href: 'certificates.html', icon: '📜' },
             { label: 'About', href: 'about.html', icon: '✨' },
-            { label: 'Jobs', href: 'jobs.html', icon: '💼' },
         ];
 
         let linksHtml = links.map(l => {
