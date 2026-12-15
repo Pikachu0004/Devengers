@@ -212,16 +212,19 @@ body.theme-peach:not(.landing-white):not(.about-static-theme) {
     color: #18181B !important;
 }
 
-/* Dotted / Subtle Grids in Bright Theme */
-[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-grid,
-[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-grid-subtle,
-body.theme-peach:not(.landing-white):not(.about-static-theme) .bg-grid,
-body.theme-peach:not(.landing-white):not(.about-static-theme) .bg-grid-subtle {
-    background-color: #FAF8F4 !important;
-    background-image: 
-        radial-gradient(rgba(15, 23, 42, 0.08) 1.5px, transparent 1.5px),
-        linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px) !important;
+/* Square Architectural Grid in White / Bright Theme across all subpages */
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme),
+body.theme-peach:not(.landing-white):not(.about-static-theme),
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.bg-grid, .bg-grid-subtle, .bg-grid-gallery, .bg-grid-mesh, .cert-glow-mesh),
+body.theme-peach:not(.landing-white):not(.about-static-theme) :is(.bg-grid, .bg-grid-subtle, .bg-grid-gallery, .bg-grid-mesh, .cert-glow-mesh) {
+    background-color: #FAF9F6 !important;
+    background-image:
+        radial-gradient(at 14% 4%, rgba(123, 66, 246, 0.05) 0px, transparent 42%),
+        radial-gradient(at 86% 8%, rgba(37, 99, 235, 0.05) 0px, transparent 42%),
+        linear-gradient(to right, rgba(15, 23, 42, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.065) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px !important;
+    background-position: 0 0, 0 0, -1px -1px, -1px -1px !important;
 }
 
 /* Surface, Cards & Elevated Containers */
@@ -1028,16 +1031,26 @@ body.is-admin button[data-action="delete"] {
 /* Exclude static pages from bright inversion at bottom universal layer */
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme),
 body.theme-peach:not(.landing-white):not(.about-static-theme) {
-    background-color: #FAF8F4 !important;
+    background-color: #FAF9F6 !important;
+    background-image:
+        radial-gradient(at 14% 4%, rgba(123, 66, 246, 0.05) 0px, transparent 42%),
+        radial-gradient(at 86% 8%, rgba(37, 99, 235, 0.05) 0px, transparent 42%),
+        linear-gradient(to right, rgba(15, 23, 42, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.065) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px !important;
+    background-position: 0 0, 0 0, -1px -1px, -1px -1px !important;
     color: #18181B !important;
 }
 
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.bg-grid, .bg-grid-subtle, .bg-grid-gallery, .bg-grid-mesh, .cert-glow-mesh) {
-    background-color: #FAF8F4 !important;
+    background-color: #FAF9F6 !important;
     background-image:
-        linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px) !important;
-    background-size: 40px 40px !important;
+        radial-gradient(at 14% 4%, rgba(123, 66, 246, 0.05) 0px, transparent 42%),
+        radial-gradient(at 86% 8%, rgba(37, 99, 235, 0.05) 0px, transparent 42%),
+        linear-gradient(to right, rgba(15, 23, 42, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.065) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px !important;
+    background-position: 0 0, 0 0, -1px -1px, -1px -1px !important;
 }
 
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(
@@ -1046,8 +1059,8 @@ html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(
     .bg-\[\#0b0f19\], .bg-\[\#0d1117\], .bg-\[\#0F0F0F\],
     .bg-\[\#0F172A\], .bg-\[\#111\], .bg-\[\#111111\],
     .bg-\[\#1a1a1a\]
-):not(footer):not(nav):not(#site-footer) {
-    background-color: #FAF8F4 !important;
+):not(body):not(footer):not(nav):not(#site-footer) {
+    background-color: #FAF9F6 !important;
 }
 
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(
