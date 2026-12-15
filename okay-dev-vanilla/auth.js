@@ -269,12 +269,12 @@ window.DevengersAuth = {
 
         const links = [
             { label: 'Events', href: 'events.html', icon: '⚡' },
-            { label: 'Refer Rank', href: 'refer-rank.html', icon: '🏆' },
             { label: 'Learn', href: 'learn.html', icon: '📚' },
             { label: 'Campus Resource', href: 'campus.html', icon: '🎓' },
             { label: 'DSA Streak', href: 'dsa.html', icon: '🔥' },
             { label: 'Gallery', href: 'gallery.html', icon: '🖼️' },
             { label: 'Certificates', href: 'certificates.html', icon: '📜' },
+            { label: 'Refer Rank', href: 'refer-rank.html', icon: '🏆' },
             { label: 'About', href: 'about.html', icon: '✨' },
         ];
 
