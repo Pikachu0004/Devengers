@@ -94,85 +94,8 @@ def init_certificate_tables():
 
 
 def seed_starter_certificates_if_empty(admin_id=None):
-    """Seeds default luxury competitions and demo participants if none exist."""
-    conn = db.get_connection()
-    cursor = conn.cursor()
-    cursor.execute("SELECT COUNT(*) AS cnt FROM certificates_competitions")
-    row = cursor.fetchone()
-    if row and row["cnt"] > 0:
-        conn.close()
-        return
-
-    now = datetime.now(timezone.utc).isoformat()
-    c1_id = "comp_dev_hack_2026"
-    c2_id = "comp_dsa_sprint_2026"
-
-    # Competition 1: Devengers National Hackathon 2026
-    cursor.execute("""
-        INSERT INTO certificates_competitions (
-            id, title, certificate_type, issue_date, description,
-            template_url, template_width, template_height,
-            name_x, name_y, name_font, name_size, name_color, name_align, name_case, name_weight,
-            show_cert_id, cert_id_x, cert_id_y, show_date, date_x, date_y,
-            status, created_by, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        c1_id,
-        "Devengers National Hackathon 2026",
-        "Certificate of Excellence",
-        "October 20, 2026",
-        "Flagship 36-hour national engineering hackathon organized by DEVENGERS.",
-        "Assest/uploads/cert_template_gold_luxury.jpg",
-        1920, 1080,
-        50.0, 48.0, "Playfair Display", 58, "#F7D070", "center", "capitalize", "bold",
-        1, 80.0, 86.0, 1, 35.0, 77.0,
-        "Published", admin_id, now, now
-    ))
-
-    # Competition 2: National DSA & Algorithmic Code Sprint
-    cursor.execute("""
-        INSERT INTO certificates_competitions (
-            id, title, certificate_type, issue_date, description,
-            template_url, template_width, template_height,
-            name_x, name_y, name_font, name_size, name_color, name_align, name_case, name_weight,
-            show_cert_id, cert_id_x, cert_id_y, show_date, date_x, date_y,
-            status, created_by, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        c2_id,
-        "National DSA & Algorithmic Code Sprint",
-        "Certificate of Participation",
-        "October 15, 2026",
-        "Intense 3-hour competitive programming & algorithmic problem solving challenge.",
-        "Assest/uploads/cert_template_achievement.jpg",
-        1920, 1080,
-        50.0, 51.5, "Cinzel", 52, "#F7D070", "center", "capitalize", "bold",
-        1, 80.0, 86.0, 1, 36.5, 77.5,
-        "Published", admin_id, now, now
-    ))
-
-    # Seed participants for testing immediate real-time search & download
-    demo_roster = [
-        (c1_id, "Kishan Kumar", "kishan@devengers.org", "Winner - 1st Place", "DEV-2026-HACK-0001"),
-        (c1_id, "Aarav Sharma", "aarav.sharma@example.com", "Finalist", "DEV-2026-HACK-0002"),
-        (c1_id, "Ananya Verma", "ananya.v@example.com", "Special Merit", "DEV-2026-HACK-0003"),
-        (c1_id, "Rohan Gupta", "rohan.gupta@example.com", "Participant", "DEV-2026-HACK-0004"),
-        (c1_id, "Priya Nair", "priya.nair@example.com", "Participant", "DEV-2026-HACK-0005"),
-        (c2_id, "Kishan Kumar", "kishan@devengers.org", "Top 1% Percentile", "DEV-2026-DSA-0101"),
-        (c2_id, "Sneha Kulkarni", "sneha.k@example.com", "Top 5% Percentile", "DEV-2026-DSA-0102"),
-        (c2_id, "Aditya Roy", "aditya.roy@example.com", "Participant", "DEV-2026-DSA-0103")
-    ]
-
-    for comp_id, name, email, rank, cert_no in demo_roster:
-        cursor.execute("""
-            INSERT INTO certificate_participants (
-                id, competition_id, name, email, role_or_rank, certificate_number, issued_at, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, (str(uuid.uuid4()), comp_id, name, email, rank, cert_no, "2026-10-20", now))
-
-    conn.commit()
-    conn.close()
-    print("[Certificate Service] Initialized tables and seeded starter certificate competitions & participants.")
+    """Schema setup hook — intentionally leaves competitions empty so only admin-created events appear."""
+    return
 
 
 # ==========================================

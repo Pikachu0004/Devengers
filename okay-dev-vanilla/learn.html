@@ -286,9 +286,9 @@
 
             <!-- Profile & Weekly Auto-Sync Status -->
             <div class="flex items-center gap-3 flex-wrap">
-                <div class="text-[11px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full flex items-center gap-1.5">
-                    <span>🔄</span>
-                    <span id="learn-sync-badge">Weekly Auto-Curated • Authentic Free Courses</span>
+                <div class="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <span id="learn-sync-badge">Updated Weekly</span>
                 </div>
                 <div id="user-sync-status" class="text-xs font-mono text-gray-400 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
@@ -821,9 +821,8 @@
                     const sRes = await fetch('/api/courses/sync-info');
                     const sData = await sRes.json();
                     const syncEl = document.getElementById('learn-sync-badge');
-                    if (syncEl && sData.success && sData.last_sync_time) {
-                        const d = new Date(sData.last_sync_time);
-                        syncEl.textContent = `Weekly Auto-Curated (Free & Authentic) • Updated ${d.toLocaleDateString()}`;
+                    if (syncEl && sData.success) {
+                        syncEl.textContent = 'Updated Weekly';
                     }
                 } catch (e) {}
             } catch (err) {
@@ -1138,9 +1137,8 @@
                     const sRes = await fetch('/api/courses/sync-info');
                     const sData = await sRes.json();
                     const syncEl = document.getElementById('learn-sync-badge');
-                    if (syncEl && sData.success && sData.last_sync_time) {
-                        const d = new Date(sData.last_sync_time);
-                        syncEl.textContent = `Weekly Auto-Curated (Free & Authentic) • Updated ${d.toLocaleDateString()}`;
+                    if (syncEl && sData.success) {
+                        syncEl.textContent = 'Updated Weekly';
                     }
                 } catch (e) {}
             } catch (err) {

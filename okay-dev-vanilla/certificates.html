@@ -379,13 +379,13 @@
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-green-500/90 text-black">
                                 Verified Credential
                             </span>
-                            <span id="showcase-cert-no" class="text-xs font-mono font-bold text-[#F7D070]">DEV-2026-HACK-0001</span>
+                            <span id="showcase-cert-no" class="text-xs font-mono font-bold text-[#F7D070]">--</span>
                         </div>
                         <h2 id="showcase-participant-name" class="text-2xl sm:text-3xl font-black uppercase text-white leading-tight">
-                            Kishan Kumar
+                            Participant Name
                         </h2>
                         <div id="showcase-role-badge" class="text-xs font-mono text-[#CDFF29] font-bold">
-                            Winner - 1st Place &bull; Devengers National Hackathon 2026
+                            Verified Credential
                         </div>
                     </div>
                 </div>
@@ -506,12 +506,12 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-mono uppercase text-gray-300 font-bold mb-1">Your Full Name *</label>
-                        <input type="text" id="issue-participant-name" required placeholder="e.g. Kishan Kumar"
+                        <input type="text" id="issue-participant-name" required placeholder="Your full name"
                                class="w-full bg-[#16161a] border border-zinc-700 text-white px-3 py-2 rounded-xl text-xs">
                     </div>
                     <div>
                         <label class="block text-xs font-mono uppercase text-gray-300 font-bold mb-1">Registered Email *</label>
-                        <input type="email" id="issue-participant-email" required placeholder="e.g. kishan@example.com"
+                        <input type="email" id="issue-participant-email" required placeholder="you@example.com"
                                class="w-full bg-[#16161a] border border-zinc-700 text-white px-3 py-2 rounded-xl text-xs">
                     </div>
                 </div>
@@ -530,7 +530,7 @@
 
                 <div>
                     <label class="block text-xs font-mono uppercase text-gray-300 font-bold mb-1">Details &amp; Correction Needed *</label>
-                    <textarea id="issue-message" rows="3" required placeholder="Please describe what needs to be corrected (e.g. Please change Kishan K. to Kishan Kumar)"
+                    <textarea id="issue-message" rows="3" required placeholder="Please describe what needs to be corrected on your certificate"
                               class="w-full bg-[#16161a] border border-zinc-700 text-white px-3 py-2 rounded-xl text-xs"></textarea>
                 </div>
 
@@ -785,6 +785,11 @@
                 if (data.success) {
                     availableCompetitions = data.competitions || [];
                     const sel = document.getElementById('search-competition');
+                    if (!availableCompetitions.length) {
+                        sel.innerHTML = '<option value="" disabled selected>No competitions published yet (added via Admin)</option>';
+                        document.getElementById('active-comp-date').textContent = 'No events active';
+                        return;
+                    }
                     sel.innerHTML = '<option value="" disabled selected>Select participating competition...</option>' + 
                         availableCompetitions.map(c => `
                             <option value="${c.id}">
@@ -792,10 +797,8 @@
                             </option>
                         `).join('');
 
-                    if (availableCompetitions.length > 0) {
-                        sel.selectedIndex = 1;
-                        onCompetitionChanged(sel.value);
-                    }
+                    sel.selectedIndex = 1;
+                    onCompetitionChanged(sel.value);
                 }
             } catch (e) {
                 console.error("Failed to load competitions:", e);

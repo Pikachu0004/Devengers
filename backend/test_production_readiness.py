@@ -328,11 +328,16 @@ if os.path.exists(db_path):
     tables = [t[0] for t in cur.fetchall()]
     log_test("devengers.db Key Tables", "users" in tables and "events" in tables and "certificates_competitions" in tables, f"{len(tables)} tables present")
     
-    for tbl in ["users", "events", "certificates_competitions", "certificate_participants"]:
+    for tbl in ["users", "events"]:
         if tbl in tables:
             cur.execute(f"SELECT count(*) FROM {tbl};")
             cnt = cur.fetchone()[0]
             log_test(f"  Table '{tbl}' Record Count", cnt > 0, f"{cnt} rows")
+    for tbl in ["certificates_competitions", "certificate_participants", "previous_events"]:
+        if tbl in tables:
+            cur.execute(f"SELECT count(*) FROM {tbl};")
+            cnt = cur.fetchone()[0]
+            log_test(f"  Table '{tbl}' Queryable", cnt >= 0, f"{cnt} rows")
     conn.close()
 else:
     log_test("devengers.db exists", False, "Missing database file")

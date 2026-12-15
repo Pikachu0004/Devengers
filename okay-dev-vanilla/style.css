@@ -198,123 +198,92 @@ html, body {
 }
 
 /* ==========================================================================
-   PEACH CREAM LIGHT THEME (Eye-Comfort Soft Cream Palette)
+   BRIGHT EYE-COMFORT THEME (Excluded on .about-static-theme and .landing-white base)
    ========================================================================== */
-[data-theme="peach"], body.theme-peach {
-    background-color: #FFF6EE !important;
-    color: #24160F !important;
+html[data-theme="peach"]:has(body.about-static-theme),
+body.theme-peach.about-static-theme {
+    background-color: #1a1a1a !important;
+    color: #000000 !important;
 }
 
-/* Dotted / Subtle Grids in Peach Theme */
-[data-theme="peach"] .bg-grid,
-[data-theme="peach"] .bg-grid-subtle,
-body.theme-peach .bg-grid,
-body.theme-peach .bg-grid-subtle {
-    background-color: #FFF6EE !important;
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme),
+body.theme-peach:not(.landing-white):not(.about-static-theme) {
+    background-color: #FAF8F4 !important;
+    color: #18181B !important;
+}
+
+/* Dotted / Subtle Grids in Bright Theme */
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-grid,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-grid-subtle,
+body.theme-peach:not(.landing-white):not(.about-static-theme) .bg-grid,
+body.theme-peach:not(.landing-white):not(.about-static-theme) .bg-grid-subtle {
+    background-color: #FAF8F4 !important;
     background-image: 
-        radial-gradient(rgba(180, 110, 80, 0.12) 1.5px, transparent 1.5px),
-        linear-gradient(rgba(180, 110, 80, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(180, 110, 80, 0.05) 1px, transparent 1px) !important;
+        radial-gradient(rgba(15, 23, 42, 0.08) 1.5px, transparent 1.5px),
+        linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px) !important;
 }
 
 /* Surface, Cards & Elevated Containers */
-[data-theme="peach"] .bg-\[\#0b0b0b\],
-[data-theme="peach"] .bg-\[\#111111\],
-[data-theme="peach"] .bg-\[\#0d0d0d\],
-[data-theme="peach"] .bg-\[\#161616\],
-[data-theme="peach"] .bg-\[\#181818\],
-[data-theme="peach"] .bg-\[\#1c1c1c\],
-[data-theme="peach"] .bg-\[\#141414\],
-[data-theme="peach"] .bg-\[\#1a1a1a\],
-[data-theme="peach"] .bg-\[\#1e1e1e\],
-[data-theme="peach"] .bg-\[\#202020\],
-[data-theme="peach"] .bg-\[\#222\],
-[data-theme="peach"] .bg-\[\#2a2a2a\],
-[data-theme="peach"] .bg-zinc-900,
-[data-theme="peach"] .bg-zinc-950,
-body.theme-peach .bg-\[\#0b0b0b\],
-body.theme-peach .bg-\[\#111111\],
-body.theme-peach .bg-\[\#0d0d0d\],
-body.theme-peach .bg-\[\#161616\],
-body.theme-peach .bg-\[\#181818\],
-body.theme-peach .bg-\[\#1c1c1c\],
-body.theme-peach .bg-\[\#141414\],
-body.theme-peach .bg-\[\#1a1a1a\],
-body.theme-peach .bg-\[\#1e1e1e\],
-body.theme-peach .bg-\[\#202020\],
-body.theme-peach .bg-\[\#222\],
-body.theme-peach .bg-\[\#2a2a2a\],
-body.theme-peach .bg-zinc-900,
-body.theme-peach .bg-zinc-950 {
-    background-color: #FFFBF7 !important;
-    border-color: #E8D2C0 !important;
-    color: #24160F !important;
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(
+    .bg-\[\#0b0b0b\], .bg-\[\#111111\], .bg-\[\#0d0d0d\], .bg-\[\#161616\],
+    .bg-\[\#181818\], .bg-\[\#1c1c1c\], .bg-\[\#141414\], .bg-\[\#1a1a1a\],
+    .bg-\[\#1e1e1e\], .bg-\[\#202020\], .bg-\[\#222\], .bg-\[\#2a2a2a\],
+    .bg-zinc-900, .bg-zinc-950
+):not(#site-footer):not(#site-footer *):not(#ad-carousel-track *):not(.cert-canvas-frame):not(.cert-canvas-frame *) {
+    background-color: #FFFFFF !important;
+    border-color: #DFD8CD !important;
+    color: #18181B !important;
 }
 
-/* Text Overrides */
-[data-theme="peach"] .text-white,
-body.theme-peach .text-white {
-    color: #24160F !important;
+/* Text Overrides (exclude .about-static-theme, .landing-white dark cards, and #ad-carousel-track photo overlays!) */
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .text-white:not(nav *):not(#site-footer *):not(#ad-carousel-track *):not(.cert-canvas-frame *):not(.bg-\[\#7B42F6\]):not(.bg-\[\#7B42F6\] *):not(.bg-\[\#5B21B6\]):not(.bg-\[\#5B21B6\] *):not(.bg-red-500):not(.bg-red-600):not(.bg-purple-500):not(.bg-blue-600):not(.bg-emerald-600) {
+    color: #18181B !important;
 }
 
-[data-theme="peach"] .text-gray-300,
-[data-theme="peach"] .text-gray-400,
-body.theme-peach .text-gray-300,
-body.theme-peach .text-gray-400 {
-    color: #6B5140 !important;
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .text-gray-300:not(#ad-carousel-track *):not(#site-footer *):not(.cert-canvas-frame *),
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .text-gray-400:not(#ad-carousel-track *):not(#site-footer *):not(.cert-canvas-frame *) {
+    color: #4B5563 !important;
 }
 
-[data-theme="peach"] .text-gray-500,
-body.theme-peach .text-gray-500 {
-    color: #8C705E !important;
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .text-gray-500:not(#ad-carousel-track *):not(#site-footer *):not(.cert-canvas-frame *) {
+    color: #6B7280 !important;
+}
+
+/* Keep Gallery Latest Spotlight / Opportunities Overlay Text Crisp White in BOTH Dark & Bright Mode */
+[data-theme="peach"] #ad-carousel-track .text-white,
+body.theme-peach #ad-carousel-track .text-white {
+    color: #FFFFFF !important;
+}
+[data-theme="peach"] #ad-carousel-track .text-gray-300,
+body.theme-peach #ad-carousel-track .text-gray-300 {
+    color: #E4E4E7 !important;
+}
+[data-theme="peach"] #ad-carousel-track span.bg-\[\#CDFF29\],
+body.theme-peach #ad-carousel-track span.bg-\[\#CDFF29\],
+[data-theme="peach"] #ad-carousel-track button.bg-white,
+body.theme-peach #ad-carousel-track button.bg-white {
+    color: #09090B !important;
 }
 
 /* Border Overrides */
-[data-theme="peach"] .border-gray-800,
-[data-theme="peach"] .border-gray-700,
-[data-theme="peach"] .border-zinc-800,
-[data-theme="peach"] .border-zinc-700,
-body.theme-peach .border-gray-800,
-body.theme-peach .border-gray-700,
-body.theme-peach .border-zinc-800,
-body.theme-peach .border-zinc-700 {
-    border-color: #E8D2C0 !important;
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(
+    .border-gray-800, .border-gray-700, .border-zinc-800, .border-zinc-700
+):not(#site-footer):not(#site-footer *) {
+    border-color: #DFD8CD !important;
 }
 
 /* Sub-nav in events.html */
-[data-theme="peach"] .bg-\[\#111\]\/90,
-body.theme-peach .bg-\[\#111\]\/90 {
-    background-color: rgba(255, 246, 238, 0.95) !important;
-    border-bottom-color: #E8D2C0 !important;
-}
-
-/* Footer in Peach Theme */
-[data-theme="peach"] footer,
-[data-theme="peach"] #site-footer,
-body.theme-peach footer,
-body.theme-peach #site-footer {
-    background-color: #F8ECE1 !important;
-    border-top: 1px solid #E8D2C0 !important;
-    color: #24160F !important;
-}
-
-[data-theme="peach"] footer .text-white,
-[data-theme="peach"] #site-footer .text-white,
-body.theme-peach footer .text-white,
-body.theme-peach #site-footer .text-white {
-    color: #24160F !important;
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-\[\#111\]\/90 {
+    background-color: rgba(250, 248, 244, 0.95) !important;
+    border-bottom-color: #DFD8CD !important;
 }
 
 /* Form Inputs */
-[data-theme="peach"] input,
-[data-theme="peach"] textarea,
-[data-theme="peach"] select,
-body.theme-peach input,
-body.theme-peach textarea,
-body.theme-peach select {
-    background-color: #FFF2E8 !important;
-    border-color: #E0C7B2 !important;
-    color: #24160F !important;
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(input, textarea, select) {
+    background-color: #FFFFFF !important;
+    border-color: #D6CEC2 !important;
+    color: #18181B !important;
 }
 
 /* Interactive Pill and Button Accents (Warm Eye-Comfort State) */
@@ -342,68 +311,22 @@ body.theme-peach #log-practice-modal > div {
     color: #24160F !important;
 }
 
-/* Translucent Containers & Pills in Peach Theme */
-[data-theme="peach"] .bg-black\/60,
-[data-theme="peach"] .bg-black\/70,
-[data-theme="peach"] .bg-black\/80,
-[data-theme="peach"] .bg-black\/95,
-body.theme-peach .bg-black\/60,
-body.theme-peach .bg-black\/70,
-body.theme-peach .bg-black\/80,
-body.theme-peach .bg-black\/95 {
-    background-color: #FFF2E8 !important;
-    border-color: #E8D2C0 !important;
-    color: #24160F !important;
+/* Translucent Containers & Pills in Bright Theme (excluded on About & Landing) */
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.bg-black\/60, .bg-black\/70, .bg-black\/80, .bg-black\/95):not(#ad-carousel-track *):not(.cert-canvas-frame *) {
+    background-color: #F4EFE6 !important;
+    border-color: #DFD8CD !important;
+    color: #18181B !important;
 }
 
-/* Logo Styling in Peach Theme */
-[data-theme="peach"] nav a.group > div[style*="#CDFF29"],
-body.theme-peach nav a.group > div[style*="#CDFF29"] {
-    color: #FF5722 !important;
+/* Course Cards in Bright Theme */
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .course-card {
+    background-color: #FFFFFF !important;
+    border-color: #DFD8CD !important;
+    color: #18181B !important;
 }
-[data-theme="peach"] footer .font-black.uppercase[style*="#CDFF29"],
-body.theme-peach footer .font-black.uppercase[style*="#CDFF29"] {
-    color: #FF5722 !important;
-}
-[data-theme="peach"] .svg-devengers-text[fill="#ffffff"],
-body.theme-peach .svg-devengers-text[fill="#ffffff"] {
-    fill: #FFE0CC !important;
-    stroke: #FFE0CC !important;
-}
-[data-theme="peach"] .svg-devengers-text[fill="#e2e2e2"],
-body.theme-peach .svg-devengers-text[fill="#e2e2e2"] {
-    fill: #F4D3BC !important;
-    stroke: #F4D3BC !important;
-}
-[data-theme="peach"] .svg-devengers-text[fill="#000000"],
-body.theme-peach .svg-devengers-text[fill="#000000"] {
-    fill: #24160F !important;
-}
-
-/* Homepage Hero in Peach Theme */
-[data-theme="peach"] .hero-bg-grid,
-body.theme-peach .hero-bg-grid {
-    background-color: #FFE6D5 !important;
-    background-image: 
-        radial-gradient(rgba(180, 110, 80, 0.16) 1.5px, transparent 1.5px),
-        linear-gradient(to right, rgba(255, 255, 255, 0.4) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.4) 1px, transparent 1px) !important;
-}
-[data-theme="peach"] nav.bg-white,
-body.theme-peach nav.bg-white {
-    background-color: #FFFBF7 !important;
-    border-color: #24160F !important;
-}
-[data-theme="peach"] .course-card,
-body.theme-peach .course-card {
-    background-color: #FFFBF7 !important;
-    border-color: #E8D2C0 !important;
-    color: #24160F !important;
-}
-[data-theme="peach"] .coming-soon-glow,
-body.theme-peach .coming-soon-glow {
-    background: radial-gradient(circle at 50% 0%, rgba(255, 107, 53, 0.12), transparent 70%), #FFFBF7 !important;
-    border-color: #E8D2C0 !important;
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .coming-soon-glow {
+    background: radial-gradient(circle at 50% 0%, rgba(123, 66, 246, 0.10), transparent 70%), #FFFFFF !important;
+    border-color: #DFD8CD !important;
 }
 
 /* ========================================================= */
@@ -1102,17 +1025,14 @@ body.is-admin button[data-action="delete"] {
 /* ========================================================= */
 /* UNIVERSAL DARK <-> BRIGHT EYE-COMFORT THEME POLISH        */
 /* ========================================================= */
-html[data-theme="peach"] body:not(.landing-white),
-body.theme-peach:not(.landing-white) {
+/* Exclude static pages from bright inversion at bottom universal layer */
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme),
+body.theme-peach:not(.landing-white):not(.about-static-theme) {
     background-color: #FAF8F4 !important;
     color: #18181B !important;
 }
 
-html[data-theme="peach"] .bg-grid,
-html[data-theme="peach"] .bg-grid-subtle,
-html[data-theme="peach"] .bg-grid-gallery,
-html[data-theme="peach"] .bg-grid-mesh,
-html[data-theme="peach"] .cert-glow-mesh {
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.bg-grid, .bg-grid-subtle, .bg-grid-gallery, .bg-grid-mesh, .cert-glow-mesh) {
     background-color: #FAF8F4 !important;
     background-image:
         linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
@@ -1120,7 +1040,7 @@ html[data-theme="peach"] .cert-glow-mesh {
     background-size: 40px 40px !important;
 }
 
-html[data-theme="peach"] body:not(.landing-white) :is(
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(
     .bg-\[\#0b0b0b\], .bg-\[\#0b0c10\], .bg-\[\#08080b\],
     .bg-\[\#0e0e0e\], .bg-\[\#0e0e12\], .bg-\[\#0b0e14\],
     .bg-\[\#0b0f19\], .bg-\[\#0d1117\], .bg-\[\#0F0F0F\],
@@ -1130,7 +1050,7 @@ html[data-theme="peach"] body:not(.landing-white) :is(
     background-color: #FAF8F4 !important;
 }
 
-html[data-theme="peach"] body:not(.landing-white) :is(
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(
     .glass-panel, .glass-panel-gold, .bento-card, .dsa-card,
     .pyq-card, .potd-banner, .course-card, .gal-card,
     .bg-\[\#111\]\/95, .bg-\[\#111116\], .bg-\[\#121212\],
@@ -1163,24 +1083,24 @@ html[data-theme="peach"] body:not(.landing-white) .gal-section-alt {
     border-color: #DFD8CD !important;
 }
 
-html[data-theme="peach"] body:not(.landing-white) :is(main, section, #edit-profile-modal, #log-practice-modal, #project-view-modal, #project-upload-modal) :is(
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(main, section, #edit-profile-modal, #log-practice-modal, #project-view-modal, #project-upload-modal) :is(
     .text-white, .text-gray-100, .text-gray-200, .text-gray-300,
     .text-slate-200, .text-slate-300, .text-zinc-200, .text-zinc-300
-):not(.bg-black):not(.bg-black *):not(.bg-\[\#7B42F6\]):not(.bg-\[\#7B42F6\] *):not(.bg-red-500):not(.bg-red-600):not(.bg-purple-500):not(.bg-blue-600):not(.bg-emerald-600):not(#ad-carousel-track *):not(.cert-canvas-frame *) {
+):not(.bg-black):not(.bg-black *):not(.bg-\[\#7B42F6\]):not(.bg-\[\#7B42F6\] *):not(.bg-\[\#5B21B6\]):not(.bg-\[\#5B21B6\] *):not(.bg-red-500):not(.bg-red-600):not(.bg-purple-500):not(.bg-blue-600):not(.bg-emerald-600):not(#ad-carousel-track *):not(.cert-canvas-frame *) {
     color: #18181B !important;
 }
 
-html[data-theme="peach"] body:not(.landing-white) :is(main, section, #edit-profile-modal, #log-practice-modal, #project-view-modal, #project-upload-modal) :is(
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(main, section, #edit-profile-modal, #log-practice-modal, #project-view-modal, #project-upload-modal) :is(
     .text-gray-400, .text-gray-500, .text-zinc-400, .text-slate-400
 ):not(.bg-black):not(.bg-black *):not(#ad-carousel-track *):not(.cert-canvas-frame *) {
     color: #52525B !important;
 }
 
-html[data-theme="peach"] body:not(.landing-white) :is(main, section) .text-\[\#CDFF29\]:not(.bg-black):not(.bg-black *):not(.bg-zinc-900):not(#ad-carousel-track *):not(.cert-canvas-frame *) {
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(main, section) .text-\[\#CDFF29\]:not(.bg-black):not(.bg-black *):not(.bg-zinc-900):not(#ad-carousel-track *):not(.cert-canvas-frame *) {
     color: #4D7C0F !important;
 }
 
-html[data-theme="peach"] body:not(.landing-white) :is(main, section, #edit-profile-modal, #log-practice-modal, #project-view-modal, #project-upload-modal) :is(
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(main, section, #edit-profile-modal, #log-practice-modal, #project-view-modal, #project-upload-modal) :is(
     input, textarea, select
 ) {
     background-color: #FFFFFF !important;
@@ -1188,7 +1108,7 @@ html[data-theme="peach"] body:not(.landing-white) :is(main, section, #edit-profi
     color: #18181B !important;
 }
 
-html[data-theme="peach"] body:not(.landing-white) :is(
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(
     .border-zinc-900, .border-zinc-800, .border-zinc-700,
     .border-gray-900, .border-gray-800, .border-gray-700,
     .border-white\/10, .border-white\/20

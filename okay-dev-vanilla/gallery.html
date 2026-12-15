@@ -1041,8 +1041,11 @@
         }
 
         // -------------------------------------------------------------
-        // 2. VERIFIED PREVIOUS EVENTS ARCHIVE
+        // 2. VERIFIED PREVIOUS EVENTS ARCHIVE + AUTO SCROLL
         // -------------------------------------------------------------
+        let prevEventsAutoTimer = null;
+        let prevEventsPaused = false;
+
         async function loadPreviousEvents() {
             try {
                 const res = await fetch('/api/gallery/previous-events');
@@ -1050,10 +1053,37 @@
                 if (data.success) {
                     previousEvents = data.events || [];
                     renderPreviousEvents();
+                    initPrevEventsAutoScroll();
                 }
             } catch (err) {
                 console.error('Error loading previous events:', err);
             }
+        }
+
+        function initPrevEventsAutoScroll() {
+            const container = document.getElementById('prev-events-container');
+            if (!container) return;
+            if (!container.dataset.autoBound) {
+                container.dataset.autoBound = '1';
+                container.addEventListener('mouseenter', () => { prevEventsPaused = true; });
+                container.addEventListener('mouseleave', () => { prevEventsPaused = false; });
+                container.addEventListener('touchstart', () => { prevEventsPaused = true; }, { passive: true });
+                container.addEventListener('touchend', () => {
+                    setTimeout(() => { prevEventsPaused = false; }, 1600);
+                }, { passive: true });
+            }
+            if (prevEventsAutoTimer) clearInterval(prevEventsAutoTimer);
+            if (!previousEvents.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            prevEventsAutoTimer = setInterval(() => {
+                if (prevEventsPaused || document.hidden) return;
+                if (container.scrollWidth <= container.clientWidth + 4) return;
+                const atEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 20;
+                if (atEnd) {
+                    container.scrollTo({ left: 0, behavior: 'smooth' });
+                } else {
+                    container.scrollBy({ left: 380, behavior: 'smooth' });
+                }
+            }, 3400);
         }
 
         function renderPreviousEvents() {

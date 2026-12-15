@@ -105,7 +105,8 @@
             --hub-ink: #0F172A;
             --hub-muted: #475569;
         }
-        html, body.landing-white {
+        /* Bright Eye-Comfort White Theme ([data-theme="peach"]) */
+        html[data-theme="peach"], html[data-theme="peach"] body.landing-white {
             background-color: #FAF9F6 !important;
             color: #0F172A !important;
             font-family: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif;
@@ -113,8 +114,7 @@
         h1, h2, h3, .font-display {
             font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Plus Jakarta Sans", sans-serif;
         }
-        /* Eye-comfort warm paper white with architectural square graph-paper line grid */
-        body.landing-white.bg-flagship-canvas {
+        html[data-theme="peach"] body.landing-white.bg-flagship-canvas {
             background-color: #FAF9F6 !important;
             background-image:
                 radial-gradient(at 14% 4%, rgba(123, 66, 246, 0.055) 0px, transparent 42%),
@@ -123,6 +123,121 @@
                 linear-gradient(to bottom, rgba(15, 23, 42, 0.065) 1px, transparent 1px) !important;
             background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px !important;
             background-position: 0 0, 0 0, -1px -1px, -1px -1px !important;
+        }
+        /* Dark Mode Dotted Black Grid (html:not([data-theme="peach"])) — matching Events/Learn/Campus */
+        html:not([data-theme="peach"]), html:not([data-theme="peach"]) body.landing-white {
+            background-color: #111111 !important;
+            color: #FFFFFF !important;
+            font-family: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif;
+        }
+        html:not([data-theme="peach"]) body.landing-white.bg-flagship-canvas {
+            background-color: #111111 !important;
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.09) 1.5px, transparent 1.5px),
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) !important;
+            background-size: 24px 24px, 96px 96px, 96px 96px !important;
+            background-position: 0 0, 0 0, 0 0 !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white .card-elevated {
+            background: #16161a !important;
+            border: 1.5px solid #2a2a33 !important;
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65) !important;
+            color: #FFFFFF !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white .card-elevated:hover {
+            border-color: #CDFF29 !important;
+            box-shadow: 0 20px 38px -10px rgba(205, 255, 41, 0.14), 0 8px 20px -4px rgba(0, 0, 0, 0.75) !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white :is(main) :is(
+            .bg-white, .bg-white\/95, .bg-slate-50, .bg-slate-100,
+            section.bg-gradient-to-br, div.bg-gradient-to-r.from-cyan-50,
+            .bg-gradient-to-br.from-violet-100
+        ):not(.bg-white\/95.text-slate-950):not(.bg-white\/95.text-orange-700):not(.bg-white\/95.text-emerald-700):not(.bg-white\/95.text-violet-700):not(.bg-white\/95.text-pink-700) {
+            background: #16161a !important;
+            background-color: #16161a !important;
+            background-image: none !important;
+            border-color: #2c2c36 !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white :is(main) :is(
+            div.rounded-xl.bg-gradient-to-r, div.rounded-xl.bg-gradient-to-br,
+            .bg-gradient-to-b.from-sky-50\/80, .bg-gradient-to-b.from-emerald-50\/80,
+            .bg-gradient-to-b.from-violet-50\/80, .bg-gradient-to-b.from-purple-50\/80,
+            .bg-gradient-to-b.from-orange-50\/80, .bg-gradient-to-b.from-cyan-50\/80,
+            .bg-gradient-to-b.from-pink-50\/80, .bg-gradient-to-b.from-amber-50\/80
+        ) {
+            background: #1c1c22 !important;
+            background-image: none !important;
+            border-color: #2f2f3b !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white :is(main) .bg-white.text-slate-950,
+        html:not([data-theme="peach"]) body.landing-white :is(main) .w-14.h-14.rounded-xl.bg-white,
+        html:not([data-theme="peach"]) body.landing-white :is(main) .w-8.h-8.rounded-lg.bg-white,
+        html:not([data-theme="peach"]) body.landing-white :is(main) .w-full.h-full.rounded-lg.bg-white {
+            background-color: #FFFFFF !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white :is(main) :is(
+            .text-slate-900, .text-slate-950, .text-slate-800, .text-slate-700, .text-black
+        ):not(.bg-\[\#CDFF29\]):not(.bg-\[\#CDFF29\] *):not(.bg-white\/95):not(.bg-amber-300):not(.bg-sky-300):not(.bg-emerald-300):not(.bg-cyan-400):not(.bg-pink-400):not(.bg-lime-100):not(.bg-emerald-100) {
+            color: #FFFFFF !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white :is(main) :is(
+            .text-slate-600, .text-slate-500, .text-slate-400, .text-gray-500
+        ):not(.bg-white\/95):not(.bg-slate-100) {
+            color: #B4B8C4 !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white :is(main) svg {
+            color: inherit;
+        }
+        html:not([data-theme="peach"]) body.landing-white :is(main) input#hub-global-search {
+            color: #FFFFFF !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white :is(main) input#hub-global-search::placeholder {
+            color: #9CA3AF !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white :is(main) .bg-slate-900.text-white {
+            background-color: #CDFF29 !important;
+            color: #09090B !important;
+            border-color: #000000 !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white :is(main) .bg-slate-900.text-white:hover {
+            background-color: #FFFFFF !important;
+            color: #09090B !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white :is(main) h1 span.text-\[\#7B42F6\] {
+            color: #A78BFA !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white :is(main) :is(
+            .bg-violet-50, .bg-violet-100, .bg-purple-50, .bg-purple-100,
+            .bg-blue-50, .bg-sky-50, .bg-sky-100, .bg-cyan-50, .bg-cyan-100,
+            .bg-emerald-50, .bg-emerald-100, .bg-amber-50, .bg-amber-100,
+            .bg-orange-50, .bg-orange-100, .bg-rose-50, .bg-pink-50, .bg-pink-100, .bg-lime-100
+        ) {
+            background-color: #20202a !important;
+            border-color: #323242 !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white :is(main) :is(.text-violet-700, .text-purple-700, .text-purple-600) { color: #C4B5FD !important; }
+        html:not([data-theme="peach"]) body.landing-white :is(main) :is(.text-blue-600, .text-blue-700, .text-sky-600, .text-sky-700, .text-cyan-700, .text-cyan-800) { color: #7DD3FC !important; }
+        html:not([data-theme="peach"]) body.landing-white :is(main) :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-lime-900) { color: #6EE7B7 !important; }
+        html:not([data-theme="peach"]) body.landing-white :is(main) :is(.text-amber-600, .text-amber-800, .text-orange-600, .text-orange-700) { color: #FDBA74 !important; }
+        html:not([data-theme="peach"]) body.landing-white :is(main) :is(.text-pink-600, .text-pink-700, .text-rose-500, .text-rose-700) { color: #F9A8D4 !important; }
+        html:not([data-theme="peach"]) body.landing-white :is(main) .border-slate-100,
+        html:not([data-theme="peach"]) body.landing-white :is(main) .border-slate-200,
+        html:not([data-theme="peach"]) body.landing-white :is(main) .border-slate-200\/80,
+        html:not([data-theme="peach"]) body.landing-white :is(main) .border-slate-200\/90,
+        html:not([data-theme="peach"]) body.landing-white :is(main) .border-slate-300,
+        html:not([data-theme="peach"]) body.landing-white :is(main) .border-slate-300\/80,
+        html:not([data-theme="peach"]) body.landing-white :is(main) .border-slate-300\/85 {
+            border-color: #2c2c36 !important;
+        }
+        /* Keep image overlay pills in bright crisp state regardless of page theme */
+        html:not([data-theme="peach"]) body.landing-white :is(main) .aspect-\[9\/16\] span.bg-white\/95,
+        html:not([data-theme="peach"]) body.landing-white :is(main) .h-36 span.bg-white\/95 {
+            background-color: rgba(255, 255, 255, 0.96) !important;
+            color: #09090B !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white :is(main) .aspect-\[9\/16\] span.cta-pill {
+            color: #09090B !important;
         }
         /* Crisp elevated cards popping distinctly off the eye-comfort grid */
         .card-elevated {
@@ -208,13 +323,25 @@
         @media (prefers-reduced-motion: reduce) {
             .logo-marquee-track { animation: none; flex-wrap: wrap; justify-content: center; width: 100%; }
         }
-        /* Landing Page stays crisp white / warm-cream if user toggles eye-comfort peach */
+        /* Bright Mode preserves crisp Eye-Comfort Paper White + Black/Slate ink */
         [data-theme="peach"] body.landing-white {
-            background-color: #FFF9F4 !important;
-            color: #1E140E !important;
+            background-color: #FAF9F6 !important;
+            color: #0F172A !important;
         }
         [data-theme="peach"] .bg-flagship-canvas {
-            background-color: #FFF9F4 !important;
+            background-color: #FAF9F6 !important;
+        }
+        /* Keep overlay captions inside 9:16 Featured cards white in both Dark & Bright mode */
+        html[data-theme="peach"] body.landing-white #featured-carousel-track .aspect-\[9\/16\] .text-white {
+            color: #FFFFFF !important;
+        }
+        html[data-theme="peach"] body.landing-white #featured-carousel-track .aspect-\[9\/16\] .text-white\/85 {
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+        html[data-theme="peach"] body.landing-white section.bg-gradient-to-r.from-\[\#7B42F6\] .text-white,
+        html[data-theme="peach"] body.landing-white section.bg-gradient-to-r.from-\[\#7B42F6\] h2,
+        html[data-theme="peach"] body.landing-white section.bg-gradient-to-r.from-\[\#7B42F6\] p {
+            color: #FFFFFF !important;
         }
     </style>
 </head>

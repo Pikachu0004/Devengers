@@ -159,8 +159,66 @@ def seed_gallery_defaults_if_empty():
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, starter_posters)
 
-    # Note: Do NOT seed fabricated previous_events or mock community_projects.
-    # Real previous events come only from admin additions, and Community Projects come only from signed-in users.
+    # 2. Seed authentic Devengers previous events if table is empty (exact 16:9 banners)
+    cursor.execute("SELECT COUNT(*) AS cnt FROM previous_events")
+    if cursor.fetchone()["cnt"] == 0:
+        now = datetime.now(timezone.utc).isoformat()
+        real_past_events = [
+            (
+                "prev_evt_hack3",
+                "Hack Devengers 3.0",
+                "DEVENGERS • Unstop",
+                "Assest/events/hack-devengers-30.png",
+                "2026",
+                "Hackathon",
+                "https://unstop.com",
+                1,
+                now,
+                now
+            ),
+            (
+                "prev_evt_promptwars",
+                "DEVENGERS PromptWars 2026",
+                "DEVENGERS x Global Prompt Challenge",
+                "Assest/events/promptwars-2026-16x9.jpg",
+                "Jul 2026",
+                "AI Challenge",
+                "https://unstop.com",
+                2,
+                now,
+                now
+            ),
+            (
+                "prev_evt_hack2",
+                "Hack Devengers 2.0",
+                "DEVENGERS • Unstop & Lovable",
+                "Assest/events/hack-devengers-20.png",
+                "Sep 2025",
+                "Hackathon",
+                "https://unstop.com",
+                3,
+                now,
+                now
+            ),
+            (
+                "prev_evt_hack1",
+                "Hack Devengers 1.0",
+                "DEVENGERS Community",
+                "Assest/events/hack-devengers-10-16x9.jpg",
+                "2025",
+                "Hackathon",
+                "https://unstop.com",
+                4,
+                now,
+                now
+            )
+        ]
+        cursor.executemany("""
+            INSERT INTO previous_events (id, title, organization, thumbnail, event_date, category, link_url, order_index, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, real_past_events)
+
+    # Note: Community Projects come exclusively from signed-in users (no mock projects seeded).
     conn.commit()
     conn.close()
 

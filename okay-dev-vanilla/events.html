@@ -292,7 +292,7 @@
                             <span class="w-2 h-2 rounded-full bg-[#CDFF29]"></span>
                             <h3 class="text-base font-black tracking-tight text-white">Featured</h3>
                         </div>
-                        <span id="featured-mode-badge" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#7B42F6]/20 text-[#d8b4fe] border border-[#7B42F6]/40 font-bold">
+                        <span id="featured-mode-badge" class="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-[#5B21B6] text-white border border-black shadow-brutal-sm font-black tracking-wide">
                             DEVENGERS
                         </span>
                     </div>
@@ -651,10 +651,10 @@
                 if (badgeEl) {
                     if (data.mode === 'admin' && items.length > 0) {
                         badgeEl.textContent = 'CURATED';
-                        badgeEl.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#CDFF29]/15 text-[#CDFF29] border border-[#CDFF29]/40 font-bold';
+                        badgeEl.className = 'text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-[#CDFF29] text-black border border-black shadow-brutal-sm font-black tracking-wide';
                     } else {
                         badgeEl.textContent = 'DEVENGERS';
-                        badgeEl.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#7B42F6]/20 text-[#d8b4fe] border border-[#7B42F6]/40 font-bold';
+                        badgeEl.className = 'text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-[#5B21B6] text-white border border-black shadow-brutal-sm font-black tracking-wide';
                     }
                 }
 
@@ -1446,12 +1446,11 @@
                 const primaryPrize = amtText || descText;
                 const secondaryPrize = (amtText && descText && !descText.includes(amtText)) ? descText : '';
                 prizeBadgeHtml = `
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-950/70 to-emerald-900/40 border border-emerald-500/40 text-right">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#FDE047] via-[#FACC15] to-[#4ADE80] border-2 border-black text-slate-950 shadow-brutal-sm text-right">
                         <div class="leading-tight">
-                            <div class="text-xs sm:text-sm font-black font-mono text-emerald-300">${escapeHtml(primaryPrize)}</div>
-                            ${secondaryPrize ? `<div class="text-[10px] font-mono text-emerald-200/80 max-w-[150px] truncate">${escapeHtml(secondaryPrize)}</div>` : ''}
+                            <div class="text-xs sm:text-sm font-black font-mono text-slate-950">${escapeHtml(primaryPrize)}</div>
+                            ${secondaryPrize ? `<div class="text-[10px] font-mono font-bold text-slate-800 max-w-[150px] truncate">${escapeHtml(secondaryPrize)}</div>` : ''}
                         </div>
-                        <span class="text-base shrink-0">💸</span>
                     </div>
                 `;
             }

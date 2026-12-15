@@ -148,21 +148,21 @@
         }
         [data-theme="peach"] .uni-tab-active,
         body.theme-peach .uni-tab-active {
-            background-color: #24160F !important;
-            color: #FFF6EE !important;
-            border-color: #24160F !important;
+            background-color: #0F172A !important;
+            color: #FFFFFF !important;
+            border-color: #22C55E !important;
         }
         [data-theme="peach"] .year-btn-active,
         body.theme-peach .year-btn-active {
-            background-color: #7B42F6 !important;
+            background-color: #0F172A !important;
             color: #FFFFFF !important;
-            border-color: #24160F !important;
+            border-color: #22C55E !important;
         }
         [data-theme="peach"] .sem-btn-active,
         body.theme-peach .sem-btn-active {
-            background-color: #CDFF29 !important;
+            background-color: #22C55E !important;
             color: #000000 !important;
-            border-color: #24160F !important;
+            border-color: #0F172A !important;
         }
     </style>
 </head>
@@ -242,7 +242,7 @@
                 <span>CAMPUS RESOURCE VAULT // UNIVERSITY PYQS &amp; CURRICULUM</span>
             </div>
             <h1 class="font-black text-2xl sm:text-5xl lg:text-7xl uppercase tracking-tighter leading-tight mb-4 text-white drop-shadow-md">
-                PREVIOUS YEAR <span class="text-[#CDFF29] underline decoration-[#7B42F6] decoration-4 underline-offset-4">PAPERS</span> &amp; CURRICULUM
+                PREVIOUS YEAR <span class="text-[#22C55E] underline decoration-[#22C55E]/60 decoration-4 underline-offset-4">PAPERS</span> &amp; CURRICULUM
             </h1>
             <p class="text-gray-400 text-xs sm:text-base max-w-3xl leading-relaxed">
                 Real, verified previous year examination question papers (<strong class="text-[#CDFF29]">last 5 years only: 2022–2026</strong> — zero generated mocks) and complete multi-branch B.Tech syllabi spanning <strong class="text-white">all 23 IITs, 31 NITs, top IIITs, and State Technical Universities</strong>. Auto-checked every week for new papers.
@@ -293,7 +293,7 @@
             <div id="institute-selector-panel" class="space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                        <button type="button" onclick="setUniCategory('all')" data-unicat="all" class="uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-black uppercase bg-[#7B42F6] text-white border border-black cursor-pointer">All Institutes</button>
+                        <button type="button" onclick="setUniCategory('all')" data-unicat="all" class="uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-black uppercase bg-[#22C55E] text-black border border-black cursor-pointer">All Institutes</button>
                         <button type="button" onclick="setUniCategory('IIT')" data-unicat="IIT" class="uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-bold uppercase bg-[#1e1e1e] text-gray-300 border border-gray-700 hover:border-white cursor-pointer">All 23 IITs</button>
                         <button type="button" onclick="setUniCategory('NIT')" data-unicat="NIT" class="uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-bold uppercase bg-[#1e1e1e] text-gray-300 border border-gray-700 hover:border-white cursor-pointer">All 31 NITs</button>
                         <button type="button" onclick="setUniCategory('IIIT')" data-unicat="IIIT" class="uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-bold uppercase bg-[#1e1e1e] text-gray-300 border border-gray-700 hover:border-white cursor-pointer">IIITs &amp; CFTIs</button>
@@ -345,7 +345,7 @@
                     </button>
 
                     <!-- Year 2 (Active by default for demonstration) -->
-                    <button type="button" id="year-btn-2" onclick="selectYear(2)" class="year-selector-btn p-4 rounded-2xl border-2 border-black font-mono font-bold text-left transition-all bg-[#7B42F6] text-white shadow-brutal-sm">
+                    <button type="button" id="year-btn-2" onclick="selectYear(2)" class="year-selector-btn p-4 rounded-2xl border-2 border-[#22C55E] font-mono font-bold text-left transition-all bg-[#1b2420] text-white shadow-brutal-sm">
                         <div class="flex items-center justify-between">
                             <span class="text-lg text-white">2nd Year</span>
                             <span class="text-xs px-2 py-0.5 rounded bg-[#CDFF29] text-black font-bold">Sem 3 &amp; 4</span>
@@ -925,7 +925,7 @@
             document.querySelectorAll('.uni-cat-btn').forEach(btn => {
                 const active = btn.getAttribute('data-unicat') === cat;
                 btn.className = active
-                    ? 'uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-black uppercase bg-[#7B42F6] text-white border border-black cursor-pointer'
+                    ? 'uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-black uppercase bg-[#22C55E] text-black border border-black cursor-pointer'
                     : 'uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-bold uppercase bg-[#1e1e1e] text-gray-300 border border-gray-700 hover:border-white cursor-pointer';
             });
             renderUniversityTabs();
@@ -988,9 +988,9 @@
                     const pCount = UNI_META[u.id]?.paperCount || 0;
                     return `
                         <button type="button" onclick="selectUniversity('${escapeJs(u.id)}')" data-uni="${escapeHtml(u.id)}"
-                                class="uni-tab text-left p-3 rounded-2xl border-2 border-black transition-all font-sans cursor-pointer ${isSelected ? 'bg-[#7B42F6] text-white shadow-brutal-sm' : 'bg-[#181818] text-gray-300 hover:bg-[#222]'}">
+                                class="uni-tab text-left p-3 rounded-2xl border-2 transition-all font-sans cursor-pointer ${isSelected ? 'uni-tab-active bg-[#1b2420] border-[#22C55E] text-white shadow-brutal-sm' : 'uni-tab-inactive bg-[#181818] border-black text-gray-300 hover:bg-[#222]'}">
                             <div class="flex items-center justify-between gap-1">
-                                <span class="text-[10px] font-mono font-bold uppercase ${isSelected ? 'text-[#CDFF29]' : 'text-sky-400'}">${escapeHtml(u.category || 'Uni')}</span>
+                                <span class="text-[10px] font-mono font-bold uppercase ${isSelected ? 'text-[#22C55E]' : 'text-sky-400'}">${escapeHtml(u.category || 'Uni')}</span>
                                 <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${pCount > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-black/40 text-gray-500'}">
                                     ${pCount > 0 ? `${pCount} PDFs` : 'Portal'}
                                 </span>
@@ -1038,13 +1038,13 @@
                 const btn = document.getElementById(`year-btn-${y}`);
                 if (btn) {
                     if (selectedSemester !== 'all' && y === selectedYear) {
-                        btn.classList.add('bg-[#7B42F6]', 'text-white', 'border-black');
-                        btn.classList.remove('bg-[#222]', 'text-gray-300', 'hover:bg-[#2a2a2a]');
+                        btn.classList.add('year-btn-active', 'bg-[#1b2420]', 'text-white', 'border-[#22C55E]');
+                        btn.classList.remove('bg-[#222]', 'text-gray-300', 'hover:bg-[#2a2a2a]', 'border-black');
                         const badge = btn.querySelector('span:last-child');
-                        if (badge) badge.className = 'text-xs px-2 py-0.5 rounded bg-[#CDFF29] text-black font-bold';
+                        if (badge) badge.className = 'text-xs px-2 py-0.5 rounded bg-[#22C55E] text-black font-bold';
                     } else {
-                        btn.classList.remove('bg-[#7B42F6]', 'text-white');
-                        btn.classList.add('bg-[#222]', 'text-gray-300', 'hover:bg-[#2a2a2a]');
+                        btn.classList.remove('year-btn-active', 'bg-[#1b2420]', 'text-white', 'border-[#22C55E]');
+                        btn.classList.add('bg-[#222]', 'text-gray-300', 'hover:bg-[#2a2a2a]', 'border-black');
                         const badge = btn.querySelector('span:last-child');
                         if (badge) badge.className = 'text-xs px-2 py-0.5 rounded bg-black/40 text-gray-400 font-normal';
                     }
