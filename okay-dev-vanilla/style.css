@@ -397,6 +397,7 @@ body.theme-peach #log-practice-modal > div {
 .devengers-nav-logo {
     display: inline-flex;
     align-items: center;
+    flex-shrink: 0;
     cursor: pointer;
     paint-order: stroke fill;
     transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
@@ -409,23 +410,7 @@ body.theme-peach #log-practice-modal > div {
 }
 
 .devengers-badge-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 9999px;
-    background: #000000;
-    border: 2px solid #CDFF29;
-    box-shadow: 2px 2px 0px 0px #000000;
-    margin-right: 8px;
-    flex-shrink: 0;
-    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease;
-}
-
-.group:hover .devengers-badge-icon {
-    transform: rotate(360deg) scale(1.12);
-    border-color: #FFFFFF;
+    display: none !important;
 }
 
 .devengers-nav-logo .logo-char {
@@ -466,14 +451,15 @@ body.theme-peach #log-practice-modal > div {
     box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 1) !important;
     border: 4px solid #000000 !important;
     border-radius: 9999px !important;
-    padding-left: 1.75rem !important;
-    padding-right: 1.75rem !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
     width: 100% !important;
     max-width: 1400px !important;
     height: 64px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
+    gap: 0.75rem !important;
     pointer-events: auto !important;
     box-sizing: border-box !important;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -1196,15 +1182,22 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
     }
 }
 
-/* Small Laptop / iPad Landscape (1024px–1180px): keep navbar links uncrowded */
-@media (min-width: 1024px) and (max-width: 1180px) {
+/* Small Laptop / iPad Landscape (1024px–1260px): keep 8 navbar links + wordmark uncrowded */
+@media (min-width: 1024px) and (max-width: 1260px) {
+    .devengers-nav-logo {
+        font-size: 1.45rem !important;
+    }
     .devengers-navbar-notch > div.hidden.md\:flex {
-        gap: 1rem !important;
+        gap: 0.85rem !important;
+    }
+    .devengers-navbar-notch .nav-link {
         font-size: 10px !important;
+        letter-spacing: 0.05em !important;
     }
     .devengers-navbar-notch {
-        padding-left: 1.25rem !important;
-        padding-right: 1.25rem !important;
+        padding-left: 1.15rem !important;
+        padding-right: 1.15rem !important;
+        gap: 0.65rem !important;
     }
 }
 
