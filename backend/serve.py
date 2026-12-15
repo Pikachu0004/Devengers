@@ -56,7 +56,7 @@ ALLOWED_STATUSES = {'Draft', 'Published', 'Unpublished', 'Archived'}
 
 DEFAULT_FIREBASE_CONFIG = {
     "apiKey": os.environ.get("DEVENGERS_FIREBASE_API_KEY", "AIzaSyCF8nhoxIHuAnlT26pdEtWXaAijJAVtP0I").strip(),
-    "authDomain": os.environ.get("DEVENGERS_FIREBASE_AUTH_DOMAIN", "devengersbykishan.firebaseapp.com").strip(),
+    "authDomain": os.environ.get("DEVENGERS_FIREBASE_AUTH_DOMAIN", "www.devengers.org").strip(),
     "projectId": os.environ.get("DEVENGERS_FIREBASE_PROJECT_ID", "devengersbykishan").strip(),
     "storageBucket": os.environ.get("DEVENGERS_FIREBASE_STORAGE_BUCKET", "devengersbykishan.firebasestorage.app").strip(),
     "messagingSenderId": os.environ.get("DEVENGERS_FIREBASE_MESSAGING_SENDER_ID", "301409068754").strip(),

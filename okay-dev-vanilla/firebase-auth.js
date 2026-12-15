@@ -5,7 +5,7 @@
 (function () {
     const DEFAULT_FIREBASE_CONFIG = {
         apiKey: "AIzaSyCF8nhoxIHuAnlT26pdEtWXaAijJAVtP0I",
-        authDomain: "devengersbykishan.firebaseapp.com",
+        authDomain: "www.devengers.org",
         projectId: "devengersbykishan",
         storageBucket: "devengersbykishan.firebasestorage.app",
         messagingSenderId: "301409068754",
@@ -65,7 +65,7 @@
             }
 
             if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
-                cfg.authDomain = DEFAULT_FIREBASE_CONFIG.authDomain;
+                cfg.authDomain = "devengersbykishan.firebaseapp.com";
             }
 
             if (!firebase.apps.length) {
