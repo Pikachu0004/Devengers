@@ -10,7 +10,6 @@ Allow: /campus
 Allow: /certificates
 Allow: /jobs
 Allow: /gallery
-Allow: /directory
 Allow: /login
 Allow: /register
 Allow: /about

@@ -875,11 +875,11 @@ body.theme-peach #log-practice-modal > div {
     max-width: 480px;
     margin-left: auto;
     margin-right: auto;
-    background: rgba(12, 12, 12, 0.96);
+    background: #0E0E12;
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 3px solid #000000;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.8), 4px 4px 0px 0px #CDFF29;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.9), 4px 4px 0px 0px #CDFF29;
     border-radius: 1.5rem;
     padding: 1.25rem;
     z-index: 60;
@@ -1314,6 +1314,271 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
     }
     .devengers-navbar-notch .flex.items-center:last-child {
         gap: 0.25rem !important;
+    }
+}
+
+/* ========================================================= */
+/* PHONE-ONLY CARD SIZING & VERTICAL-TO-HORIZONTAL CAROUSELS */
+/* Matches mobile app horizontal swipe & compact 3-col grids */
+/* Strictly isolated <= 767px (Desktop 768px+ untouched)     */
+/* ========================================================= */
+@media (max-width: 767px) {
+    /* Solid drawer compactness on shorter phones */
+    #devengers-mobile-drawer {
+        padding: 0.95rem 1rem !important;
+    }
+    .mobile-drawer-link {
+        padding: 0.55rem 0.8rem !important;
+        font-size: 0.8rem !important;
+    }
+
+    /* 1. Landing Page Hero & Section Rhythm */
+    body.landing-white main {
+        padding-top: 4.35rem !important;
+        padding-bottom: 2.5rem !important;
+    }
+    body.landing-white main > section + section {
+        margin-top: 1.75rem !important;
+    }
+    body.landing-white main > section:first-child .space-y-6 > * + * {
+        margin-top: 0.8rem !important;
+    }
+    /* Make the 4 proof pills a single-line horizontal swipe strip */
+    body.landing-white main > section:first-child .flex.flex-wrap.items-center.gap-2\.5.pt-1 {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        scrollbar-width: none !important;
+        padding-bottom: 4px !important;
+    }
+    body.landing-white main > section:first-child .flex.flex-wrap.items-center.gap-2\.5.pt-1::-webkit-scrollbar {
+        display: none !important;
+    }
+    body.landing-white main > section:first-child .flex.flex-wrap.items-center.gap-2\.5.pt-1 > span {
+        flex-shrink: 0 !important;
+    }
+    /* Compact action CTAs in hero */
+    body.landing-white main > section:first-child .flex.flex-wrap.items-center.gap-3.pt-1 > a {
+        padding: 0.55rem 0.95rem !important;
+        font-size: 0.72rem !important;
+    }
+
+    /* 2. Explore Tiles: Unstop-style crisp 3-column mobile quick grid */
+    body.landing-white section:has(#tile-count-intern) > div.grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 0.5rem !important;
+    }
+    body.landing-white section:has(#tile-count-intern) > div.grid > a {
+        border-radius: 0.9rem !important;
+    }
+    body.landing-white section:has(#tile-count-intern) > div.grid > a > div:first-child {
+        aspect-ratio: 16 / 9 !important;
+        max-height: 54px !important;
+    }
+    body.landing-white section:has(#tile-count-intern) > div.grid > a > div:last-child {
+        padding: 0.42rem 0.3rem !important;
+    }
+    body.landing-white section:has(#tile-count-intern) > div.grid > a > div:last-child > div:first-child {
+        font-size: 0.7rem !important;
+        line-height: 1.15 !important;
+    }
+    body.landing-white section:has(#tile-count-intern) > div.grid > a > div:last-child > div:last-child {
+        font-size: 0.6rem !important;
+    }
+
+    /* 3. Featured 9:16 Posters: 2-up side-by-side peeking Unstop layout */
+    #featured-carousel-track {
+        gap: 0.65rem !important;
+        padding-bottom: 0.75rem !important;
+    }
+    #featured-carousel-track > article.hub-card,
+    #featured-carousel-track > div {
+        min-width: calc(45.5vw - 8px) !important;
+        max-width: 176px !important;
+        flex: 0 0 auto !important;
+        gap: 0.45rem !important;
+        scroll-snap-align: start !important;
+    }
+    #featured-carousel-track .aspect-\[9\/16\] .top-3\.5 {
+        top: 0.5rem !important;
+        left: 0.5rem !important;
+        right: 0.5rem !important;
+    }
+    #featured-carousel-track .aspect-\[9\/16\] .bottom-0.p-4 {
+        padding: 0.65rem !important;
+        gap: 0.35rem !important;
+    }
+    #featured-carousel-track .aspect-\[9\/16\] .text-xl {
+        font-size: 0.95rem !important;
+        line-height: 1.12 !important;
+    }
+    #featured-carousel-track .aspect-\[9\/16\] p {
+        font-size: 0.625rem !important;
+        line-height: 1.25 !important;
+    }
+    #featured-carousel-track .aspect-\[9\/16\] span.rounded-full.px-3\.5 {
+        padding: 0.25rem 0.6rem !important;
+        font-size: 0.625rem !important;
+    }
+    #featured-carousel-track h3.text-sm {
+        font-size: 0.76rem !important;
+        line-height: 1.25 !important;
+    }
+
+    /* Horizontal Carousel Cards (Competitions, Internships, Jobs) */
+    .carousel-track > article.hub-card:not(:has(.aspect-\[9\/16\])) {
+        min-width: min(74vw, 256px) !important;
+        max-width: 266px !important;
+    }
+    body.landing-white section > div.flex.items-center.justify-between button.w-9.h-9 {
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 0.9rem !important;
+    }
+    body.landing-white section a[href*="events.html?cat="].hidden.sm\:inline-flex {
+        display: inline-flex !important;
+        padding: 0.32rem 0.65rem !important;
+        font-size: 0.65rem !important;
+        white-space: nowrap !important;
+    }
+
+    /* DSA POTD banner compact mobile spacing */
+    .potd-banner {
+        padding: 1.125rem !important;
+        border-radius: 1.25rem !important;
+    }
+
+    /* 4. Universal Vertical -> Horizontal Swipe Tracks Across All Pages */
+    body.landing-white #my-opportunities-grid,
+    body.landing-white #hub-pyqs-grid,
+    body.landing-white #hub-courses-grid,
+    body.landing-white section:has(#hub-potd-card) > div.grid,
+    #featured-events-list,
+    #courses-grid:not(:has(.col-span-full)),
+    #section-paid-courses .grid.grid-cols-1.md\:grid-cols-3,
+    #curriculum-cards-grid,
+    #papers-grid:not(:has(.col-span-full)),
+    #community-projects-grid:not(:has(.col-span-full)),
+    #cert-showcase > .grid.grid-cols-1.md\:grid-cols-3,
+    #user-projects-container > div.grid,
+    body.about-static-theme .grid.grid-cols-1.md\:grid-cols-2.lg\:grid-cols-4,
+    body.about-static-theme .lg\:col-span-7.grid.grid-cols-1.sm\:grid-cols-2,
+    body.about-static-theme .grid.grid-cols-1.md\:grid-cols-3,
+    main > div.grid.grid-cols-1.md\:grid-cols-3 {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        scroll-snap-type: x mandatory !important;
+        -webkit-overflow-scrolling: touch !important;
+        scrollbar-width: none !important;
+        gap: 0.75rem !important;
+        padding: 0.25rem 0.25rem 0.75rem 0.25rem !important;
+        margin-left: -0.25rem !important;
+        margin-right: -0.25rem !important;
+    }
+    body.landing-white #my-opportunities-grid::-webkit-scrollbar,
+    body.landing-white #hub-pyqs-grid::-webkit-scrollbar,
+    body.landing-white #hub-courses-grid::-webkit-scrollbar,
+    body.landing-white section:has(#hub-potd-card) > div.grid::-webkit-scrollbar,
+    #featured-events-list::-webkit-scrollbar,
+    #courses-grid::-webkit-scrollbar,
+    #section-paid-courses .grid.grid-cols-1.md\:grid-cols-3::-webkit-scrollbar,
+    #curriculum-cards-grid::-webkit-scrollbar,
+    #papers-grid::-webkit-scrollbar,
+    #community-projects-grid::-webkit-scrollbar,
+    #cert-showcase > .grid.grid-cols-1.md\:grid-cols-3::-webkit-scrollbar,
+    #user-projects-container > div.grid::-webkit-scrollbar,
+    body.about-static-theme .grid.grid-cols-1.md\:grid-cols-2.lg\:grid-cols-4::-webkit-scrollbar,
+    body.about-static-theme .lg\:col-span-7.grid.grid-cols-1.sm\:grid-cols-2::-webkit-scrollbar,
+    body.about-static-theme .grid.grid-cols-1.md\:grid-cols-3::-webkit-scrollbar,
+    main > div.grid.grid-cols-1.md\:grid-cols-3::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    body.landing-white #my-opportunities-grid > *,
+    body.landing-white #hub-pyqs-grid > *,
+    body.landing-white #hub-courses-grid > *,
+    body.landing-white section:has(#hub-potd-card) > div.grid > *,
+    #courses-grid:not(:has(.col-span-full)) > *,
+    #section-paid-courses .grid.grid-cols-1.md\:grid-cols-3 > *,
+    #curriculum-cards-grid > *,
+    #papers-grid:not(:has(.col-span-full)) > *,
+    #community-projects-grid:not(:has(.col-span-full)) > *,
+    #cert-showcase > .grid.grid-cols-1.md\:grid-cols-3 > *,
+    #user-projects-container > div.grid > *,
+    body.about-static-theme .grid.grid-cols-1.md\:grid-cols-2.lg\:grid-cols-4 > *,
+    body.about-static-theme .lg\:col-span-7.grid.grid-cols-1.sm\:grid-cols-2 > *,
+    body.about-static-theme .grid.grid-cols-1.md\:grid-cols-3 > *,
+    main > div.grid.grid-cols-1.md\:grid-cols-3 > * {
+        flex: 0 0 auto !important;
+        width: min(76vw, 282px) !important;
+        min-width: min(76vw, 282px) !important;
+        max-width: 288px !important;
+        scroll-snap-align: start !important;
+    }
+
+    /* Events sidebar horizontal cards on mobile */
+    #featured-events-list.divide-y > * {
+        flex: 0 0 auto !important;
+        width: min(72vw, 260px) !important;
+        min-width: min(72vw, 260px) !important;
+        border: 1px solid rgba(148, 163, 184, 0.25) !important;
+        border-radius: 1rem !important;
+        padding: 0.8rem !important;
+        scroll-snap-align: start !important;
+    }
+
+    /* Campus Year 1-4 horizontal swipe strip */
+    section:has(#year-btn-1) > div.grid,
+    div:has(> #year-btn-1) {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+        gap: 0.6rem !important;
+        padding-bottom: 0.35rem !important;
+    }
+    div:has(> #year-btn-1)::-webkit-scrollbar { display: none !important; }
+    div:has(> #year-btn-1) > button {
+        flex: 0 0 auto !important;
+        min-width: 146px !important;
+        padding: 0.7rem 0.85rem !important;
+    }
+
+    /* Gallery Previous Events clean 1.4-card peek on phones */
+    #prev-events-container > div {
+        width: min(74vw, 268px) !important;
+        min-width: min(74vw, 268px) !important;
+    }
+
+    /* Jobs Page Mobile Overflow & Filter Cleanup */
+    .job-row {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding: 1rem 0.9rem !important;
+        border: 1px solid rgba(148, 163, 184, 0.2) !important;
+        margin-bottom: 0.75rem !important;
+    }
+    body:has(#jobs-search-input) main > div.flex.flex-wrap {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+        padding-bottom: 0.4rem !important;
+        gap: 0.5rem !important;
+    }
+    body:has(#jobs-search-input) main > div.flex.flex-wrap::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    /* Profile Page 4-Stat KPI Row: compact 2x2 grid on phones */
+    body:has(#heatmap-grid) main > div.grid.grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.65rem !important;
+    }
+    body:has(#heatmap-grid) main > div.grid.grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-4 > div {
+        padding: 0.85rem !important;
     }
 }
 

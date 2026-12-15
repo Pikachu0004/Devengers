@@ -29,6 +29,6 @@
     { "source": "/certificates", "destination": "/certificates.html" },
     { "source": "/jobs", "destination": "/jobs.html" },
     { "source": "/gallery", "destination": "/gallery.html" },
-    { "source": "/directory", "destination": "/directory.html" }
+    { "source": "/directory", "destination": "/index.html" }
   ]
 }

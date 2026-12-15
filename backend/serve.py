@@ -578,9 +578,10 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             super().do_GET()
             return
 
-        if path in ('/directory',):
-            self.path = '/directory.html'
-            super().do_GET()
+        if path in ('/directory', '/directory.html'):
+            self.send_response(302)
+            self.send_header('Location', '/')
+            self.end_headers()
             return
 
         if path in ('/jobs', '/careers'):

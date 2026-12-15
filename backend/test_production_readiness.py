@@ -169,7 +169,6 @@ pages_to_audit = [
     ("/certificates", "certificates.html", True),
     ("/jobs", "jobs.html", True),
     ("/gallery", "gallery.html", True),
-    ("/directory", "directory.html", True),
     ("/about", "about.html", True),
     ("/contact", "contact.html", True),
     ("/privacy", "privacy.html", True),
