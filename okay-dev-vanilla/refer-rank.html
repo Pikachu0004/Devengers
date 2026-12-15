@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <base href="/">
     <title>Refer Rank | Verified Event Referral Leaderboard | Devengers</title>
-    <meta name="description" content="Join Devengers Refer Rank for Hackdevengers 3.0 and live partner events. Sign in to get your unique UID, grab your short referral link, share with builders, and climb the live 10-minute leaderboard.">
+    <meta name="description" content="Join Devengers Refer Rank for any live hackathon, challenge, or event. Sign in to get your unique UID, grab your short referral link, share with builders, and climb the live 10-minute leaderboard.">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://www.devengers.org/refer-rank">
 
@@ -13,12 +13,12 @@
     <meta property="og:url" content="https://www.devengers.org/refer-rank">
     <meta property="og:site_name" content="Devengers">
     <meta property="og:title" content="Refer Rank | Live Event Referral Leaderboard | Devengers">
-    <meta property="og:description" content="Sign in, get your unique UID, share Hackdevengers 3.0 & live Devengers opportunities, and track verified registration ranks.">
+    <meta property="og:description" content="Sign in, get your unique UID, share live Devengers opportunities, and track verified registration ranks.">
     <meta property="og:image" content="https://www.devengers.org/og-image.jpg">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Refer Rank | Live Event Referral Leaderboard | Devengers">
-    <meta name="twitter:description" content="Sign in, get your unique UID, share Hackdevengers 3.0 & live Devengers opportunities, and track verified registration ranks.">
+    <meta name="twitter:description" content="Sign in, get your unique UID, share live Devengers opportunities, and track verified registration ranks.">
     <meta name="twitter:image" content="https://www.devengers.org/og-image.jpg">
 
     <link rel="icon" type="image/x-icon" href="favicon.ico?v=3">
@@ -141,7 +141,7 @@
                     Refer <span class="bg-[#FCE205] text-black px-2.5 py-0.5 rounded-xl inline-block">Rank</span>
                 </h1>
                 <p class="text-sm sm:text-base text-gray-300 max-w-2xl leading-relaxed">
-                    Sign in, select the live opportunity (like <strong class="text-white">Hackdevengers 3.0</strong>), copy your short UID referral link, and climb the leaderboard based on <strong class="text-white">verified registrations</strong> — zero extra link pasting needed.
+                    Sign in, select any live opportunity below, copy your short UID referral link, and climb the leaderboard based on <strong class="text-white">verified registrations</strong> — zero extra link pasting needed.
                 </p>
             </div>
 
@@ -197,7 +197,7 @@
             <div id="invite-status-msg" class="hidden text-xs font-mono"></div>
         </section>
 
-        <!-- EVENT SELECTOR BAR (Admin-Managed Live Campaigns like Hackdevengers 3.0) -->
+        <!-- EVENT SELECTOR BAR (Admin-Managed Live Campaigns) -->
         <section class="space-y-3">
             <div class="flex items-center justify-between gap-3 flex-wrap">
                 <h2 class="text-sm font-mono font-bold uppercase tracking-widest text-gray-400">Live Opportunity • Click to Get Your Short Referral Link</h2>
@@ -219,7 +219,7 @@
                     <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
                         <div>
                             <span class="text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">Live Opportunity</span>
-                            <h2 id="selected-event-title-card" class="text-xl font-black mt-0.5">Hackdevengers 3.0</h2>
+                            <h2 id="selected-event-title-card" class="text-xl font-black mt-0.5">Live Opportunity</h2>
                         </div>
                         <a id="event-official-unstop-link" href="#" target="_blank" rel="noopener noreferrer"
                            class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-[#CDFF29] hover:text-black text-xs font-bold whitespace-nowrap transition-colors">
@@ -311,7 +311,7 @@
                 <div class="flex items-center justify-between flex-wrap gap-3 border-b border-zinc-800 pb-4">
                     <div>
                         <span class="text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">Live Standings</span>
-                        <h2 id="lb-event-heading" class="text-2xl font-black">Hackdevengers 3.0 Leaderboard</h2>
+                        <h2 id="lb-event-heading" class="text-2xl font-black">Live Leaderboard</h2>
                     </div>
                     <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold">
                         Verified Registrations Only
@@ -553,7 +553,7 @@
                 ? `/r/${encodeURIComponent(data.uid_code)}`
                 : `/r/${encodeURIComponent(data.uid_code)}/${encodeURIComponent(evt?.slug || SELECTED_EVENT)}`;
             const fullShareUrl = `${window.location.origin}${shortPath}`;
-            const msg = `Join ${evt?.title || 'Hackdevengers 3.0'} on Devengers!\nInvited by: ${data.display_name} (${data.uid_code})\nRegister here: ${fullShareUrl}`;
+            const msg = `Join ${evt?.title || 'this live event'} on Devengers!\nInvited by: ${data.display_name} (${data.uid_code})\nRegister here: ${fullShareUrl}`;
             document.getElementById('rr-share-url-display').textContent = fullShareUrl;
             document.getElementById('rr-share-message-preview').textContent = msg;
             document.getElementById('rr-whatsapp-share-btn').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;

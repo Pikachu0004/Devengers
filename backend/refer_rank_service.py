@@ -117,7 +117,7 @@ def seed_default_refer_rank_event():
                 "hackdevengers-30",
                 "Hackdevengers 3.0",
                 "Refer builders via your unique UID. Verified registrations climb the live 10-min leaderboard.",
-                "https://unstop.com/hackathons/hack-devengers-30-devengers-1607572",
+                "https://unstop.com/hackathons/hack-devengers-30-devengers-1857389",
                 "",
                 "Top Referrers Win Exclusive Devengers Swags & Prizes",
                 now_iso,
@@ -128,8 +128,11 @@ def seed_default_refer_rank_event():
         else:
             cursor.execute("""
                 UPDATE refer_rank_events
-                SET title = 'Hackdevengers 3.0', slug = 'hackdevengers-30'
-                WHERE id = 'rre_hacktivengers' AND title = 'Hacktivengers'
+                SET title = 'Hackdevengers 3.0',
+                    slug = 'hackdevengers-30',
+                    unstop_url = 'https://unstop.com/hackathons/hack-devengers-30-devengers-1857389'
+                WHERE (id IN ('rre_hacktivengers', 'rre_hackdevengers30') AND unstop_url LIKE '%1607572%')
+                   OR (id = 'rre_hacktivengers' AND title = 'Hacktivengers')
             """)
             if cursor.rowcount:
                 conn.commit()
