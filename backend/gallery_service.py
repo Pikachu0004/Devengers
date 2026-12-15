@@ -45,6 +45,7 @@ def init_gallery_tables():
             event_date TEXT,
             category TEXT DEFAULT 'Hackathon',
             link_url TEXT,
+            registrations_count INTEGER DEFAULT 0,
             order_index INTEGER DEFAULT 0,
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL
@@ -90,6 +91,12 @@ def init_gallery_tables():
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_prev_events_order ON previous_events(order_index);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_comm_proj_user ON community_projects(user_id);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_proj_comments ON project_comments(project_id);")
+
+    # Non-destructive migration for registrations_count on existing databases
+    try:
+        cursor.execute("ALTER TABLE previous_events ADD COLUMN registrations_count INTEGER DEFAULT 0")
+    except Exception:
+        pass
 
     conn.commit()
     conn.close()
@@ -159,63 +166,182 @@ def seed_gallery_defaults_if_empty():
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, starter_posters)
 
-    # 2. Seed authentic Devengers previous events if table is empty (exact 16:9 banners)
+    # 2. Seed authentic Devengers previous events if empty OR still holding only the old 4-item starter seed
     cursor.execute("SELECT COUNT(*) AS cnt FROM previous_events")
-    if cursor.fetchone()["cnt"] == 0:
+    prev_cnt = cursor.fetchone()["cnt"]
+    cursor.execute("SELECT COUNT(*) AS cnt FROM previous_events WHERE id = 'prev_evt_dsa_war_2026'")
+    has_v2_seed = cursor.fetchone()["cnt"] > 0
+    cursor.execute("""
+        SELECT COUNT(*) AS cnt FROM previous_events
+        WHERE id NOT IN ('prev_evt_hack3', 'prev_evt_promptwars', 'prev_evt_hack2', 'prev_evt_hack1')
+    """)
+    has_custom_events = cursor.fetchone()["cnt"] > 0
+
+    if prev_cnt == 0 or (not has_v2_seed and not has_custom_events):
+        if prev_cnt > 0:
+            cursor.execute("DELETE FROM previous_events WHERE id IN ('prev_evt_hack3', 'prev_evt_promptwars', 'prev_evt_hack2', 'prev_evt_hack1')")
         now = datetime.now(timezone.utc).isoformat()
         real_past_events = [
             (
-                "prev_evt_hack3",
-                "Hack Devengers 3.0",
+                "prev_evt_dsa_war_2026",
+                "DSA War 2026",
                 "DEVENGERS • Unstop",
-                "Assest/events/hack-devengers-30.png",
-                "2026",
-                "Hackathon",
-                "https://unstop.com",
+                "Assest/events/dsa-war-2026-16x9.jpg",
+                "Oct 24 – Dec 12, 2026",
+                "Quiz",
+                "https://unstop.com/quiz/dsa-war-2026-devengers-1774613",
+                3930,
                 1,
                 now,
                 now
             ),
             (
-                "prev_evt_promptwars",
-                "DEVENGERS PromptWars 2026",
-                "DEVENGERS x Global Prompt Challenge",
-                "Assest/events/promptwars-2026-16x9.jpg",
-                "Jul 2026",
-                "AI Challenge",
-                "https://unstop.com",
+                "prev_evt_chatgpt_quizoff",
+                "ChatGPT AI QuizOff",
+                "DEVENGERS • Unstop",
+                "Assest/events/chatgpt-ai-quizoff-16x9.jpg",
+                "Oct 23 – Nov 21, 2026",
+                "Quiz",
+                "https://unstop.com/quiz/chatgpt-ai-quizoff-devengers-1774177",
+                16522,
                 2,
+                now,
+                now
+            ),
+            (
+                "prev_evt_shinchan_hack",
+                "Shinchan Online Hackathon: 24-Hour Hackathon",
+                "DEVENGERS • Unstop",
+                "Assest/events/shinchan-hackathon-16x9.jpg",
+                "Oct 18 – Oct 31, 2026",
+                "Hackathon",
+                "events.html",
+                746,
+                3,
+                now,
+                now
+            ),
+            (
+                "prev_evt_gemini_quizwar",
+                "Gemini Quizwar 2026",
+                "DEVENGERS • Unstop",
+                "Assest/events/gemini-quizwar-2026-16x9.jpg",
+                "Sep 24 – Oct 11, 2026",
+                "Quiz",
+                "https://unstop.com/quiz/gemini-quizwar-2026-devengers-1760867",
+                6283,
+                4,
                 now,
                 now
             ),
             (
                 "prev_evt_hack2",
                 "Hack Devengers 2.0",
-                "DEVENGERS • Unstop & Lovable",
+                "DEVENGERS • Unstop",
                 "Assest/events/hack-devengers-20.png",
-                "Sep 2025",
+                "Sep 04 – Sep 19, 2026",
                 "Hackathon",
-                "https://unstop.com",
-                3,
+                "https://unstop.com/hackathons/hack-devengers-20-devengers-1749441",
+                4080,
+                5,
+                now,
+                now
+            ),
+            (
+                "prev_evt_codecraft",
+                "CodeCraft: The Ultimate Developer Quest",
+                "DEVENGERS • Unstop",
+                "Assest/events/codecraft-2026-16x9.jpg",
+                "Aug 11 – Aug 30, 2026",
+                "Quiz",
+                "https://unstop.com/quiz/codecraft-the-ultimate-dev-quest-minecraft-devengers-devengers-1735538",
+                1587,
+                6,
+                now,
+                now
+            ),
+            (
+                "prev_evt_eureka",
+                "Eureka x Devengers",
+                "DEVENGERS x E-Cell IIT Bombay",
+                "Assest/events/eureka-devengers-16x9.jpg",
+                "Aug 19 – Aug 24, 2026",
+                "Hackathon",
+                "https://unstop.com/hackathons/eureka-x-devengers-devengers-1740270",
+                216,
+                7,
+                now,
+                now
+            ),
+            (
+                "prev_evt_kyi_2026",
+                "Know Your India 2026",
+                "DEVENGERS • Unstop",
+                "Assest/events/know-your-india-2026-16x9.jpg",
+                "Jul 27 – Aug 15, 2026",
+                "Quiz",
+                "https://unstop.com/college-fests/know-your-india-celebrating-79-years-of-independence-devengers-493535",
+                297,
+                8,
                 now,
                 now
             ),
             (
                 "prev_evt_hack1",
-                "Hack Devengers 1.0",
-                "DEVENGERS Community",
+                "HackDevengers 1.0",
+                "DEVENGERS • Unstop",
                 "Assest/events/hack-devengers-10-16x9.jpg",
-                "2025",
+                "Jul 17 – Aug 11, 2026",
                 "Hackathon",
-                "https://unstop.com",
-                4,
+                "https://unstop.com/college-fests/hackdevengers-devengers-488378",
+                4347,
+                9,
+                now,
+                now
+            ),
+            (
+                "prev_evt_devquest20",
+                "DevQuest 2.0 : International Frontend, C, C++, DSA, AI & Coding Challenge",
+                "DEVENGERS • Unstop",
+                "Assest/events/devquest-20-16x9.jpg",
+                "Jul 09 – Jul 21, 2026",
+                "Quiz",
+                "https://unstop.com/quiz/devquest-20-devengers-quiz-war-devengers-1715305",
+                2154,
+                10,
+                now,
+                now
+            ),
+            (
+                "prev_evt_promptwars",
+                "Devengers Promptwars 2026",
+                "DEVENGERS • Unstop",
+                "Assest/events/promptwars-2026-16x9.jpg",
+                "Jul 01 – Jul 07, 2026",
+                "Hackathon",
+                "https://unstop.com/hackathons/devengers-promptwars-2026-devengers-promptwars-2026-devengers-1709488",
+                1105,
+                11,
+                now,
+                now
+            ),
+            (
+                "prev_evt_devquest2026",
+                "DevQuest 2026 - Frontend, Programming & DSA Challenge",
+                "DEVENGERS • Unstop",
+                "Assest/events/devquest-2026-16x9.jpg",
+                "Jun 05 – Jun 08, 2026",
+                "Quiz",
+                "https://unstop.com/quiz/devquest-2026-frontend-programming-dsa-challenge-devengers-devquest-2026-devengers-1695445",
+                816,
+                12,
                 now,
                 now
             )
         ]
         cursor.executemany("""
-            INSERT INTO previous_events (id, title, organization, thumbnail, event_date, category, link_url, order_index, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO previous_events (id, title, organization, thumbnail, event_date, category, link_url, registrations_count, order_index, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, real_past_events)
 
     # Note: Community Projects come exclusively from signed-in users (no mock projects seeded).
@@ -307,7 +433,7 @@ def delete_poster(poster_id):
 def get_previous_events():
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT * FROM previous_events ORDER BY order_index ASC, created_at DESC")
+    cursor.execute("SELECT * FROM previous_events ORDER BY order_index ASC, registrations_count DESC, created_at DESC")
     rows = [dict(r) for r in cursor.fetchall()]
     conn.close()
     return rows
@@ -326,8 +452,8 @@ def create_previous_event(data):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("""
-        INSERT INTO previous_events (id, title, organization, thumbnail, event_date, category, link_url, order_index, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO previous_events (id, title, organization, thumbnail, event_date, category, link_url, registrations_count, order_index, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         event_id,
         data.get("title", "").strip() or "Untitled Event",
@@ -336,6 +462,7 @@ def create_previous_event(data):
         data.get("event_date", "").strip() or "",
         data.get("category", "Hackathon").strip(),
         data.get("link_url", "").strip() or "#",
+        int(data.get("registrations_count", 0) or 0),
         int(data.get("order_index", 0) or 0),
         now,
         now
@@ -350,7 +477,7 @@ def update_previous_event(event_id, data):
     cursor = conn.cursor()
     cursor.execute("""
         UPDATE previous_events
-        SET title = ?, organization = ?, thumbnail = ?, event_date = ?, category = ?, link_url = ?, order_index = ?, updated_at = ?
+        SET title = ?, organization = ?, thumbnail = ?, event_date = ?, category = ?, link_url = ?, registrations_count = ?, order_index = ?, updated_at = ?
         WHERE id = ?
     """, (
         data.get("title", "").strip(),
@@ -359,6 +486,7 @@ def update_previous_event(event_id, data):
         data.get("event_date", "").strip(),
         data.get("category", "Hackathon").strip(),
         data.get("link_url", "").strip(),
+        int(data.get("registrations_count", 0) or 0),
         int(data.get("order_index", 0) or 0),
         now,
         event_id

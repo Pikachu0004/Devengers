@@ -300,15 +300,27 @@
             <!-- Header & Scroll Navigation -->
             <div class="flex justify-between items-center mb-8 flex-wrap gap-4">
                 <div>
-                    <h2 class="text-3xl md:text-4xl font-black tracking-tight uppercase text-white flex items-center gap-3">
+                    <h2 class="text-3xl md:text-4xl font-black tracking-tight uppercase text-white flex items-center gap-3 flex-wrap">
                         <span>Our Previous Events</span>
                         <span class="text-xs font-mono bg-[#CDFF29] text-black px-3 py-1 rounded-full font-bold uppercase tracking-wider">Archive</span>
+                        <span id="prev-events-total-badge" class="text-xs font-mono bg-[#7B42F6] text-white px-3 py-1 rounded-full font-bold tracking-wider border border-black" style="color:#FFFFFF;"></span>
                     </h2>
-                    <p class="text-gray-400 text-xs font-mono mt-1">
-                        Verified past Devengers events and community highlights published from our archive.
+                    <p class="text-gray-400 text-xs font-mono mt-1.5">
+                        Verified completed Devengers hackathons, AI quizzes &amp; national coding challenges from Unstop — sorted most recent first or by participant turnout.
                     </p>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <!-- Sort Toggle Pills -->
+                    <div class="flex items-center gap-1.5 mr-1">
+                        <button type="button" id="sort-prev-recent" onclick="setPrevEventsSort('recent')"
+                            class="px-3.5 py-2 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider border-2 border-black bg-[#CDFF29] text-black shadow-brutal-sm transition-all cursor-pointer">
+                            Most Recent
+                        </button>
+                        <button type="button" id="sort-prev-registrations" onclick="setPrevEventsSort('registrations')"
+                            class="gal-card px-3.5 py-2 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider border-2 border-zinc-700 bg-zinc-900 text-gray-200 hover:border-[#CDFF29] transition-all cursor-pointer shadow-brutal-sm">
+                            Most Registered
+                        </button>
+                    </div>
                     <button type="button" onclick="scrollPrevEvents(-1)" aria-label="Scroll Left"
                         class="gal-card w-11 h-11 rounded-full border-2 border-zinc-700 bg-zinc-900 flex items-center justify-center hover:bg-[#CDFF29] hover:text-black hover:border-black transition-colors font-bold text-lg shadow-brutal-sm cursor-pointer">
                         &larr;
@@ -1045,6 +1057,53 @@
         // -------------------------------------------------------------
         let prevEventsAutoTimer = null;
         let prevEventsPaused = false;
+        let prevEventsSortMode = 'recent';
+
+        function getSortedPreviousEvents() {
+            const list = [...previousEvents];
+            if (prevEventsSortMode === 'registrations') {
+                list.sort((a, b) => {
+                    const regDiff = (Number(b.registrations_count) || 0) - (Number(a.registrations_count) || 0);
+                    if (regDiff !== 0) return regDiff;
+                    return (Number(a.order_index) || 999) - (Number(b.order_index) || 999);
+                });
+            } else {
+                list.sort((a, b) => {
+                    const ordDiff = (Number(a.order_index) || 999) - (Number(b.order_index) || 999);
+                    if (ordDiff !== 0) return ordDiff;
+                    return (Number(b.registrations_count) || 0) - (Number(a.registrations_count) || 0);
+                });
+            }
+            return list;
+        }
+
+        function setPrevEventsSort(mode) {
+            prevEventsSortMode = mode === 'registrations' ? 'registrations' : 'recent';
+            const btnRecent = document.getElementById('sort-prev-recent');
+            const btnRegs = document.getElementById('sort-prev-registrations');
+            const activeCls = 'px-3.5 py-2 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider border-2 border-black bg-[#CDFF29] text-black shadow-brutal-sm transition-all cursor-pointer';
+            const idleCls = 'gal-card px-3.5 py-2 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider border-2 border-zinc-700 bg-zinc-900 text-gray-200 hover:border-[#CDFF29] transition-all cursor-pointer shadow-brutal-sm';
+            if (btnRecent) btnRecent.className = prevEventsSortMode === 'recent' ? activeCls : idleCls;
+            if (btnRegs) btnRegs.className = prevEventsSortMode === 'registrations' ? activeCls : idleCls;
+            renderPreviousEvents();
+            const container = document.getElementById('prev-events-container');
+            if (container) container.scrollTo({ left: 0, behavior: 'smooth' });
+        }
+
+        function updatePrevEventsStatsBadge() {
+            const badge = document.getElementById('prev-events-total-badge');
+            if (!badge) return;
+            const totalRegs = previousEvents.reduce((sum, item) => sum + (Number(item.registrations_count) || 0), 0);
+            if (totalRegs > 0) {
+                badge.textContent = `${previousEvents.length} Events • ${totalRegs.toLocaleString()}+ Registrations`;
+                badge.classList.remove('hidden');
+            } else if (previousEvents.length > 0) {
+                badge.textContent = `${previousEvents.length} Events`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
 
         async function loadPreviousEvents() {
             try {
@@ -1052,11 +1111,21 @@
                 const data = await res.json();
                 if (data.success) {
                     previousEvents = data.events || [];
+                    updatePrevEventsStatsBadge();
                     renderPreviousEvents();
                     initPrevEventsAutoScroll();
                 }
             } catch (err) {
                 console.error('Error loading previous events:', err);
+            }
+        }
+
+        function openPrevEventLink(url) {
+            const safe = safeUrl(url, 'events.html');
+            if (/^https?:\/\//i.test(safe)) {
+                window.open(safe, '_blank', 'noopener,noreferrer');
+            } else {
+                window.location.href = safe;
             }
         }
 
@@ -1088,7 +1157,8 @@
 
         function renderPreviousEvents() {
             const container = document.getElementById('prev-events-container');
-            if (!previousEvents.length) {
+            const sortedEvents = getSortedPreviousEvents();
+            if (!sortedEvents.length) {
                 container.innerHTML = `
                     <div class="w-full py-10 px-6 text-center rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40">
                         <p class="font-bold text-sm text-gray-300 mb-1">No previous events archived yet</p>
@@ -1101,30 +1171,46 @@
                 return;
             }
 
-            container.innerHTML = previousEvents.map(e => {
-                const targetUrl = esc(safeUrl(e.link_url, 'events.html'));
+            container.innerHTML = sortedEvents.map(e => {
+                const rawUrl = safeUrl(e.link_url, 'events.html');
+                const safeAttrUrl = esc(rawUrl).replace(/'/g, '&#39;');
                 const thumbUrl = esc(safeUrl(e.thumbnail, DEFAULT_PROJECT_THUMB));
+                const regCount = Number(e.registrations_count) || 0;
+                const regBadge = regCount > 0 ? `${regCount.toLocaleString()} Registered` : '';
                 return `
                     <div class="w-[300px] md:w-[360px] shrink-0 flex flex-col group cursor-pointer snap-start"
-                         onclick="window.location.href='${targetUrl}'">
-                        <div class="aspect-video bg-zinc-900 rounded-2xl mb-4 overflow-hidden relative border-2 border-zinc-800 group-hover:border-[#CDFF29] transition-all">
+                         onclick="openPrevEventLink('${safeAttrUrl}')">
+                        <div class="aspect-video bg-zinc-900 rounded-2xl mb-3.5 overflow-hidden relative border-2 border-zinc-800 group-hover:border-[#CDFF29] transition-all shadow-brutal-sm">
                             <img src="${thumbUrl}" alt="${esc(e.title)}"
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            <span class="absolute top-3 right-3 bg-black/80 backdrop-blur-md text-[#CDFF29] text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border border-[#CDFF29]/40">
+                            ${regBadge ? `
+                                <span class="absolute top-3 left-3 bg-black/85 backdrop-blur-md text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border border-emerald-400/50 inline-flex items-center gap-1.5" style="color:#FFFFFF;">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#CDFF29] inline-block"></span>
+                                    ${regBadge}
+                                </span>
+                            ` : ''}
+                            <span class="absolute top-3 right-3 bg-black/85 backdrop-blur-md text-[#CDFF29] text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border border-[#CDFF29]/40" style="color:#CDFF29;">
                                 ${esc(e.category || 'Event')}
                             </span>
                             ${e.event_date ? `
-                                <span class="absolute bottom-3 left-3 bg-black/80 text-white text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full">
+                                <span class="absolute bottom-3 left-3 bg-black/85 backdrop-blur-md text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border border-white/15" style="color:#FFFFFF;">
                                     ${esc(e.event_date)}
                                 </span>
                             ` : ''}
                         </div>
-                        <h3 class="font-bold text-white text-base md:text-lg mb-1 leading-snug group-hover:text-[#CDFF29] transition-colors line-clamp-2">
+                        <h3 class="font-bold text-white text-base md:text-lg mb-1.5 leading-snug group-hover:text-[#CDFF29] transition-colors line-clamp-2">
                             ${esc(e.title)}
                         </h3>
-                        <p class="text-gray-400 text-xs font-mono tracking-wider uppercase">
-                            BY ${esc(e.organization || 'Devengers')}
-                        </p>
+                        <div class="flex items-center justify-between gap-2 text-xs font-mono">
+                            <span class="text-gray-400 tracking-wider uppercase truncate">
+                                BY ${esc(e.organization || 'Devengers')}
+                            </span>
+                            ${regBadge ? `
+                                <span class="shrink-0 font-bold text-[#CDFF29] bg-black px-2 py-0.5 rounded-full border border-zinc-700" style="color:#CDFF29;">
+                                    ${regCount.toLocaleString()}+ Regs
+                                </span>
+                            ` : ''}
+                        </div>
                     </div>
                 `;
             }).join('');
