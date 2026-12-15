@@ -3488,16 +3488,11 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         user = self.get_current_user()
         if not user:
-            # Guest mode: respond OK with guest flag so front-end stores in localStorage
             self.send_json({
-                "success": True,
-                "guest": True,
-                "problem_id": problem_id,
-                "status": status,
-                "active": True,
-                "heatmap": {},
-                "max_streak": 1
-            })
+                "success": False,
+                "auth_required": True,
+                "error": "Sign in or sign up required to mark problems and save DSA streak progress."
+            }, 401)
             return
 
         active = toggle_user_dsa_problem(user["id"], problem_id, status=status, topic=topic)

@@ -510,7 +510,15 @@
                 </div>
 
                 <!-- Search Input & Quick Filters -->
-                <div class="flex flex-wrap items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                    <!-- Topic Dropdown Selector (Major Topics) -->
+                    <div class="flex items-center gap-1.5 bg-[#181818] border-2 border-black rounded-xl px-3 py-1.5 shadow-brutal-sm">
+                        <span class="text-xs font-mono text-gray-400 font-bold">Topic:</span>
+                        <select id="filter-topic" onchange="setTopicFilter(this.value)" class="bg-transparent text-white text-xs font-mono font-bold outline-none cursor-pointer max-w-[190px]">
+                            <option value="all" class="bg-[#181818] text-white">All Topics (Dropdown List)</option>
+                        </select>
+                    </div>
+
                     <!-- Difficulty Dropdown -->
                     <div class="flex items-center gap-1.5 bg-[#181818] border-2 border-black rounded-xl px-3 py-1.5 shadow-brutal-sm">
                         <span class="text-xs font-mono text-gray-400 font-bold">Diff:</span>
@@ -534,11 +542,47 @@
                     </div>
 
                     <!-- Search Input -->
-                    <div class="relative min-w-[220px]">
+                    <div class="relative min-w-[200px]">
                         <input type="text" id="dsa-search-input" oninput="renderProblemSheet()" placeholder="Search problem or company..." class="w-full bg-[#181818] border-2 border-black text-white text-xs font-mono rounded-xl pl-8 pr-3 py-2 outline-none focus:border-[#CDFF29] shadow-brutal-sm transition-colors">
                         <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </div>
+
+                    <!-- Expand / Collapse All Topics Button -->
+                    <button type="button" id="toggle-all-topics-btn" onclick="toggleAllTopics()"
+                            class="px-3 py-2 rounded-xl border-2 border-black bg-[#222] hover:bg-[#CDFF29] text-gray-200 hover:text-black font-mono text-[11px] font-bold uppercase tracking-wider shadow-brutal-sm transition-colors cursor-pointer">
+                        Expand All ▾
+                    </button>
                 </div>
+            </div>
+
+            <!-- Sign-in Required Notice (Shown when logged out) -->
+            <div id="dsa-guest-auth-bar" class="hidden mb-5 px-4 py-3 rounded-2xl bg-[#16161c] border-2 border-zinc-800 flex items-center justify-between flex-wrap gap-3">
+                <div class="text-xs font-mono text-gray-300 flex items-center gap-2">
+                    <span class="text-[#CDFF29]">🔒</span>
+                    <span>Sign in or sign up to mark questions as done, bookmark for revision, and track your live streak.</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a href="login.html?redirect=dsa.html" class="px-3.5 py-1.5 rounded-full bg-white text-black font-mono text-[11px] font-black uppercase hover:bg-[#CDFF29] transition-colors border border-black">
+                        Sign In &rarr;
+                    </a>
+                    <a href="register.html?redirect=dsa.html" class="px-3.5 py-1.5 rounded-full bg-[#CDFF29] text-black font-mono text-[11px] font-black uppercase hover:bg-white transition-colors border border-black">
+                        Sign Up
+                    </a>
+                </div>
+            </div>
+
+            <!-- Topic Focus Breadcrumb (Shown when a specific Topic is selected/opened) -->
+            <div id="topic-focus-bar" class="hidden mb-4 px-4 py-2.5 rounded-2xl bg-[#7B42F6]/15 border-2 border-[#7B42F6]/40 flex items-center justify-between flex-wrap gap-3">
+                <div class="flex items-center gap-2 text-xs font-mono">
+                    <button type="button" onclick="setTopicFilter('all')" class="text-[#CDFF29] hover:underline font-bold cursor-pointer">
+                        &larr; All Topics
+                    </button>
+                    <span class="text-gray-500">/</span>
+                    <span id="topic-focus-title" class="text-white font-bold">Selected Topic</span>
+                </div>
+                <button type="button" onclick="setTopicFilter('all')" class="px-3 py-1 rounded-full bg-black/50 text-gray-200 hover:text-white border border-zinc-700 text-[11px] font-mono font-bold cursor-pointer">
+                    View All Topics
+                </button>
             </div>
 
             <!-- Topic Pills Bar (Horizontal Scrollable) -->
@@ -786,19 +830,25 @@
         let DSA_DATA = null;
         let CURRENT_POTD = null;
         let activeTopic = 'all';
+        let expandedTopics = new Set(); // Collapsible dropdown state: collapsed by default so no long boring scroll
+        let isDsaAuthenticated = false;
         let userSolved = new Set();
         let userRevision = new Set();
         let currentStreak = 1;
         let maxStreak = 1;
         let userHeatmap = {};
 
-        // Local Storage Keys for offline / guest backup
+        // Local Storage Keys for authenticated cache
         const LS_SOLVED_KEY = 'devengers_dsa_solved';
         const LS_REVISION_KEY = 'devengers_dsa_revision';
         const LS_STREAK_KEY = 'devengers_dsa_streak';
 
         document.addEventListener('DOMContentLoaded', async () => {
-            loadLocalProgress();
+            const urlTopic = new URLSearchParams(window.location.search).get('topic');
+            if (urlTopic) {
+                activeTopic = urlTopic;
+                expandedTopics.add(urlTopic);
+            }
             await fetchUserProgress();
             await loadPotd();
             await loadDsaSheet();
@@ -935,7 +985,19 @@
             }
         }
 
+        function redirectGuestToSignIn() {
+            const currentDest = encodeURIComponent(window.location.pathname.split('/').pop() + window.location.search);
+            showToast('Sign in or Sign up required to mark questions & track your streak!');
+            setTimeout(() => {
+                window.location.href = `login.html?redirect=${currentDest || 'dsa.html'}`;
+            }, 650);
+        }
+
         async function togglePotdSolved() {
+            if (!isDsaAuthenticated) {
+                redirectGuestToSignIn();
+                return;
+            }
             if (!CURRENT_POTD || !CURRENT_POTD.problem) return;
             const p = CURRENT_POTD.problem;
             await toggleProblemStatus(p.id, 'solved', p.topic_name, p.title);
@@ -949,6 +1011,7 @@
                 const data = await res.json();
                 if (data.success && data.data) {
                     DSA_DATA = data.data;
+                    populateTopicDropdown(DSA_DATA.topics);
                     renderTopicPills(DSA_DATA.topics);
                     renderProblemSheet();
                     updateCounters();
@@ -956,6 +1019,18 @@
             } catch (err) {
                 console.error("Failed to load DSA sheet:", err);
             }
+        }
+
+        function populateTopicDropdown(topics) {
+            const sel = document.getElementById('filter-topic');
+            if (!sel || !topics) return;
+            let opts = `<option value="all" class="bg-[#181818] text-white">All ${topics.length} Topics (${DSA_DATA.total_problems || 510})</option>`;
+            topics.forEach((t, idx) => {
+                const count = (t.problems || []).length;
+                opts += `<option value="${escapeHtml(t.id)}" class="bg-[#181818] text-white">${String(idx + 1).padStart(2, '0')}. ${escapeHtml(t.name)} (${count})</option>`;
+            });
+            sel.innerHTML = opts;
+            sel.value = activeTopic || 'all';
         }
 
         function renderTopicPills(topics) {
@@ -983,12 +1058,44 @@
         }
 
         function setTopicFilter(topicId) {
-            activeTopic = topicId;
-            renderTopicPills(DSA_DATA.topics);
+            activeTopic = topicId || 'all';
+            if (activeTopic !== 'all') {
+                expandedTopics.add(activeTopic);
+            }
+            const sel = document.getElementById('filter-topic');
+            if (sel) sel.value = activeTopic;
+            try {
+                const url = new URL(window.location.href);
+                if (activeTopic === 'all') url.searchParams.delete('topic');
+                else url.searchParams.set('topic', activeTopic);
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {}
+            if (DSA_DATA) renderTopicPills(DSA_DATA.topics);
             renderProblemSheet();
         }
 
-        // 3. Render Problem Sheet
+        function toggleTopicAccordion(topicId) {
+            if (expandedTopics.has(topicId)) {
+                expandedTopics.delete(topicId);
+            } else {
+                expandedTopics.add(topicId);
+            }
+            renderProblemSheet();
+        }
+
+        function toggleAllTopics() {
+            if (!DSA_DATA || !DSA_DATA.topics) return;
+            const visibleTopics = activeTopic === 'all' ? DSA_DATA.topics : DSA_DATA.topics.filter(t => t.id === activeTopic);
+            const allOpen = visibleTopics.length > 0 && visibleTopics.every(t => expandedTopics.has(t.id));
+            if (allOpen) {
+                expandedTopics.clear();
+            } else {
+                visibleTopics.forEach(t => expandedTopics.add(t.id));
+            }
+            renderProblemSheet();
+        }
+
+        // 3. Render Problem Sheet (Collapsible Major Topic Dropdowns)
         function renderProblemSheet() {
             if (!DSA_DATA || !DSA_DATA.topics) return;
 
@@ -999,6 +1106,9 @@
             const container = document.getElementById('problems-container');
             const emptyEl = document.getElementById('dsa-empty-state');
             const countBadge = document.getElementById('filtered-count-badge');
+            const focusBar = document.getElementById('topic-focus-bar');
+            const focusTitle = document.getElementById('topic-focus-title');
+            const toggleAllBtn = document.getElementById('toggle-all-topics-btn');
 
             let totalDisplayed = 0;
             let topicsToRender = DSA_DATA.topics;
@@ -1006,9 +1116,20 @@
                 topicsToRender = topicsToRender.filter(t => t.id === activeTopic);
             }
 
+            if (focusBar && focusTitle) {
+                if (activeTopic !== 'all' && topicsToRender.length === 1) {
+                    focusTitle.textContent = topicsToRender[0].name;
+                    focusBar.classList.remove('hidden');
+                } else {
+                    focusBar.classList.add('hidden');
+                }
+            }
+
+            const hasActiveSearchOrFilter = Boolean(searchVal || diffFilter !== 'all' || statusFilter !== 'all' || activeTopic !== 'all');
             let containerHtml = '';
 
-            topicsToRender.forEach((topic, topicIdx) => {
+            topicsToRender.forEach((topic) => {
+                const origTopicIdx = DSA_DATA.topics.findIndex(x => x.id === topic.id);
                 let filteredProblems = (topic.problems || []).filter(p => {
                     if (diffFilter !== 'all' && p.difficulty !== diffFilter) return false;
                     
@@ -1039,84 +1160,101 @@
                 const topicSolvedCount = filteredProblems.filter(p => userSolved.has(p.id)).length;
                 const topicTotal = filteredProblems.length;
                 const topicPct = Math.round((topicSolvedCount / topicTotal) * 100);
+                const isExpanded = hasActiveSearchOrFilter || expandedTopics.has(topic.id);
 
-                // Build sub-sections (Easy -> Medium -> Hard)
+                // Build sub-sections (Easy -> Medium -> Hard) ONLY when expanded
                 let tiersHtml = '';
-
-                const renderTier = (tierName, tierIcon, tierBadgeClass, probs) => {
-                    if (probs.length === 0) return '';
-                    const tierSolved = probs.filter(p => userSolved.has(p.id)).length;
-                    return `
-                        <div class="tier-group mb-6 last:mb-0">
-                            <div class="flex items-center justify-between pb-2 mb-3 border-b border-zinc-800">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-sm">${tierIcon}</span>
-                                    <span class="font-mono text-xs font-black uppercase tracking-wider ${tierBadgeClass}">
-                                        ${tierName}
-                                    </span>
-                                    <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/40 text-gray-400 border border-zinc-800">
-                                        ${probs.length} Question${probs.length > 1 ? 's' : ''}
+                if (isExpanded) {
+                    const renderTier = (tierName, tierIcon, tierBadgeClass, probs) => {
+                        if (probs.length === 0) return '';
+                        const tierSolved = probs.filter(p => userSolved.has(p.id)).length;
+                        return `
+                            <div class="tier-group mb-6 last:mb-0">
+                                <div class="flex items-center justify-between pb-2 mb-3 border-b border-zinc-800">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-sm">${tierIcon}</span>
+                                        <span class="font-mono text-xs font-black uppercase tracking-wider ${tierBadgeClass}">
+                                            ${tierName}
+                                        </span>
+                                        <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/40 text-gray-400 border border-zinc-800">
+                                            ${probs.length} Question${probs.length > 1 ? 's' : ''}
+                                        </span>
+                                    </div>
+                                    <span class="text-[11px] font-mono text-gray-400 font-bold">
+                                        ${tierSolved} / ${probs.length} Solved
                                     </span>
                                 </div>
-                                <span class="text-[11px] font-mono text-gray-400 font-bold">
-                                    ${tierSolved} / ${probs.length} Solved
-                                </span>
+                                <div class="space-y-3">
+                                    ${probs.map(prob => renderProblemCard(prob, topic.name)).join('')}
+                                </div>
                             </div>
-                            <div class="space-y-3">
-                                ${probs.map(prob => renderProblemCard(prob, topic.name)).join('')}
-                            </div>
-                        </div>
-                    `;
-                };
+                        `;
+                    };
 
-                tiersHtml += renderTier('Easy / Fundamentals', '🟢', 'text-emerald-400', easyProbs);
-                tiersHtml += renderTier('Medium / Core Interview Patterns', '🟡', 'text-amber-400', medProbs);
-                tiersHtml += renderTier('Hard / Advanced Optimization Challenges', '🔴', 'text-red-400', hardProbs);
+                    tiersHtml += renderTier('Easy / Fundamentals', '🟢', 'text-emerald-400', easyProbs);
+                    tiersHtml += renderTier('Medium / Core Interview Patterns', '🟡', 'text-amber-400', medProbs);
+                    tiersHtml += renderTier('Hard / Advanced Optimization Challenges', '🔴', 'text-red-400', hardProbs);
+                }
 
                 containerHtml += `
-                    <div class="topic-section bg-[#141414] border-3 border-black rounded-3xl p-6 sm:p-8 shadow-brutal-md">
+                    <div class="topic-section bg-[#141414] border-3 border-black rounded-3xl p-5 sm:p-6 shadow-brutal-md transition-all">
                         
-                        <!-- Topic Title & Progress Bar -->
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-800 mb-6">
-                            <div>
+                        <!-- Collapsible Major Topic Dropdown Header -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer select-none ${isExpanded ? 'pb-5 border-b border-zinc-800 mb-6' : ''}"
+                             onclick="toggleTopicAccordion('${escapeJs(topic.id)}')"
+                             role="button" aria-expanded="${isExpanded ? 'true' : 'false'}">
+                            <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2 mb-1.5">
                                     <span class="px-2.5 py-0.5 rounded-md bg-[#7B42F6]/20 text-[#CDFF29] font-mono text-[10px] font-bold border border-[#7B42F6]/40 uppercase tracking-wider">
-                                        Topic ${(topicIdx + 1).toString().padStart(2, '0')}
+                                        Topic ${(origTopicIdx + 1).toString().padStart(2, '0')}
                                     </span>
-                                    <span class="text-2xl">${topic.icon || '📌'}</span>
-                                    <h3 class="text-xl sm:text-2xl font-black uppercase text-white tracking-tight">
+                                    <span class="text-xl sm:text-2xl">${topic.icon || '📌'}</span>
+                                    <h3 class="text-lg sm:text-2xl font-black uppercase text-white tracking-tight">
                                         ${escapeHtml(topic.name)}
                                     </h3>
                                 </div>
                                 <p class="text-xs font-mono text-gray-400 max-w-2xl leading-relaxed">${escapeHtml(topic.description || '')}</p>
                                 
                                 <!-- Tier pills counter -->
-                                <div class="flex flex-wrap items-center gap-2 mt-3">
+                                <div class="flex flex-wrap items-center gap-2 mt-2.5">
                                     <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold border border-emerald-500/30">🟢 ${easyProbs.length} Easy</span>
                                     <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-mono text-[10px] font-bold border border-amber-500/30">🟡 ${medProbs.length} Medium</span>
                                     <span class="px-2 py-0.5 rounded bg-red-500/15 text-red-400 font-mono text-[10px] font-bold border border-red-500/30">🔴 ${hardProbs.length} Hard</span>
+                                    ${activeTopic === 'all' ? `
+                                        <button type="button" onclick="event.stopPropagation(); setTopicFilter('${escapeJs(topic.id)}')"
+                                                class="px-2.5 py-0.5 rounded bg-[#7B42F6]/20 hover:bg-[#7B42F6] text-white font-mono text-[10px] font-bold border border-[#7B42F6]/40 transition-colors cursor-pointer">
+                                            Open Topic View &rarr;
+                                        </button>
+                                    ` : ''}
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-3 flex-shrink-0">
-                                <div class="text-right">
+                            <div class="flex items-center justify-between sm:justify-end gap-3 flex-shrink-0">
+                                <div class="text-left sm:text-right">
                                     <div class="text-xs font-mono font-bold text-white">${topicSolvedCount} / ${topicTotal} Solved</div>
                                     <div class="text-[10px] font-mono text-gray-400">${topicPct}% Completed</div>
                                 </div>
-                                <div class="w-24 sm:w-32 h-2.5 bg-black/60 rounded-full border border-zinc-800 overflow-hidden">
+                                <div class="w-20 sm:w-28 h-2.5 bg-black/60 rounded-full border border-zinc-800 overflow-hidden">
                                     <div class="h-full bg-[#CDFF29] transition-all duration-500" style="width: ${topicPct}%"></div>
                                 </div>
+                                <span class="w-9 h-9 rounded-xl border-2 border-black bg-[#222] text-[#CDFF29] flex items-center justify-center font-mono text-sm font-black shadow-brutal-sm shrink-0">
+                                    ${isExpanded ? '▴' : '▾'}
+                                </span>
                             </div>
                         </div>
 
-                        <!-- Tier-separated Problems (Small to Hard) -->
-                        <div>
-                            ${tiersHtml}
-                        </div>
+                        <!-- Questions List (Expanded on Click / Selection) -->
+                        ${isExpanded ? `<div>${tiersHtml}</div>` : ''}
 
                     </div>
                 `;
             });
+
+            if (toggleAllBtn) {
+                const allExpanded = topicsToRender.length > 0 && topicsToRender.every(t => expandedTopics.has(t.id));
+                toggleAllBtn.textContent = allExpanded ? 'Collapse All ▴' : 'Expand All ▾';
+                toggleAllBtn.style.display = hasActiveSearchOrFilter ? 'none' : '';
+            }
 
             if (countBadge) {
                 countBadge.textContent = `${totalDisplayed} Questions`;
@@ -1206,8 +1344,12 @@
             return 'bg-gray-800 text-gray-400 border border-gray-700';
         }
 
-        // 4. Toggle Problem Status (Solved / Revision)
+        // 4. Toggle Problem Status (Solved / Revision) — Sign-In Required!
         async function toggleProblemStatus(probId, statusType = 'solved', topic = '', title = '') {
+            if (!isDsaAuthenticated) {
+                redirectGuestToSignIn();
+                return;
+            }
             let active = false;
             if (statusType === 'solved') {
                 if (userSolved.has(probId)) {
@@ -1245,6 +1387,11 @@
                     })
                 });
                 const data = await res.json();
+                if (res.status === 401 || data.auth_required) {
+                    isDsaAuthenticated = false;
+                    redirectGuestToSignIn();
+                    return;
+                }
                 if (data.success && !data.guest) {
                     if (data.solved) userSolved = new Set(data.solved);
                     if (data.revision) userRevision = new Set(data.revision);
@@ -1255,16 +1402,19 @@
                     updateCounters();
                 }
             } catch (err) {
-                console.warn("Backend sync failed, state preserved locally:", err);
+                console.warn("Backend sync failed, state preserved:", err);
             }
         }
 
         // 5. Backend & Local Progress Synchronization
         async function fetchUserProgress() {
+            const authBar = document.getElementById('dsa-guest-auth-bar');
             try {
                 const res = await fetch('/api/user/dsa-progress');
                 const data = await res.json();
                 if (data.success && data.authenticated) {
+                    isDsaAuthenticated = true;
+                    if (authBar) authBar.classList.add('hidden');
                     userSolved = new Set(data.solved || []);
                     userRevision = new Set(data.revision || []);
                     currentStreak = data.streak || 1;
@@ -1272,8 +1422,16 @@
                     userHeatmap = data.heatmap || {};
                     saveLocalProgress();
                     updateCounters();
+                } else {
+                    isDsaAuthenticated = false;
+                    userSolved = new Set();
+                    userRevision = new Set();
+                    if (authBar) authBar.classList.remove('hidden');
+                    updateCounters();
                 }
             } catch (err) {
+                isDsaAuthenticated = false;
+                if (authBar) authBar.classList.remove('hidden');
                 console.warn("Could not fetch remote progress:", err);
             }
         }
@@ -1534,12 +1692,20 @@
 
         function resetFilters() {
             activeTopic = 'all';
+            expandedTopics.clear();
+            const sel = document.getElementById('filter-topic');
             const s = document.getElementById('dsa-search-input');
             const d = document.getElementById('filter-difficulty');
             const st = document.getElementById('filter-status');
+            if (sel) sel.value = 'all';
             if (s) s.value = '';
             if (d) d.value = 'all';
             if (st) st.value = 'all';
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('topic');
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {}
             if (DSA_DATA) renderTopicPills(DSA_DATA.topics);
             renderProblemSheet();
         }
