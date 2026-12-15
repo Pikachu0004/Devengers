@@ -796,6 +796,24 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.handle_campus_sync_status()
             return
 
+        if path == '/api/admin/gallery/sync-status':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            self.handle_gallery_sync_status()
+            return
+
+        if path == '/api/gallery/sync-info':
+            from db import get_setting
+            self.send_json({
+                "success": True,
+                "schedule": "Monthly (Every 30 Days)",
+                "last_sync_time": get_setting("last_gallery_events_sync_time", ""),
+                "last_sync_count": int(get_setting("last_gallery_events_sync_count", "0") or 0),
+                "auto_enabled": get_setting("auto_gallery_events_sync_enabled", "true") == "true"
+            })
+            return
+
         if path == '/api/admin/campus/summary':
             user, ok = self.require_admin()
             if not ok:
@@ -1147,6 +1165,20 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             if not ok:
                 return
             self.handle_toggle_campus_sync_settings()
+            return
+
+        if path == '/api/admin/gallery/sync':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            self.handle_trigger_gallery_sync()
+            return
+
+        if path == '/api/admin/gallery/sync-settings':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            self.handle_toggle_gallery_sync_settings()
             return
 
         # 19. User: Toggle DSA Problem (Solved or Revision)
@@ -3108,6 +3140,30 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         enabled = bool(body['auto_campus_sync_enabled']) if 'auto_campus_sync_enabled' in body else (get_setting("auto_campus_sync_enabled", "true") != "true")
         set_setting("auto_campus_sync_enabled", "true" if enabled else "false")
         self.send_json({"success": True, "auto_campus_sync_enabled": enabled})
+
+    def handle_gallery_sync_status(self):
+        from db import get_setting, get_recent_sync_logs
+        self.send_json({
+            "success": True,
+            "schedule": "Monthly (Every 30 Days • Official Verified Devengers Events)",
+            "auto_gallery_events_sync_enabled": get_setting("auto_gallery_events_sync_enabled", "true") == "true",
+            "last_sync_time": get_setting("last_gallery_events_sync_time", ""),
+            "last_sync_count": int(get_setting("last_gallery_events_sync_count", "0") or 0),
+            "last_sync_status": get_setting("last_gallery_events_sync_status", "idle"),
+            "recent_logs": [l for l in get_recent_sync_logs(limit=20) if 'gallery' in (l.get('source') or '').lower()][:5]
+        })
+
+    def handle_trigger_gallery_sync(self):
+        from gallery_events_sync_service import run_gallery_events_sync
+        res = run_gallery_events_sync(source_trigger='Manual Admin Sync')
+        self.send_json({"success": True, "result": res})
+
+    def handle_toggle_gallery_sync_settings(self):
+        from db import get_setting, set_setting
+        body = self.read_json_body()
+        enabled = bool(body['auto_gallery_events_sync_enabled']) if 'auto_gallery_events_sync_enabled' in body else (get_setting("auto_gallery_events_sync_enabled", "true") != "true")
+        set_setting("auto_gallery_events_sync_enabled", "true" if enabled else "false")
+        self.send_json({"success": True, "auto_gallery_events_sync_enabled": enabled})
 
     # ------------------ User Profile, Progress & Application Handlers ------------------
 

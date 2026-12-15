@@ -1252,8 +1252,29 @@ class JobSyncScheduler(threading.Thread):
         except Exception as e:
             print(f"[WEEKLY CAMPUS SYNC] Warning: {e}")
 
+    def _needs_monthly_run(self, setting_key):
+        last_str = get_setting(setting_key, '')
+        if not last_str:
+            return True
+        try:
+            dt = datetime.fromisoformat(last_str.replace('Z', '+00:00'))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return (datetime.now(timezone.utc) - dt).total_seconds() >= 30 * 86400
+        except Exception:
+            return True
+
+    def _run_monthly_syncs_if_due(self):
+        try:
+            enabled = get_setting('auto_gallery_events_sync_enabled', 'true') == 'true'
+            if enabled and self._needs_monthly_run('last_gallery_events_sync_time'):
+                from gallery_events_sync_service import run_gallery_events_sync
+                run_gallery_events_sync(source_trigger='monthly_scheduled')
+        except Exception as e:
+            print(f"[MONTHLY GALLERY EVENTS SYNC] Warning: {e}")
+
     def run(self):
-        print("[AUTO SYNC SCHEDULER] Started background timer. Daily Jobs/Events + Weekly Learn/Campus PYQs.")
+        print("[AUTO SYNC SCHEDULER] Started background timer. Daily Jobs/Events + Weekly Learn/Campus PYQs + Monthly Devengers Previous Events.")
         
         try:
             last_sync_str = get_setting('last_sync_time', '')
@@ -1292,6 +1313,8 @@ class JobSyncScheduler(threading.Thread):
 
         # Startup weekly catch-up for Learn free courses & Campus real 5-yr PYQs
         self._run_weekly_syncs_if_due()
+        # Startup monthly catch-up for verified Devengers Previous Events
+        self._run_monthly_syncs_if_due()
 
         loop_ticks = 0
         while True:
@@ -1307,12 +1330,14 @@ class JobSyncScheduler(threading.Thread):
                     set_setting('last_sync_date_ist', today_ist_str)
                     run_job_sync(source_trigger='Daily 11:59 PM IST')
                     self._run_weekly_syncs_if_due()
+                    self._run_monthly_syncs_if_due()
 
-                # Also re-check weekly schedules once every ~1 hour (144 ticks * 25s)
+                # Also re-check weekly & monthly schedules once every ~1 hour (144 ticks * 25s)
                 loop_ticks += 1
                 if loop_ticks >= 144:
                     loop_ticks = 0
                     self._run_weekly_syncs_if_due()
+                    self._run_monthly_syncs_if_due()
 
                 # Sleep 25 seconds before next check
                 time.sleep(25)

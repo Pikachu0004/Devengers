@@ -43,6 +43,7 @@ def init_gallery_tables():
             organization TEXT NOT NULL,
             thumbnail TEXT NOT NULL,
             event_date TEXT,
+            event_end_iso TEXT DEFAULT '',
             category TEXT DEFAULT 'Hackathon',
             link_url TEXT,
             registrations_count INTEGER DEFAULT 0,
@@ -92,11 +93,15 @@ def init_gallery_tables():
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_comm_proj_user ON community_projects(user_id);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_proj_comments ON project_comments(project_id);")
 
-    # Non-destructive migration for registrations_count on existing databases
-    try:
-        cursor.execute("ALTER TABLE previous_events ADD COLUMN registrations_count INTEGER DEFAULT 0")
-    except Exception:
-        pass
+    # Non-destructive migrations for existing databases
+    for alter_sql in (
+        "ALTER TABLE previous_events ADD COLUMN registrations_count INTEGER DEFAULT 0",
+        "ALTER TABLE previous_events ADD COLUMN event_end_iso TEXT DEFAULT ''",
+    ):
+        try:
+            cursor.execute(alter_sql)
+        except Exception:
+            pass
 
     conn.commit()
     conn.close()
@@ -293,7 +298,7 @@ def seed_gallery_defaults_if_empty():
                 "Assest/events/hack-devengers-10-16x9.jpg",
                 "Jul 17 – Aug 11, 2026",
                 "Hackathon",
-                "https://unstop.com/college-fests/hackdevengers-devengers-488378",
+                "https://unstop.com/hackathons/hackdevengers-10-hackdevengers-devengers-1720006",
                 4347,
                 9,
                 now,
@@ -343,6 +348,31 @@ def seed_gallery_defaults_if_empty():
             INSERT INTO previous_events (id, title, organization, thumbnail, event_date, category, link_url, registrations_count, order_index, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, real_past_events)
+
+    # Backfill ISO completion dates on starter records if empty
+    starter_end_isos = {
+        "prev_evt_dsa_war_2026": "2026-12-12T22:00:00+05:30",
+        "prev_evt_chatgpt_quizoff": "2026-11-21T21:10:00+05:30",
+        "prev_evt_shinchan_hack": "2026-10-31T17:05:00+05:30",
+        "prev_evt_gemini_quizwar": "2026-10-11T21:15:00+05:30",
+        "prev_evt_hack2": "2026-09-20T20:00:00+05:30",
+        "prev_evt_codecraft": "2026-08-30T22:59:00+05:30",
+        "prev_evt_eureka": "2026-08-24T18:01:00+05:30",
+        "prev_evt_kyi_2026": "2026-08-15T11:59:00+05:30",
+        "prev_evt_hack1": "2026-08-11T23:59:00+05:30",
+        "prev_evt_devquest20": "2026-07-21T17:00:00+05:30",
+        "prev_evt_promptwars": "2026-07-07T18:00:00+05:30",
+        "prev_evt_devquest2026": "2026-06-08T17:30:00+05:30",
+    }
+    for eid, end_iso in starter_end_isos.items():
+        cursor.execute(
+            "UPDATE previous_events SET event_end_iso = ? WHERE id = ? AND COALESCE(event_end_iso, '') = ''",
+            (end_iso, eid)
+        )
+    cursor.execute(
+        "UPDATE previous_events SET link_url = ? WHERE id = 'prev_evt_hack1' AND link_url LIKE '%college-fests/hackdevengers-devengers-488378%'",
+        ("https://unstop.com/hackathons/hackdevengers-10-hackdevengers-devengers-1720006",)
+    )
 
     # Note: Community Projects come exclusively from signed-in users (no mock projects seeded).
     conn.commit()
@@ -433,7 +463,7 @@ def delete_poster(poster_id):
 def get_previous_events():
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT * FROM previous_events ORDER BY order_index ASC, registrations_count DESC, created_at DESC")
+    cursor.execute("SELECT * FROM previous_events ORDER BY order_index ASC, event_end_iso DESC, registrations_count DESC, created_at DESC")
     rows = [dict(r) for r in cursor.fetchall()]
     conn.close()
     return rows
@@ -452,14 +482,15 @@ def create_previous_event(data):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("""
-        INSERT INTO previous_events (id, title, organization, thumbnail, event_date, category, link_url, registrations_count, order_index, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO previous_events (id, title, organization, thumbnail, event_date, event_end_iso, category, link_url, registrations_count, order_index, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         event_id,
         data.get("title", "").strip() or "Untitled Event",
         data.get("organization", "").strip() or "Devengers Community",
         data.get("thumbnail", "").strip(),
         data.get("event_date", "").strip() or "",
+        (data.get("event_end_iso") or "").strip(),
         data.get("category", "Hackathon").strip(),
         data.get("link_url", "").strip() or "#",
         int(data.get("registrations_count", 0) or 0),
@@ -475,15 +506,18 @@ def update_previous_event(event_id, data):
     now = datetime.now(timezone.utc).isoformat()
     conn = get_connection()
     cursor = conn.cursor()
+    existing = get_previous_event(event_id) or {}
+    end_iso = (data.get("event_end_iso") if "event_end_iso" in data else existing.get("event_end_iso", "")) or ""
     cursor.execute("""
         UPDATE previous_events
-        SET title = ?, organization = ?, thumbnail = ?, event_date = ?, category = ?, link_url = ?, registrations_count = ?, order_index = ?, updated_at = ?
+        SET title = ?, organization = ?, thumbnail = ?, event_date = ?, event_end_iso = ?, category = ?, link_url = ?, registrations_count = ?, order_index = ?, updated_at = ?
         WHERE id = ?
     """, (
         data.get("title", "").strip(),
         data.get("organization", "").strip(),
         data.get("thumbnail", "").strip(),
         data.get("event_date", "").strip(),
+        end_iso.strip(),
         data.get("category", "Hackathon").strip(),
         data.get("link_url", "").strip(),
         int(data.get("registrations_count", 0) or 0),
