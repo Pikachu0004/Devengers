@@ -1363,6 +1363,55 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
         font-size: 0.72rem !important;
     }
 
+    /* 1b. Clean Mobile Section Headers (Heading + View All aligned on 1 line, no sub-description bloat) */
+    body.landing-white main > section:not(:first-child):not(.rounded-3xl) {
+        border-top: 1px solid rgba(148, 163, 184, 0.28) !important;
+        padding-top: 1.15rem !important;
+        margin-top: 1.15rem !important;
+    }
+    html:not([data-theme="peach"]) body.landing-white main > section:not(:first-child):not(.rounded-3xl) {
+        border-top-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    /* Hide section eyebrow pills & sub-descriptions inside section headers on mobile */
+    body.landing-white main > section > div.flex:first-child .sec-pill,
+    body.landing-white main > section > div.flex:first-child p,
+    body.landing-white #featured-section > div.flex:first-child .sec-pill,
+    body.landing-white #featured-section > div.flex:first-child p {
+        display: none !important;
+    }
+    /* Force header + action link onto one horizontal line on mobile */
+    body.landing-white main > section > div.flex:first-child,
+    body.landing-white #featured-section > div.flex:first-child {
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.5rem !important;
+    }
+    body.landing-white main > section:not(:first-child):not(.rounded-3xl) > div.flex:first-child h2,
+    body.landing-white main > section.rounded-3xl:not(.bg-gradient-to-r) > div.flex:first-child h2 {
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.45rem !important;
+        font-size: 0.98rem !important;
+        line-height: 1.2 !important;
+        letter-spacing: -0.02em !important;
+        margin: 0 !important;
+    }
+    body.landing-white main > section:not(:first-child):not(.rounded-3xl) > div.flex:first-child h2::before,
+    body.landing-white main > section.rounded-3xl:not(.bg-gradient-to-r) > div.flex:first-child h2::before {
+        content: "";
+        display: inline-block;
+        width: 3.5px;
+        height: 1.05em;
+        border-radius: 9999px;
+        background: linear-gradient(180deg, #7B42F6 0%, #2563EB 100%);
+        flex-shrink: 0;
+    }
+    /* Touch swipe handles horizontal scroll on phones; keep clean View All pill instead of < > clutter */
+    body.landing-white main > section button[onclick*="scrollCarousel"] {
+        display: none !important;
+    }
+
     /* 2. Explore Tiles: Unstop-style crisp 3-column mobile quick grid */
     body.landing-white section:has(#tile-count-intern) > div.grid {
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
