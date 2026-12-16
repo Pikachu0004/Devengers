@@ -4,143 +4,147 @@
   <!-- Homepage -->
   <url>
     <loc>https://www.devengers.org/</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://www.devengers.org/og-image.jpg</image:loc>
-      <image:title>Devengers Engineering Community Platform</image:title>
-      <image:caption>Learn, Build, Lead - Elite engineering student community</image:caption>
-    </image:image>
-  </url>
-
-  <!-- DSA Streak & 0-to-Hero Roadmap -->
-  <url>
-    <loc>https://www.devengers.org/dsa</loc>
-    <lastmod>2026-10-27</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.95</priority>
-    <image:image>
-      <image:loc>https://www.devengers.org/og-image.jpg</image:loc>
-      <image:title>Devengers DSA 0-to-Hero Roadmap</image:title>
-      <image:caption>Daily Problem of the Day (POTD) and 500+ curated DSA challenges</image:caption>
+      <image:title>Devengers — India's Engineering Career &amp; Campus Hub</image:title>
+      <image:caption>Verified hackathons, internships, engineering jobs, daily DSA streaks, and official IIT/NIT PYQs</image:caption>
     </image:image>
   </url>
 
   <!-- Events & Live Hackathons -->
   <url>
     <loc>https://www.devengers.org/events</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.95</priority>
     <image:image>
-      <image:loc>https://www.devengers.org/og-image.jpg</image:loc>
-      <image:title>Devengers Hackathons &amp; Events</image:title>
-      <image:caption>Live tech hackathons, coding workshops, and prizes</image:caption>
+      <image:loc>https://www.devengers.org/Assest/events/hack-devengers-30.png</image:loc>
+      <image:title>Devengers Hackathons, Quizzes &amp; Competitions</image:title>
+      <image:caption>Live verified hackathons, technical quizzes, and developer events on Unstop</image:caption>
     </image:image>
   </url>
 
   <!-- Refer Rank Leaderboard -->
   <url>
     <loc>https://www.devengers.org/refer-rank</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://www.devengers.org/Assest/hub/poster-refer-rank.jpg</image:loc>
+      <image:title>Devengers Refer &amp; Earn Leaderboard</image:title>
+      <image:caption>Win Mac gadgets and official Unstop goodies by climbing the Refer Rank chart</image:caption>
+    </image:image>
+  </url>
+
+  <!-- DSA Streak & 0-to-Hero Roadmap -->
+  <url>
+    <loc>https://www.devengers.org/dsa</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://www.devengers.org/og-image.jpg</image:loc>
+      <image:title>Devengers DSA Streak &amp; 510+ Sheet</image:title>
+      <image:caption>Daily Problem of the Day (POTD) and curated interview preparation sheet</image:caption>
+    </image:image>
   </url>
 
   <!-- Campus PYQs & Subject Notes -->
   <url>
     <loc>https://www.devengers.org/campus</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <priority>0.90</priority>
   </url>
 
   <!-- Interactive Courses & CS Roadmaps -->
   <url>
     <loc>https://www.devengers.org/learn</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+
+  <!-- Job Board & Internships -->
+  <url>
+    <loc>https://www.devengers.org/jobs</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
 
   <!-- Certificate Verification Portal -->
   <url>
     <loc>https://www.devengers.org/certificates</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
 
-  <!-- Job Board & Internships -->
-  <url>
-    <loc>https://www.devengers.org/jobs</loc>
-    <lastmod>2026-10-27</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-
-  <!-- Community Projects Showcase -->
+  <!-- Community Projects & Previous Events Gallery -->
   <url>
     <loc>https://www.devengers.org/gallery</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
-  </url>
-
-  <!-- Member Login -->
-  <url>
-    <loc>https://www.devengers.org/login</loc>
-    <lastmod>2026-10-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
-  </url>
-
-  <!-- Member Registration -->
-  <url>
-    <loc>https://www.devengers.org/register</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
+    <priority>0.85</priority>
   </url>
 
   <!-- About Us -->
   <url>
     <loc>https://www.devengers.org/about</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.75</priority>
   </url>
 
   <!-- Founder & Platform Details -->
   <url>
     <loc>https://www.devengers.org/details</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
+    <priority>0.70</priority>
   </url>
 
   <!-- Contact Us -->
   <url>
     <loc>https://www.devengers.org/contact</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.65</priority>
   </url>
 
   <!-- Privacy Policy -->
   <url>
     <loc>https://www.devengers.org/privacy</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
+    <priority>0.50</priority>
   </url>
 
   <!-- Terms of Service -->
   <url>
     <loc>https://www.devengers.org/terms</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
+    <priority>0.50</priority>
+  </url>
+
+  <!-- Auth Entrypoints (lower sitelink priority than core product pages) -->
+  <url>
+    <loc>https://www.devengers.org/login</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.30</priority>
+  </url>
+
+  <url>
+    <loc>https://www.devengers.org/register</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.30</priority>
   </url>
 </urlset>

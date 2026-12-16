@@ -351,6 +351,47 @@ def init_db():
     cursor.execute("UPDATE settings SET value = 'COMING SOON // ELITE PRO' WHERE key = 'paid_coming_soon_badge' AND value LIKE '%LAUNCHING%'")
     cursor.execute("UPDATE settings SET value = 'Upcoming cohort masterclasses in Web Dev, DSA, and winning national & global hackathons.' WHERE key = 'paid_coming_soon_subtitle' AND value LIKE '%bootcamps%'")
 
+    # One-time cleanup: purge all synthetic E2E/testing signups and test certificate issues for clean production launch
+    row_purged = cursor.execute("SELECT value FROM settings WHERE key = 'test_data_purged_2026_12_16'").fetchone()
+    if not row_purged:
+        test_email_filter = """
+            LOWER(COALESCE(email, '')) LIKE 'e2e_%'
+            OR LOWER(COALESCE(email, '')) LIKE 'sec_test_%'
+            OR LOWER(COALESCE(email, '')) LIKE 'fast_otp_%'
+            OR LOWER(COALESCE(email, '')) LIKE '%@devengers.test'
+            OR LOWER(COALESCE(email, '')) IN (
+                'student@devengers.org',
+                'student_verify_2026@devengers.org',
+                'tester_reset@devengers.org',
+                'new_student_2026@devengers.org',
+                'google_user@devengers.org',
+                'apple_user@devengers.org'
+            )
+        """
+        test_uids = [r[0] for r in cursor.execute(f"SELECT id FROM users WHERE {test_email_filter}").fetchall()]
+        if test_uids:
+            ph = ",".join("?" for _ in test_uids)
+            for tbl in ("sessions", "user_bookmarks", "user_registrations", "user_notifications",
+                        "user_dsa_progress", "user_course_progress", "user_campus_bookmarks",
+                        "refer_rank_participants"):
+                try:
+                    cursor.execute(f"DELETE FROM {tbl} WHERE user_id IN ({ph})", tuple(test_uids))
+                except Exception:
+                    pass
+            cursor.execute(f"DELETE FROM users WHERE id IN ({ph})", tuple(test_uids))
+        try:
+            cursor.execute("""
+                DELETE FROM certificate_issues
+                WHERE LOWER(COALESCE(participant_email, '')) IN ('student@test.edu', 'sdf@email.com', 'kishan@devengers.org')
+                   OR LOWER(COALESCE(competition_title, '')) IN ('devengers national hackathon 2026', 'national dsa & algorithmic code sprint')
+            """)
+        except Exception:
+            pass
+        cursor.execute(
+            "INSERT INTO settings (key, value, updated_at) VALUES ('test_data_purged_2026_12_16', '1', ?) ON CONFLICT(key) DO UPDATE SET value = '1', updated_at = excluded.updated_at",
+            (datetime.now(timezone.utc).isoformat(),)
+        )
+
     conn.commit()
     conn.close()
 

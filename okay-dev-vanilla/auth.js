@@ -215,6 +215,7 @@ window.DevengersAuth = {
     },
 
     renderMobileDrawer(user) {
+        if (document.body) document.body.classList.remove('overflow-hidden');
         const fixedNav = document.querySelector('.devengers-navbar-fixed');
         const notch = document.querySelector('.devengers-navbar-notch');
         if (!notch) return;

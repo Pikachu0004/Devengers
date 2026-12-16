@@ -37,68 +37,79 @@
                 position: fixed;
                 inset: 0;
                 z-index: 99999;
-                background: radial-gradient(circle at 50% 45%, #23144d 0%, #0a0a0f 65%, #050507 100%);
+                background: radial-gradient(circle at 50% 42%, rgba(91, 33, 182, 0.28) 0%, #09090d 55%, #050508 100%);
+                background-color: #07070b;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
                 overflow: hidden;
-                transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1), transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+                pointer-events: none;
+                transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
             }
             #devengers-app-splash.splash-exit {
                 opacity: 0;
-                transform: scale(1.06);
-                pointer-events: none;
+                transform: scale(1.03);
             }
             .dev-burst-stage {
                 position: relative;
-                width: 170px;
-                height: 170px;
+                width: 176px;
+                height: 176px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
             }
+            .dev-burst-aura {
+                position: absolute;
+                width: 150px;
+                height: 150px;
+                border-radius: 9999px;
+                background: radial-gradient(circle, rgba(123, 66, 246, 0.55) 0%, rgba(252, 226, 5, 0.16) 48%, transparent 74%);
+                filter: blur(18px);
+                opacity: 0;
+                animation: devAuraPulse 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            }
             .dev-burst-ring {
                 position: absolute;
-                inset: 0;
+                inset: 14px;
                 border-radius: 9999px;
-                border: 3px solid #CDFF29;
+                border: 1.5px solid rgba(255, 255, 255, 0.42);
                 opacity: 0;
-                animation: devBurstRing 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+                animation: devBurstRing 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             }
             .dev-burst-ring.ring-2 {
-                border-color: #7B42F6;
-                animation-delay: 0.12s;
+                border-color: rgba(167, 139, 250, 0.55);
+                animation-delay: 0.1s;
             }
             .dev-burst-ray {
                 position: absolute;
                 top: 50%;
                 left: 50%;
-                width: 10px;
-                height: 10px;
-                margin-left: -5px;
-                margin-top: -5px;
+                width: 24px;
+                height: 1.5px;
+                margin-left: -12px;
+                margin-top: -0.75px;
                 border-radius: 9999px;
-                background: var(--ray-color, #CDFF29);
-                box-shadow: 0 0 14px var(--ray-color, #CDFF29);
-                transform: rotate(var(--ray-deg)) translateX(0px) scale(0.3);
+                background: linear-gradient(90deg, transparent, var(--ray-color, rgba(255,255,255,0.85)));
+                transform: rotate(var(--ray-deg)) translateX(28px) scaleX(0.5);
                 opacity: 0;
-                animation: devBurstParticle 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+                animation: devBurstStreak 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.06s forwards;
             }
             .dev-splash-logo-wrap {
                 position: relative;
                 z-index: 5;
-                width: 108px;
-                height: 108px;
-                border-radius: 26px;
-                background: #14141c;
-                border: 3px solid #CDFF29;
-                box-shadow: 0 0 42px rgba(123, 66, 246, 0.75), 0 0 18px rgba(205, 255, 41, 0.35);
+                width: 96px;
+                height: 96px;
+                border-radius: 24px;
+                background: linear-gradient(145deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02));
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                box-shadow: 0 24px 50px rgba(0, 0, 0, 0.72), 0 0 38px rgba(123, 66, 246, 0.38);
+                backdrop-filter: blur(12px);
                 padding: 10px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                animation: devLogoPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+                animation: devLogoPop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
             }
             .dev-splash-logo-wrap img {
                 width: 100%;
@@ -107,44 +118,59 @@
                 border-radius: 16px;
             }
             .dev-splash-wordmark {
-                margin-top: 18px;
-                font-family: 'Space Grotesk', system-ui, sans-serif;
-                font-weight: 900;
-                font-size: 28px;
-                letter-spacing: -0.02em;
+                margin-top: 20px;
+                font-family: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif;
+                font-weight: 800;
+                font-size: 16px;
+                letter-spacing: 0.36em;
+                padding-left: 0.36em;
                 text-transform: uppercase;
-                color: #CDFF29;
-                -webkit-text-stroke: 1.5px #000;
-                text-shadow: 3px 3px 0px #000;
-                animation: devFadeUp 0.5s ease 0.15s both;
+                background: linear-gradient(180deg, #FFFFFF 0%, #CBD5E1 100%);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                animation: devFadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+            }
+            .dev-splash-tagline {
+                margin-top: 6px;
+                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+                font-size: 10px;
+                letter-spacing: 0.22em;
+                text-transform: uppercase;
+                color: rgba(148, 163, 184, 0.85);
+                animation: devFadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
             }
             .dev-splash-progress {
-                margin-top: 16px;
-                width: 160px;
-                height: 4px;
+                margin-top: 18px;
+                width: 120px;
+                height: 2px;
                 border-radius: 9999px;
-                background: rgba(255, 255, 255, 0.12);
+                background: rgba(255, 255, 255, 0.1);
                 overflow: hidden;
             }
             .dev-splash-progress-fill {
                 height: 100%;
                 width: 0%;
-                background: linear-gradient(90deg, #7B42F6, #CDFF29, #FCE205);
-                animation: devFillBar 0.88s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+                background: linear-gradient(90deg, #7B42F6, #E2E8F0, #FCE205);
+                animation: devFillBar 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            }
+            @keyframes devAuraPulse {
+                0% { transform: scale(0.45); opacity: 0; }
+                50% { transform: scale(1.15); opacity: 1; }
+                100% { transform: scale(1.3); opacity: 0.5; }
             }
             @keyframes devBurstRing {
-                0% { transform: scale(0.35); opacity: 0.95; border-width: 5px; }
-                100% { transform: scale(2.35); opacity: 0; border-width: 1px; }
+                0% { transform: scale(0.5); opacity: 0.85; }
+                100% { transform: scale(2.1); opacity: 0; }
             }
-            @keyframes devBurstParticle {
-                0% { transform: rotate(var(--ray-deg)) translateX(12px) scale(0.4); opacity: 1; }
-                60% { opacity: 1; }
-                100% { transform: rotate(var(--ray-deg)) translateX(var(--ray-dist, 125px)) scale(0.1); opacity: 0; }
+            @keyframes devBurstStreak {
+                0% { transform: rotate(var(--ray-deg)) translateX(24px) scaleX(0.4); opacity: 0; }
+                30% { opacity: 0.95; }
+                100% { transform: rotate(var(--ray-deg)) translateX(var(--ray-dist, 108px)) scaleX(1.15); opacity: 0; }
             }
             @keyframes devLogoPop {
-                0% { transform: scale(0.35) rotate(-8deg); opacity: 0; }
-                70% { transform: scale(1.08) rotate(2deg); opacity: 1; }
-                100% { transform: scale(1) rotate(0deg); opacity: 1; }
+                0% { transform: scale(0.82); opacity: 0; }
+                100% { transform: scale(1); opacity: 1; }
             }
             @keyframes devFadeUp {
                 from { opacity: 0; transform: translateY(10px); }
@@ -243,33 +269,35 @@
         splash.id = 'devengers-app-splash';
         splash.setAttribute('aria-label', 'Loading Devengers App');
 
-        const colors = ['#CDFF29', '#7B42F6', '#FCE205', '#38BDF8', '#FFFFFF'];
+        const colors = ['rgba(255,255,255,0.9)', 'rgba(167,139,250,0.9)', 'rgba(252,226,5,0.8)'];
         let raysHtml = '';
-        const count = 16;
+        const count = 12;
         for (let i = 0; i < count; i++) {
             const deg = Math.round((360 / count) * i);
-            const dist = 105 + (i % 3) * 26;
+            const dist = 94 + (i % 2) * 20;
             const col = colors[i % colors.length];
             raysHtml += `<span class="dev-burst-ray" style="--ray-deg:${deg}deg;--ray-dist:${dist}px;--ray-color:${col}"></span>`;
         }
 
         splash.innerHTML = `
             <div class="dev-burst-stage">
+                <div class="dev-burst-aura"></div>
                 <div class="dev-burst-ring"></div>
                 <div class="dev-burst-ring ring-2"></div>
                 ${raysHtml}
                 <div class="dev-splash-logo-wrap">
-                    <img src="/Assest/app/icon-192.png" alt="Devengers Logo" onerror="this.src='/favicon.png'">
+                    <img src="/Assest/devengers-official-logo.png" alt="Devengers Logo" onerror="this.src='/favicon.png'">
                 </div>
             </div>
-            <div class="dev-splash-wordmark">DEVENGERS</div>
+            <div class="dev-splash-wordmark">Devengers</div>
+            <div class="dev-splash-tagline">Learn &bull; Build &bull; Lead</div>
             <div class="dev-splash-progress"><div class="dev-splash-progress-fill"></div></div>
         `;
 
         const mountTarget = document.body || document.documentElement;
         mountTarget.appendChild(splash);
 
-        const dismissDelay = standalone ? 1050 : 780;
+        const dismissDelay = standalone ? 920 : 680;
         setTimeout(() => {
             splash.classList.add('splash-exit');
             setTimeout(() => splash.remove(), 440);
