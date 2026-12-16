@@ -474,9 +474,9 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
                 <div id="rr-inline-share-url" class="lg:col-span-6 rr-url-box p-3 sm:p-3.5 rounded-xl bg-black/60 border border-[#CDFF29]/45 font-mono text-xs sm:text-sm font-bold text-[#CDFF29] select-all break-all"></div>
-                <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <button type="button" onclick="copyInlineShareUrl()"
-                            class="py-3 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-[11px] uppercase tracking-wider border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
+                            class="col-span-2 sm:col-span-1 py-3 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-[11px] uppercase tracking-wider border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
                         Copy Short Link
                     </button>
                     <button type="button" onclick="copyFullInviteMessage()"
@@ -1256,8 +1256,9 @@
                 loadLeaderboard()
             ]);
 
-            if (openShare && meData && meData.authenticated) {
-                applyAuthenticatedModalData(meData);
+            const activeMe = (meData && meData.authenticated) ? meData : ((ME_DATA && ME_DATA.authenticated) ? ME_DATA : null);
+            if (openShare && activeMe) {
+                applyAuthenticatedModalData(activeMe);
                 openShareModal();
                 ensureAutoEnrolled().then(() => loadLeaderboard());
                 try {
