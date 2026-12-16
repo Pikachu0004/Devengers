@@ -447,6 +447,50 @@
             </div>
         </section>
 
+        <!-- ALWAYS-VISIBLE SIGNED-IN USER REFERRAL CARD (Visible whenever user is signed in so closing the popup or revisiting in Chrome still shows their link & rank) -->
+        <section id="rr-my-link-section" class="hidden bento-card rounded-3xl p-4 sm:p-6 border-2 border-[#CDFF29]/70 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/70 pb-3.5">
+                <div class="min-w-0 space-y-1">
+                    <span class="rr-accent-label text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold block">
+                        Your Personal Refer &amp; Earn Link
+                    </span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 id="rr-inline-name" class="rr-modal-title text-lg sm:text-xl font-black truncate">Builder</h3>
+                        <span id="rr-inline-uid" class="px-2.5 py-0.5 rounded-md bg-[#FCE205] text-black font-mono text-xs font-black">DEV-XXXXXX</span>
+                        <button type="button" onclick="copyText('rr-inline-uid', 'UID copied!')" class="rr-accent-label text-[11px] font-mono text-[#CDFF29] font-bold hover:underline cursor-pointer">Copy UID</button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 shrink-0">
+                    <div class="text-right">
+                        <div class="text-[10px] font-mono uppercase text-gray-400">Your Rank</div>
+                        <div id="rr-inline-rank" class="rr-reg-score text-xl sm:text-2xl font-black leading-none">--</div>
+                    </div>
+                    <div class="text-right pl-3 border-l border-zinc-700/60">
+                        <div class="text-[10px] font-mono uppercase text-gray-400">Verified</div>
+                        <div id="rr-inline-regs" class="text-base sm:text-lg font-mono font-black leading-tight">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                <div id="rr-inline-share-url" class="lg:col-span-6 rr-url-box p-3 sm:p-3.5 rounded-xl bg-black/60 border border-[#CDFF29]/45 font-mono text-xs sm:text-sm font-bold text-[#CDFF29] select-all break-all"></div>
+                <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button type="button" onclick="copyInlineShareUrl()"
+                            class="py-3 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-[11px] uppercase tracking-wider border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
+                        Copy Short Link
+                    </button>
+                    <button type="button" onclick="copyFullInviteMessage()"
+                            class="rr-msg-btn py-3 px-3 rounded-xl bg-white hover:bg-gray-200 text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-colors">
+                        Copy Message
+                    </button>
+                    <a id="rr-inline-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer"
+                       class="py-3 px-3 rounded-xl bg-[#22C55E] hover:bg-emerald-400 text-black font-black text-[11px] uppercase tracking-wider text-center transition-colors">
+                        WhatsApp &#8599;
+                    </a>
+                </div>
+            </div>
+        </section>
+
         <!-- TOP 3 HIGHLIGHTS + FULL RANK CHART (Shows ALL registered users, even with 0 count) -->
         <section class="bento-card rounded-3xl p-4 sm:p-7 space-y-5">
             <div class="flex items-center justify-between flex-wrap gap-3 border-b border-zinc-800/70 pb-4">
@@ -687,8 +731,82 @@
                 btn.classList.toggle('opacity-90', busy);
             }
             if (sub) {
-                sub.textContent = busy ? 'Opening your refer link...' : 'Get My Refer Link';
+                if (busy) {
+                    sub.textContent = 'Opening your refer link...';
+                } else {
+                    sub.textContent = (ME_DATA && ME_DATA.authenticated) ? 'Copy & Share Your Link' : 'Get My Refer Link';
+                }
             }
+        }
+
+        function saveReferCache(data) {
+            try {
+                const token = localStorage.getItem('devengers_token') || '';
+                if (!token || !data || !data.authenticated || !data.uid_code) return;
+                localStorage.setItem('devengers_rr_cache', JSON.stringify({
+                    token,
+                    authenticated: true,
+                    uid_code: data.uid_code,
+                    display_name: data.display_name || 'Devengers Builder',
+                    my_rank: data.my_rank || null,
+                    my_registrations: data.my_registrations || 0,
+                    event: data.event || null,
+                    saved_at: Date.now()
+                }));
+                const cachedUserStr = localStorage.getItem('devengers_user_session');
+                if (cachedUserStr) {
+                    const cachedUser = JSON.parse(cachedUserStr);
+                    if (cachedUser && cachedUser.referral_uid !== data.uid_code) {
+                        cachedUser.referral_uid = data.uid_code;
+                        localStorage.setItem('devengers_user_session', JSON.stringify(cachedUser));
+                    }
+                }
+            } catch (_) {}
+        }
+
+        function loadReferCacheForActiveToken() {
+            try {
+                const token = localStorage.getItem('devengers_token') || '';
+                if (!token) return null;
+                const raw = localStorage.getItem('devengers_rr_cache');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.token === token && parsed.uid_code) {
+                        return parsed;
+                    }
+                }
+                const userRaw = localStorage.getItem('devengers_user_session');
+                if (userRaw) {
+                    const u = JSON.parse(userRaw);
+                    if (u && u.referral_uid) {
+                        return {
+                            token,
+                            authenticated: true,
+                            uid_code: u.referral_uid,
+                            display_name: u.name || u.full_name || 'Devengers Builder',
+                            my_rank: null,
+                            my_registrations: 0,
+                            event: null
+                        };
+                    }
+                }
+            } catch (_) {}
+            return null;
+        }
+
+        function hideSignedInSection() {
+            const sec = document.getElementById('rr-my-link-section');
+            if (sec) sec.classList.add('hidden');
+            const sub = document.getElementById('refer-earn-sub');
+            if (sub && !REFER_BTN_BUSY) sub.textContent = 'Get My Refer Link';
+        }
+
+        function hydrateCachedSignedInState() {
+            const cached = loadReferCacheForActiveToken();
+            if (!cached) return null;
+            if (!ME_DATA) ME_DATA = cached;
+            applyAuthenticatedModalData(cached, { skipCacheWrite: true });
+            return cached;
         }
 
         async function loadEvents() {
@@ -768,15 +886,13 @@
             }
         }
 
-        function applyAuthenticatedModalData(data) {
-            if (!data || !data.authenticated) return;
+        function applyAuthenticatedModalData(data, opts = {}) {
+            if (!data || !data.authenticated || !data.uid_code) return;
             const evt = data.event || ALL_EVENTS.find(e => e.slug === SELECTED_EVENT || e.id === SELECTED_EVENT) || ALL_EVENTS[0];
             const eventTitle = evt?.title || 'Hackdevengers 3.0';
-            document.getElementById('rr-modal-event-title').textContent = eventTitle;
-            document.getElementById('rr-user-name').textContent = data.display_name || 'Devengers Builder';
-            document.getElementById('rr-user-uid').textContent = data.uid_code || 'DEV-XXXXXX';
-            document.getElementById('rr-my-rank-pill').textContent = data.my_rank ? `#${data.my_rank}` : 'Ranked';
-            document.getElementById('rr-my-reg-count').textContent = `${data.my_registrations || 0} Verified`;
+            const displayName = data.display_name || 'Devengers Builder';
+            const rankText = data.my_rank ? `#${data.my_rank}` : 'Ranked';
+            const regCount = Number(data.my_registrations || 0);
 
             const activeSlug = evt?.slug || SELECTED_EVENT;
             const isPrimaryEvent = ALL_EVENTS.length <= 1 || !activeSlug || (ALL_EVENTS[0]?.slug === activeSlug);
@@ -784,10 +900,35 @@
                 ? `/r/${encodeURIComponent(data.uid_code)}`
                 : `/r/${encodeURIComponent(data.uid_code)}/${encodeURIComponent(activeSlug)}`;
             const fullShareUrl = `${window.location.origin}${shortPath}`;
-            const msg = `Join ${eventTitle} on Devengers!\nInvited by: ${data.display_name} (${data.uid_code})\nRegister here: ${fullShareUrl}`;
+            const msg = `Join ${eventTitle} on Devengers!\nInvited by: ${displayName} (${data.uid_code})\nRegister here: ${fullShareUrl}`;
+            const waHref = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+            // 1. Update popup modal
+            document.getElementById('rr-modal-event-title').textContent = eventTitle;
+            document.getElementById('rr-user-name').textContent = displayName;
+            document.getElementById('rr-user-uid').textContent = data.uid_code;
+            document.getElementById('rr-my-rank-pill').textContent = rankText;
+            document.getElementById('rr-my-reg-count').textContent = `${regCount} Verified`;
             document.getElementById('rr-share-url-display').textContent = fullShareUrl;
             document.getElementById('rr-share-message-preview').textContent = msg;
-            document.getElementById('rr-whatsapp-share-btn').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            document.getElementById('rr-whatsapp-share-btn').href = waHref;
+
+            // 2. Keep persistent inline referral card visible on page whenever signed in
+            const inlineSec = document.getElementById('rr-my-link-section');
+            if (inlineSec) {
+                inlineSec.classList.remove('hidden');
+                document.getElementById('rr-inline-name').textContent = displayName;
+                document.getElementById('rr-inline-uid').textContent = data.uid_code;
+                document.getElementById('rr-inline-rank').textContent = rankText;
+                document.getElementById('rr-inline-regs').textContent = String(regCount);
+                document.getElementById('rr-inline-share-url').textContent = fullShareUrl;
+                document.getElementById('rr-inline-whatsapp-btn').href = waHref;
+            }
+
+            // 3. Update green CTA button subtitle + persist for signed-in Chrome revisits
+            const sub = document.getElementById('refer-earn-sub');
+            if (sub && !REFER_BTN_BUSY) sub.textContent = 'Copy & Share Your Link';
+            if (!opts.skipCacheWrite) saveReferCache(data);
         }
 
         async function handleReferEarnClick(ev) {
@@ -802,6 +943,24 @@
                 applyAuthenticatedModalData(ME_DATA);
                 openShareModal();
                 ensureAutoEnrolled().then(() => loadLeaderboard());
+                return;
+            }
+
+            // Instant modal open if Chrome saved their signed-in session token + UID locally
+            const cachedMe = loadReferCacheForActiveToken();
+            if (cachedMe && cachedMe.uid_code) {
+                ME_DATA = cachedMe;
+                applyAuthenticatedModalData(cachedMe, { skipCacheWrite: true });
+                openShareModal();
+                loadMeAndInvite({ timeoutMs: 4500 }).then((fresh) => {
+                    if (LAST_ME_STATUS === 401) {
+                        closeShareModal();
+                        hideSignedInSection();
+                        redirectToLoginForRefer();
+                    } else if (fresh && fresh.authenticated) {
+                        ensureAutoEnrolled().then(() => loadLeaderboard());
+                    }
+                });
                 return;
             }
 
@@ -826,7 +985,9 @@
                     try {
                         localStorage.removeItem('devengers_token');
                         localStorage.removeItem('devengers_user_session');
+                        localStorage.removeItem('devengers_rr_cache');
                     } catch (_) {}
+                    hideSignedInSection();
                 }
                 if (!token || LAST_ME_STATUS === 401 || (me && me.authenticated === false)) {
                     redirectToLoginForRefer();
@@ -913,6 +1074,10 @@
 
                     if (data.authenticated) {
                         applyAuthenticatedModalData(data);
+                    } else if (status === 401 || data.authenticated === false) {
+                        ME_DATA = data;
+                        try { localStorage.removeItem('devengers_rr_cache'); } catch (_) {}
+                        hideSignedInSection();
                     }
                     return data;
                 } catch (err) {
@@ -1038,6 +1203,10 @@
             const text = document.getElementById('rr-share-url-display')?.textContent || '';
             copyWithFallback(text, 'Referral URL copied!');
         }
+        function copyInlineShareUrl() {
+            const text = document.getElementById('rr-inline-share-url')?.textContent || document.getElementById('rr-share-url-display')?.textContent || '';
+            copyWithFallback(text, 'Referral URL copied!');
+        }
         function copyFullInviteMessage() {
             const text = document.getElementById('rr-share-message-preview')?.textContent || '';
             copyWithFallback(text, 'Invite message copied!');
@@ -1053,6 +1222,9 @@
         async function initPage() {
             if (window.__RR_FAST_REDIRECT_ACTIVE__) return;
             const { refCode, openShare } = extractRefAndEvent();
+
+            // Immediately show saved signed-in referral card if user returns in Chrome
+            hydrateCachedSignedInState();
 
             // Hot path for 1,000+ visitors clicking /r/DEV-XXXXXX: show banner + fail-safe Unstop redirect immediately!
             if (refCode && !openShare) {

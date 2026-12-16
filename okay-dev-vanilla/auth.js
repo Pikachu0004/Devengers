@@ -54,6 +54,7 @@ window.DevengersAuth = {
                 try {
                     localStorage.removeItem('devengers_user_session');
                     localStorage.removeItem('devengers_token');
+                    localStorage.removeItem('devengers_rr_cache');
                 } catch(e) {}
                 this.applyRoleRestrictions(null);
                 this.updateNavbar(null);
@@ -480,6 +481,7 @@ window.DevengersAuth = {
         try {
             localStorage.removeItem('devengers_token');
             localStorage.removeItem('devengers_user_session');
+            localStorage.removeItem('devengers_rr_cache');
         } catch(e) {}
         this.currentUser = null;
         window.location.href = 'login.html';

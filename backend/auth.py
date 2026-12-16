@@ -420,6 +420,7 @@ def get_session_user(token: str) -> dict | None:
         "skills": row["skills"] if ("skills" in keys and row["skills"]) else "Python, JavaScript, React, DSA, SQL, Git",
         "questions_solved_total": row["questions_solved_total"] if ("questions_solved_total" in keys and row["questions_solved_total"]) else 0,
         "created_at": row["created_at"] if ("created_at" in keys and row["created_at"]) else "",
+        "referral_uid": row["referral_uid"] if ("referral_uid" in keys and row["referral_uid"]) else "",
         "completed_course_ids": completed_ids,
         "applied_event_ids": applied_ids
     }
