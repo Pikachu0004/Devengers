@@ -114,19 +114,21 @@ def init_refer_rank_tables():
         if "external_bi_count" not in part_cols:
             cursor.execute("ALTER TABLE refer_rank_participants ADD COLUMN external_bi_count INTEGER NOT NULL DEFAULT 0;")
 
-        # One-time fresh epoch reset so pre-launch participants are cleared and leaderboard starts clean from now
+        # Final one-time epoch reset: wipe leaderboard rows AND clear every user's old referral_uid
+        # so everyone gets a brand-new referral link from now on.
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS refer_rank_meta (
                 key TEXT PRIMARY KEY,
                 value TEXT NOT NULL
             )
         """)
-        cursor.execute("SELECT value FROM refer_rank_meta WHERE key = 'leaderboard_reset_2026_12_16'")
+        cursor.execute("SELECT value FROM refer_rank_meta WHERE key = 'leaderboard_reset_2026_12_16_v2'")
         if not cursor.fetchone():
             cursor.execute("DELETE FROM refer_rank_conversions")
             cursor.execute("DELETE FROM refer_rank_participants")
+            cursor.execute("UPDATE users SET referral_uid = ''")
             cursor.execute(
-                "INSERT INTO refer_rank_meta (key, value) VALUES ('leaderboard_reset_2026_12_16', ?)",
+                "INSERT OR REPLACE INTO refer_rank_meta (key, value) VALUES ('leaderboard_reset_2026_12_16_v2', ?)",
                 (datetime.now(timezone.utc).isoformat(),)
             )
 
@@ -220,12 +222,14 @@ def get_or_create_user_uid(user_id: str) -> str:
         if existing:
             return existing
 
-        digest = hashlib.sha256(f"devengers:{user_id}".encode("utf-8")).hexdigest().upper()
-        uid_code = f"DEV-{digest[:6]}"
-        # Handle extreme collision gracefully
-        cursor.execute("SELECT id FROM users WHERE referral_uid = ? AND id != ?", (uid_code, user_id))
-        if cursor.fetchone():
-            uid_code = f"DEV-{uuid.uuid4().hex[:6].upper()}"
+        # Generate a brand-new unique DEV-XXXXXX code after reset (not tied to old SHA256 hashes)
+        import secrets
+        uid_code = f"DEV-{secrets.token_hex(3).upper()}"
+        for _ in range(8):
+            cursor.execute("SELECT id FROM users WHERE referral_uid = ? AND id != ?", (uid_code, user_id))
+            if not cursor.fetchone():
+                break
+            uid_code = f"DEV-{secrets.token_hex(3).upper()}"
 
         cursor.execute("UPDATE users SET referral_uid = ? WHERE id = ?", (uid_code, user_id))
         conn.commit()
