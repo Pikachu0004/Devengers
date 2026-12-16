@@ -2,11 +2,24 @@ const DEFAULTS = {
   apiBase: 'https://www.devengers.org',
   eventSlug: 'hackdevengers-30',
   unstopOppId: '1857389',
-  intervalMinutes: 60,
+  windowStartHour: 9,
+  windowEndHour: 23,
   webhookSecret: '',
   autoSyncEnabled: true,
   autoOpenTab: true
 };
+
+function fmtHour(h) {
+  const hr = Number(h);
+  if (hr === 0) return '12AM';
+  if (hr === 12) return '12PM';
+  return hr < 12 ? `${hr}AM` : `${hr - 12}PM`;
+}
+
+function getTodayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 async function loadState() {
   const data = await chrome.storage.local.get(null);
@@ -15,20 +28,25 @@ async function loadState() {
   document.getElementById('apiBase').value = cfg.apiBase;
   document.getElementById('eventSlug').value = cfg.eventSlug;
   document.getElementById('unstopOppId').value = cfg.unstopOppId;
-  document.getElementById('intervalMinutes').value = cfg.intervalMinutes;
+  document.getElementById('windowStartHour').value = String(cfg.windowStartHour);
+  document.getElementById('windowEndHour').value = String(cfg.windowEndHour);
   document.getElementById('webhookSecret').value = cfg.webhookSecret;
   document.getElementById('autoSyncEnabled').checked = Boolean(cfg.autoSyncEnabled);
   document.getElementById('autoOpenTab').checked = Boolean(cfg.autoOpenTab);
+  const pill = document.getElementById('headerWindowPill');
+  if (pill) pill.textContent = `Daily ${fmtHour(cfg.windowStartHour)}–${fmtHour(cfg.windowEndHour)}`;
 
   renderStatus(data);
 }
 
 function renderStatus(data) {
   const box = document.getElementById('sync-status-box');
+  const today = getTodayStr();
+  const syncedToday = data.lastSyncedDate === today;
   if (data.lastSyncStatus === 'success') {
     const dt = data.lastSyncedAt ? new Date(data.lastSyncedAt).toLocaleTimeString() : 'Just now';
     box.innerHTML = `
-      <div class="ok">✓ Synced at ${dt}</div>
+      <div class="ok">${syncedToday ? '✓ Daily Sync Complete Today' : '⏳ Pending Today'} (Last: ${dt})</div>
       <div>Complete Rows: <strong>${(data.lastCompleteRows || 0).toLocaleString()}</strong> &bull; Ref Tags: <strong>${data.lastUniqueCodes || 0}</strong></div>
       <div>Matched Referrers: <strong>${data.lastMatchedParticipants || 0}</strong></div>
     `;
@@ -38,7 +56,7 @@ function renderStatus(data) {
       <div>${escapeText(data.lastError || 'Unknown error')}</div>
     `;
   } else {
-    box.innerHTML = `<div>Ready. Keep Chrome signed into Unstop &amp; Devengers Admin, then click <strong>Sync Now</strong> or leave hourly timer active.</div>`;
+    box.innerHTML = `<div>Ready. Whenever you sign into Unstop inside your daily window, today's registrations sync automatically once every 24h.</div>`;
   }
 }
 
@@ -53,11 +71,14 @@ async function saveSettings() {
     apiBase: document.getElementById('apiBase').value.trim() || DEFAULTS.apiBase,
     eventSlug: document.getElementById('eventSlug').value.trim() || DEFAULTS.eventSlug,
     unstopOppId: document.getElementById('unstopOppId').value.trim() || DEFAULTS.unstopOppId,
-    intervalMinutes: Math.max(5, Number(document.getElementById('intervalMinutes').value) || 60),
+    windowStartHour: Number(document.getElementById('windowStartHour').value),
+    windowEndHour: Number(document.getElementById('windowEndHour').value),
     webhookSecret: document.getElementById('webhookSecret').value.trim(),
     autoSyncEnabled: document.getElementById('autoSyncEnabled').checked,
     autoOpenTab: document.getElementById('autoOpenTab').checked
   };
+  const pill = document.getElementById('headerWindowPill');
+  if (pill) pill.textContent = `Daily ${fmtHour(settings.windowStartHour)}–${fmtHour(settings.windowEndHour)}`;
   await chrome.runtime.sendMessage({ type: 'UPDATE_SETTINGS', settings });
   const btn = document.getElementById('saveBtn');
   btn.textContent = '✓ Saved';

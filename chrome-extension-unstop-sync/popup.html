@@ -53,7 +53,7 @@
       color: #94a3b8;
       margin-bottom: 4px;
     }
-    input[type="text"], input[type="url"], input[type="number"], input[type="password"] {
+    input[type="text"], input[type="url"], input[type="number"], input[type="password"], select {
       width: 100%;
       background: #0f1014;
       border: 1px solid #334155;
@@ -64,7 +64,7 @@
       margin-bottom: 8px;
       outline: none;
     }
-    input:focus { border-color: #CDFF29; }
+    input:focus, select:focus { border-color: #CDFF29; }
     .row {
       display: flex;
       gap: 8px;
@@ -124,7 +124,7 @@
 <body>
   <div class="header">
     <span class="brand">DEVENGERS SYNC</span>
-    <span class="pill">Every 1 Hr</span>
+    <span class="pill" id="headerWindowPill">Daily 9AM–11PM</span>
   </div>
 
   <div class="card">
@@ -148,17 +148,34 @@
 
     <div class="row">
       <div>
-        <label for="intervalMinutes">Interval (Min)</label>
-        <input id="intervalMinutes" type="number" min="5" max="1440" value="60">
+        <label for="windowStartHour">Window Start</label>
+        <select id="windowStartHour">
+          <option value="6">6:00 AM</option>
+          <option value="7">7:00 AM</option>
+          <option value="8">8:00 AM</option>
+          <option value="9" selected>9:00 AM</option>
+          <option value="10">10:00 AM</option>
+        </select>
       </div>
       <div>
-        <label for="webhookSecret">Secret (Optional*)</label>
-        <input id="webhookSecret" type="password" placeholder="If not logged in">
+        <label for="windowEndHour">Window End</label>
+        <select id="windowEndHour">
+          <option value="11">11:00 AM</option>
+          <option value="14">2:00 PM</option>
+          <option value="18">6:00 PM</option>
+          <option value="21">9:00 PM</option>
+          <option value="23" selected>11:00 PM</option>
+        </select>
       </div>
     </div>
 
+    <div>
+      <label for="webhookSecret">Webhook Secret (Optional if logged in)</label>
+      <input id="webhookSecret" type="password" placeholder="Only needed if not signed in as Admin">
+    </div>
+
     <label class="toggle-line">
-      <span>Auto-Sync Every Hour</span>
+      <span>Auto-Sync Once Daily In Window</span>
       <input id="autoSyncEnabled" type="checkbox" checked>
     </label>
     <label class="toggle-line">

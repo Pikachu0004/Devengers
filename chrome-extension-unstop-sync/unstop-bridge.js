@@ -49,4 +49,19 @@
     })();
     return true;
   });
+
+  // Notify SW once Unstop organizer page finishes rendering Download Registrations button inside daily sync window
+  (async () => {
+    if (!window.location.href.includes('all-registrations')) return;
+    const start = Date.now();
+    while (Date.now() - start < 10000) {
+      if (findDownloadRegistrationsControl()) {
+        try {
+          await chrome.runtime.sendMessage({ type: 'UNSTOP_MANAGE_PAGE_READY' });
+        } catch (_) {}
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 700));
+    }
+  })();
 })();

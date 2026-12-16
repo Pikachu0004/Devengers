@@ -1,4 +1,4 @@
-const ALARM_NAME = 'devengers_hourly_sync';
+const ALARM_NAME = 'devengers_daily_window_check';
 const DEFAULT_SETTINGS = {
   apiBase: 'https://www.devengers.org',
   eventSlug: 'hackdevengers-30',
@@ -6,8 +6,25 @@ const DEFAULT_SETTINGS = {
   webhookSecret: '',
   autoSyncEnabled: true,
   autoOpenTab: true,
-  intervalMinutes: 60
+  windowStartHour: 9,
+  windowEndHour: 23
 };
+
+function getLocalTodayDateStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function isInsideDailyWindow(hour, startHour, endHour) {
+  const s = Number(startHour);
+  const e = Number(endHour);
+  if (s === e) return true;
+  if (s < e) return hour >= s && hour < e;
+  return hour >= s || hour < e;
+}
 
 async function getSettings() {
   const stored = await chrome.storage.local.get(Object.keys(DEFAULT_SETTINGS));
@@ -18,22 +35,52 @@ async function ensureAlarm() {
   const settings = await getSettings();
   await chrome.alarms.clear(ALARM_NAME);
   if (settings.autoSyncEnabled) {
-    const periodInMinutes = Math.max(5, Number(settings.intervalMinutes) || 60);
-    await chrome.alarms.create(ALARM_NAME, { periodInMinutes });
+    // Check every 15 minutes during browser session so the daily 9AM-11 sync fires promptly once per day
+    await chrome.alarms.create(ALARM_NAME, { periodInMinutes: 15 });
   }
+}
+
+async function maybeRunDailySync(reason = 'alarm') {
+  const settings = await getSettings();
+  if (!settings.autoSyncEnabled) return { skipped: 'disabled' };
+
+  const today = getLocalTodayDateStr();
+  const state = await chrome.storage.local.get(['lastSyncedDate', 'lastAttemptAt', 'lastSyncStatus']);
+  if (state.lastSyncedDate === today) {
+    await chrome.action.setBadgeText({ text: 'DONE' });
+    await chrome.action.setBadgeBackgroundColor({ color: '#16A34A' });
+    return { skipped: 'already_synced_today' };
+  }
+
+  const nowHour = new Date().getHours();
+  if (!isInsideDailyWindow(nowHour, settings.windowStartHour, settings.windowEndHour)) {
+    return { skipped: 'outside_window', nowHour };
+  }
+
+  // Avoid retrying too aggressively inside a 10-min cooldown if not ready yet, unless Unstop manage page just opened ready
+  if (reason !== 'page_ready' && state.lastAttemptAt) {
+    const elapsedMs = Date.now() - new Date(state.lastAttemptAt).getTime();
+    if (elapsedMs < 10 * 60 * 1000) {
+      return { skipped: 'cooldown' };
+    }
+  }
+
+  return await triggerUnstopExport('daily_window');
 }
 
 chrome.runtime.onInstalled.addListener(async () => {
   await ensureAlarm();
+  await maybeRunDailySync('startup');
 });
 
 chrome.runtime.onStartup.addListener(async () => {
   await ensureAlarm();
+  await maybeRunDailySync('startup');
 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm && alarm.name === ALARM_NAME) {
-    await triggerUnstopExport('hourly_alarm');
+    await maybeRunDailySync('alarm');
   }
 });
 
@@ -184,6 +231,7 @@ async function pushCountsToDevengers(csvText, capturedVia) {
   await chrome.storage.local.set({
     lastFingerprint: fingerprint,
     lastProcessedAt: now,
+    lastSyncedDate: getLocalTodayDateStr(),
     lastSyncStatus: 'success',
     lastError: '',
     lastSyncedAt: new Date().toISOString(),
@@ -194,7 +242,7 @@ async function pushCountsToDevengers(csvText, capturedVia) {
     lastMatchedParticipants: data.matched || 0,
     lastUniqueCodes: Object.keys(parsed.counts).length
   });
-  await chrome.action.setBadgeText({ text: 'OK' });
+  await chrome.action.setBadgeText({ text: 'DONE' });
   await chrome.action.setBadgeBackgroundColor({ color: '#16A34A' });
   return { success: true, matched: data.matched || 0, ...parsed };
 }
@@ -237,7 +285,7 @@ async function triggerUnstopExport(reason = 'manual') {
       await chrome.tabs.update(targetTab.id, { url: targetUrl });
       await waitForTabLoad(targetTab.id, 20000);
       await new Promise((r) => setTimeout(r, 1500));
-    } else if (reason === 'hourly_alarm') {
+    } else if (reason === 'daily_window' || reason === 'manual') {
       await chrome.tabs.reload(targetTab.id);
       await waitForTabLoad(targetTab.id, 20000);
       await new Promise((r) => setTimeout(r, 1500));
@@ -319,10 +367,19 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
 
+  if (message.type === 'UNSTOP_MANAGE_PAGE_READY') {
+    (async () => {
+      const result = await maybeRunDailySync('page_ready');
+      sendResponse(result);
+    })();
+    return true;
+  }
+
   if (message.type === 'UPDATE_SETTINGS') {
     (async () => {
       await chrome.storage.local.set(message.settings || {});
       await ensureAlarm();
+      await maybeRunDailySync('settings_saved');
       sendResponse({ success: true });
     })();
     return true;
