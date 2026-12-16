@@ -44,7 +44,7 @@
     { "src": "/jobs",            "dest": "/okay-dev-vanilla/jobs.html" },
     { "src": "/gallery",         "dest": "/okay-dev-vanilla/gallery.html" },
     { "src": "/details",         "dest": "/okay-dev-vanilla/details.html" },
-    { "src": "/directory",       "dest": "/okay-dev-vanilla/index.html" },
+    { "src": "/directory",       "status": 301, "headers": { "Location": "https://www.devengers.org/" } },
     { "src": "/",                "dest": "/okay-dev-vanilla/index.html" },
     { "src": "/(.*)",            "dest": "/okay-dev-vanilla/$1" }
   ],

@@ -21,7 +21,9 @@
     { "source": "/r/:uid/:slug", "destination": "/refer-rank?ref=:uid&event=:slug" },
     { "source": "/r/:uid", "destination": "/refer-rank?ref=:uid" },
     { "source": "/refer", "destination": "/refer-rank" },
-    { "source": "/rank", "destination": "/refer-rank" },
-    { "source": "/directory", "destination": "/" }
+    { "source": "/rank", "destination": "/refer-rank" }
+  ],
+  "redirects": [
+    { "source": "/directory", "destination": "/", "permanent": true }
   ]
 }
