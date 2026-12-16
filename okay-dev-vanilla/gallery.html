@@ -105,7 +105,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
     <!-- Tailwind CSS (via CDN for local dev) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=20261216">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
     <style>
@@ -220,14 +220,14 @@
     <!-- 1. GALLERY HERO SECTION (LATEST OPPORTUNITY ADVERTISING PANEL) -->
     <!-- ========================================================================= -->
     <!-- ========================================================================= -->
-    <section class="relative pt-32 sm:pt-40 pb-16 sm:pb-20 w-full flex flex-col items-center px-3 sm:px-4">
+    <section class="relative pt-24 sm:pt-40 pb-12 sm:pb-20 w-full flex flex-col items-center px-3 sm:px-4">
         <!-- Giant Title -->
-        <h1 class="font-black text-5xl sm:text-7xl md:text-[120px] lg:text-[180px] text-white uppercase tracking-tighter leading-none mb-6 sm:mb-10 select-none">
+        <h1 class="font-black text-4xl sm:text-7xl md:text-[120px] lg:text-[180px] text-white uppercase tracking-tighter leading-none mb-5 sm:mb-10 select-none">
             GALLERY
         </h1>
 
         <!-- Opportunity Advertising Frame with Left "LATEST" and Right "OPPORTUNITIES" -->
-        <div class="relative w-full max-w-[1240px] bg-[#111] rounded-2xl sm:rounded-[28px] border-3 sm:border-4 border-black shadow-brutal flex items-stretch overflow-hidden h-[260px] sm:h-[450px] md:h-[600px] lg:h-[680px] mb-8 sm:mb-12">
+        <div class="relative w-full max-w-[1240px] bg-[#111] rounded-2xl sm:rounded-[28px] border-3 sm:border-4 border-black shadow-brutal flex items-stretch overflow-hidden h-[300px] sm:h-[450px] md:h-[600px] lg:h-[680px] mb-8 sm:mb-12">
             
             <!-- Left Text: "LATEST" (Hidden on mobile phones to give carousel 100% width) -->
             <div class="hidden sm:flex w-16 md:w-32 bg-[#111] flex-col justify-center items-center shrink-0 border-r border-zinc-800 select-none">
@@ -291,15 +291,15 @@
     <!-- ========================================================================= -->
     <!-- 2. PREVIOUS EVENTS ARCHIVE SECTION -->
     <!-- ========================================================================= -->
-    <section class="gal-section-alt bg-[#0e0e0e] w-full py-20 px-6 md:px-12 lg:px-16 text-white border-y-4 border-black">
+    <section class="gal-section-alt bg-[#0e0e0e] w-full py-12 sm:py-20 px-4 sm:px-6 md:px-12 lg:px-16 text-white border-y-4 border-black">
         <div class="max-w-[1400px] mx-auto flex flex-col">
             <!-- Header & Scroll Navigation -->
-            <div class="flex justify-between items-center mb-8 flex-wrap gap-4">
+            <div class="flex justify-between items-center mb-6 sm:mb-8 flex-wrap gap-3 sm:gap-4">
                 <div>
-                    <h2 class="text-3xl md:text-4xl font-black tracking-tight uppercase text-white flex items-center gap-3 flex-wrap">
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase text-white flex items-center gap-2 sm:gap-3 flex-wrap">
                         <span>Our Previous Events</span>
-                        <span class="text-xs font-mono bg-[#CDFF29] text-black px-3 py-1 rounded-full font-bold uppercase tracking-wider">Archive</span>
-                        <span id="prev-events-total-badge" class="text-xs font-mono bg-[#7B42F6] text-white px-3 py-1 rounded-full font-bold tracking-wider border border-black" style="color:#FFFFFF;"></span>
+                        <span class="text-[10px] sm:text-xs font-mono bg-[#CDFF29] text-black px-2.5 sm:px-3 py-1 rounded-full font-bold uppercase tracking-wider">Archive</span>
+                        <span id="prev-events-total-badge" class="text-[10px] sm:text-xs font-mono bg-[#7B42F6] text-white px-2.5 sm:px-3 py-1 rounded-full font-bold tracking-wider border border-black" style="color:#FFFFFF;"></span>
                     </h2>
                     <p class="text-gray-400 text-xs font-mono mt-1.5">
                         Verified completed Devengers hackathons, AI quizzes &amp; national coding challenges from Unstop — sorted most recent first or by participant turnout.
@@ -338,16 +338,16 @@
     <!-- ========================================================================= -->
     <!-- 3. COMMUNITY PROJECTS SECTION (USER-SUBMITTED AFTER SIGN-IN) -->
     <!-- ========================================================================= -->
-    <section class="w-full py-20 px-6 md:px-12 lg:px-16 text-white" id="community-section">
+    <section class="w-full py-12 sm:py-20 px-4 sm:px-6 md:px-12 lg:px-16 text-white" id="community-section">
         <div class="max-w-[1400px] mx-auto flex flex-col">
             
             <!-- Header & Submit Project CTA -->
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-6 border-b-2 border-gray-800 pb-7">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-5 sm:gap-6 border-b-2 border-gray-800 pb-6 sm:pb-7">
                 <div>
                     <div class="inline-flex items-center gap-2 bg-[#7B42F6] text-white text-[11px] font-mono font-bold uppercase px-3 py-1 rounded-full mb-3 shadow-brutal-sm">
                         <span>🚀 Member Builds</span>
                     </div>
-                    <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight text-white">
+                    <h2 class="text-2xl sm:text-3xl md:text-5xl font-black uppercase tracking-tight text-white">
                         Community Projects
                     </h2>
                     <p class="text-gray-400 text-sm max-w-2xl mt-1">
@@ -371,7 +371,7 @@
             <!-- Search & Filter Controls -->
             <div class="flex flex-wrap items-center justify-between gap-4 mb-10">
                 <!-- Search Box -->
-                <div class="gal-card flex items-center border-2 border-black rounded-full px-4 py-2.5 bg-[#141418] shadow-brutal-sm flex-1 min-w-[260px] max-w-md focus-within:border-[#7B42F6] transition-colors">
+                <div class="gal-card flex items-center border-2 border-black rounded-full px-4 py-2.5 bg-[#141418] shadow-brutal-sm flex-1 w-full sm:min-w-[260px] max-w-md focus-within:border-[#7B42F6] transition-colors">
                     <input type="text" id="project-search-input" placeholder="Search projects by title, tech stack, or author..."
                            oninput="filterCommunityProjects()"
                            class="outline-none w-full text-xs font-mono font-bold bg-transparent text-white placeholder:text-gray-500">
@@ -983,16 +983,16 @@
                     <div class="w-full h-full shrink-0 relative flex items-center justify-center overflow-hidden cursor-pointer"
                          onclick="window.location.href='${targetUrl}'">
                         <img src="${imgUrl}" alt="${esc(p.title)}" class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent flex flex-col justify-end p-6 md:p-12 z-10">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent flex flex-col justify-end px-12 pt-5 pb-11 sm:p-8 md:p-12 z-10">
                             <div class="max-w-2xl">
-                                <span class="inline-block bg-[#CDFF29] text-black text-[10px] md:text-xs font-mono font-black uppercase px-3 py-1 rounded-full mb-3 shadow-brutal-sm">
+                                <span class="inline-block bg-[#CDFF29] text-black text-[9px] sm:text-xs font-mono font-black uppercase px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full mb-2 sm:mb-3 shadow-brutal-sm">
                                     ${esc(p.badge_text || 'SPOTLIGHT')}
                                 </span>
-                                <h3 class="text-xl md:text-3xl lg:text-4xl font-black text-white uppercase tracking-tight leading-tight mb-2 drop-shadow-md">
+                                <h3 class="text-base sm:text-2xl md:text-3xl lg:text-4xl font-black text-white uppercase tracking-tight leading-tight mb-1.5 sm:mb-2 drop-shadow-md line-clamp-2">
                                     ${esc(p.title)}
                                 </h3>
-                                ${p.subtitle ? `<p class="text-xs md:text-sm font-mono text-gray-300 mb-4 line-clamp-2">${esc(p.subtitle)}</p>` : ''}
-                                <button type="button" class="bg-white hover:bg-[#CDFF29] text-black font-black uppercase text-xs px-5 py-2.5 rounded-full border-2 border-black shadow-brutal-sm transition-transform hover:scale-105 inline-flex items-center gap-1.5">
+                                ${p.subtitle ? `<p class="text-[11px] sm:text-xs md:text-sm font-mono text-gray-300 mb-3 sm:mb-4 line-clamp-2">${esc(p.subtitle)}</p>` : ''}
+                                <button type="button" class="bg-white hover:bg-[#CDFF29] text-black font-black uppercase text-[10px] sm:text-xs px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border-2 border-black shadow-brutal-sm transition-transform hover:scale-105 inline-flex items-center gap-1.5">
                                     <span>Explore Hub</span>
                                     <span>&rarr;</span>
                                 </button>

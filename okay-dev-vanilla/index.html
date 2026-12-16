@@ -98,7 +98,7 @@
         href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;900&display=swap"
         rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css?v=20261019">
+    <link rel="stylesheet" href="style.css?v=20261216">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
 
@@ -554,17 +554,31 @@
                         <span class="inline-flex flex-nowrap items-baseline gap-x-2 whitespace-nowrap"><strong class="hero-unlock-bold">Unlock</strong> <span>Your</span> <span class="hero-devengers-highlight">Tech Career</span></span><br>
                         <span class="font-extrabold">&amp; Campus Edge.</span>
                     </h1>
-                    <!-- Mobile-Only Unique Interactive Edge Strip (Hidden on Laptop/Desktop) -->
-                    <div
-                        class="md:hidden mobile-hero-pill flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 text-white shadow-md">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-2 h-2 rounded-full bg-[#CDFF29] animate-pulse shrink-0"></span>
-                            <span class="text-[11px] font-extrabold tracking-wide truncate">All-in-One Free Hackathons,
-                                DSA &amp; PYQs</span>
+                    <!-- Mobile-Only Synced Hero Quick Bar + Apple Rewards Preview (Hidden on Desktop) -->
+                    <div class="md:hidden space-y-2.5">
+                        <div
+                            class="mobile-hero-pill flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 text-white shadow-md">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2 h-2 rounded-full bg-[#CDFF29] animate-pulse shrink-0"></span>
+                                <span class="text-[11px] font-extrabold tracking-wide truncate">All-in-One Free Hackathons,
+                                    DSA &amp; PYQs</span>
+                            </div>
+                            <a href="events.html"
+                                class="px-2.5 py-1 rounded-full bg-[#CDFF29] text-slate-950 text-[10px] font-black uppercase tracking-wider shrink-0">Explore
+                                &rarr;</a>
                         </div>
                         <a href="events.html"
-                            class="px-2.5 py-1 rounded-full bg-[#CDFF29] text-slate-950 text-[10px] font-black uppercase tracking-wider shrink-0">Explore
-                            &rarr;</a>
+                            class="card-elevated rounded-2xl px-3 py-2 bg-white/95 flex items-center justify-between gap-3">
+                            <div class="min-w-0 space-y-0.5">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0F172A] text-[#CDFF29] text-[9px] font-black uppercase tracking-wider" style="color:#CDFF29 !important;">
+                                    🏆 Participate &amp; Win
+                                </span>
+                                <p class="text-[11px] font-extrabold text-slate-900 truncate">Win MacBook, AirPods Max &amp; iPhone</p>
+                            </div>
+                            <img src="Assest/hub/hero-apple-gadgets.png"
+                                alt="Participate and Win Apple Prizes on Devengers"
+                                class="hero-apple-img h-12 w-auto object-contain shrink-0">
+                        </a>
                     </div>
 
                     <p class="text-base sm:text-[17px] text-slate-600 max-w-xl leading-relaxed font-normal">
@@ -972,7 +986,7 @@
                 <div id="hub-potd-card"
                     class="card-elevated rounded-2xl overflow-hidden flex flex-col justify-between bg-white border border-orange-200">
                     <div class="h-36 overflow-hidden relative bg-orange-50">
-                        <img src="Assest/hub/thumb-dsa.jpg" alt="Daily Problem of the Day" loading="lazy"
+                        <img src="Assest/hub/thumb-dsa-pro.jpg" alt="Daily Problem of the Day" loading="lazy"
                             class="w-full h-full object-cover">
                         <span
                             class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-orange-700 text-[10px] font-extrabold uppercase shadow-sm">⚡
@@ -987,7 +1001,7 @@
                 <article
                     class="hub-card card-elevated rounded-2xl overflow-hidden flex flex-col justify-between bg-white hover:border-emerald-400">
                     <div class="h-36 overflow-hidden relative bg-emerald-50">
-                        <img src="Assest/hub/thumb-courses.jpg" alt="Structured DSA Coding Sheet" loading="lazy"
+                        <img src="Assest/hub/thumb-courses-pro.jpg" alt="Structured DSA Coding Sheet" loading="lazy"
                             class="w-full h-full object-cover">
                         <span
                             class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-emerald-700 text-[10px] font-extrabold uppercase shadow-sm">500+
@@ -1010,7 +1024,7 @@
                 <article
                     class="hub-card card-elevated rounded-2xl overflow-hidden flex flex-col justify-between bg-white hover:border-violet-400">
                     <div class="h-36 overflow-hidden relative bg-[#FFFBEB]">
-                        <img src="Assest/hub/thumb-certificates.svg" alt="Developer Streak Profile and Ranks"
+                        <img src="Assest/hub/thumb-certificates-pro.jpg" alt="Developer Streak Profile and Ranks"
                             loading="lazy" class="w-full h-full object-cover">
                         <span
                             class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-violet-700 text-[10px] font-extrabold uppercase shadow-sm">52-Week
@@ -1038,7 +1052,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center gap-5">
                     <div
                         class="w-full sm:w-44 aspect-[16/10] rounded-2xl overflow-hidden border border-cyan-200 bg-white shadow-sm shrink-0">
-                        <img src="Assest/hub/thumb-campus.jpg" alt="Real IIT NIT University Question Papers"
+                        <img src="Assest/hub/thumb-campus-pro.jpg" alt="Real IIT NIT University Question Papers"
                             loading="lazy" class="w-full h-full object-cover">
                     </div>
                     <div class="space-y-1.5 min-w-0">
@@ -1374,10 +1388,8 @@
                     class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur border border-white/25 text-[#CDFF29] text-[11px] font-extrabold uppercase tracking-widest">
                     Built By Students, For Engineers
                 </span>
-                <h2 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
-                    <span class="md:hidden">Verify Certificates &amp; Community Wins</span>
-                    <span class="hidden md:inline">Want to explore verified credentials, project highlights &amp; the
-                        story behind Devengers?</span>
+                <h2 class="text-xl sm:text-4xl font-black tracking-tight leading-tight">
+                    Want to explore verified credentials, project highlights &amp; the story behind Devengers?
                 </h2>
                 <p class="text-sm sm:text-base text-white/85 leading-relaxed max-w-2xl">
                     Verify community event certificates, browse student project wins in our gallery, or dive into
@@ -1592,9 +1604,13 @@
                 </a>
             </div>
 
-            <!-- Copyright and Legal -->
-            <p class="text-[#888888] font-mono text-[11px] uppercase tracking-wider mb-2">
+            <!-- Copyright, Founder and Legal -->
+            <p class="text-[#888888] font-mono text-[11px] uppercase tracking-wider mb-1.5">
                 DEVENGERS COMMUNITY &copy; 2026 ALL RIGHTS RESERVED
+            </p>
+            <p class="text-gray-400 font-mono text-[11px] tracking-wide mb-3">
+                Founded by <strong class="text-white">Kishan Nishad</strong> &bull;
+                <a href="https://www.linkedin.com/in/kishannishad" target="_blank" rel="noopener noreferrer" class="text-[#CDFF29] hover:underline">LinkedIn &#8599;</a>
             </p>
             <div
                 class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[#888888] font-mono text-[10px] uppercase tracking-wider">
@@ -1660,6 +1676,61 @@
                 }
             });
         });
+
+        const HUB_SHARE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>`;
+
+        function showHubToast(msg) {
+            let t = document.getElementById('hub-share-toast');
+            if (!t) {
+                t = document.createElement('div');
+                t.id = 'hub-share-toast';
+                t.className = 'fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-full bg-slate-900 text-white border border-[#CDFF29]/50 shadow-xl text-xs font-bold flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none';
+                document.body.appendChild(t);
+            }
+            t.textContent = msg;
+            t.classList.remove('opacity-0', 'pointer-events-none');
+            t.classList.add('opacity-100');
+            clearTimeout(window.__hubToastTimer);
+            window.__hubToastTimer = setTimeout(() => {
+                t.classList.add('opacity-0', 'pointer-events-none');
+                t.classList.remove('opacity-100');
+            }, 2600);
+        }
+
+        function shareHubOpportunity(eventId, e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const shareUrl = `${window.location.origin}/events?event=${encodeURIComponent(eventId)}`;
+            const matched = allHubEvents.find(x => x.id === eventId) || allHubFeatured.find(x => x.id === eventId);
+            const title = matched ? `${matched.title} • Devengers` : 'Devengers Opportunity';
+            if (navigator.share) {
+                navigator.share({ title, url: shareUrl }).catch((err) => {
+                    if (err && err.name === 'AbortError') return;
+                    copyHubUrl(shareUrl);
+                });
+                return;
+            }
+            copyHubUrl(shareUrl);
+        }
+
+        function copyHubUrl(url) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => showHubToast('✓ Devengers event link copied!')).catch(() => legacyHubCopy(url));
+            } else {
+                legacyHubCopy(url);
+            }
+        }
+
+        function legacyHubCopy(url) {
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            showHubToast('✓ Devengers event link copied!');
+        }
 
         function esc(str) {
             if (!str) return '';
@@ -1875,7 +1946,7 @@
                 ];
 
                 liveSlides = allHubFeatured.map((evt, idx) => {
-                    const dest = (evt.destination_url && evt.destination_url.startsWith('http')) ? evt.destination_url : 'events.html';
+                    const dest = evt.id ? `events.html?event=${encodeURIComponent(evt.id)}` : 'events.html';
                     const logo = evt.org_logo || 'Assest/devengers-logo.png';
                     const thumb = (evt.thumbnail || '').trim();
                     const lower = thumb.toLowerCase();
@@ -1889,13 +1960,13 @@
                         headline: evt.title,
                         subline: evt.prize_description || evt.organizer || 'Free Community Registration',
                         badge: isDev ? '⚡ DEVENGERS LIVE' : esc(evt.category),
-                        cta: evt.action_label || 'Register Now →',
+                        cta: evt.action_label || 'View on Devengers →',
                         pills: [evt.location || 'Online', Number(evt.reg_fee || 0) <= 0 ? 'Free' : '₹' + evt.reg_fee],
                         poster,
                         logo,
                         organizer: evt.organizer || 'Devengers',
                         href: dest,
-                        external: true,
+                        external: false,
                         scrim: eventScrimPool[idx % eventScrimPool.length],
                         ctaClass: 'bg-[#CDFF29] text-slate-950'
                     };
@@ -1951,10 +2022,16 @@
                                 ${s.pills.map(p => `<span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">${esc(p)}</span>`).join('')}
                             </div>
                             ${s.isLiveEvent ? `
-                                <button type="button" onclick="toggleHubTrack('${esc(s.id)}', event)" title="Save / Track Event"
-                                        class="w-7 h-7 rounded-full bg-white hover:bg-rose-50 border border-slate-200 text-rose-500 flex items-center justify-center text-xs cursor-pointer shrink-0">
-                                    ${hubAppliedIds.has(s.id) ? '♥' : '♡'}
-                                </button>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" onclick="shareHubOpportunity('${esc(s.id)}', event)" title="Share Devengers link" aria-label="Share"
+                                            class="w-7 h-7 rounded-full bg-white hover:bg-slate-900 border border-slate-200 text-slate-700 hover:text-white flex items-center justify-center cursor-pointer transition-colors">
+                                        ${HUB_SHARE_SVG}
+                                    </button>
+                                    <button type="button" onclick="toggleHubTrack('${esc(s.id)}', event)" title="Save / Track Event"
+                                            class="w-7 h-7 rounded-full bg-white hover:bg-rose-50 border border-slate-200 text-rose-500 flex items-center justify-center text-xs cursor-pointer">
+                                        ${hubAppliedIds.has(s.id) ? '♥' : '♡'}
+                                    </button>
+                                </div>
                             ` : ''}
                         </div>
                         <h3 class="text-sm font-black text-slate-900 leading-snug line-clamp-2">
@@ -1976,7 +2053,7 @@
         ];
 
         function renderOpportunityCard(evt, idx = 0, accentColor = 'text-emerald-700') {
-            const dest = (evt.destination_url && evt.destination_url.startsWith('http')) ? evt.destination_url : 'events.html';
+            const dest = evt.id ? `events.html?event=${encodeURIComponent(evt.id)}` : 'events.html';
             const isCareer = evt.category === 'Jobs' || evt.category === 'Internships';
             let logo = evt.org_logo || evt.thumbnail || (isCareer ? 'Assest/company-default-logo.svg' : 'Assest/unstop-logo.png');
             if (isCareer && logo.includes('devengers')) logo = 'Assest/company-default-logo.svg';
@@ -1992,7 +2069,7 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <h3 class="text-sm font-black text-slate-900 leading-snug line-clamp-2">
-                                <a href="${esc(dest)}" target="_blank" rel="noopener noreferrer" class="card-link hover:text-blue-600">${esc(evt.title)}</a>
+                                <a href="${esc(dest)}" class="card-link hover:text-blue-600">${esc(evt.title)}</a>
                             </h3>
                             <p class="text-xs font-semibold text-slate-600 line-clamp-1 mt-1">${esc(evt.organizer || 'Devengers Partner')}</p>
                         </div>
@@ -2008,10 +2085,16 @@
                                 📍 ${esc(evt.location || 'Online')}${isCareer ? '' : ' • ' + esc(daysLeftLabel(evt.reg_deadline))}
                             </div>
                         </div>
-                        <button type="button" onclick="toggleHubTrack('${esc(evt.id)}', event)" title="Track opportunity"
-                                class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white border border-slate-300 text-[10px] font-extrabold shrink-0 cursor-pointer shadow-xs transition-colors">
-                            ${hubAppliedIds.has(evt.id) ? '✓ Saved' : '+ Track'}
-                        </button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="shareHubOpportunity('${esc(evt.id)}', event)" title="Share Devengers opportunity link" aria-label="Share"
+                                    class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-300 flex items-center justify-center cursor-pointer shadow-xs transition-colors">
+                                ${HUB_SHARE_SVG}
+                            </button>
+                            <button type="button" onclick="toggleHubTrack('${esc(evt.id)}', event)" title="Track opportunity"
+                                    class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white border border-slate-300 text-[10px] font-extrabold shrink-0 cursor-pointer shadow-xs transition-colors">
+                                ${hubAppliedIds.has(evt.id) ? '✓ Saved' : '+ Track'}
+                            </button>
+                        </div>
                     </div>
                 </article>
             `;
@@ -2079,21 +2162,26 @@
             grid.innerHTML = list.slice(0, 6).map((e, idx) => {
                 const logo = e.org_logo || 'Assest/devengers-logo.png';
                 const pastel = SOFT_CARD_TINTS[idx % SOFT_CARD_TINTS.length];
-                const dest = (e.destination_url && e.destination_url.startsWith('http')) ? e.destination_url : 'events.html';
+                const dest = e.id ? `events.html?event=${encodeURIComponent(e.id)}` : 'events.html';
                 return `
-                    <a href="${esc(dest)}" target="_blank" rel="noopener noreferrer"
-                       class="card-elevated p-2 rounded-2xl bg-white flex items-center gap-3.5 group hover:border-violet-400">
+                    <div class="hub-card card-elevated p-2 rounded-2xl bg-white flex items-center gap-3.5 group hover:border-violet-400">
                         <div class="w-16 h-16 rounded-xl bg-gradient-to-br ${pastel} p-2 flex items-center justify-center shrink-0">
                             <div class="w-full h-full rounded-lg bg-white border border-slate-200/80 p-1 flex items-center justify-center overflow-hidden shadow-xs">
                                 <img src="${esc(logo)}" alt="${esc(e.organizer)}" class="w-full h-full object-contain" loading="lazy" onerror="this.src='Assest/devengers-logo.png'">
                             </div>
                         </div>
-                        <div class="min-w-0 flex-1 pr-2">
+                        <div class="min-w-0 flex-1 pr-1">
                             <span class="text-[10px] font-extrabold uppercase tracking-wider text-violet-700">${esc(e.category || 'Featured')}</span>
-                            <p class="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-violet-700 truncate">${esc(e.title)}</p>
+                            <p class="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-violet-700 truncate">
+                                <a href="${esc(dest)}" class="card-link">${esc(e.title)}</a>
+                            </p>
                             <p class="text-[11px] font-medium text-slate-500 truncate">${esc(e.organizer || 'Devengers')} &bull; ${esc(daysLeftLabel(e.reg_deadline))}</p>
                         </div>
-                    </a>
+                        <button type="button" onclick="shareHubOpportunity('${esc(e.id)}', event)" title="Share Devengers link" aria-label="Share"
+                                class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200 flex items-center justify-center shrink-0 cursor-pointer transition-colors">
+                            ${HUB_SHARE_SVG}
+                        </button>
+                    </div>
                 `;
             }).join('');
         }
@@ -2133,7 +2221,7 @@
                 const diffClass = diff === 'Easy' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (diff === 'Hard' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200');
                 box.innerHTML = `
                     <div class="h-36 overflow-hidden relative bg-orange-50">
-                        <img src="Assest/hub/thumb-dsa.jpg" alt="Daily Problem of the Day" loading="lazy" class="w-full h-full object-cover">
+                        <img src="Assest/hub/thumb-dsa-pro.jpg" alt="Daily Problem of the Day" loading="lazy" class="w-full h-full object-cover">
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-orange-700 text-[10px] font-extrabold uppercase shadow-sm">⚡ Problem of the Day</span>
                         <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full border text-[10px] font-extrabold shadow-xs ${diffClass}">${esc(diff)}</span>
                     </div>
@@ -2210,12 +2298,12 @@
                 if (tileEl && allHubCourses.length) tileEl.textContent = `${allHubCourses.length} Free`;
 
                 grid.innerHTML = allHubCourses.slice(0, 6).map(c => {
-                    const thumb = (c.thumbnail && c.thumbnail.startsWith('http')) ? c.thumbnail : 'Assest/hub/thumb-courses.jpg';
+                    const thumb = (c.thumbnail && c.thumbnail.startsWith('http')) ? c.thumbnail : 'Assest/hub/thumb-courses-pro.jpg';
                     return `
                         <article class="hub-card card-elevated bg-white rounded-2xl overflow-hidden flex flex-col justify-between">
                             <div class="relative h-36 bg-pink-50 overflow-hidden border-b border-slate-100">
                                 <img src="${esc(thumb)}" alt="${esc(c.title)}" loading="lazy"
-                                     onerror="this.src='Assest/hub/thumb-courses.jpg'"
+                                     onerror="this.src='Assest/hub/thumb-courses-pro.jpg'"
                                      class="w-full h-full object-cover">
                                 <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white/95 text-pink-700 text-[10px] font-black uppercase shadow-xs">
                                     ${esc(c.type === 'doc' ? 'Official Docs' : '100% Free')}
@@ -2250,7 +2338,7 @@
             const courseMatches = allHubCourses.filter(c => (c.title + ' ' + c.provider + ' ' + c.category).toLowerCase().includes(q)).slice(0, 3);
 
             const rows = [
-                ...evMatches.map(e => `<a href="${esc(e.destination_url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-xs"><span class="truncate font-bold text-slate-900">${esc(e.title)}</span><span class="text-[10px] font-extrabold text-violet-700 bg-violet-50 px-2 py-0.5 rounded-full shrink-0 ml-2">${esc(e.category)}</span></a>`),
+                ...evMatches.map(e => `<a href="events.html?event=${encodeURIComponent(e.id)}" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-xs"><span class="truncate font-bold text-slate-900">${esc(e.title)}</span><span class="text-[10px] font-extrabold text-violet-700 bg-violet-50 px-2 py-0.5 rounded-full shrink-0 ml-2">${esc(e.category)}</span></a>`),
                 ...pyqMatches.map(p => `<a href="campus.html" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-xs"><span class="truncate font-bold text-slate-900">${esc(p.subject_title)} (${esc(p.exam_year)})</span><span class="text-[10px] font-extrabold text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded-full shrink-0 ml-2">${esc(p.university_short)} PYQ</span></a>`),
                 ...courseMatches.map(c => `<a href="${esc(c.destination_url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-xs"><span class="truncate font-bold text-slate-900">${esc(c.title)}</span><span class="text-[10px] font-extrabold text-pink-700 bg-pink-50 px-2 py-0.5 rounded-full shrink-0 ml-2">Course</span></a>`)
             ];

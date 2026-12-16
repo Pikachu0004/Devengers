@@ -101,7 +101,7 @@
     </script>
     <!-- Tailwind CSS (via CDN for local dev) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=20261216">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
 </head>
@@ -645,6 +645,47 @@
         document.addEventListener('DOMContentLoaded', () => {
             const searchInput = document.getElementById('jobs-search-input');
             const jobRows = document.querySelectorAll('.job-row');
+            const shareSvg = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>`;
+
+            jobRows.forEach((row, idx) => {
+                const jobId = `job-${idx + 1}`;
+                row.id = jobId;
+                const actionBox = row.querySelector('.mt-2');
+                if (actionBox && !actionBox.querySelector('.job-share-btn')) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'job-share-btn mt-2 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer';
+                    btn.title = 'Share Devengers job link';
+                    btn.setAttribute('aria-label', 'Share');
+                    btn.innerHTML = shareSvg;
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        const title = (row.querySelector('h3')?.innerText || 'Devengers Job').replace(/\s+/g, ' ').trim();
+                        const shareUrl = `${window.location.origin}/jobs?job=${encodeURIComponent(jobId)}`;
+                        if (navigator.share) {
+                            navigator.share({ title: `${title} • Devengers`, url: shareUrl }).catch(() => {});
+                        } else if (navigator.clipboard) {
+                            navigator.clipboard.writeText(shareUrl).catch(() => {});
+                        }
+                        btn.classList.add('border-[#CDFF29]', 'text-[#CDFF29]');
+                        setTimeout(() => btn.classList.remove('border-[#CDFF29]', 'text-[#CDFF29]'), 1600);
+                    });
+                    actionBox.appendChild(btn);
+                }
+            });
+
+            try {
+                const targetJob = new URLSearchParams(window.location.search).get('job');
+                if (targetJob) {
+                    const targetEl = document.getElementById(targetJob);
+                    if (targetEl) {
+                        targetEl.classList.add('ring-2', 'ring-[#CDFF29]', 'bg-[#1a1a1f]');
+                        setTimeout(() => targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+                    }
+                }
+            } catch (e) {}
+
             if (searchInput) {
                 searchInput.addEventListener('input', (e) => {
                     const q = e.target.value.toLowerCase().trim();

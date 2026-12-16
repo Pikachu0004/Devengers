@@ -1568,31 +1568,29 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
         margin-top: 0.25rem !important;
     }
 
-    /* Built By Students Banner: Simpler compact showcase card on phones */
+    /* Built By Students Banner: Synced Certificates, Gallery & About Showcase on Phones */
     #hub-showcase-banner {
-        padding: 1rem !important;
-        gap: 0.9rem !important;
+        padding: 1.125rem !important;
+        gap: 1rem !important;
     }
     #hub-showcase-banner p {
-        display: none !important;
+        display: block !important;
+        font-size: 0.78rem !important;
+        line-height: 1.45 !important;
     }
     #hub-showcase-banner h2 {
-        font-size: 1.08rem !important;
-        line-height: 1.22 !important;
+        font-size: 1.15rem !important;
+        line-height: 1.24 !important;
     }
     #hub-showcase-banner .hub-banner-actions {
-        flex-wrap: nowrap !important;
-        overflow-x: auto !important;
-        scrollbar-width: none !important;
-        gap: 0.45rem !important;
-    }
-    #hub-showcase-banner .hub-banner-actions::-webkit-scrollbar {
-        display: none !important;
+        flex-wrap: wrap !important;
+        overflow-x: visible !important;
+        gap: 0.5rem !important;
     }
     #hub-showcase-banner .hub-banner-actions > a {
         flex-shrink: 0 !important;
-        padding: 0.5rem 0.85rem !important;
-        font-size: 0.65rem !important;
+        padding: 0.5rem 0.9rem !important;
+        font-size: 0.68rem !important;
         white-space: nowrap !important;
     }
     #hub-showcase-banner .aspect-\[16\/10\] {

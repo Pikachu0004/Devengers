@@ -106,7 +106,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
     <!-- Tailwind CSS (via CDN for local dev) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=20261216">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
     <style>
@@ -257,6 +257,9 @@
                         ALL PUBLISHED EVENTS (<span id="event-count-badge">...</span>)
                     </h2>
                 </div>
+
+                <!-- Shared / Deep-Linked Event Spotlight -->
+                <div id="shared-event-spotlight" class="hidden"></div>
 
                 <!-- Events List Container -->
                 <div id="events-feed-list" class="flex flex-col gap-4">
@@ -604,18 +607,29 @@
         };
         let activeFilterTab = 'quick';
         let cachedEvents = [];
+        let featuredEventsCache = [];
         let userAppliedIds = new Set();
         let currentLoggedInUser = null;
+        let targetDeepLinkEventId = '';
+        let spotlightHandled = false;
+
+        const SHARE_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>`;
+
+        function buildDevengersEventUrl(eventId) {
+            if (!eventId) return `${window.location.origin}/events`;
+            return `${window.location.origin}/events?event=${encodeURIComponent(eventId)}`;
+        }
 
         document.addEventListener('DOMContentLoaded', async () => {
             setupCategoryListeners();
             setupSearchListener();
 
-            // Support deep linking via ?cat=Internships&search=...
+            // Support deep linking via ?cat=Internships&search=...&event=<id>
             try {
                 const qp = new URLSearchParams(window.location.search);
                 const initCat = (qp.get('cat') || qp.get('category') || '').trim();
                 const initSearch = (qp.get('search') || '').trim();
+                targetDeepLinkEventId = (qp.get('event') || qp.get('id') || '').trim();
                 if (initCat) {
                     const matchedPill = Array.from(document.querySelectorAll('.cat-pill')).find(p => (p.getAttribute('data-cat') || '').toLowerCase() === initCat.toLowerCase());
                     if (matchedPill) {
@@ -632,8 +646,8 @@
             } catch (e) {}
 
             await checkUserSession();
-            fetchPublicEvents();
-            fetchFeaturedEvents();
+            await Promise.all([fetchPublicEvents(), fetchFeaturedEvents()]);
+            handleDeepLinkEvent();
         });
 
         async function fetchFeaturedEvents() {
@@ -645,6 +659,7 @@
                 const res = await fetch('/api/events/featured');
                 const data = await res.json();
                 const items = (res.ok && data.success) ? (data.featured || []) : [];
+                featuredEventsCache = items;
 
                 if (badgeEl) {
                     if (data.mode === 'admin' && items.length > 0) {
@@ -674,25 +689,35 @@
 
                 listEl.innerHTML = items.map(evt => {
                     const logoSrc = evt.org_logo || evt.thumbnail || 'Assest/devengers-logo.png';
-                    const dest = (evt.destination_url && evt.destination_url.startsWith('http')) ? evt.destination_url : '#';
+                    const safeId = escapeHtml(evt.id || '');
+                    const devengersHref = `events.html?event=${encodeURIComponent(evt.id || '')}`;
                     const subText = evt.action_label || (evt.category === 'Quizzes' ? 'Competition' : (evt.category || 'Register Now'));
                     return `
-                        <a href="${escapeHtml(dest)}" target="_blank" rel="noopener noreferrer"
-                           class="py-3 flex items-center gap-3 group hover:bg-white/[0.03] -mx-2 px-2 rounded-xl transition-colors">
-                            <div class="w-11 h-11 rounded-xl bg-white border border-gray-700/60 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
-                                <img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(evt.organizer || evt.title)}"
-                                     class="w-full h-full object-contain"
-                                     onerror="this.src='Assest/devengers-logo.png'">
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <p class="text-[13px] font-bold text-white group-hover:text-[#CDFF29] transition-colors leading-snug line-clamp-2">
-                                    ${escapeHtml(evt.title)}
-                                </p>
-                                <p class="text-[11px] font-mono text-gray-400 mt-0.5 truncate">
-                                    ${escapeHtml(subText)}
-                                </p>
-                            </div>
-                        </a>
+                        <div class="py-3 flex items-center gap-2.5 group hover:bg-white/[0.03] -mx-2 px-2 rounded-xl transition-colors">
+                            <a href="${escapeHtml(devengersHref)}"
+                               onclick="if(focusFeaturedInPage('${safeId}')){ event.preventDefault(); }"
+                               class="flex items-center gap-3 min-w-0 flex-1">
+                                <div class="w-11 h-11 rounded-xl bg-white border border-gray-700/60 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                                    <img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(evt.organizer || evt.title)}"
+                                         class="w-full h-full object-contain"
+                                         onerror="this.src='Assest/devengers-logo.png'">
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-[13px] font-bold text-white group-hover:text-[#CDFF29] transition-colors leading-snug line-clamp-2">
+                                        ${escapeHtml(evt.title)}
+                                    </p>
+                                    <p class="text-[11px] font-mono text-gray-400 mt-0.5 truncate">
+                                        ${escapeHtml(subText)}
+                                    </p>
+                                </div>
+                            </a>
+                            <button type="button"
+                                    onclick="shareEventById(event, '${safeId}')"
+                                    class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                                    title="Share Devengers opportunity link" aria-label="Share">
+                                ${SHARE_ICON_SVG}
+                            </button>
+                        </div>
                     `;
                 }).join('');
             } catch (err) {
@@ -1345,6 +1370,12 @@
             const actionButtons = `
                 <div class="flex items-center gap-2 mt-1 justify-end flex-wrap">
                     <button type="button"
+                            onclick="shareEventById(event, '${escapeHtml(evt.id)}')"
+                            class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                            title="Share Devengers opportunity link" aria-label="Share">
+                        ${SHARE_ICON_SVG}
+                    </button>
+                    <button type="button"
                             onclick="toggleOpportunityApplied(event, '${evt.id}')"
                             class="track-btn-${evt.id} px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border transition-all flex items-center gap-1 shrink-0 ${isApplied ? 'bg-[#CDFF29] text-black border-[#CDFF29] shadow-sm font-black' : 'border-gray-700 bg-black/70 text-gray-400 hover:text-white hover:border-[#CDFF29]'}"
                             title="${isApplied ? 'Application tracked on profile (click to untrack)' : 'Track this application on your profile'}">
@@ -1355,8 +1386,8 @@
             `;
 
             return `
-                <div class="job-row grid grid-cols-1 md:grid-cols-12 gap-6 py-6 md:py-7 px-6 border-b border-gray-800/80 items-center hover:bg-[#151515] hover:border-gray-700/80 transition-all rounded-2xl cursor-pointer group mb-2 bg-[#121212]/40"
-                     onclick="if (!event.target.closest('a')) window.open('${escapeHtml(destUrl)}', '_blank')">
+                <div id="evt-card-${escapeHtml(evt.id)}" data-event-id="${escapeHtml(evt.id)}" class="job-row grid grid-cols-1 md:grid-cols-12 gap-6 py-6 md:py-7 px-6 border-b border-gray-800/80 items-center hover:bg-[#151515] hover:border-gray-700/80 transition-all rounded-2xl cursor-pointer group mb-2 bg-[#121212]/40"
+                     onclick="if (!event.target.closest('a, button')) window.open('${escapeHtml(destUrl)}', '_blank')">
                     
                     <!-- 1. JOB / LOGO & TITLE (Col 4) -->
                     <div class="col-span-1 md:col-span-4 flex items-center gap-4 min-w-0 pr-2">
@@ -1482,7 +1513,7 @@
             const tagsList = (evt.tags || '').split(',').map(t => t.trim()).filter(Boolean);
 
             return `
-                <article onclick="if (!event.target.closest('a, button') && '${escapeHtml(destUrl)}' !== '#') window.open('${escapeHtml(destUrl)}', '_blank')"
+                <article id="evt-card-${escapeHtml(evt.id)}" data-event-id="${escapeHtml(evt.id)}" onclick="if (!event.target.closest('a, button') && '${escapeHtml(destUrl)}' !== '#') window.open('${escapeHtml(destUrl)}', '_blank')"
                          class="w-full flex flex-col bg-[#16161a] hover:bg-[#1c1c22] rounded-2xl border-2 border-zinc-800 hover:border-[#CDFF29]/70 p-5 sm:p-6 card-hover shadow-brutal transition-all cursor-pointer group relative">
                     
                     <!-- Main Horizontal Bar Content: Left Meta + Right Square Logo & Prize -->
@@ -1551,10 +1582,10 @@
 
                         <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
                             <button type="button"
-                                    onclick="shareEventLink(event, '${escapeHtml(destUrl)}', '${escapeHtml(evt.title)}')"
-                                    class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center text-xs transition-colors cursor-pointer"
-                                    title="Share opportunity link" aria-label="Share">
-                                🔗
+                                    onclick="shareEventById(event, '${escapeHtml(evt.id)}')"
+                                    class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                                    title="Share Devengers opportunity link" aria-label="Share">
+                                ${SHARE_ICON_SVG}
                             </button>
                             <button type="button"
                                     data-track-bar="1"
@@ -1628,21 +1659,169 @@
             });
         }
 
-        function shareEventLink(e, url, title) {
+        function copyTextFallback(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+            }
+            return Promise.resolve(legacyCopy(text));
+        }
+
+        function legacyCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        function shareEventById(e, eventId) {
             if (e) {
                 e.stopPropagation();
                 e.preventDefault();
             }
-            const shareUrl = (url && url !== '#') ? url : window.location.href;
+            const evt = cachedEvents.find(x => x.id === eventId) || featuredEventsCache.find(x => x.id === eventId);
+            const title = evt ? evt.title : 'Devengers Opportunity';
+            const shareUrl = buildDevengersEventUrl(eventId);
+            shareEventLink(null, shareUrl, `${title} • Devengers`);
+        }
+
+        function shareEventLink(e, urlOrEventId, title) {
+            if (e) {
+                e.stopPropagation();
+                e.preventDefault();
+            }
+            let shareUrl = (urlOrEventId && String(urlOrEventId).startsWith('http'))
+                ? urlOrEventId
+                : buildDevengersEventUrl(urlOrEventId || '');
+            if (!urlOrEventId || urlOrEventId === '#') shareUrl = window.location.href;
             if (navigator.share) {
-                navigator.share({ title: title || 'Devengers Event', url: shareUrl }).catch(() => {});
+                navigator.share({ title: title || 'Devengers Event', url: shareUrl }).catch((err) => {
+                    if (err && err.name === 'AbortError') return;
+                    copyTextFallback(shareUrl).then(() => showToast('Devengers opportunity link copied!', '✓'));
+                });
                 return;
             }
-            if (navigator.clipboard) {
-                navigator.clipboard.writeText(shareUrl).then(() => {
-                    showToast('Link copied to clipboard!', '🔗');
-                }).catch(() => {});
+            copyTextFallback(shareUrl).then(() => {
+                showToast('Devengers opportunity link copied!', '✓');
+            });
+        }
+
+        async function handleDeepLinkEvent() {
+            if (!targetDeepLinkEventId) return;
+            let evt = cachedEvents.find(x => x.id === targetDeepLinkEventId) || featuredEventsCache.find(x => x.id === targetDeepLinkEventId);
+            if (!evt) {
+                try {
+                    const res = await fetch('/api/events');
+                    const data = await res.json();
+                    if (res.ok && data.success && Array.isArray(data.events)) {
+                        evt = data.events.find(x => x.id === targetDeepLinkEventId);
+                    }
+                } catch (e) {}
             }
+            if (!evt) return;
+            openEventSpotlight(evt);
+        }
+
+        function focusFeaturedInPage(eventId) {
+            if (!eventId) return false;
+            const evt = featuredEventsCache.find(x => x.id === eventId) || cachedEvents.find(x => x.id === eventId);
+            if (!evt) return false;
+            openEventSpotlight(evt);
+            return true;
+        }
+
+        function openEventSpotlight(evt) {
+            const box = document.getElementById('shared-event-spotlight');
+            if (!box || !evt) return;
+            let rawDest = (evt.destination_url || '').trim();
+            if (!rawDest || rawDest.startsWith('mailto:') || !rawDest.startsWith('http')) rawDest = '#';
+            const isJobOrIntern = evt.category === 'Jobs' || evt.category === 'Internships';
+            const logoSrc = isJobOrIntern ? '' : (evt.org_logo || evt.thumbnail || 'Assest/devengers-logo.png');
+            const isApplied = userAppliedIds.has(evt.id);
+            const feeLabel = (!evt.reg_fee || evt.reg_fee === 0) ? 'Free' : `₹${evt.reg_fee}`;
+            const deadlineStr = evt.reg_deadline ? formatDateLong(evt.reg_deadline) : 'Open Now';
+            const prizeText = evt.prize_description || (evt.prize_amount ? `${evt.prize_currency === 'USD' ? '$' : '₹'}${Number(evt.prize_amount).toLocaleString('en-IN')}` : '');
+
+            box.className = 'mb-6 rounded-3xl border-2 border-[#CDFF29] bg-[#16161c] p-5 sm:p-7 shadow-[0_0_30px_-8px_rgba(205,255,41,0.35)] relative';
+            box.innerHTML = `
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#CDFF29] text-black text-[10px] font-mono font-black uppercase tracking-wider border border-black">
+                        <span>⚡</span>
+                        <span>Shared Opportunity on Devengers • ${escapeHtml(evt.category || 'Event')}</span>
+                    </div>
+                    <button type="button" onclick="closeEventSpotlight()" aria-label="Close spotlight"
+                            class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white flex items-center justify-center text-sm font-bold cursor-pointer">&times;</button>
+                </div>
+                <div class="flex flex-col sm:flex-row items-start justify-between gap-4">
+                    <div class="flex items-start gap-4 min-w-0 flex-1">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-black/80 border border-gray-700 p-2 flex items-center justify-center shrink-0 overflow-hidden">
+                            ${isJobOrIntern
+                                ? renderCompanyLogo(evt)
+                                : `<img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(evt.organizer || evt.title)}" class="w-full h-full object-contain rounded-lg" onerror="this.src='Assest/devengers-logo.png'">`}
+                        </div>
+                        <div class="min-w-0 flex-1 space-y-1.5">
+                            <h2 class="text-xl sm:text-2xl font-black text-white leading-snug">${escapeHtml(evt.title)}</h2>
+                            <p class="text-xs sm:text-sm font-mono text-gray-300">${escapeHtml(evt.organizer || 'Devengers Tech Community')}</p>
+                            <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono text-gray-400 pt-1">
+                                <span>📍 ${escapeHtml(evt.location || 'Online')}</span>
+                                <span>•</span>
+                                <span>🎟️ ${escapeHtml(feeLabel)}</span>
+                                <span>•</span>
+                                <span>⏰ Due ${escapeHtml(deadlineStr)}</span>
+                                ${prizeText ? `<span>•</span><span class="text-[#CDFF29] font-bold">🏆 ${escapeHtml(prizeText)}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                ${evt.short_description ? `<p class="text-xs sm:text-sm text-gray-300 leading-relaxed mt-4 pt-3 border-t border-white/10">${escapeHtml(evt.short_description)}</p>` : ''}
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="shareEventById(event, '${escapeHtml(evt.id)}')"
+                                class="px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/15 border border-gray-700 text-gray-200 hover:text-white text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer transition-colors">
+                            ${SHARE_ICON_SVG}
+                            <span>Share Link</span>
+                        </button>
+                        <button type="button" onclick="toggleOpportunityApplied(event, '${evt.id}')"
+                                class="track-btn-${evt.id} px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border transition-all cursor-pointer ${isApplied ? 'bg-[#CDFF29] text-black border-[#CDFF29] font-black' : 'border-gray-700 bg-black/70 text-gray-200 hover:border-[#CDFF29]'}">
+                            <span>${isApplied ? '✓ Applied' : '+ Track'}</span>
+                        </button>
+                    </div>
+                    ${rawDest !== '#' ? `
+                        <a href="${escapeHtml(rawDest)}" target="_blank" rel="noopener noreferrer"
+                           class="px-6 py-2.5 rounded-full bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-brutal-sm flex items-center gap-2 transition-all">
+                            <span>${escapeHtml(evt.action_label || 'Continue to Official Registration')}</span>
+                            <span>&#8599;</span>
+                        </a>
+                    ` : ''}
+                </div>
+            `;
+            box.classList.remove('hidden');
+
+            try {
+                const urlObj = new URL(window.location.href);
+                urlObj.searchParams.set('event', evt.id);
+                window.history.replaceState({}, '', urlObj.toString());
+            } catch (e) {}
+
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const cardEl = document.getElementById(`evt-card-${evt.id}`);
+            if (cardEl) {
+                cardEl.classList.add('ring-2', 'ring-[#CDFF29]');
+            }
+        }
+
+        function closeEventSpotlight() {
+            const box = document.getElementById('shared-event-spotlight');
+            if (box) box.classList.add('hidden');
+            try {
+                const urlObj = new URL(window.location.href);
+                urlObj.searchParams.delete('event');
+                urlObj.searchParams.delete('id');
+                window.history.replaceState({}, '', urlObj.toString());
+            } catch (e) {}
         }
 
         // ---------------- Application Tracking & Toast Helpers ----------------
