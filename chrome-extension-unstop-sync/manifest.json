@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Devengers Unstop Auto-Sync",
   "version": "1.0.0",
-  "description": "Automatically syncs Unstop Complete registrations by Ref Code once every 24h (9 AM–11 window) to Devengers Refer Rank.",
+  "description": "Automatically syncs Unstop Complete registrations by Ref Code once every 24h (9 AM–11 AM window) to Devengers Refer Rank.",
   "icons": {
     "16": "icons/icon-16.png",
     "48": "icons/icon-48.png",

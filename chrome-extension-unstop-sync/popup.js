@@ -3,7 +3,7 @@ const DEFAULTS = {
   eventSlug: 'hackdevengers-30',
   unstopOppId: '1857389',
   windowStartHour: 9,
-  windowEndHour: 23,
+  windowEndHour: 11,
   webhookSecret: '',
   autoSyncEnabled: true,
   autoOpenTab: true

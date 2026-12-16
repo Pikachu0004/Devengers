@@ -7,7 +7,7 @@ const DEFAULT_SETTINGS = {
   autoSyncEnabled: true,
   autoOpenTab: true,
   windowStartHour: 9,
-  windowEndHour: 23
+  windowEndHour: 11
 };
 
 function getLocalTodayDateStr() {
