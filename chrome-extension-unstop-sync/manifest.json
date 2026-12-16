@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Devengers Unstop Auto-Sync",
+  "version": "1.0.0",
+  "description": "Automatically syncs Unstop Complete registrations by Ref Code every 1 hour to Devengers Refer Rank without manual CSV uploads.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Devengers Unstop Auto-Sync"
+  },
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "permissions": [
+    "alarms",
+    "storage",
+    "tabs",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://unstop.com/*",
+    "https://*.cloudfront.net/*",
+    "https://*.amazonaws.com/*",
+    "https://www.devengers.org/*",
+    "http://localhost:3000/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://unstop.com/manage/*"],
+      "js": ["unstop-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://unstop.com/manage/*"],
+      "js": ["unstop-bridge.js"],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
+    }
+  ]
+}

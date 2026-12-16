@@ -1464,7 +1464,8 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 body.get('event_id') or body.get('event') or '',
                 csv_text=body.get('csv_text'),
                 rows_list=body.get('rows'),
-                reconcile_strict=bool(body.get('reconcile_strict', False))
+                reconcile_strict=bool(body.get('reconcile_strict', False)),
+                counts_map=body.get('counts') if isinstance(body.get('counts'), dict) else None,
             )
             self.send_json(res, 200 if res.get("success") else 400)
             return

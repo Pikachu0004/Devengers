@@ -365,12 +365,101 @@ def _recount_participant_verified(cursor, event_id: str, uid_code: str):
     """, (best_cnt, datetime.now(timezone.utc).isoformat(), event_id, uid_code))
 
 
+def _apply_aggregated_ref_counts(cursor, evt, counts_map: dict, now_iso: str) -> dict:
+    """Matches aggregated {ref_code: count} totals against event participants (and known users) cleanly."""
+    normalized_counts = {}
+    for k, v in (counts_map or {}).items():
+        key = str(k or "").strip().lower()
+        if not key:
+            continue
+        try:
+            cnt_val = max(0, int(v or 0))
+        except (TypeError, ValueError):
+            continue
+        normalized_counts[key] = normalized_counts.get(key, 0) + cnt_val
+
+    cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
+    parts = cursor.fetchall()
+    existing_uids = {(p["uid_code"] or "").upper() for p in parts}
+    ref_prefix = (evt["ref_prefix"] if "ref_prefix" in evt.keys() else "") or ""
+
+    # Auto-materialize any user whose referral_uid appears in Unstop Ref Code even before manual enroll
+    if normalized_counts:
+        cursor.execute("SELECT id, name, email, avatar_url, referral_uid FROM users WHERE COALESCE(referral_uid, '') != ''")
+        for u in cursor.fetchall():
+            u_uid = (u["referral_uid"] or "").upper().strip()
+            if not u_uid or u_uid in existing_uids:
+                continue
+            compact_u = u_uid.replace("-", "")
+            pref_u = f"{ref_prefix.strip()}{compact_u}".lower() if ref_prefix.strip() else ""
+            if u_uid.lower() in normalized_counts or compact_u.lower() in normalized_counts or (pref_u and pref_u in normalized_counts):
+                cursor.execute("""
+                    INSERT OR IGNORE INTO refer_rank_participants (
+                        id, event_id, user_id, uid_code, display_name, email, avatar_url,
+                        user_unstop_link, verified_registrations, raw_clicks,
+                        admin_bonus, admin_rank_override, is_admin_managed, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, '', 0, 0, 0, NULL, 0, ?, ?)
+                """, (
+                    f"rrp_{uuid.uuid4().hex[:10]}",
+                    evt["id"],
+                    u["id"],
+                    u_uid,
+                    u["name"] or "Devengers Member",
+                    (u["email"] or "").lower(),
+                    u["avatar_url"] or "",
+                    now_iso,
+                    now_iso,
+                ))
+                existing_uids.add(u_uid)
+
+    cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
+    parts = cursor.fetchall()
+    matched = 0
+    for p in parts:
+        uid_code = (p["uid_code"] or "").upper()
+        compact_uid = uid_code.replace("-", "")
+        c_tag = ((p["custom_ref_tag"] if "custom_ref_tag" in p.keys() else "") or "").strip().lower()
+        candidates = []
+        if c_tag:
+            candidates.append(c_tag)
+        if ref_prefix.strip():
+            candidates.append(f"{ref_prefix.strip()}{compact_uid}".lower())
+            candidates.append(f"{ref_prefix.strip()}{uid_code}".lower())
+        candidates.append(uid_code.lower())
+        candidates.append(compact_uid.lower())
+
+        synced_total = 0
+        matched_here = False
+        for cand in dict.fromkeys(candidates):
+            if cand in normalized_counts:
+                synced_total = max(synced_total, normalized_counts[cand])
+                matched_here = True
+        if not matched_here:
+            for ref_k, ref_val in normalized_counts.items():
+                if uid_code.lower() in ref_k or compact_uid.lower() in ref_k:
+                    synced_total += ref_val
+                    matched_here = True
+        if matched_here:
+            cursor.execute(
+                "UPDATE refer_rank_participants SET external_bi_count = ?, updated_at = ? WHERE id = ?",
+                (synced_total, now_iso, p["id"])
+            )
+            _recount_participant_verified(cursor, evt["id"], uid_code)
+            matched += 1
+
+    return {
+        "matched": matched,
+        "skipped": max(0, len(normalized_counts) - matched),
+        "ref_rows": len(normalized_counts),
+    }
+
+
 def build_outbound_unstop_url(unstop_url: str, uid_code: str, ref_prefix: str = "", custom_ref_tag: str = "") -> str:
     """
     Builds the exact outbound tracking URL for Unstop / Trackier (gotrackier.io):
     - Supports `{UID}` placeholder directly inside Admin's URL.
     - Preserves Trackier campaign_id/pub_id/source while attaching p1/sub1.
-    - Attaches `ref=<ref_prefix><uid>` (matching Unstop Metabase referral_details.ref_id) cleanly.
+    - Attaches `lb=<ref_prefix><uid>` (and `ref=<...>`) so Unstop stores the UID in Ref Id / Ref Code automatically.
     """
     base = (unstop_url or "").strip()
     if not base:
@@ -389,6 +478,7 @@ def build_outbound_unstop_url(unstop_url: str, uid_code: str, ref_prefix: str = 
         qs["sub1"] = [tag]
         qs["sub_id"] = [clean_uid]
     else:
+        qs["lb"] = [tag]
         if "ref" not in qs:
             qs["ref"] = [tag]
         qs["utm_source"] = ["devengers"]
@@ -996,13 +1086,15 @@ def sync_event_from_sheet_or_csv(
     file_base64: str | None = None,
     filename: str = "",
     reconcile_strict: bool = False,
+    counts_map: dict | None = None,
 ) -> dict:
     """
     Syncs verified event registrations from:
-    1) Unstop Public BI / Metabase URL (public-bi.unstop.works),
-    2) A linked Google Sheet CSV export URL, or
-    3) Admin-uploaded Unstop All-Registrations Excel (.xlsx) / CSV export (with optional strict reconciliation).
-    Counts ONLY actual registrations (never link clicks).
+    1) Aggregated Ref Code counts (e.g. from Devengers 1-hr Chrome Extension webhook),
+    2) Unstop Public BI / Metabase URL (public-bi.unstop.works),
+    3) A linked Google Sheet CSV export URL, or
+    4) Admin-uploaded Unstop All-Registrations Excel (.xlsx) / CSV export (with optional strict reconciliation).
+    Counts ONLY actual Complete registrations (never link clicks or Incomplete drafts).
     """
     conn = get_connection()
     cursor = conn.cursor()
@@ -1012,6 +1104,19 @@ def sync_event_from_sheet_or_csv(
         if not evt:
             return {"success": False, "error": "Event not found."}
 
+        # Path 0: Pre-aggregated {ref_code: complete_count} payload (from Organizer Auto-Sync extension)
+        if isinstance(counts_map, dict):
+            stats = _apply_aggregated_ref_counts(cursor, evt, counts_map, now_iso)
+            cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
+            conn.commit()
+            return {
+                "success": True,
+                "matched": stats["matched"],
+                "skipped": stats["skipped"],
+                "ref_rows": stats["ref_rows"],
+                "last_synced_at": now_iso,
+            }
+
         raw_source = (evt["sheet_csv_url"] or "").strip()
 
         # Path A: Live Unstop Metabase Public BI Sync (e.g. public-bi.unstop.works/public/question/<uuid>)
@@ -1019,45 +1124,10 @@ def sync_event_from_sheet_or_csv(
             "metabase" in raw_source.lower() or "unstop.works/public/" in raw_source.lower() or "/public/question/" in raw_source.lower()
         ):
             bi_counts = _fetch_unstop_metabase_bi_counts(raw_source)
-            cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
-            parts = cursor.fetchall()
-            ref_prefix = (evt["ref_prefix"] if "ref_prefix" in evt.keys() else "") or ""
-            matched = 0
-            for p in parts:
-                uid_code = (p["uid_code"] or "").upper()
-                compact_uid = uid_code.replace("-", "")
-                c_tag = ((p["custom_ref_tag"] if "custom_ref_tag" in p.keys() else "") or "").strip().lower()
-                candidates = []
-                if c_tag:
-                    candidates.append(c_tag)
-                if ref_prefix.strip():
-                    candidates.append(f"{ref_prefix.strip()}{compact_uid}".lower())
-                    candidates.append(f"{ref_prefix.strip()}{uid_code}".lower())
-                candidates.append(uid_code.lower())
-                candidates.append(compact_uid.lower())
-
-                synced_total = 0
-                matched_here = False
-                for cand in dict.fromkeys(candidates):
-                    if cand in bi_counts:
-                        synced_total = max(synced_total, bi_counts[cand])
-                        matched_here = True
-                if not matched_here:
-                    for bi_ref, bi_val in bi_counts.items():
-                        if uid_code.lower() in bi_ref or compact_uid.lower() in bi_ref:
-                            synced_total += bi_val
-                            matched_here = True
-                if matched_here:
-                    cursor.execute(
-                        "UPDATE refer_rank_participants SET external_bi_count = ?, updated_at = ? WHERE id = ?",
-                        (synced_total, now_iso, p["id"])
-                    )
-                    _recount_participant_verified(cursor, evt["id"], uid_code)
-                    matched += 1
-
+            stats = _apply_aggregated_ref_counts(cursor, evt, bi_counts, now_iso)
             cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
             conn.commit()
-            return {"success": True, "matched": matched, "skipped": max(0, len(bi_counts) - matched), "bi_rows": len(bi_counts), "last_synced_at": now_iso}
+            return {"success": True, "matched": stats["matched"], "skipped": stats["skipped"], "bi_rows": stats["ref_rows"], "last_synced_at": now_iso}
 
         parsed_rows = []
         if isinstance(rows_list, list) and rows_list:
@@ -1114,7 +1184,7 @@ def sync_event_from_sheet_or_csv(
         touched_uids = set()
 
         for row in parsed_rows:
-            norm = {(str(k) or "").strip().lower().replace("_", " "): (str(v) if v is not None else "").strip() for k, v in row.items()}
+            norm = {re.sub(r'[._\s]+', ' ', (str(k) or "").replace("'s", "").replace("\u2019s", "")).strip().lower(): (str(v) if v is not None else "").strip() for k, v in row.items()}
             status_val = (
                 norm.get("status")
                 or norm.get("registration status")
@@ -1186,6 +1256,34 @@ def sync_event_from_sheet_or_csv(
                 elif reg_email and reg_email in known_ref_by_email:
                     # Cross-match friend who arrived on devengers.org/r/UID and then completed Unstop registration!
                     matched_uid = known_ref_by_email[reg_email]
+
+            if not matched_uid and ref_candidate:
+                # Auto-enroll any Devengers user whose UID appeared in Unstop Ref Code cleanly
+                u_match = None
+                if m_uid:
+                    cursor.execute("SELECT id, name, email, avatar_url, referral_uid FROM users WHERE UPPER(referral_uid) = ?", (m_uid.group(1),))
+                    u_match = cursor.fetchone()
+                if u_match:
+                    matched_uid = u_match["referral_uid"].upper()
+                    cursor.execute("""
+                        INSERT OR IGNORE INTO refer_rank_participants (
+                            id, event_id, user_id, uid_code, display_name, email, avatar_url,
+                            user_unstop_link, verified_registrations, raw_clicks,
+                            admin_bonus, admin_rank_override, is_admin_managed, created_at, updated_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, '', 0, 0, 0, NULL, 0, ?, ?)
+                    """, (
+                        f"rrp_{uuid.uuid4().hex[:10]}",
+                        evt["id"],
+                        u_match["id"],
+                        matched_uid,
+                        u_match["name"] or "Devengers Member",
+                        (u_match["email"] or "").lower(),
+                        u_match["avatar_url"] or "",
+                        now_iso,
+                        now_iso,
+                    ))
+                    uid_set[matched_uid] = matched_uid
+                    compact_to_uid[matched_uid.replace("-", "")] = matched_uid
 
             if not matched_uid or matched_uid not in uid_set:
                 skipped += 1

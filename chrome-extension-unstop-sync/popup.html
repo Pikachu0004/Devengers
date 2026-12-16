@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Devengers Unstop Auto-Sync</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 350px;
+      background: #0f1014;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 14px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #27272a;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      color: #CDFF29;
+    }
+    .pill {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #7B42F6;
+      color: #fff;
+    }
+    .card {
+      background: #18181f;
+      border: 1px solid #2e2e3a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="url"], input[type="number"], input[type="password"] {
+      width: 100%;
+      background: #0f1014;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #fff;
+      padding: 7px 9px;
+      font-size: 12px;
+      margin-bottom: 8px;
+      outline: none;
+    }
+    input:focus { border-color: #CDFF29; }
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+    .row > div { flex: 1; }
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      margin: 6px 0;
+      color: #e2e8f0;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #CDFF29;
+      color: #09090b;
+      margin-bottom: 8px;
+    }
+    .btn-primary:hover { background: #dcff66; }
+    .btn-secondary {
+      background: #27272a;
+      color: #e2e8f0;
+      border: 1px solid #3f3f46;
+      font-size: 11px;
+    }
+    .btn-secondary:hover { background: #3f3f46; }
+    .status-text { font-size: 11px; line-height: 1.45; color: #cbd5e1; }
+    .ok { color: #4ade80; font-weight: 700; }
+    .err { color: #f87171; font-weight: 700; }
+    .file-label {
+      display: block;
+      text-align: center;
+      background: #14141a;
+      border: 1px dashed #475569;
+      border-radius: 9px;
+      padding: 8px;
+      font-size: 11px;
+      color: #cbd5e1;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .file-label:hover { border-color: #CDFF29; color: #CDFF29; }
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="brand">DEVENGERS SYNC</span>
+    <span class="pill">Every 1 Hr</span>
+  </div>
+
+  <div class="card">
+    <div id="sync-status-box" class="status-text">Checking sync status...</div>
+  </div>
+
+  <div class="card">
+    <label for="apiBase">Devengers URL</label>
+    <input id="apiBase" type="url" placeholder="https://www.devengers.org">
+
+    <div class="row">
+      <div>
+        <label for="eventSlug">Event Slug</label>
+        <input id="eventSlug" type="text" placeholder="hackdevengers-30">
+      </div>
+      <div>
+        <label for="unstopOppId">Unstop Opp ID</label>
+        <input id="unstopOppId" type="text" placeholder="1857389">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="intervalMinutes">Interval (Min)</label>
+        <input id="intervalMinutes" type="number" min="5" max="1440" value="60">
+      </div>
+      <div>
+        <label for="webhookSecret">Secret (Optional*)</label>
+        <input id="webhookSecret" type="password" placeholder="If not logged in">
+      </div>
+    </div>
+
+    <label class="toggle-line">
+      <span>Auto-Sync Every Hour</span>
+      <input id="autoSyncEnabled" type="checkbox" checked>
+    </label>
+    <label class="toggle-line">
+      <span>Auto-Open Unstop Tab If Closed</span>
+      <input id="autoOpenTab" type="checkbox" checked>
+    </label>
+
+    <button id="saveBtn" class="btn btn-secondary" type="button" style="margin-top:6px;">Save Settings</button>
+  </div>
+
+  <button id="syncNowBtn" class="btn btn-primary" type="button">↻ Sync Unstop Registrations Now</button>
+
+  <label class="file-label">
+    📄 Or Select Downloaded Unstop .csv Manually
+    <input id="manualCsvInput" type="file" accept=".csv">
+  </label>
+
+  <div style="font-size:10px;color:#64748b;margin-top:8px;line-height:1.35;">
+    *Works automatically if you are logged into <strong>devengers.org</strong> as Admin and logged into <strong>unstop.com</strong> in Chrome.
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
