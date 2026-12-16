@@ -11,6 +11,80 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+    (function () {
+        try {
+            var params = new URLSearchParams(window.location.search || '');
+            if (params.get('openShare') === '1') return;
+            var ref = (params.get('ref') || '').trim().toUpperCase();
+            var evt = (params.get('event') || params.get('event_id') || '').trim();
+            var m = (window.location.pathname || '').match(/^\/r\/([A-Za-z0-9_-]+)(?:\/([A-Za-z0-9_-]+))?\/?$/i);
+            if (m) {
+                ref = ref || m[1].toUpperCase();
+                if (m[2]) evt = evt || m[2];
+            }
+            if (!ref) return;
+
+            var cleanRef = ref.replace(/[^A-Za-z0-9_-]/g, '').toUpperCase();
+            if (!cleanRef) return;
+
+            var fallbackUrl = 'https://unstop.com/hackathons/hack-devengers-30-devengers-1857389?lb=' +
+                encodeURIComponent(cleanRef) + '&ref=' + encodeURIComponent(cleanRef) +
+                '&utm_source=devengers&utm_medium=refer&utm_campaign=' + encodeURIComponent(cleanRef);
+
+            window.__RR_FAST_REDIRECT_ACTIVE__ = true;
+            window.__RR_FAST_REDIRECT_TARGET__ = fallbackUrl;
+
+            // Hide Refer & Rank UI immediately so /r/DEV-XXXXXX never shows Refer Rank page
+            var st = document.createElement('style');
+            st.id = 'rr-instant-redir-style';
+            st.textContent = 'html,body{background:#09090d !important;margin:0 !important;padding:0 !important;min-height:100vh !important;} body > *:not(#rr-fast-redirect-screen){display:none !important;} #rr-fast-redirect-screen{display:flex !important;}';
+            document.head.appendChild(st);
+
+            var navigated = false;
+            function go(url) {
+                if (navigated) return;
+                navigated = true;
+                var target = url || fallbackUrl;
+                window.__RR_FAST_REDIRECT_TARGET__ = target;
+                var btn = document.getElementById('rr-fast-open-btn');
+                if (btn) btn.href = target;
+                try { window.location.replace(target); }
+                catch (_) { window.location.href = target; }
+            }
+
+            var apiUrl = '/api/refer-rank/me?ref=' + encodeURIComponent(cleanRef) + (evt ? '&event=' + encodeURIComponent(evt) : '');
+            var hardTimer = setTimeout(function () {
+                go(fallbackUrl);
+            }, 350);
+
+            if (typeof fetch === 'function') {
+                var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                setTimeout(function () { if (ctrl) ctrl.abort(); }, 320);
+                fetch(apiUrl, { keepalive: true, signal: ctrl ? ctrl.signal : undefined })
+                    .then(function (r) { return r && r.ok ? r.json() : null; })
+                    .then(function (d) {
+                        clearTimeout(hardTimer);
+                        var targetUrl = fallbackUrl;
+                        if (d && d.referrer && (d.referrer.outbound_unstop_url || d.referrer.unstop_url)) {
+                            targetUrl = d.referrer.outbound_unstop_url || d.referrer.unstop_url;
+                        } else if (d && d.event && d.event.unstop_url) {
+                            var base = d.event.unstop_url;
+                            targetUrl = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'lb=' + encodeURIComponent(cleanRef) + '&ref=' + encodeURIComponent(cleanRef) + '&utm_source=devengers&utm_medium=refer&utm_campaign=' + encodeURIComponent(cleanRef);
+                        }
+                        go(targetUrl);
+                    })
+                    .catch(function () {
+                        clearTimeout(hardTimer);
+                        go(fallbackUrl);
+                    });
+            } else {
+                clearTimeout(hardTimer);
+                go(fallbackUrl);
+            }
+        } catch (_) {}
+    })();
+    </script>
     <base href="/">
     <title>Refer Rank | Verified Event Referral Leaderboard | Devengers</title>
     <meta name="description" content="Join Devengers Refer Rank for Hackdevengers 3.0 and live campaigns. Click Refer &amp; Earn to get your short referral link, win Mac gadgets and Unstop goodies, and climb the Top 3 Rank Chart updated every 24 hours.">
@@ -202,6 +276,27 @@
     <script src="/pwa.js" defer></script>
 </head>
 <body class="bg-grid-mesh text-white antialiased overflow-x-hidden min-h-screen flex flex-col">
+
+    <!-- INSTANT /r/ UNSTOP REDIRECT SCREEN (Only visible during <350ms hop or if in-app browser pauses auto-redirect) -->
+    <div id="rr-fast-redirect-screen" style="display:none;position:fixed;inset:0;z-index:999999;background:#09090d;color:#ffffff;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,-apple-system,sans-serif;">
+        <div style="max-width:420px;width:100%;background:#14141a;border:2px solid #CDFF29;border-radius:24px;padding:28px 22px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+            <div style="display:inline-block;padding:5px 12px;border-radius:999px;background:#FCE205;color:#000;font-size:11px;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;">
+                Official Registration
+            </div>
+            <h2 style="margin:0 0 8px 0;font-size:22px;font-weight:900;line-height:1.25;">Opening Unstop Registration...</h2>
+            <p style="margin:0 0 20px 0;font-size:13px;color:#cbd5e1;line-height:1.5;">Taking you directly to Hackdevengers 3.0 on Unstop with your referral invite applied.</p>
+            <a id="rr-fast-open-btn" href="https://unstop.com/hackathons/hack-devengers-30-devengers-1857389" rel="noopener noreferrer"
+               style="display:inline-block;width:100%;box-sizing:border-box;padding:13px 18px;border-radius:999px;background:#CDFF29;color:#000;font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;text-decoration:none;border:2px solid #000;">
+                Continue to Unstop &rarr;
+            </a>
+        </div>
+    </div>
+    <script>
+        if (window.__RR_FAST_REDIRECT_ACTIVE__ && window.__RR_FAST_REDIRECT_TARGET__) {
+            var _fastBtn = document.getElementById('rr-fast-open-btn');
+            if (_fastBtn) _fastBtn.href = window.__RR_FAST_REDIRECT_TARGET__;
+        }
+    </script>
 
     <!-- NAVIGATION (Signature Devengers Notch) -->
     <nav class="devengers-navbar-fixed fixed top-5 left-0 w-full z-50 flex justify-center px-4">
@@ -956,6 +1051,7 @@
         });
 
         async function initPage() {
+            if (window.__RR_FAST_REDIRECT_ACTIVE__) return;
             const { refCode, openShare } = extractRefAndEvent();
 
             // Hot path for 1,000+ visitors clicking /r/DEV-XXXXXX: show banner + fail-safe Unstop redirect immediately!
