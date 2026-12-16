@@ -353,7 +353,7 @@
             <div style="background:#14141c;color:#fff;border:2px solid #CDFF29;border-radius:24px;max-width:420px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.8);font-family:'Space Grotesk',system-ui,sans-serif;position:relative;">
                 <button type="button" id="dev-modal-x" aria-label="Close" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,0.1);color:#fff;font-weight:900;border:none;cursor:pointer;">&times;</button>
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
-                    <img src="/Assest/app/icon-192.png" alt="Devengers App" style="width:48px;height:48px;border-radius:14px;border:2px solid #7B42F6;">
+                    <img src="/Assest/app/icon-192.png?v=2" alt="Devengers App" style="width:48px;height:48px;border-radius:14px;border:2px solid #7B42F6;">
                     <div>
                         <div style="font-size:11px;font-family:monospace;color:#CDFF29;font-weight:800;text-transform:uppercase;">Devengers App</div>
                         <h3 style="margin:0;font-size:18px;font-weight:900;">Install on ${isMobileDevice() ? 'Mobile' : 'Laptop / Desktop'}</h3>
@@ -399,7 +399,7 @@
         const banner = document.createElement('div');
         banner.id = 'devengers-install-banner';
         banner.innerHTML = `
-            <img src="/Assest/app/icon-192.png" alt="Devengers App" onerror="this.src='/favicon.png'"
+            <img src="/Assest/app/icon-192.png?v=2" alt="Devengers App" onerror="this.src='/favicon.png'"
                  style="width:42px;height:42px;border-radius:12px;border:1.5px solid #7B42F6;flex-shrink:0;object-fit:cover;">
             <div style="min-width:0;flex:1;">
                 <div style="font-size:13px;font-weight:900;line-height:1.2;">Install Devengers App</div>
