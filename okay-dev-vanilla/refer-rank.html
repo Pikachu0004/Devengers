@@ -313,9 +313,9 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3 pt-1">
-                        <button type="button" id="refer-earn-btn" onclick="handleReferEarnClick()"
-                                class="px-6 py-3 rounded-2xl bg-[#CDFF29] hover:bg-white text-black border-2 border-black shadow-brutal-sm cursor-pointer transition-all flex flex-col items-start text-left group">
-                            <span class="text-sm sm:text-base font-black uppercase tracking-wider leading-tight flex items-center gap-2">
+                        <button type="button" id="refer-earn-btn" onclick="window.handleReferEarnClick && window.handleReferEarnClick(event)"
+                                class="px-6 py-3 rounded-2xl bg-[#CDFF29] hover:bg-white text-black border-2 border-black shadow-brutal-sm cursor-pointer transition-all flex flex-col items-start text-left group active:scale-[0.98] relative z-20">
+                            <span id="refer-earn-title" class="text-sm sm:text-base font-black uppercase tracking-wider leading-tight flex items-center gap-2">
                                 Refer &amp; Earn <span class="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
                             </span>
                             <span id="refer-earn-sub" class="text-[11px] font-bold text-black/80 leading-tight mt-0.5">
@@ -323,8 +323,8 @@
                             </span>
                         </button>
 
-                        <a id="campaign-unstop-direct" href="#" target="_blank" rel="noopener noreferrer"
-                           class="px-4 py-3 rounded-2xl bg-black/25 hover:bg-black/40 border border-white/25 text-white text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap">
+                        <a id="campaign-unstop-direct" href="https://unstop.com/hackathons/hack-devengers-30-devengers-1857389" target="_blank" rel="noopener noreferrer"
+                           class="px-4 py-3 rounded-2xl bg-black/25 hover:bg-black/40 border border-white/25 text-white text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap relative z-20">
                             Event Page &#8599;
                         </a>
                     </div>
@@ -390,8 +390,8 @@
     </main>
 
     <!-- POPUP MODAL: USER'S SHORT REFER LINK & COPY PANEL (Opens on Refer & Earn click / post-signin) -->
-    <div id="rr-share-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="rr-modal-panel bento-card rounded-3xl border-2 border-[#CDFF29] max-w-lg w-full p-5 sm:p-7 space-y-5 relative shadow-2xl">
+    <div id="rr-share-modal" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="rr-modal-panel bento-card rounded-3xl border-2 border-[#CDFF29] max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-7 space-y-5 relative shadow-2xl">
             <button type="button" onclick="closeShareModal()" aria-label="Close refer link dialog"
                     class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-black cursor-pointer">
                 &times;
@@ -450,7 +450,7 @@
     </div>
 
     <!-- Toast Feedback -->
-    <div id="toast" class="hidden fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl bg-[#CDFF29] text-black font-black text-xs border-2 border-black shadow-brutal"></div>
+    <div id="toast" class="hidden fixed bottom-6 right-6 z-[110] px-5 py-3 rounded-2xl bg-[#CDFF29] text-black font-black text-xs border-2 border-black shadow-brutal"></div>
 
     <!-- FOOTER -->
     <footer class="relative bg-[#0b0b0b] border-t-4 border-[#FCE205] w-full pt-14 pb-10 px-6 overflow-hidden text-center select-none" id="site-footer">
@@ -480,10 +480,16 @@
 
     <script src="script.js"></script>
     <script>
+        const DEFAULT_UNSTOP_FALLBACK = 'https://unstop.com/hackathons/hack-devengers-30-devengers-1857389';
         let ALL_EVENTS = [];
         let SELECTED_EVENT = '';
         let ME_DATA = null;
+        let LAST_ME_STATUS = 0;
+        let ME_PROMISE = null;
+        let REFER_BTN_BUSY = false;
+        let REDIRECT_STARTED = false;
         let AUTO_ENROLLING_SET = new Set();
+        let toastTimer = null;
 
         function esc(s) {
             return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -494,14 +500,37 @@
             if (!el) return;
             el.textContent = msg;
             el.classList.remove('hidden');
-            setTimeout(() => el.classList.add('hidden'), 2600);
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
         }
 
         function authHeaders() {
-            const token = localStorage.getItem('devengers_token');
+            let token = '';
+            try { token = localStorage.getItem('devengers_token') || ''; } catch (_) {}
             const h = { 'Content-Type': 'application/json' };
             if (token) h['Authorization'] = `Bearer ${token}`;
             return h;
+        }
+
+        async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 8000) {
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+            try {
+                const res = await fetch(url, {
+                    ...options,
+                    signal: controller ? controller.signal : undefined
+                });
+                const text = await res.text();
+                let data = {};
+                try {
+                    data = text ? JSON.parse(text) : {};
+                } catch (_) {
+                    data = { success: false, error: 'Unexpected server response' };
+                }
+                return { ok: res.ok, status: res.status, data };
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
         }
 
         function extractRefAndEvent() {
@@ -517,16 +546,69 @@
             return { refCode, eventSlug, openShare };
         }
 
-        async function loadEvents() {
-            const res = await fetch('/api/refer-rank/events');
-            const data = await res.json();
-            ALL_EVENTS = (res.ok && data.success) ? (data.events || []) : [];
-            const { eventSlug } = extractRefAndEvent();
-            if (!SELECTED_EVENT) {
-                const match = ALL_EVENTS.find(e => e.slug === eventSlug || e.id === eventSlug);
-                SELECTED_EVENT = match ? match.slug : (ALL_EVENTS[0]?.slug || '');
+        function buildFallbackOutboundUrl(baseUrl, refCode) {
+            const raw = (baseUrl || DEFAULT_UNSTOP_FALLBACK).trim();
+            const cleanRef = (refCode || '').replace(/[^A-Za-z0-9_-]/g, '').toUpperCase();
+            if (!cleanRef) return raw;
+            try {
+                const u = new URL(raw);
+                if (u.hostname.toLowerCase().includes('gotrackier.io')) {
+                    u.searchParams.set('p1', cleanRef);
+                    u.searchParams.set('sub1', cleanRef);
+                    u.searchParams.set('sub_id', cleanRef);
+                } else {
+                    u.searchParams.set('lb', cleanRef);
+                    if (!u.searchParams.has('ref')) u.searchParams.set('ref', cleanRef);
+                    u.searchParams.set('utm_source', 'devengers');
+                    u.searchParams.set('utm_medium', 'refer');
+                    u.searchParams.set('utm_campaign', cleanRef);
+                }
+                return u.toString();
+            } catch (_) {
+                return raw;
             }
-            renderCampaignBanner();
+        }
+
+        function buildReferLoginRedirect() {
+            const q = new URLSearchParams();
+            q.set('openShare', '1');
+            if (SELECTED_EVENT) q.set('event', SELECTED_EVENT);
+            const dest = `/refer-rank.html?${q.toString()}`;
+            try { sessionStorage.setItem('devengers_auth_redirect', dest); } catch (_) {}
+            return dest;
+        }
+
+        function redirectToLoginForRefer() {
+            const dest = buildReferLoginRedirect();
+            window.location.href = `/login.html?redirect=${encodeURIComponent(dest)}`;
+        }
+
+        function setReferButtonBusy(busy) {
+            REFER_BTN_BUSY = busy;
+            const btn = document.getElementById('refer-earn-btn');
+            const sub = document.getElementById('refer-earn-sub');
+            if (btn) {
+                btn.disabled = busy;
+                btn.classList.toggle('opacity-90', busy);
+            }
+            if (sub) {
+                sub.textContent = busy ? 'Opening your refer link...' : 'Get My Refer Link';
+            }
+        }
+
+        async function loadEvents() {
+            try {
+                const { ok, data } = await fetchJsonWithTimeout('/api/refer-rank/events', {}, 8000);
+                ALL_EVENTS = (ok && data.success) ? (data.events || []) : [];
+                const { eventSlug } = extractRefAndEvent();
+                if (!SELECTED_EVENT) {
+                    const match = ALL_EVENTS.find(e => e.slug === eventSlug || e.id === eventSlug);
+                    SELECTED_EVENT = match ? match.slug : (ALL_EVENTS[0]?.slug || '');
+                }
+                renderCampaignBanner();
+            } catch (err) {
+                console.warn('[ReferRank] loadEvents fallback:', err);
+            }
         }
 
         function renderCampaignBanner() {
@@ -558,6 +640,7 @@
             const directLink = document.getElementById('campaign-unstop-direct');
             if (directLink && current.unstop_url) directLink.href = current.unstop_url;
             document.getElementById('rr-modal-event-title').textContent = current.title;
+            document.getElementById('lb-event-heading').textContent = `${current.title} Rank Chart`;
         }
 
         async function selectEvent(slug) {
@@ -567,35 +650,105 @@
         }
 
         async function ensureAutoEnrolled() {
-            if (!SELECTED_EVENT || !localStorage.getItem('devengers_token')) return;
-            const key = SELECTED_EVENT;
-            if (AUTO_ENROLLING_SET.has(key)) return;
+            let hasToken = false;
+            try { hasToken = Boolean(localStorage.getItem('devengers_token')); } catch (_) {}
+            if (!hasToken && !(window.DevengersAuth && window.DevengersAuth.currentUser)) return false;
+            const key = SELECTED_EVENT || '__default__';
+            if (AUTO_ENROLLING_SET.has(key)) return true;
             AUTO_ENROLLING_SET.add(key);
             try {
-                await fetch('/api/refer-rank/join', {
+                const res = await fetchJsonWithTimeout('/api/refer-rank/join', {
                     method: 'POST',
                     headers: authHeaders(),
-                    body: JSON.stringify({ event: SELECTED_EVENT })
-                });
+                    body: JSON.stringify({ event: SELECTED_EVENT || '' })
+                }, 6000);
+                if (res.ok && res.data && res.data.authenticated) {
+                    ME_DATA = res.data;
+                    applyAuthenticatedModalData(res.data);
+                }
+                return res.ok;
             } catch (_) {
                 AUTO_ENROLLING_SET.delete(key);
+                return false;
             }
         }
 
-        async function handleReferEarnClick() {
-            const targetRedirect = `${window.location.pathname}?openShare=1`;
-            if (!ME_DATA || !ME_DATA.authenticated) {
-                // Check live token session first before redirecting
-                await loadMeAndInvite();
-            }
-            if (!ME_DATA || !ME_DATA.authenticated) {
-                window.location.href = `/login.html?redirect=${encodeURIComponent(targetRedirect)}`;
+        function applyAuthenticatedModalData(data) {
+            if (!data || !data.authenticated) return;
+            const evt = data.event || ALL_EVENTS.find(e => e.slug === SELECTED_EVENT || e.id === SELECTED_EVENT) || ALL_EVENTS[0];
+            const eventTitle = evt?.title || 'Hackdevengers 3.0';
+            document.getElementById('rr-modal-event-title').textContent = eventTitle;
+            document.getElementById('rr-user-name').textContent = data.display_name || 'Devengers Builder';
+            document.getElementById('rr-user-uid').textContent = data.uid_code || 'DEV-XXXXXX';
+            document.getElementById('rr-my-rank-pill').textContent = data.my_rank ? `#${data.my_rank}` : 'Ranked';
+            document.getElementById('rr-my-reg-count').textContent = `${data.my_registrations || 0} Verified`;
+
+            const activeSlug = evt?.slug || SELECTED_EVENT;
+            const isPrimaryEvent = ALL_EVENTS.length <= 1 || !activeSlug || (ALL_EVENTS[0]?.slug === activeSlug);
+            const shortPath = isPrimaryEvent
+                ? `/r/${encodeURIComponent(data.uid_code)}`
+                : `/r/${encodeURIComponent(data.uid_code)}/${encodeURIComponent(activeSlug)}`;
+            const fullShareUrl = `${window.location.origin}${shortPath}`;
+            const msg = `Join ${eventTitle} on Devengers!\nInvited by: ${data.display_name} (${data.uid_code})\nRegister here: ${fullShareUrl}`;
+            document.getElementById('rr-share-url-display').textContent = fullShareUrl;
+            document.getElementById('rr-share-message-preview').textContent = msg;
+            document.getElementById('rr-whatsapp-share-btn').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        }
+
+        async function handleReferEarnClick(ev) {
+            if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+            if (REFER_BTN_BUSY) return;
+
+            let token = '';
+            try { token = localStorage.getItem('devengers_token') || ''; } catch (_) {}
+
+            // Instant modal open when authenticated user data is already ready
+            if (ME_DATA && ME_DATA.authenticated && ME_DATA.uid_code) {
+                applyAuthenticatedModalData(ME_DATA);
+                openShareModal();
+                ensureAutoEnrolled().then(() => loadLeaderboard());
                 return;
             }
-            await ensureAutoEnrolled();
-            await Promise.all([loadMeAndInvite(), loadLeaderboard()]);
-            openShareModal();
+
+            // Instant redirect to login if clearly signed out
+            if (!token && !(window.DevengersAuth && window.DevengersAuth.currentUser)) {
+                if (ME_DATA && ME_DATA.authenticated === false) {
+                    redirectToLoginForRefer();
+                    return;
+                }
+            }
+
+            setReferButtonBusy(true);
+            try {
+                const me = await loadMeAndInvite({ timeoutMs: token ? 5500 : 1800 });
+                if (me && me.authenticated && me.uid_code) {
+                    applyAuthenticatedModalData(me);
+                    openShareModal();
+                    ensureAutoEnrolled().then(() => loadLeaderboard());
+                    return;
+                }
+                if (LAST_ME_STATUS === 401) {
+                    try {
+                        localStorage.removeItem('devengers_token');
+                        localStorage.removeItem('devengers_user_session');
+                    } catch (_) {}
+                }
+                if (!token || LAST_ME_STATUS === 401 || (me && me.authenticated === false)) {
+                    redirectToLoginForRefer();
+                    return;
+                }
+                showToast('Server is busy — please tap Refer & Earn again.');
+            } catch (_) {
+                if (!token) {
+                    redirectToLoginForRefer();
+                } else {
+                    showToast('Connection slow — please tap Refer & Earn again.');
+                }
+            } finally {
+                setReferButtonBusy(false);
+            }
         }
+        window.handleReferEarnClick = handleReferEarnClick;
 
         function openShareModal() {
             const modal = document.getElementById('rr-share-modal');
@@ -607,142 +760,192 @@
             if (modal) modal.classList.add('hidden');
         }
 
-        async function loadMeAndInvite() {
-            const { refCode } = extractRefAndEvent();
-            const q = new URLSearchParams();
-            if (SELECTED_EVENT) q.set('event', SELECTED_EVENT);
-            if (refCode) q.set('ref', refCode);
-
-            const res = await fetch(`/api/refer-rank/me?${q.toString()}`, { headers: authHeaders() });
-            const data = await res.json();
-            ME_DATA = data;
-
-            const evt = data.event;
-            if (evt) {
-                document.getElementById('campaign-title').textContent = evt.title;
-                document.getElementById('lb-event-heading').textContent = `${evt.title} Rank Chart`;
-                document.getElementById('rr-modal-event-title').textContent = evt.title;
-                const offBtn = document.getElementById('campaign-unstop-direct');
-                if (offBtn && evt.unstop_url) offBtn.href = evt.unstop_url;
-            }
-
-            // Direct-to-Unstop Redirect when arriving via short link (/r/DEV-XXXXXX or ?ref=DEV-XXXXXX)
+        function triggerInviteRedirect(targetUrl, headlineText) {
             const invBanner = document.getElementById('referral-invite-banner');
-            if (refCode && data.referrer && invBanner) {
-                const targetUrl = data.referrer.outbound_unstop_url || data.referrer.unstop_url || evt?.unstop_url;
-                invBanner.classList.remove('hidden');
-                document.getElementById('invite-headline').textContent = `Invited by ${data.referrer.display_name} -> ${evt?.title || 'Unstop'}`;
-                const unstopOpen = document.getElementById('invite-unstop-open-btn');
-                if (unstopOpen && targetUrl) unstopOpen.href = targetUrl;
-                if (targetUrl) {
-                    setTimeout(() => { window.location.replace(targetUrl); }, 350);
+            const unstopOpen = document.getElementById('invite-unstop-open-btn');
+            if (invBanner) invBanner.classList.remove('hidden');
+            if (headlineText) {
+                const h = document.getElementById('invite-headline');
+                if (h) h.textContent = headlineText;
+            }
+            if (unstopOpen && targetUrl) unstopOpen.href = targetUrl;
+            if (targetUrl && !REDIRECT_STARTED) {
+                REDIRECT_STARTED = true;
+                setTimeout(() => {
+                    try {
+                        window.location.replace(targetUrl);
+                    } catch (_) {
+                        window.location.href = targetUrl;
+                    }
+                }, 120);
+            }
+        }
+
+        async function loadMeAndInvite(opts = {}) {
+            const timeoutMs = opts.timeoutMs || 5000;
+            const { refCode, eventSlug, openShare } = extractRefAndEvent();
+            const q = new URLSearchParams();
+            const evtParam = SELECTED_EVENT || eventSlug;
+            if (evtParam) q.set('event', evtParam);
+            if (refCode && !openShare) q.set('ref', refCode);
+
+            const reqPromise = (async () => {
+                try {
+                    const { ok, status, data } = await fetchJsonWithTimeout(`/api/refer-rank/me?${q.toString()}`, {
+                        headers: authHeaders()
+                    }, timeoutMs);
+                    LAST_ME_STATUS = status;
+                    if (!ok || !data || data.success === false) {
+                        return null;
+                    }
+                    ME_DATA = data;
+
+                    const evt = data.event;
+                    if (evt) {
+                        if (!SELECTED_EVENT && evt.slug) SELECTED_EVENT = evt.slug;
+                        document.getElementById('campaign-title').textContent = evt.title;
+                        document.getElementById('lb-event-heading').textContent = `${evt.title} Rank Chart`;
+                        document.getElementById('rr-modal-event-title').textContent = evt.title;
+                        const offBtn = document.getElementById('campaign-unstop-direct');
+                        if (offBtn && evt.unstop_url) offBtn.href = evt.unstop_url;
+                    }
+
+                    // Redirect to Unstop when arriving via short link (/r/DEV-XXXXXX or ?ref=DEV-XXXXXX)
+                    if (refCode && !openShare && data.referrer) {
+                        const targetUrl = data.referrer.outbound_unstop_url || data.referrer.unstop_url || buildFallbackOutboundUrl(evt?.unstop_url, refCode);
+                        triggerInviteRedirect(targetUrl, `Invited by ${data.referrer.display_name} -> ${evt?.title || 'Unstop'}`);
+                    }
+
+                    if (data.authenticated) {
+                        applyAuthenticatedModalData(data);
+                    }
+                    return data;
+                } catch (err) {
+                    console.warn('[ReferRank] loadMeAndInvite error:', err);
+                    return null;
                 }
-            } else if (invBanner) {
-                invBanner.classList.add('hidden');
-            }
-
-            if (!data.authenticated) {
-                return;
-            }
-
-            document.getElementById('rr-user-name').textContent = data.display_name || 'Devengers Builder';
-            document.getElementById('rr-user-uid').textContent = data.uid_code || 'DEV-XXXXXX';
-            document.getElementById('rr-my-rank-pill').textContent = data.my_rank ? `#${data.my_rank}` : 'Ranked';
-            document.getElementById('rr-my-reg-count').textContent = `${data.my_registrations || 0} Verified`;
-
-            const isPrimaryEvent = ALL_EVENTS.length <= 1 || (ALL_EVENTS[0]?.slug === (evt?.slug || SELECTED_EVENT));
-            const shortPath = isPrimaryEvent
-                ? `/r/${encodeURIComponent(data.uid_code)}`
-                : `/r/${encodeURIComponent(data.uid_code)}/${encodeURIComponent(evt?.slug || SELECTED_EVENT)}`;
-            const fullShareUrl = `${window.location.origin}${shortPath}`;
-            const msg = `Join ${evt?.title || 'Hackdevengers 3.0'} on Devengers!\nInvited by: ${data.display_name} (${data.uid_code})\nRegister here: ${fullShareUrl}`;
-            document.getElementById('rr-share-url-display').textContent = fullShareUrl;
-            document.getElementById('rr-share-message-preview').textContent = msg;
-            document.getElementById('rr-whatsapp-share-btn').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            })();
+            ME_PROMISE = reqPromise;
+            return reqPromise;
         }
 
         async function loadLeaderboard() {
-            const q = SELECTED_EVENT ? `?event=${encodeURIComponent(SELECTED_EVENT)}` : '';
-            const res = await fetch(`/api/refer-rank/leaderboard${q}`);
-            const data = await res.json();
-            const rows = data.leaderboard || [];
+            const tbody = document.getElementById('lb-table-body');
+            try {
+                const evtParam = SELECTED_EVENT || extractRefAndEvent().eventSlug;
+                const q = evtParam ? `?event=${encodeURIComponent(evtParam)}` : '';
+                const { ok, data } = await fetchJsonWithTimeout(`/api/refer-rank/leaderboard${q}`, {}, 8000);
+                if (!ok || !data || !Array.isArray(data.leaderboard)) {
+                    throw new Error('Leaderboard unavailable');
+                }
+                const rows = data.leaderboard;
 
-            const rankedBadge = document.getElementById('campaign-ranked-badge');
-            if (rankedBadge) rankedBadge.textContent = `${rows.length} Ranked`;
+                const rankedBadge = document.getElementById('campaign-ranked-badge');
+                if (rankedBadge) rankedBadge.textContent = `${rows.length} Ranked`;
 
-            const podiumGrid = document.getElementById('top3-podium-grid');
-            if (podiumGrid) {
-                const top3 = rows.slice(0, 3);
-                if (top3.length > 0) {
-                    const styles = [
-                        { badge: 'TOP #1', border: 'border-[#FCE205]', pillBg: 'bg-[#FCE205] text-black', scoreCls: 'rr-rank-top1' },
-                        { badge: 'TOP #2', border: 'border-slate-300', pillBg: 'bg-slate-200 text-slate-900', scoreCls: 'rr-rank-top2' },
-                        { badge: 'TOP #3', border: 'border-orange-400', pillBg: 'bg-orange-400 text-black', scoreCls: 'rr-rank-top3' },
-                    ];
-                    podiumGrid.classList.remove('hidden');
-                    podiumGrid.innerHTML = top3.map((r, i) => {
-                        const st = styles[i];
-                        return `
-                            <div class="rr-sub-surface rounded-2xl p-3.5 sm:p-4 bg-black/45 border-2 ${st.border} flex items-center justify-between gap-3">
-                                <div class="min-w-0">
-                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono font-black uppercase ${st.pillBg}">
-                                        ${st.badge}
-                                    </span>
-                                    <div class="font-black text-sm sm:text-base truncate mt-1.5">${esc(r.display_name)}</div>
-                                    <div class="text-[11px] font-mono rr-uid-cell">${esc(r.uid_code)}</div>
+                const podiumGrid = document.getElementById('top3-podium-grid');
+                if (podiumGrid) {
+                    const top3 = rows.slice(0, 3);
+                    if (top3.length > 0) {
+                        const styles = [
+                            { badge: 'TOP #1', border: 'border-[#FCE205]', pillBg: 'bg-[#FCE205] text-black', scoreCls: 'rr-rank-top1' },
+                            { badge: 'TOP #2', border: 'border-slate-300', pillBg: 'bg-slate-200 text-slate-900', scoreCls: 'rr-rank-top2' },
+                            { badge: 'TOP #3', border: 'border-orange-400', pillBg: 'bg-orange-400 text-black', scoreCls: 'rr-rank-top3' },
+                        ];
+                        podiumGrid.classList.remove('hidden');
+                        podiumGrid.innerHTML = top3.map((r, i) => {
+                            const st = styles[i];
+                            return `
+                                <div class="rr-sub-surface rounded-2xl p-3.5 sm:p-4 bg-black/45 border-2 ${st.border} flex items-center justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono font-black uppercase ${st.pillBg}">
+                                            ${st.badge}
+                                        </span>
+                                        <div class="font-black text-sm sm:text-base truncate mt-1.5">${esc(r.display_name)}</div>
+                                        <div class="text-[11px] font-mono rr-uid-cell">${esc(r.uid_code)}</div>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <div class="text-2xl font-black font-mono ${st.scoreCls}">${r.registrations}</div>
+                                        <div class="text-[10px] font-mono uppercase rr-uid-cell">Regs</div>
+                                    </div>
                                 </div>
-                                <div class="text-right shrink-0">
-                                    <div class="text-2xl font-black font-mono ${st.scoreCls}">${r.registrations}</div>
-                                    <div class="text-[10px] font-mono uppercase rr-uid-cell">Regs</div>
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
-                } else {
-                    podiumGrid.classList.add('hidden');
+                            `;
+                        }).join('');
+                    } else {
+                        podiumGrid.classList.add('hidden');
+                    }
+                }
+
+                if (!rows.length) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-gray-400 text-xs font-mono">No registered builders yet. Click Refer &amp; Earn above to claim #1!</td></tr>`;
+                    return;
+                }
+
+                const myUid = ME_DATA?.uid_code || '';
+                tbody.innerHTML = rows.map(r => {
+                    const isMe = myUid && r.uid_code === myUid;
+                    let rowCls = isMe ? 'rr-my-row' : 'hover:bg-white/5';
+                    let rankCls = 'rr-rank-std';
+                    if (r.rank === 1) { rowCls += ' rr-row-rank1'; rankCls = 'rr-rank-top1'; }
+                    else if (r.rank === 2) { rowCls += ' rr-row-rank2'; rankCls = 'rr-rank-top2'; }
+                    else if (r.rank === 3) { rowCls += ' rr-row-rank3'; rankCls = 'rr-rank-top3'; }
+
+                    return `
+                        <tr class="${rowCls} transition-colors">
+                            <td class="py-3 px-3 sm:px-4 font-mono font-black ${rankCls}">#${r.rank}</td>
+                            <td class="py-3 px-3 sm:px-4 font-bold">
+                                <span class="truncate inline-block max-w-[140px] sm:max-w-none align-bottom">${esc(r.display_name)}</span>
+                                ${isMe ? '<span class="ml-1.5 px-2 py-0.5 rounded-full bg-[#CDFF29] text-black border border-black/20 text-[10px] font-black uppercase">You</span>' : ''}
+                            </td>
+                            <td class="py-3 px-3 sm:px-4 font-mono text-[11px] sm:text-xs rr-uid-cell">${esc(r.uid_code)}</td>
+                            <td class="py-3 px-3 sm:px-4 text-right font-mono font-black rr-reg-score">${r.registrations}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                if (tbody) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-gray-400 text-xs font-mono">Could not load live rank chart right now. <button type="button" onclick="loadLeaderboard()" class="ml-2 px-3 py-1 rounded-full bg-[#CDFF29] text-black font-black border border-black cursor-pointer">Retry</button></td></tr>`;
                 }
             }
+        }
 
-            const tbody = document.getElementById('lb-table-body');
-            if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-gray-400 text-xs font-mono">No registered builders yet. Click Refer &amp; Earn above to claim #1!</td></tr>`;
-                return;
+        function copyWithFallback(text, msg) {
+            if (!text) return;
+            const fallbackCopy = () => {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.top = '-9999px';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    ta.setSelectionRange(0, text.length);
+                    document.execCommand('copy');
+                    ta.remove();
+                    showToast(msg);
+                } catch (_) {
+                    showToast('Press & hold link above to copy');
+                }
+            };
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
             }
-
-            const myUid = ME_DATA?.uid_code || '';
-            tbody.innerHTML = rows.map(r => {
-                const isMe = myUid && r.uid_code === myUid;
-                let rowCls = isMe ? 'rr-my-row' : 'hover:bg-white/5';
-                let rankCls = 'rr-rank-std';
-                if (r.rank === 1) { rowCls += ' rr-row-rank1'; rankCls = 'rr-rank-top1'; }
-                else if (r.rank === 2) { rowCls += ' rr-row-rank2'; rankCls = 'rr-rank-top2'; }
-                else if (r.rank === 3) { rowCls += ' rr-row-rank3'; rankCls = 'rr-rank-top3'; }
-
-                return `
-                    <tr class="${rowCls} transition-colors">
-                        <td class="py-3 px-3 sm:px-4 font-mono font-black ${rankCls}">#${r.rank}</td>
-                        <td class="py-3 px-3 sm:px-4 font-bold">
-                            <span class="truncate inline-block max-w-[140px] sm:max-w-none align-bottom">${esc(r.display_name)}</span>
-                            ${isMe ? '<span class="ml-1.5 px-2 py-0.5 rounded-full bg-[#CDFF29] text-black border border-black/20 text-[10px] font-black uppercase">You</span>' : ''}
-                        </td>
-                        <td class="py-3 px-3 sm:px-4 font-mono text-[11px] sm:text-xs rr-uid-cell">${esc(r.uid_code)}</td>
-                        <td class="py-3 px-3 sm:px-4 text-right font-mono font-black rr-reg-score">${r.registrations}</td>
-                    </tr>
-                `;
-            }).join('');
         }
 
         function copyText(elId, msg) {
             const text = document.getElementById(elId)?.textContent || '';
-            navigator.clipboard.writeText(text).then(() => showToast(msg));
+            copyWithFallback(text, msg);
         }
         function copyShareUrl() {
             const text = document.getElementById('rr-share-url-display')?.textContent || '';
-            navigator.clipboard.writeText(text).then(() => showToast('Referral URL copied!'));
+            copyWithFallback(text, 'Referral URL copied!');
         }
         function copyFullInviteMessage() {
             const text = document.getElementById('rr-share-message-preview')?.textContent || '';
-            navigator.clipboard.writeText(text).then(() => showToast('Invite message copied!'));
+            copyWithFallback(text, 'Invite message copied!');
         }
 
         document.getElementById('rr-share-modal')?.addEventListener('click', (e) => {
@@ -753,14 +956,42 @@
         });
 
         async function initPage() {
-            await loadEvents();
-            await Promise.all([loadMeAndInvite(), loadLeaderboard()]);
-            const { openShare } = extractRefAndEvent();
-            if (openShare && ME_DATA && ME_DATA.authenticated) {
-                await ensureAutoEnrolled();
-                await Promise.all([loadMeAndInvite(), loadLeaderboard()]);
+            const { refCode, openShare } = extractRefAndEvent();
+
+            // Hot path for 1,000+ visitors clicking /r/DEV-XXXXXX: show banner + fail-safe Unstop redirect immediately!
+            if (refCode && !openShare) {
+                const fallbackTarget = buildFallbackOutboundUrl(DEFAULT_UNSTOP_FALLBACK, refCode);
+                const invBanner = document.getElementById('referral-invite-banner');
+                const unstopOpen = document.getElementById('invite-unstop-open-btn');
+                const headline = document.getElementById('invite-headline');
+                if (invBanner) invBanner.classList.remove('hidden');
+                if (headline) headline.textContent = 'Opening Hackdevengers 3.0 on Unstop...';
+                if (unstopOpen) unstopOpen.href = fallbackTarget;
+
+                // Race fast backend resolve (tracks click + gets custom tag/event URL) against a 2.2s hard fail-safe
+                const failSafeTimer = setTimeout(() => {
+                    triggerInviteRedirect(fallbackTarget);
+                }, 2200);
+
+                const meResult = await loadMeAndInvite({ timeoutMs: 2200 });
+                clearTimeout(failSafeTimer);
+                const exactTarget = meResult?.referrer?.outbound_unstop_url || meResult?.referrer?.unstop_url || buildFallbackOutboundUrl(meResult?.event?.unstop_url, refCode);
+                const exactTitle = meResult?.referrer ? `Invited by ${meResult.referrer.display_name} -> ${meResult.event?.title || 'Unstop'}` : 'Opening Hackdevengers 3.0 on Unstop...';
+                triggerInviteRedirect(exactTarget, exactTitle);
+                return;
+            }
+
+            // Standard Refer Rank page: fire all public/session calls in parallel for sub-second readiness
+            const [_, meData] = await Promise.all([
+                loadEvents(),
+                loadMeAndInvite({ timeoutMs: 6000 }),
+                loadLeaderboard()
+            ]);
+
+            if (openShare && meData && meData.authenticated) {
+                applyAuthenticatedModalData(meData);
                 openShareModal();
-                // Clean ?openShare=1 from URL bar silently
+                ensureAutoEnrolled().then(() => loadLeaderboard());
                 try {
                     const url = new URL(window.location.href);
                     url.searchParams.delete('openShare');

@@ -10,6 +10,7 @@ import http.server
 import logging
 from logging.handlers import RotatingFileHandler
 import socketserver
+import threading
 import os
 import sys
 import json
@@ -2224,6 +2225,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         db.reset_owner_connect_notification_for_user(user["id"])
+        threading.Thread(target=refer_rank_service.ensure_user_enrolled_in_active_events, args=(user,), daemon=True).start()
         token = create_session(user["id"], user["role"], ip_address=client_ip)
         redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
         self.send_json({
@@ -2288,6 +2290,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         user = res
         db.reset_owner_connect_notification_for_user(user["id"])
+        threading.Thread(target=refer_rank_service.ensure_user_enrolled_in_active_events, args=(user,), daemon=True).start()
         token = create_session(user["id"], user["role"], ip_address=client_ip)
         redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
 
@@ -2345,6 +2348,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         user = res
         db.reset_owner_connect_notification_for_user(user["id"])
+        threading.Thread(target=refer_rank_service.ensure_user_enrolled_in_active_events, args=(user,), daemon=True).start()
         token = create_session(user["id"], user["role"], ip_address=client_ip)
         redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
 
@@ -4248,6 +4252,8 @@ if __name__ == '__main__':
         print(f"[REFER RANK] Could not start scheduler: {e}")
 
     socketserver.ThreadingTCPServer.allow_reuse_address = True
+    socketserver.ThreadingTCPServer.request_queue_size = 256
+    socketserver.ThreadingTCPServer.daemon_threads = True
     with socketserver.ThreadingTCPServer(("", PORT), DevengersHandler) as httpd:
         print(f"Devengers Platform Server running on http://localhost:{PORT}")
         print("Ready for local testing.")

@@ -29,6 +29,94 @@ _scheduler_started = False
 _sync_lock = threading.Lock()
 _syncing_event_ids = set()
 
+# High-concurrency TTL caches & batched click accumulator (handles 1,000+ simultaneous visitors cleanly)
+_cache_lock = threading.Lock()
+_EVENTS_CACHE_TTL = 45.0
+_LEADERBOARD_CACHE_TTL = 45.0
+_REFERRER_CACHE_TTL = 120.0
+_events_cache = {"ts": 0.0, "public": None}
+_leaderboard_cache = {}
+_referrer_cache = {}
+
+_clicks_lock = threading.Lock()
+_pending_clicks = {}
+_last_click_flush_ts = 0.0
+_click_flush_in_progress = False
+
+
+def invalidate_refer_rank_cache():
+    """Clears short-lived read caches immediately after any admin edit or new enrollment."""
+    with _cache_lock:
+        _events_cache["ts"] = 0.0
+        _events_cache["public"] = None
+        _leaderboard_cache.clear()
+        _referrer_cache.clear()
+
+
+def flush_pending_clicks():
+    """Flushes accumulated in-memory referral click counts in one batched pass without blocking requests."""
+    with _clicks_lock:
+        if not _pending_clicks:
+            return 0
+        snapshot = dict(_pending_clicks)
+        _pending_clicks.clear()
+
+    flushed = 0
+    conn = None
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        event_cache = {}
+        for (event_key, code), delta in snapshot.items():
+            if delta <= 0 or not code:
+                continue
+            if event_key not in event_cache:
+                evt = _resolve_event_by_id_or_slug(cursor, event_key)
+                event_cache[event_key] = evt["id"] if evt else None
+            evt_id = event_cache[event_key]
+            if not evt_id:
+                continue
+            cursor.execute("""
+                UPDATE refer_rank_participants
+                SET raw_clicks = raw_clicks + ?
+                WHERE event_id = ? AND uid_code = ?
+            """, (int(delta), evt_id, code))
+            flushed += 1
+        conn.commit()
+    except Exception:
+        # Restore any un-flushed counts safely on transient failure
+        with _clicks_lock:
+            for k, delta in snapshot.items():
+                _pending_clicks[k] = _pending_clicks.get(k, 0) + delta
+    finally:
+        if conn:
+            try:
+                conn.close()
+            except Exception:
+                pass
+    return flushed
+
+
+def _maybe_flush_clicks_async():
+    """Triggers a background click flush at most once every 10 seconds."""
+    global _last_click_flush_ts, _click_flush_in_progress
+    now = time.monotonic()
+    with _clicks_lock:
+        if not _pending_clicks or _click_flush_in_progress or (now - _last_click_flush_ts) < 10.0:
+            return
+        _click_flush_in_progress = True
+        _last_click_flush_ts = now
+
+    def _run():
+        global _click_flush_in_progress
+        try:
+            flush_pending_clicks()
+        finally:
+            with _clicks_lock:
+                _click_flush_in_progress = False
+
+    threading.Thread(target=_run, daemon=True).start()
+
 
 def init_refer_rank_tables():
     """Creates Refer Rank tables and adds referral_uid column to users safely."""
@@ -310,6 +398,7 @@ def ensure_user_enrolled_in_active_events(user: dict) -> None:
     try:
         cursor.execute("SELECT id FROM refer_rank_events WHERE status = 'Active'")
         events = cursor.fetchall()
+        inserted_any = False
         for ev in events:
             cursor.execute(
                 "SELECT id FROM refer_rank_participants WHERE event_id = ? AND (user_id = ? OR uid_code = ?) LIMIT 1",
@@ -334,7 +423,10 @@ def ensure_user_enrolled_in_active_events(user: dict) -> None:
                 now_iso,
                 now_iso,
             ))
+            inserted_any = True
         conn.commit()
+        if inserted_any:
+            invalidate_refer_rank_cache()
     except Exception:
         pass
     finally:
@@ -353,18 +445,32 @@ def _resolve_event_by_id_or_slug(cursor, id_or_slug: str):
 
 
 def list_events(include_admin: bool = False) -> list:
+    now_mono = time.monotonic()
+    if not include_admin:
+        with _cache_lock:
+            cached = _events_cache.get("public")
+            if cached is not None and (now_mono - _events_cache["ts"]) < _EVENTS_CACHE_TTL:
+                return cached
+
     conn = get_connection()
     cursor = conn.cursor()
     try:
-        if include_admin:
-            cursor.execute("SELECT * FROM refer_rank_events ORDER BY created_at DESC")
-        else:
-            cursor.execute("SELECT * FROM refer_rank_events WHERE status = 'Active' ORDER BY created_at DESC")
+        where_clause = "" if include_admin else "WHERE e.status = 'Active'"
+        cursor.execute(f"""
+            SELECT e.*, COALESCE(p.cnt, 0) AS participant_count
+            FROM refer_rank_events e
+            LEFT JOIN (
+                SELECT event_id, COUNT(*) AS cnt
+                FROM refer_rank_participants
+                GROUP BY event_id
+            ) p ON p.event_id = e.id
+            {where_clause}
+            ORDER BY e.created_at DESC
+        """)
         rows = cursor.fetchall()
         results = []
         for r in rows:
-            cursor.execute("SELECT COUNT(*) FROM refer_rank_participants WHERE event_id = ?", (r["id"],))
-            p_count = cursor.fetchone()[0]
+            p_count = int(r["participant_count"] or 0)
             last_sync = r["last_synced_at"] or r["updated_at"]
             next_sync = _compute_next_sync_iso(last_sync)
             item = {
@@ -385,6 +491,10 @@ def list_events(include_admin: bool = False) -> list:
                 item["ref_prefix"] = r["ref_prefix"] if "ref_prefix" in r.keys() else ""
                 item["created_at"] = r["created_at"]
             results.append(item)
+        if not include_admin:
+            with _cache_lock:
+                _events_cache["ts"] = time.monotonic()
+                _events_cache["public"] = results
         return results
     finally:
         conn.close()
@@ -433,6 +543,7 @@ def admin_upsert_event(payload: dict) -> dict:
                     WHERE id = ?
                 """, (title, subtitle, unstop_url, sheet_csv_url, ref_prefix, prize_label, status, now_iso, event_id))
                 conn.commit()
+                invalidate_refer_rank_cache()
                 return {"id": event_id, "slug": existing["slug"]}
 
         new_id = f"rre_{slug_base}_{uuid.uuid4().hex[:5]}"
@@ -448,6 +559,7 @@ def admin_upsert_event(payload: dict) -> dict:
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (new_id, slug, title, subtitle, unstop_url, sheet_csv_url, ref_prefix, prize_label, status, now_iso, now_iso, now_iso))
         conn.commit()
+        invalidate_refer_rank_cache()
         return {"id": new_id, "slug": slug}
     finally:
         conn.close()
@@ -462,6 +574,8 @@ def admin_delete_event(event_id: str) -> bool:
         cursor.execute("DELETE FROM refer_rank_events WHERE id = ?", (event_id,))
         deleted = cursor.rowcount > 0
         conn.commit()
+        if deleted:
+            invalidate_refer_rank_cache()
         return deleted
     finally:
         conn.close()
@@ -668,6 +782,7 @@ def enroll_user_in_event(user: dict, event_id_or_slug: str, user_unstop_link: st
             """, (p_id, event_id, user_id, uid_code, display_name, email, avatar_url, clean_link, now_iso, now_iso))
 
         conn.commit()
+        invalidate_refer_rank_cache()
     finally:
         conn.close()
 
@@ -676,6 +791,32 @@ def enroll_user_in_event(user: dict, event_id_or_slug: str, user_unstop_link: st
 
 def get_user_refer_status(user: dict | None, event_id_or_slug: str = "") -> dict:
     """Returns signed-in user's UID, saved Unstop link, share link, and live public rank for the event."""
+    evt_key = (event_id_or_slug or "").strip().lower()
+    if not user:
+        # Fast path for anonymous visitors & referral link clickers using cached public events
+        events = list_events(include_admin=False)
+        matched_evt = None
+        if evt_key:
+            matched_evt = next(
+                (e for e in events if (e.get("id") or "").lower() == evt_key or (e.get("slug") or "").lower() == evt_key),
+                None
+            )
+        if not matched_evt and events:
+            matched_evt = events[0]
+        if matched_evt:
+            return {
+                "authenticated": False,
+                "event": {
+                    "id": matched_evt["id"],
+                    "slug": matched_evt["slug"],
+                    "title": matched_evt["title"],
+                    "subtitle": matched_evt.get("subtitle") or "",
+                    "unstop_url": matched_evt["unstop_url"],
+                    "last_synced_at": matched_evt["last_synced_at"],
+                    "next_sync_at": matched_evt["next_sync_at"],
+                },
+            }
+
     conn = get_connection()
     cursor = conn.cursor()
     try:
@@ -703,12 +844,13 @@ def get_user_refer_status(user: dict | None, event_id_or_slug: str = "") -> dict
         display_name = ((u_row["name"] if u_row else user.get("name")) or "").strip() or "Devengers Builder"
 
         cursor.execute("""
-            SELECT * FROM refer_rank_participants
+            SELECT user_unstop_link FROM refer_rank_participants
             WHERE event_id = ? AND (user_id = ? OR uid_code = ?)
+            LIMIT 1
         """, (evt["id"], user_id, uid_code))
         entry = cursor.fetchone()
 
-        # Check current public rank from sorted leaderboard
+        # Check current public rank from cached sorted leaderboard
         board = get_public_leaderboard(evt["id"])
         my_row = next((r for r in board["leaderboard"] if r["uid_code"] == uid_code), None)
 
@@ -729,10 +871,17 @@ def get_user_refer_status(user: dict | None, event_id_or_slug: str = "") -> dict
 
 
 def get_referrer_preview(uid_code: str, event_id_or_slug: str = "") -> dict | None:
-    """Looks up referrer display info for landing visitors arriving via ?ref=DEV-XXXXXX."""
+    """Looks up referrer display info for landing visitors arriving via /r/DEV-XXXXXX (TTL cached for 1,000+ bursts)."""
     code = (uid_code or "").strip().upper()
     if not code:
         return None
+    cache_key = ((event_id_or_slug or "").strip().lower(), code)
+    now_mono = time.monotonic()
+    with _cache_lock:
+        cached = _referrer_cache.get(cache_key)
+        if cached is not None and (now_mono - cached["ts"]) < _REFERRER_CACHE_TTL:
+            return cached["data"]
+
     conn = get_connection()
     cursor = conn.cursor()
     try:
@@ -746,9 +895,10 @@ def get_referrer_preview(uid_code: str, event_id_or_slug: str = "") -> dict | No
         """, (evt["id"], code))
         row = cursor.fetchone()
         ref_prefix = evt["ref_prefix"] if "ref_prefix" in evt.keys() else ""
+        preview = None
         if row:
             c_tag = row["custom_ref_tag"] if "custom_ref_tag" in row.keys() else ""
-            return {
+            preview = {
                 "uid_code": row["uid_code"],
                 "display_name": row["display_name"],
                 "event_id": evt["id"],
@@ -757,43 +907,38 @@ def get_referrer_preview(uid_code: str, event_id_or_slug: str = "") -> dict | No
                 "unstop_url": evt["unstop_url"],
                 "outbound_unstop_url": build_outbound_unstop_url(evt["unstop_url"], row["uid_code"], ref_prefix, c_tag),
             }
+        else:
+            cursor.execute("SELECT name, referral_uid FROM users WHERE referral_uid = ? LIMIT 1", (code,))
+            u = cursor.fetchone()
+            if u:
+                preview = {
+                    "uid_code": u["referral_uid"],
+                    "display_name": u["name"] or "Devengers Member",
+                    "event_id": evt["id"],
+                    "event_slug": evt["slug"],
+                    "event_title": evt["title"],
+                    "unstop_url": evt["unstop_url"],
+                    "outbound_unstop_url": build_outbound_unstop_url(evt["unstop_url"], u["referral_uid"], ref_prefix, ""),
+                }
 
-        cursor.execute("SELECT name, referral_uid FROM users WHERE referral_uid = ? LIMIT 1", (code,))
-        u = cursor.fetchone()
-        if u:
-            return {
-                "uid_code": u["referral_uid"],
-                "display_name": u["name"] or "Devengers Member",
-                "event_id": evt["id"],
-                "event_slug": evt["slug"],
-                "event_title": evt["title"],
-                "unstop_url": evt["unstop_url"],
-                "outbound_unstop_url": build_outbound_unstop_url(evt["unstop_url"], u["referral_uid"], ref_prefix, ""),
-            }
-        return None
+        with _cache_lock:
+            if len(_referrer_cache) > 2000:
+                _referrer_cache.clear()
+            _referrer_cache[cache_key] = {"ts": time.monotonic(), "data": preview}
+        return preview
     finally:
         conn.close()
 
 
 def record_raw_click(event_id_or_slug: str, referrer_uid: str):
-    """Logs click count strictly for internal audit only — does NOT award rank points."""
+    """Records link clicks in RAM and flushes batched updates asynchronously so 1,000+ concurrent clicks never block."""
     code = (referrer_uid or "").strip().upper()
     if not code:
         return
-    conn = get_connection()
-    cursor = conn.cursor()
-    try:
-        evt = _resolve_event_by_id_or_slug(cursor, event_id_or_slug)
-        if not evt:
-            return
-        cursor.execute("""
-            UPDATE refer_rank_participants
-            SET raw_clicks = raw_clicks + 1
-            WHERE event_id = ? AND uid_code = ?
-        """, (evt["id"], code))
-        conn.commit()
-    finally:
-        conn.close()
+    evt_key = (event_id_or_slug or "").strip().lower()
+    with _clicks_lock:
+        _pending_clicks[(evt_key, code)] = _pending_clicks.get((evt_key, code), 0) + 1
+    _maybe_flush_clicks_async()
 
 
 def confirm_verified_referral(referred_user: dict, event_id_or_slug: str, referrer_uid: str, referred_unstop_link: str = "") -> dict:
@@ -875,6 +1020,7 @@ def confirm_verified_referral(referred_user: dict, event_id_or_slug: str, referr
         ))
         _recount_participant_verified(cursor, event_id, code)
         conn.commit()
+        invalidate_refer_rank_cache()
         return {"success": True, "message": "Registration verified and attributed!"}
     finally:
         conn.close()
@@ -954,9 +1100,16 @@ def _compute_ranked_entries(rows) -> list:
 
 def get_public_leaderboard(event_id_or_slug: str = "") -> dict:
     """
-    Returns clean public leaderboard ONLY.
+    Returns clean public leaderboard ONLY (TTL cached for 45s for 1,000+ concurrent traffic).
     Strictly omits admin_bonus, admin_rank_override, is_admin_managed, email, and raw_clicks.
     """
+    cache_key = (event_id_or_slug or "").strip().lower()
+    now_mono = time.monotonic()
+    with _cache_lock:
+        cached = _leaderboard_cache.get(cache_key)
+        if cached is not None and (now_mono - cached["ts"]) < _LEADERBOARD_CACHE_TTL:
+            return cached["data"]
+
     conn = get_connection()
     cursor = conn.cursor()
     try:
@@ -982,7 +1135,7 @@ def get_public_leaderboard(event_id_or_slug: str = "") -> dict:
 
         last_sync = evt["last_synced_at"] or evt["updated_at"]
         _maybe_trigger_stale_sync(evt["id"], evt["status"], evt["sheet_csv_url"] or "", last_sync)
-        return {
+        payload = {
             "event": {
                 "id": evt["id"],
                 "slug": evt["slug"],
@@ -996,12 +1149,18 @@ def get_public_leaderboard(event_id_or_slug: str = "") -> dict:
             },
             "leaderboard": public_rows,
         }
+        with _cache_lock:
+            _leaderboard_cache[cache_key] = {"ts": time.monotonic(), "data": payload}
+            _leaderboard_cache[evt["id"].lower()] = {"ts": time.monotonic(), "data": payload}
+            _leaderboard_cache[evt["slug"].lower()] = {"ts": time.monotonic(), "data": payload}
+        return payload
     finally:
         conn.close()
 
 
 def admin_list_participants(event_id_or_slug: str = "") -> dict:
     """Admin-only view including raw clicks, admin bonus, rank override, and emails."""
+    flush_pending_clicks()
     conn = get_connection()
     cursor = conn.cursor()
     try:
@@ -1083,6 +1242,7 @@ def admin_upsert_participant(payload: dict) -> dict:
                     WHERE id = ?
                 """, (display_name, uid_code, email, user_unstop_link, custom_ref_tag, admin_bonus, rank_override, now_iso, entry_id))
                 conn.commit()
+                invalidate_refer_rank_cache()
                 return {"id": entry_id, "uid_code": uid_code}
 
         # Check if uid_code already exists on this event
@@ -1096,6 +1256,7 @@ def admin_upsert_participant(payload: dict) -> dict:
                 WHERE id = ?
             """, (display_name, email, user_unstop_link, custom_ref_tag, admin_bonus, rank_override, now_iso, dup["id"]))
             conn.commit()
+            invalidate_refer_rank_cache()
             return {"id": dup["id"], "uid_code": uid_code}
 
         new_id = f"rrp_{uuid.uuid4().hex[:10]}"
@@ -1107,6 +1268,7 @@ def admin_upsert_participant(payload: dict) -> dict:
             ) VALUES (?, ?, NULL, ?, ?, ?, '', ?, ?, 0, 0, 0, ?, ?, 1, ?, ?)
         """, (new_id, event_id, uid_code, display_name, email, user_unstop_link, custom_ref_tag, admin_bonus, rank_override, now_iso, now_iso))
         conn.commit()
+        invalidate_refer_rank_cache()
         return {"id": new_id, "uid_code": uid_code}
     finally:
         conn.close()
@@ -1119,6 +1281,8 @@ def admin_delete_participant(entry_id: str) -> bool:
         cursor.execute("DELETE FROM refer_rank_participants WHERE id = ?", (entry_id,))
         deleted = cursor.rowcount > 0
         conn.commit()
+        if deleted:
+            invalidate_refer_rank_cache()
         return deleted
     finally:
         conn.close()
@@ -1174,6 +1338,7 @@ def admin_move_participant_rank(event_id_or_slug: str, participant_id: str, dire
             (new_pos_other, now_iso, other_id)
         )
         conn.commit()
+        invalidate_refer_rank_cache()
         return {"success": True, "moved": True, "new_rank": new_pos_moved}
     finally:
         conn.close()
@@ -1193,6 +1358,7 @@ def admin_reset_all_rank_overrides(event_id_or_slug: str) -> dict:
             (now_iso, evt["id"])
         )
         conn.commit()
+        invalidate_refer_rank_cache()
         return {"success": True, "reset": cursor.rowcount}
     finally:
         conn.close()
@@ -1336,6 +1502,7 @@ def sync_event_from_sheet_or_csv(
             stats = _apply_aggregated_ref_counts(cursor, evt, counts_map, now_iso, replace_counts=bool(reconcile_strict))
             cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
             conn.commit()
+            invalidate_refer_rank_cache()
             return {
                 "success": True,
                 "matched": stats["matched"],
@@ -1354,6 +1521,7 @@ def sync_event_from_sheet_or_csv(
             stats = _apply_aggregated_ref_counts(cursor, evt, bi_counts, now_iso)
             cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
             conn.commit()
+            invalidate_refer_rank_cache()
             return {"success": True, "matched": stats["matched"], "skipped": stats["skipped"], "bi_rows": stats["ref_rows"], "last_synced_at": now_iso}
 
         parsed_rows = []
@@ -1479,6 +1647,7 @@ def sync_event_from_sheet_or_csv(
 
         cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
         conn.commit()
+        invalidate_refer_rank_cache()
         return {
             "success": True,
             "matched": stats["matched"],
@@ -1540,6 +1709,7 @@ class ReferRankSyncScheduler(threading.Thread):
         while True:
             time.sleep(SYNC_INTERVAL_SECONDS)
             try:
+                flush_pending_clicks()
                 sync_all_active_events()
             except Exception as e:
                 print(f"[REFER RANK SYNC] Background error: {e}")

@@ -4,7 +4,7 @@
  * - Timeout-guarded Network-First (1.8s) for HTML navigations so mobile tabs never stall
  * - Zero interference with /api/, /admin-*, or Firebase auth requests
  */
-const SHELL_CACHE = 'devengers-shell-v20261216b';
+const SHELL_CACHE = 'devengers-shell-v20261216c';
 const SHELL_ASSETS = [
   '/style.css',
   '/theme.js',
@@ -39,7 +39,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/__/') || url.pathname.startsWith('/admin-')) {
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/__/') || url.pathname.startsWith('/admin-') || url.pathname.startsWith('/r/')) {
     return;
   }
 

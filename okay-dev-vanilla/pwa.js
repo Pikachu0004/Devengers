@@ -255,7 +255,14 @@
         document.head.appendChild(st);
     }
 
+    function isReferralRedirectVisit() {
+        const p = window.location.pathname || '';
+        const q = new URLSearchParams(window.location.search || '');
+        return /^\/r\//i.test(p) || (q.has('ref') && q.get('openShare') !== '1');
+    }
+
     function showBurstSplash() {
+        if (isReferralRedirectVisit()) return;
         const alreadyPlayed = sessionStorage.getItem(SPLASH_KEY) === '1';
         const standalone = isStandaloneApp();
         if (alreadyPlayed && !standalone) return;
@@ -305,7 +312,7 @@
     }
 
     function shouldShowInstallBanner() {
-        if (isStandaloneApp()) return false;
+        if (isStandaloneApp() || isReferralRedirectVisit()) return false;
         try {
             const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
             if (dismissedAt && Date.now() - dismissedAt < DISMISS_TTL_MS) return false;

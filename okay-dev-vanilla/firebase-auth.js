@@ -254,8 +254,12 @@
 
         getRedirectDestination(user) {
             const urlParams = new URLSearchParams(window.location.search);
-            const redirectParam = urlParams.get("redirect");
+            let redirectParam = urlParams.get("redirect");
+            if (!redirectParam) {
+                try { redirectParam = sessionStorage.getItem("devengers_auth_redirect"); } catch (e) {}
+            }
             if (redirectParam && !redirectParam.startsWith("http") && !redirectParam.startsWith("//")) {
+                try { sessionStorage.removeItem("devengers_auth_redirect"); } catch (e) {}
                 return redirectParam;
             }
             return user && user.role === "admin" ? "admin-events.html" : "profile.html";

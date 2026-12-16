@@ -493,7 +493,7 @@
 
         <!-- Switch to Login -->
         <p class="mt-8 text-sm text-gray-400">
-            Already a member? <a href="login.html" class="text-white font-bold hover:underline">Log in</a>
+            Already a member? <a id="register-switch-login" href="login.html" class="text-white font-bold hover:underline">Log in</a>
         </p>
 
     </main>
@@ -502,6 +502,15 @@
         let resendTimer = null;
         let otpVerified = false;
         let currentUserType = 'student';
+
+        (function preserveAuthRedirect() {
+            const rp = new URLSearchParams(window.location.search).get('redirect');
+            if (rp && !rp.startsWith('http') && !rp.startsWith('//')) {
+                try { sessionStorage.setItem('devengers_auth_redirect', rp); } catch (_) {}
+                const switchLogin = document.getElementById('register-switch-login');
+                if (switchLogin) switchLogin.href = `login.html?redirect=${encodeURIComponent(rp)}`;
+            }
+        })();
 
         if (window.DevengersFirebaseAuth) {
             window.DevengersFirebaseAuth.mountButtons('firebase-social-auth', {
@@ -816,13 +825,26 @@
                 });
                 const data = await res.json();
                 if (res.ok && data.success) {
+                    if (data.token) {
+                        try { localStorage.setItem('devengers_token', data.token); } catch (_) {}
+                    }
+                    if (data.user) {
+                        try { localStorage.setItem('devengers_user_session', JSON.stringify(data.user)); } catch (_) {}
+                    }
                     succText.textContent = '✓ Account created! Redirecting...';
                     succBox.classList.remove('hidden');
                     setTimeout(() => {
-                        const rp = new URLSearchParams(window.location.search).get('redirect');
-                        const safeDest = (rp && !rp.startsWith('http') && !rp.startsWith('//')) ? rp : (data.redirect || 'profile.html');
-                        window.location.href = safeDest;
-                    }, 700);
+                        let rp = new URLSearchParams(window.location.search).get('redirect');
+                        if (!rp) {
+                            try { rp = sessionStorage.getItem('devengers_auth_redirect'); } catch (_) {}
+                        }
+                        if (rp && !rp.startsWith('http') && !rp.startsWith('//')) {
+                            try { sessionStorage.removeItem('devengers_auth_redirect'); } catch (_) {}
+                            window.location.href = rp;
+                            return;
+                        }
+                        window.location.href = data.redirect || 'profile.html';
+                    }, 500);
                 } else {
                     errText.textContent = data.error || 'Failed to create account. Please try again.';
                     errBox.classList.remove('hidden');
