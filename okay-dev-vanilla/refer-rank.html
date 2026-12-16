@@ -547,7 +547,6 @@
         async function selectEvent(slug) {
             SELECTED_EVENT = slug;
             renderCampaignBanner();
-            await ensureAutoEnrolled();
             await Promise.all([loadMeAndInvite(), loadLeaderboard()]);
         }
 
@@ -628,12 +627,6 @@
 
             if (!data.authenticated) {
                 return;
-            }
-
-            if (!data.enrolled && SELECTED_EVENT && !AUTO_ENROLLING_SET.has(`done:${SELECTED_EVENT}`)) {
-                AUTO_ENROLLING_SET.add(`done:${SELECTED_EVENT}`);
-                await ensureAutoEnrolled();
-                return loadMeAndInvite();
             }
 
             document.getElementById('rr-user-name').textContent = data.display_name || 'Devengers Builder';
@@ -748,6 +741,8 @@
             await Promise.all([loadMeAndInvite(), loadLeaderboard()]);
             const { openShare } = extractRefAndEvent();
             if (openShare && ME_DATA && ME_DATA.authenticated) {
+                await ensureAutoEnrolled();
+                await Promise.all([loadMeAndInvite(), loadLeaderboard()]);
                 openShareModal();
                 // Clean ?openShare=1 from URL bar silently
                 try {

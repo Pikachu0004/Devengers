@@ -16,12 +16,18 @@ import os
 import smtplib
 import uuid
 import json
+import threading
 import urllib.request
 import urllib.error
 from email.message import EmailMessage
 from email.utils import formataddr, make_msgid, formatdate
 
+_env_loaded = False
+
 def _load_env():
+    global _env_loaded
+    if _env_loaded:
+        return
     candidates = [
         os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"),
         os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "okay-dev-vanilla", ".env")),
@@ -41,6 +47,7 @@ def _load_env():
                                 os.environ[k] = v
             except Exception:
                 pass
+    _env_loaded = True
 
 def get_smtp_config():
     _load_env()
@@ -104,7 +111,7 @@ def _send_via_zeptomail(token: str, from_name: str, from_email: str, to_addr: st
         },
         method="POST"
     )
-    with urllib.request.urlopen(req, timeout=12) as resp:
+    with urllib.request.urlopen(req, timeout=5) as resp:
         body = resp.read().decode("utf-8")
         return json.loads(body) if body else {"success": True}
 
@@ -129,7 +136,7 @@ def _send_via_resend(api_key: str, from_addr: str, to_addr: str, subject: str, h
         },
         method="POST"
     )
-    with urllib.request.urlopen(req, timeout=12) as resp:
+    with urllib.request.urlopen(req, timeout=5) as resp:
         body = resp.read().decode("utf-8")
         return json.loads(body) if body else {"success": True}
 
@@ -155,15 +162,17 @@ def _send_via_brevo(api_key: str, from_name: str, from_email: str, to_addr: str,
         },
         method="POST"
     )
-    with urllib.request.urlopen(req, timeout=12) as resp:
+    with urllib.request.urlopen(req, timeout=5) as resp:
         body = resp.read().decode("utf-8")
         return json.loads(body) if body else {"success": True}
 
-def send_otp_email(to_email: str, otp: str, purpose: str = "Sign Up Verification") -> dict:
+def send_otp_email(to_email: str, otp: str, purpose: str = "Sign Up Verification", async_dispatch: bool = False) -> dict:
     """
     Sends a 6-digit OTP email engineered to land in the Primary Inbox, not Spam.
     Tries HTTP REST APIs first (ZeptoMail, Resend, Brevo) to bypass cloud SMTP blocks,
     then falls back to SMTP, and finally to Dev Mode if enabled.
+    When async_dispatch=True and a live email provider is configured, dispatches on a background thread
+    so registration / reset UI completes instantaneously.
     """
     _load_env()
     clean_email = to_email.strip().lower()
@@ -292,159 +301,168 @@ Support: support@devengers.org
     print(f"[DEVENGERS EMAIL OTP] PASSCODE:   >>> {otp} <<< (10 min expiry)")
     print("=" * 64)
 
-    # -------------------------------------------------------------
-    # 1. Primary Enterprise Channel: Zoho ZeptoMail REST API (Port 443)
-    # -------------------------------------------------------------
-    if zepto_token:
-        try:
-            _send_via_zeptomail(zepto_token, from_name, from_email, clean_email, subject, html_content, text_content, region=zepto_region)
-            print(f"[DEVENGERS EMAIL OTP] Successfully dispatched via Zoho ZeptoMail API to {clean_email}")
+    has_live_channel = bool(zepto_token or resend_key or brevo_key or (host and user and password))
+
+    def _deliver_sync() -> dict:
+        # -------------------------------------------------------------
+        # 1. Primary Enterprise Channel: Zoho ZeptoMail REST API (Port 443)
+        # -------------------------------------------------------------
+        if zepto_token:
+            try:
+                _send_via_zeptomail(zepto_token, from_name, from_email, clean_email, subject, html_content, text_content, region=zepto_region)
+                print(f"[DEVENGERS EMAIL OTP] Successfully dispatched via Zoho ZeptoMail API to {clean_email}")
+                return {
+                    "success": True,
+                    "email": clean_email,
+                    "provider": "zeptomail",
+                    "smtp_sent": True,
+                    "smtp_error": None,
+                    "dev_otp": None
+                }
+            except Exception as e:
+                print(f"[DEVENGERS EMAIL ZEPTOMAIL ERROR] Failed via ZeptoMail API: {e}")
+                if hasattr(e, "read"):
+                    try:
+                        print(f"[DEVENGERS EMAIL ZEPTOMAIL DETAIL] {e.read().decode('utf-8')}")
+                    except Exception:
+                        pass
+
+        # -------------------------------------------------------------
+        # 2. Resend HTTPS REST API (Port 443)
+        # -------------------------------------------------------------
+        if resend_key:
+            try:
+                resend_from = os.environ.get("RESEND_FROM", "").strip() or f"{from_name} <{from_email}>"
+                _send_via_resend(resend_key, resend_from, clean_email, subject, html_content, text_content)
+                print(f"[DEVENGERS EMAIL OTP] Successfully dispatched via Resend API to {clean_email}")
+                return {
+                    "success": True,
+                    "email": clean_email,
+                    "provider": "resend",
+                    "smtp_sent": True,
+                    "smtp_error": None,
+                    "dev_otp": None
+                }
+            except Exception as e:
+                print(f"[DEVENGERS EMAIL RESEND ERROR] Failed via Resend API: {e}")
+                if hasattr(e, "read"):
+                    try:
+                        print(f"[DEVENGERS EMAIL RESEND DETAIL] {e.read().decode('utf-8')}")
+                    except Exception:
+                        pass
+
+        # -------------------------------------------------------------
+        # 3. Brevo HTTPS REST API (Port 443 - 300 free emails/day)
+        # -------------------------------------------------------------
+        if brevo_key:
+            try:
+                brevo_from_email = os.environ.get("BREVO_FROM_EMAIL", "").strip() or from_email
+                brevo_from_name = os.environ.get("BREVO_FROM_NAME", "").strip() or from_name
+                _send_via_brevo(brevo_key, brevo_from_name, brevo_from_email, clean_email, subject, html_content, text_content)
+                print(f"[DEVENGERS EMAIL OTP] Successfully dispatched via Brevo API to {clean_email}")
+                return {
+                    "success": True,
+                    "email": clean_email,
+                    "provider": "brevo",
+                    "smtp_sent": True,
+                    "smtp_error": None,
+                    "dev_otp": None
+                }
+            except Exception as e:
+                print(f"[DEVENGERS EMAIL BREVO ERROR] Failed via Brevo API: {e}")
+                if hasattr(e, "read"):
+                    try:
+                        print(f"[DEVENGERS EMAIL BREVO DETAIL] {e.read().decode('utf-8')}")
+                    except Exception:
+                        pass
+
+        # -------------------------------------------------------------
+        # 4. Standard SMTP (Localhost / unblocked servers)
+        # -------------------------------------------------------------
+        smtp_sent = False
+        smtp_error = None
+
+        if host and user and password:
+            try:
+                msg = EmailMessage()
+                msg["From"] = formataddr((from_name, from_email))
+                msg["To"] = clean_email
+                msg["Reply-To"] = formataddr(("Devengers Support", from_email))
+                msg["Subject"] = subject
+                msg["Date"] = formatdate(localtime=True)
+                msg["Message-ID"] = make_msgid(domain=domain)
+                msg["Auto-Submitted"] = "auto-generated"
+                msg["X-Auto-Response-Suppress"] = "All"
+                msg["Precedence"] = "normal"
+                msg["X-Priority"] = "1"
+                msg["Importance"] = "High"
+                msg["X-Entity-Ref-ID"] = str(uuid.uuid4())
+                msg["Feedback-ID"] = f"otp:{domain}:devengers"
+
+                msg.set_content(text_content)
+                msg.add_alternative(html_content, subtype="html")
+
+                if port == 465:
+                    with smtplib.SMTP_SSL(host, port, timeout=5) as server:
+                        server.login(user, password)
+                        server.send_message(msg)
+                else:
+                    with smtplib.SMTP(host, port, timeout=5) as server:
+                        server.starttls()
+                        server.login(user, password)
+                        server.send_message(msg)
+
+                smtp_sent = True
+                print(f"[DEVENGERS EMAIL OTP] Live SMTP message dispatched with anti-spam headers to {clean_email}")
+            except Exception as e:
+                smtp_error = str(e)
+                print(f"[DEVENGERS EMAIL OTP ERROR] Failed sending via SMTP ({host}:{port}): {e}")
+
+        if smtp_sent:
             return {
                 "success": True,
                 "email": clean_email,
-                "provider": "zeptomail",
+                "provider": "smtp",
                 "smtp_sent": True,
                 "smtp_error": None,
                 "dev_otp": None
             }
-        except Exception as e:
-            err_msg = str(e)
-            print(f"[DEVENGERS EMAIL ZEPTOMAIL ERROR] Failed via ZeptoMail API: {e}")
-            if hasattr(e, "read"):
-                try:
-                    err_detail = e.read().decode("utf-8")
-                    print(f"[DEVENGERS EMAIL ZEPTOMAIL DETAIL] {err_detail}")
-                except Exception:
-                    pass
 
-    # -------------------------------------------------------------
-    # 2. Resend HTTPS REST API (Port 443)
-    # -------------------------------------------------------------
-    if resend_key:
-        try:
-            resend_from = os.environ.get("RESEND_FROM", "").strip() or f"{from_name} <{from_email}>"
-            _send_via_resend(resend_key, resend_from, clean_email, subject, html_content, text_content)
-            print(f"[DEVENGERS EMAIL OTP] Successfully dispatched via Resend API to {clean_email}")
+        # -------------------------------------------------------------
+        # 5. Dev Mode Fallback (Instant OTP generation for testing)
+        # -------------------------------------------------------------
+        if dev_mode:
+            print(f"[DEVENGERS DEV MODE] Returning OTP directly in response for {clean_email}: {otp}")
             return {
                 "success": True,
                 "email": clean_email,
-                "provider": "resend",
-                "smtp_sent": True,
+                "provider": "dev_mode",
+                "smtp_sent": False,
                 "smtp_error": None,
-                "dev_otp": None
+                "dev_otp": otp
             }
-        except Exception as e:
-            err_msg = str(e)
-            print(f"[DEVENGERS EMAIL RESEND ERROR] Failed via Resend API: {e}")
-            if hasattr(e, "read"):
-                try:
-                    err_detail = e.read().decode("utf-8")
-                    print(f"[DEVENGERS EMAIL RESEND DETAIL] {err_detail}")
-                except Exception:
-                    pass
 
-    # -------------------------------------------------------------
-    # 3. Brevo HTTPS REST API (Port 443 - 300 free emails/day)
-    # -------------------------------------------------------------
-    if brevo_key:
-        try:
-            brevo_from_email = os.environ.get("BREVO_FROM_EMAIL", "").strip() or from_email
-            brevo_from_name = os.environ.get("BREVO_FROM_NAME", "").strip() or from_name
-            _send_via_brevo(brevo_key, brevo_from_name, brevo_from_email, clean_email, subject, html_content, text_content)
-            print(f"[DEVENGERS EMAIL OTP] Successfully dispatched via Brevo API to {clean_email}")
-            return {
-                "success": True,
-                "email": clean_email,
-                "provider": "brevo",
-                "smtp_sent": True,
-                "smtp_error": None,
-                "dev_otp": None
-            }
-        except Exception as e:
-            err_msg = str(e)
-            print(f"[DEVENGERS EMAIL BREVO ERROR] Failed via Brevo API: {e}")
-            if hasattr(e, "read"):
-                try:
-                    err_detail = e.read().decode("utf-8")
-                    print(f"[DEVENGERS EMAIL BREVO DETAIL] {err_detail}")
-                except Exception:
-                    pass
+        return {
+            "success": False,
+            "email": clean_email,
+            "smtp_sent": False,
+            "smtp_error": (
+                "Transactional email delivery is not configured for high-volume production. "
+                "Please configure Zoho ZeptoMail (ZEPTOMAIL_TOKEN - 10,000 free emails, perfect for devengers.org), "
+                "or RESEND_API_KEY / BREVO_API_KEY in Render environment variables."
+            ),
+            "dev_otp": None
+        }
 
-    # -------------------------------------------------------------
-    # 4. Standard SMTP (Localhost / unblocked servers)
-    # -------------------------------------------------------------
-    smtp_sent = False
-    smtp_error = None
-
-    if host and user and password:
-        try:
-            msg = EmailMessage()
-            msg["From"] = formataddr((from_name, from_email))
-            msg["To"] = clean_email
-            msg["Reply-To"] = formataddr(("Devengers Support", from_email))
-            msg["Subject"] = subject
-            msg["Date"] = formatdate(localtime=True)
-            msg["Message-ID"] = make_msgid(domain=domain)
-            msg["Auto-Submitted"] = "auto-generated"
-            msg["X-Auto-Response-Suppress"] = "All"
-            msg["Precedence"] = "normal"
-            msg["X-Priority"] = "1"
-            msg["Importance"] = "High"
-            msg["X-Entity-Ref-ID"] = str(uuid.uuid4())
-            msg["Feedback-ID"] = f"otp:{domain}:devengers"
-
-            msg.set_content(text_content)
-            msg.add_alternative(html_content, subtype="html")
-
-            if port == 465:
-                with smtplib.SMTP_SSL(host, port, timeout=6) as server:
-                    server.login(user, password)
-                    server.send_message(msg)
-            else:
-                with smtplib.SMTP(host, port, timeout=6) as server:
-                    server.starttls()
-                    server.login(user, password)
-                    server.send_message(msg)
-
-            smtp_sent = True
-            print(f"[DEVENGERS EMAIL OTP] Live SMTP message dispatched with anti-spam headers to {clean_email}")
-        except Exception as e:
-            smtp_error = str(e)
-            print(f"[DEVENGERS EMAIL OTP ERROR] Failed sending via SMTP ({host}:{port}): {e}")
-
-    if smtp_sent:
+    if async_dispatch and has_live_channel:
+        threading.Thread(target=_deliver_sync, daemon=True).start()
         return {
             "success": True,
             "email": clean_email,
-            "provider": "smtp",
+            "provider": "async_dispatch",
             "smtp_sent": True,
             "smtp_error": None,
             "dev_otp": None
         }
 
-    # -------------------------------------------------------------
-    # 5. Dev Mode Fallback (Instant OTP generation for testing)
-    # -------------------------------------------------------------
-    if dev_mode:
-        print(f"[DEVENGERS DEV MODE] Returning OTP directly in response for {clean_email}: {otp}")
-        return {
-            "success": True,
-            "email": clean_email,
-            "provider": "dev_mode",
-            "smtp_sent": False,
-            "smtp_error": None,
-            "dev_otp": otp
-        }
-
-    # If all options failed:
-    return {
-        "success": False,
-        "email": clean_email,
-        "smtp_sent": False,
-        "smtp_error": (
-            "Transactional email delivery is not configured for high-volume production. "
-            "Please configure Zoho ZeptoMail (ZEPTOMAIL_TOKEN - 10,000 free emails, perfect for devengers.org), "
-            "or RESEND_API_KEY / BREVO_API_KEY in Render environment variables."
-        ),
-        "dev_otp": None
-    }
+    return _deliver_sync()

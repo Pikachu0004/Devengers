@@ -113,8 +113,15 @@ def reset_user_password(email: str, new_password: str) -> bool:
     return True
 
 import email_service
+import threading
+
+_otp_table_ready = False
+_otp_generate_counter = 0
 
 def init_otp_table():
+    global _otp_table_ready
+    if _otp_table_ready:
+        return
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("""
@@ -131,6 +138,7 @@ def init_otp_table():
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_email_otp ON email_otps(email, purpose, is_used);")
     conn.commit()
     conn.close()
+    _otp_table_ready = True
 
 def normalize_purpose(p: str) -> str:
     lp = str(p or '').lower()
@@ -142,8 +150,20 @@ def normalize_purpose(p: str) -> str:
         return "Admin Login 2FA"
     return str(p or "Sign Up Verification")
 
+def _cleanup_expired_otps_async(cutoff_iso: str):
+    def _worker():
+        try:
+            c = get_connection()
+            c.execute("DELETE FROM email_otps WHERE created_at < ?", (cutoff_iso,))
+            c.commit()
+            c.close()
+        except Exception:
+            pass
+    threading.Thread(target=_worker, daemon=True).start()
+
 def generate_and_store_otp(email: str, purpose: str = "Sign Up Verification") -> dict:
-    """Generates a 6-digit cryptographic OTP, saves to DB, and dispatches via email service."""
+    """Generates a 6-digit cryptographic OTP, saves to DB, and dispatches via email service asynchronously for instant UI."""
+    global _otp_generate_counter
     init_otp_table()
     clean_email = email.strip().lower()
     norm_purpose = normalize_purpose(purpose)
@@ -167,15 +187,16 @@ def generate_and_store_otp(email: str, purpose: str = "Sign Up Verification") ->
         VALUES (?, ?, ?, ?, ?, ?, 0)
     """, (otp_id, clean_email, otp_code, norm_purpose, expires.isoformat(), now.isoformat()))
 
-    # Clean up old records older than 1 day
-    cutoff = (now - timedelta(days=1)).isoformat()
-    cursor.execute("DELETE FROM email_otps WHERE created_at < ?", (cutoff,))
-
     conn.commit()
     conn.close()
 
-    # Send email
-    result = email_service.send_otp_email(clean_email, otp_code, purpose=norm_purpose)
+    # Run stale OTP table cleanup asynchronously every 20 requests so OTP send never blocks
+    _otp_generate_counter += 1
+    if _otp_generate_counter % 20 == 0:
+        _cleanup_expired_otps_async((now - timedelta(days=1)).isoformat())
+
+    # Dispatch email immediately (async daemon thread when external email provider is configured)
+    result = email_service.send_otp_email(clean_email, otp_code, purpose=norm_purpose, async_dispatch=True)
     return result
 
 def check_otp_valid(email: str, otp: str, purpose: str = "Sign Up Verification") -> bool:

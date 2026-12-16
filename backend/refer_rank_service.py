@@ -114,6 +114,22 @@ def init_refer_rank_tables():
         if "external_bi_count" not in part_cols:
             cursor.execute("ALTER TABLE refer_rank_participants ADD COLUMN external_bi_count INTEGER NOT NULL DEFAULT 0;")
 
+        # One-time fresh epoch reset so pre-launch participants are cleared and leaderboard starts clean from now
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS refer_rank_meta (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            )
+        """)
+        cursor.execute("SELECT value FROM refer_rank_meta WHERE key = 'leaderboard_reset_2026_12_16'")
+        if not cursor.fetchone():
+            cursor.execute("DELETE FROM refer_rank_conversions")
+            cursor.execute("DELETE FROM refer_rank_participants")
+            cursor.execute(
+                "INSERT INTO refer_rank_meta (key, value) VALUES ('leaderboard_reset_2026_12_16', ?)",
+                (datetime.now(timezone.utc).isoformat(),)
+            )
+
         conn.commit()
     finally:
         conn.close()
@@ -343,9 +359,6 @@ def list_events(include_admin: bool = False) -> list:
         rows = cursor.fetchall()
         results = []
         for r in rows:
-            if r["status"] == "Active":
-                if sync_registered_users_to_event(cursor, r["id"]):
-                    conn.commit()
             cursor.execute("SELECT COUNT(*) FROM refer_rank_participants WHERE event_id = ?", (r["id"],))
             p_count = cursor.fetchone()[0]
             last_sync = r["last_synced_at"] or r["updated_at"]
@@ -946,9 +959,6 @@ def get_public_leaderboard(event_id_or_slug: str = "") -> dict:
         evt = _resolve_event_by_id_or_slug(cursor, event_id_or_slug)
         if not evt:
             return {"event": None, "leaderboard": []}
-
-        if sync_registered_users_to_event(cursor, evt["id"]):
-            conn.commit()
 
         cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
         rows = cursor.fetchall()
