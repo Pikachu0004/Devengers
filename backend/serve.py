@@ -1430,6 +1430,36 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json({"success": False, "error": str(ve)}, 400)
             return
 
+        if path == '/api/admin/refer-rank/participants/move':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            body = self.read_json_body()
+            try:
+                res = refer_rank_service.admin_move_participant_rank(
+                    body.get('event_id') or body.get('event') or '',
+                    body.get('participant_id') or body.get('id') or '',
+                    body.get('direction') or ''
+                )
+                self.send_json(res)
+            except Exception as ve:
+                self.send_json({"success": False, "error": str(ve)}, 400)
+            return
+
+        if path == '/api/admin/refer-rank/participants/reset-ranks':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            body = self.read_json_body()
+            try:
+                res = refer_rank_service.admin_reset_all_rank_overrides(
+                    body.get('event_id') or body.get('event') or ''
+                )
+                self.send_json(res)
+            except Exception as ve:
+                self.send_json({"success": False, "error": str(ve)}, 400)
+            return
+
         if path == '/api/admin/refer-rank/sync':
             user, ok = self.require_admin()
             if not ok:
@@ -1441,7 +1471,8 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 rows_list=body.get('rows'),
                 file_base64=body.get('file_base64'),
                 filename=body.get('filename') or '',
-                reconcile_strict=bool(body.get('reconcile_strict', False))
+                reconcile_strict=bool(body.get('reconcile_strict', False)),
+                counts_map=body.get('counts') if isinstance(body.get('counts'), dict) else None,
             )
             self.send_json(res, 200 if res.get("success") else 400)
             return

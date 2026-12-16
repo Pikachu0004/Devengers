@@ -365,8 +365,8 @@ def _recount_participant_verified(cursor, event_id: str, uid_code: str):
     """, (best_cnt, datetime.now(timezone.utc).isoformat(), event_id, uid_code))
 
 
-def _apply_aggregated_ref_counts(cursor, evt, counts_map: dict, now_iso: str) -> dict:
-    """Matches aggregated {ref_code: count} totals against event participants (and known users) cleanly."""
+def _apply_aggregated_ref_counts(cursor, evt, counts_map: dict, now_iso: str, replace_counts: bool = False) -> dict:
+    """Matches aggregated {ref_code: count} totals against event participants cleanly without storing CSV rows."""
     normalized_counts = {}
     for k, v in (counts_map or {}).items():
         key = str(k or "").strip().lower()
@@ -383,7 +383,7 @@ def _apply_aggregated_ref_counts(cursor, evt, counts_map: dict, now_iso: str) ->
     existing_uids = {(p["uid_code"] or "").upper() for p in parts}
     ref_prefix = (evt["ref_prefix"] if "ref_prefix" in evt.keys() else "") or ""
 
-    # Auto-materialize any user whose referral_uid appears in Unstop Ref Code even before manual enroll
+    # Auto-materialize any registered Devengers user whose referral_uid appears in Unstop Ref Code
     if normalized_counts:
         cursor.execute("SELECT id, name, email, avatar_url, referral_uid FROM users WHERE COALESCE(referral_uid, '') != ''")
         for u in cursor.fetchall():
@@ -411,6 +411,9 @@ def _apply_aggregated_ref_counts(cursor, evt, counts_map: dict, now_iso: str) ->
                     now_iso,
                 ))
                 existing_uids.add(u_uid)
+
+    # Clear legacy bloated CSV candidate rows so DB size never grows from CSV uploads
+    cursor.execute("DELETE FROM refer_rank_conversions WHERE event_id = ? AND source = 'sheet_sync'", (evt["id"],))
 
     cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
     parts = cursor.fetchall()
@@ -446,6 +449,12 @@ def _apply_aggregated_ref_counts(cursor, evt, counts_map: dict, now_iso: str) ->
             )
             _recount_participant_verified(cursor, evt["id"], uid_code)
             matched += 1
+        elif replace_counts:
+            cursor.execute(
+                "UPDATE refer_rank_participants SET external_bi_count = 0, updated_at = ? WHERE id = ?",
+                (now_iso, p["id"])
+            )
+            _recount_participant_verified(cursor, evt["id"], uid_code)
 
     return {
         "matched": matched,
@@ -750,40 +759,61 @@ def confirm_verified_referral(referred_user: dict, event_id_or_slug: str, referr
 
 def _compute_ranked_entries(rows) -> list:
     """
-    Applies hidden admin overrides cleanly:
-    - Entries with admin_rank_override (1-indexed integer) lock those explicit rank slots.
-    - Remaining entries fill remaining rank positions sorted by (verified_registrations + admin_bonus) DESC.
+    Computes exact deterministic leaderboard order:
+    - Pinned entries (admin_rank_override = 1..N) claim their exact target rank slots cleanly.
+      Any colliding override is placed at/after its requested slot (never jumping forward into #1).
+    - Unpinned entries fill remaining slots sorted strictly by:
+      effective_score DESC -> verified_registrations DESC -> created_at ASC -> display_name ASC -> id ASC.
     """
     enriched = []
     for r in rows:
-        effective_score = max(0, int(r["verified_registrations"] or 0) + int(r["admin_bonus"] or 0))
+        verified_cnt = max(0, int(r["verified_registrations"] or 0))
+        bonus_cnt = int(r["admin_bonus"] or 0)
+        effective_score = max(0, verified_cnt + bonus_cnt)
         override = r["admin_rank_override"]
+        ovr_int = int(override) if override is not None and str(override).strip() != "" and int(override) > 0 else None
         enriched.append({
             "row": r,
+            "verified_cnt": verified_cnt,
             "effective_score": effective_score,
-            "override": int(override) if override is not None and str(override).strip() != "" and int(override) > 0 else None,
+            "override": ovr_int,
         })
 
     pinned = [x for x in enriched if x["override"] is not None]
-    pinned.sort(key=lambda x: (x["override"], -x["effective_score"]))
+    pinned.sort(key=lambda x: (x["override"], -x["effective_score"], -x["verified_cnt"], x["row"]["created_at"] or "", x["row"]["id"]))
     unpinned = [x for x in enriched if x["override"] is None]
-    unpinned.sort(key=lambda x: (-x["effective_score"], x["row"]["created_at"] or ""))
+    unpinned.sort(key=lambda x: (-x["effective_score"], -x["verified_cnt"], x["row"]["created_at"] or "", (x["row"]["display_name"] or "").lower(), x["row"]["id"]))
 
     total = len(enriched)
     slots = [None] * total
     overflow = []
     for item in pinned:
-        idx = item["override"] - 1
-        if 0 <= idx < total and slots[idx] is None:
+        idx = min(total - 1, max(0, item["override"] - 1)) if total > 0 else 0
+        if total > 0 and slots[idx] is None:
             slots[idx] = item
         else:
             overflow.append(item)
 
-    unpinned_queue = overflow + unpinned
+    # Place any overflow pinned entries at or after their requested slot (never jumping above)
+    for item in overflow:
+        req_idx = min(total - 1, max(0, item["override"] - 1))
+        placed = False
+        for j in range(req_idx, total):
+            if slots[j] is None:
+                slots[j] = item
+                placed = True
+                break
+        if not placed:
+            for j in range(req_idx - 1, -1, -1):
+                if slots[j] is None:
+                    slots[j] = item
+                    placed = True
+                    break
+
     u_idx = 0
     for i in range(total):
-        if slots[i] is None and u_idx < len(unpinned_queue):
-            slots[i] = unpinned_queue[u_idx]
+        if slots[i] is None and u_idx < len(unpinned):
+            slots[i] = unpinned[u_idx]
             u_idx += 1
 
     out = []
@@ -971,6 +1001,80 @@ def admin_delete_participant(entry_id: str) -> bool:
         conn.close()
 
 
+def admin_move_participant_rank(event_id_or_slug: str, participant_id: str, direction: str) -> dict:
+    """Moves a participant 1 position Up or Down on the leaderboard using deterministic swap overrides."""
+    dir_clean = (direction or "").strip().lower()
+    if dir_clean not in ("up", "down"):
+        raise ValueError("Direction must be 'up' or 'down'.")
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        evt = _resolve_event_by_id_or_slug(cursor, event_id_or_slug)
+        if not evt:
+            raise ValueError("Refer Rank event not found.")
+        cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
+        rows = cursor.fetchall()
+        ranked = _compute_ranked_entries(rows)
+        if len(ranked) < 2:
+            return {"success": True, "moved": False}
+
+        idx = next((i for i, item in enumerate(ranked) if item["entry"]["id"] == participant_id), None)
+        if idx is None:
+            raise ValueError("Participant not found in campaign.")
+
+        target_idx = idx - 1 if dir_clean == "up" else idx + 1
+        if target_idx < 0 or target_idx >= len(ranked):
+            return {"success": True, "moved": False}
+
+        # Swap current rendered items at idx and target_idx
+        ordered = [item["entry"] for item in ranked]
+        ordered[idx], ordered[target_idx] = ordered[target_idx], ordered[idx]
+
+        # Re-anchor the two swapped rows (and resolve any slot collisions) so visual order holds exactly
+        new_pos_moved = target_idx + 1
+        new_pos_other = idx + 1
+        moved_id = ordered[target_idx]["id"]
+        other_id = ordered[idx]["id"]
+
+        cursor.execute(
+            "UPDATE refer_rank_participants SET admin_rank_override = NULL WHERE event_id = ? AND admin_rank_override IN (?, ?)",
+            (evt["id"], new_pos_moved, new_pos_other)
+        )
+        cursor.execute(
+            "UPDATE refer_rank_participants SET admin_rank_override = ?, is_admin_managed = 1, updated_at = ? WHERE id = ?",
+            (new_pos_moved, now_iso, moved_id)
+        )
+        cursor.execute(
+            "UPDATE refer_rank_participants SET admin_rank_override = ?, is_admin_managed = 1, updated_at = ? WHERE id = ?",
+            (new_pos_other, now_iso, other_id)
+        )
+        conn.commit()
+        return {"success": True, "moved": True, "new_rank": new_pos_moved}
+    finally:
+        conn.close()
+
+
+def admin_reset_all_rank_overrides(event_id_or_slug: str) -> dict:
+    """Clears all manual rank locks on a campaign so every participant ranks strictly by score."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        evt = _resolve_event_by_id_or_slug(cursor, event_id_or_slug)
+        if not evt:
+            raise ValueError("Refer Rank event not found.")
+        cursor.execute(
+            "UPDATE refer_rank_participants SET admin_rank_override = NULL, updated_at = ? WHERE event_id = ?",
+            (now_iso, evt["id"])
+        )
+        conn.commit()
+        return {"success": True, "reset": cursor.rowcount}
+    finally:
+        conn.close()
+
+
 def _fetch_unstop_metabase_bi_counts(bi_url: str) -> dict:
     """
     Queries an Unstop Metabase public question (e.g.
@@ -1104,9 +1208,9 @@ def sync_event_from_sheet_or_csv(
         if not evt:
             return {"success": False, "error": "Event not found."}
 
-        # Path 0: Pre-aggregated {ref_code: complete_count} payload (from Organizer Auto-Sync extension)
+        # Path 0: Zero-storage pre-aggregated {ref_code: complete_count} payload
         if isinstance(counts_map, dict):
-            stats = _apply_aggregated_ref_counts(cursor, evt, counts_map, now_iso)
+            stats = _apply_aggregated_ref_counts(cursor, evt, counts_map, now_iso, replace_counts=bool(reconcile_strict))
             cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
             conn.commit()
             return {
@@ -1161,27 +1265,23 @@ def sync_event_from_sheet_or_csv(
         if not parsed_rows:
             return {"success": False, "error": "Spreadsheet/CSV appears empty or lacks data rows."}
 
-        # Build lookup maps from current participants AND existing referral conversions
+        # Zero-Storage Aggregation: compute Complete counts by Ref Code in memory ONLY, then discard raw rows immediately
         cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
         parts = cursor.fetchall()
-        uid_set = {p["uid_code"].upper(): p["uid_code"] for p in parts}
-        compact_to_uid = {p["uid_code"].upper().replace("-", ""): p["uid_code"] for p in parts}
         email_to_uid = {(p["email"] or "").strip().lower(): p["uid_code"] for p in parts if (p["email"] or "").strip()}
         unstop_to_uid = {_extract_unstop_slug(p["user_unstop_link"] or ""): p["uid_code"] for p in parts if (p["user_unstop_link"] or "").strip()}
-        ref_prefix = ((evt["ref_prefix"] if "ref_prefix" in evt.keys() else "") or "").strip().lower()
 
-        cursor.execute("SELECT id, referrer_uid, referred_email, source FROM refer_rank_conversions WHERE event_id = ?", (evt["id"],))
-        existing_convs = cursor.fetchall()
+        cursor.execute("SELECT referred_email, referrer_uid FROM refer_rank_conversions WHERE event_id = ?", (evt["id"],))
         known_ref_by_email = {
             (c["referred_email"] or "").strip().lower(): c["referrer_uid"]
-            for c in existing_convs
+            for c in cursor.fetchall()
             if (c["referred_email"] or "").strip()
         }
 
-        matched = 0
-        skipped = 0
+        aggregated_counts = {}
         confirmed_emails = set()
-        touched_uids = set()
+        complete_rows = 0
+        incomplete_skipped = 0
 
         for row in parsed_rows:
             norm = {re.sub(r'[._\s]+', ' ', (str(k) or "").replace("'s", "").replace("\u2019s", "")).strip().lower(): (str(v) if v is not None else "").strip() for k, v in row.items()}
@@ -1191,11 +1291,12 @@ def sync_event_from_sheet_or_csv(
                 or norm.get("reg status")
                 or norm.get("candidate status")
                 or norm.get("team status")
-                or "registered"
+                or "complete"
             ).lower()
             if any(bad in status_val for bad in ("cancel", "draft", "reject", "incomplete", "click only", "click_only", "not registered")):
-                skipped += 1
+                incomplete_skipped += 1
                 continue
+            complete_rows += 1
 
             reg_email = (
                 norm.get("email")
@@ -1206,20 +1307,9 @@ def sync_event_from_sheet_or_csv(
                 or norm.get("leader email")
                 or ""
             ).lower()
-            reg_name = (
-                norm.get("name")
-                or norm.get("candidate name")
-                or norm.get("full name")
-                or norm.get("participant name")
-                or norm.get("player name")
-                or norm.get("user name")
-                or "Registered Participant"
-            )
-            reg_unstop = norm.get("unstop") or norm.get("unstop link") or norm.get("profile link") or norm.get("username") or ""
             if reg_email:
                 confirmed_emails.add(reg_email)
 
-            # Find matching referrer UID from UTM / referral column
             ref_candidate = (
                 norm.get("referrer uid")
                 or norm.get("ref")
@@ -1233,113 +1323,47 @@ def sync_event_from_sheet_or_csv(
                 or norm.get("sub1")
                 or norm.get("referral")
                 or ""
-            ).upper()
-            m_uid = re.search(r'(DEV-[A-Z0-9]{4,10})', ref_candidate)
-            matched_uid = m_uid.group(1) if m_uid else None
-            if not matched_uid:
-                m_compact = re.search(r'(DEV[A-Z0-9]{4,10})', ref_candidate)
-                if m_compact and m_compact.group(1) in compact_to_uid:
-                    matched_uid = compact_to_uid[m_compact.group(1)]
-            if not matched_uid and ref_candidate in uid_set:
-                matched_uid = ref_candidate
-            if not matched_uid and ref_prefix and ref_prefix in ref_candidate.lower():
-                tail = ref_candidate.lower().split(ref_prefix, 1)[-1].upper().replace("-", "")
-                matched_uid = compact_to_uid.get(tail)
+            ).strip()
 
-            if not matched_uid:
+            if not ref_candidate or ref_candidate == "-":
                 ref_email = (norm.get("referrer email") or "").lower()
                 ref_unstop = _extract_unstop_slug(norm.get("referrer unstop") or "")
                 if ref_email and ref_email in email_to_uid:
-                    matched_uid = email_to_uid[ref_email]
+                    ref_candidate = email_to_uid[ref_email]
                 elif ref_unstop and ref_unstop in unstop_to_uid:
-                    matched_uid = unstop_to_uid[ref_unstop]
+                    ref_candidate = unstop_to_uid[ref_unstop]
                 elif reg_email and reg_email in known_ref_by_email:
-                    # Cross-match friend who arrived on devengers.org/r/UID and then completed Unstop registration!
-                    matched_uid = known_ref_by_email[reg_email]
+                    ref_candidate = known_ref_by_email[reg_email]
 
-            if not matched_uid and ref_candidate:
-                # Auto-enroll any Devengers user whose UID appeared in Unstop Ref Code cleanly
-                u_match = None
-                if m_uid:
-                    cursor.execute("SELECT id, name, email, avatar_url, referral_uid FROM users WHERE UPPER(referral_uid) = ?", (m_uid.group(1),))
-                    u_match = cursor.fetchone()
-                if u_match:
-                    matched_uid = u_match["referral_uid"].upper()
-                    cursor.execute("""
-                        INSERT OR IGNORE INTO refer_rank_participants (
-                            id, event_id, user_id, uid_code, display_name, email, avatar_url,
-                            user_unstop_link, verified_registrations, raw_clicks,
-                            admin_bonus, admin_rank_override, is_admin_managed, created_at, updated_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, '', 0, 0, 0, NULL, 0, ?, ?)
-                    """, (
-                        f"rrp_{uuid.uuid4().hex[:10]}",
-                        evt["id"],
-                        u_match["id"],
-                        matched_uid,
-                        u_match["name"] or "Devengers Member",
-                        (u_match["email"] or "").lower(),
-                        u_match["avatar_url"] or "",
-                        now_iso,
-                        now_iso,
-                    ))
-                    uid_set[matched_uid] = matched_uid
-                    compact_to_uid[matched_uid.replace("-", "")] = matched_uid
+            if ref_candidate and ref_candidate != "-":
+                k_low = ref_candidate.lower()
+                aggregated_counts[k_low] = aggregated_counts.get(k_low, 0) + 1
 
-            if not matched_uid or matched_uid not in uid_set:
-                skipped += 1
-                continue
+        # Immediately discard parsed CSV/Excel rows from RAM (zero disk/DB storage)
+        del parsed_rows
 
-            dedupe_key = reg_email or _extract_unstop_slug(reg_unstop) or f"row:{reg_name.lower()}:{matched_uid}"
-            cursor.execute("""
-                SELECT id, status FROM refer_rank_conversions
-                WHERE event_id = ? AND (
-                    (referred_email != '' AND referred_email = ?) OR
-                    (referred_unstop_link != '' AND referred_unstop_link = ?)
-                )
-            """, (evt["id"], reg_email, reg_unstop or dedupe_key))
-            existing_conv = cursor.fetchone()
-            if existing_conv:
-                if existing_conv["status"] != "Verified":
-                    cursor.execute("UPDATE refer_rank_conversions SET status = 'Verified', updated_at = ? WHERE id = ?", (now_iso, existing_conv["id"]))
-                    touched_uids.add(matched_uid)
-                    matched += 1
-                else:
-                    skipped += 1
-                continue
-
-            cursor.execute("""
-                INSERT INTO refer_rank_conversions (
-                    id, event_id, referrer_uid, referred_user_id, referred_email,
-                    referred_name, referred_unstop_link, status, source, created_at, updated_at
-                ) VALUES (?, ?, ?, '', ?, ?, ?, 'Verified', 'sheet_sync', ?, ?)
-            """, (
-                f"rrc_{uuid.uuid4().hex[:10]}",
-                evt["id"],
-                matched_uid,
-                reg_email,
-                reg_name,
-                reg_unstop or dedupe_key,
-                now_iso,
-                now_iso,
-            ))
-            touched_uids.add(matched_uid)
-            matched += 1
+        stats = _apply_aggregated_ref_counts(cursor, evt, aggregated_counts, now_iso, replace_counts=True)
 
         removed = 0
         if reconcile_strict and confirmed_emails:
-            for c in existing_convs:
+            cursor.execute("SELECT id, referred_email, referrer_uid, source FROM refer_rank_conversions WHERE event_id = ?", (evt["id"],))
+            for c in cursor.fetchall():
                 em = (c["referred_email"] or "").strip().lower()
                 if em and em not in confirmed_emails and c["source"] == "referral_flow":
                     cursor.execute("DELETE FROM refer_rank_conversions WHERE id = ?", (c["id"],))
-                    touched_uids.add(c["referrer_uid"])
+                    _recount_participant_verified(cursor, evt["id"], c["referrer_uid"])
                     removed += 1
-
-        for uid_c in touched_uids:
-            _recount_participant_verified(cursor, evt["id"], uid_c)
 
         cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
         conn.commit()
-        return {"success": True, "matched": matched, "skipped": skipped, "removed": removed, "last_synced_at": now_iso}
+        return {
+            "success": True,
+            "matched": stats["matched"],
+            "skipped": incomplete_skipped,
+            "complete_rows": complete_rows,
+            "removed": removed,
+            "last_synced_at": now_iso,
+        }
     except Exception as e:
         return {"success": False, "error": str(e)}
     finally:

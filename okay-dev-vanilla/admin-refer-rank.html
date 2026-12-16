@@ -110,38 +110,31 @@
                 </div>
                 <div id="admin-events-list" class="space-y-3"></div>
 
-                <!-- Upload or Paste Unstop All-Registrations (.xlsx / .csv) -->
+                <!-- Upload Unstop All-Registrations (.csv / .xlsx) — Zero Storage -->
                 <div class="pt-4 border-t border-zinc-800 space-y-2.5">
                     <div class="flex items-center justify-between flex-wrap gap-2">
-                        <label class="block text-xs font-mono font-bold uppercase text-gray-300">Unstop All-Registrations Import (.xlsx / .csv)</label>
+                        <label class="block text-xs font-mono font-bold uppercase text-gray-300">Daily Unstop Registrations CSV / Excel Upload</label>
                         <a href="https://unstop.com/manage/opportunity/1857389/profiles/all-registrations" id="unstop-manage-reg-link" target="_blank" rel="noopener noreferrer"
                            class="text-[11px] font-mono text-[#CDFF29] hover:underline">
                             Open Unstop All-Registrations &#8599;
                         </a>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <label class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs font-mono font-bold text-white cursor-pointer">
-                            📊 Choose Unstop .xlsx / .csv File
-                            <input type="file" id="unstop-export-file" accept=".xlsx,.xls,.csv" class="hidden" onchange="uploadUnstopExportFile(event)">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <label class="px-4 py-2.5 rounded-xl bg-[#CDFF29] hover:bg-white border-2 border-black text-xs font-mono font-black text-black cursor-pointer shadow-brutal-sm">
+                            📊 Choose Unstop .csv / .xlsx File
+                            <input type="file" id="unstop-export-file" accept=".csv,.xlsx,.xls" class="hidden" onchange="uploadUnstopExportFile(event)">
                         </label>
                         <label class="flex items-center gap-1.5 text-[11px] font-mono text-gray-300 cursor-pointer">
-                            <input type="checkbox" id="unstop-strict-reconcile" class="accent-[#CDFF29]">
-                            <span>Strict Reconcile (Keep only emails present in this export)</span>
+                            <input type="checkbox" id="unstop-strict-reconcile" class="accent-[#CDFF29]" checked>
+                            <span>Replace exact CSV counts (Zero Storage)</span>
                         </label>
                     </div>
-                    <textarea id="csv-import-box" rows="2" class="form-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono" placeholder="Or paste CSV text directly (columns: name, email, referral_code/ref/utm_campaign, status)"></textarea>
-                    <button type="button" onclick="importCsvNow()" class="px-4 py-2 rounded-xl bg-[#22C55E] text-black font-black text-xs uppercase cursor-pointer">Import &amp; Verify Registrations</button>
+                    <p class="text-[11px] font-mono text-emerald-300/90 bg-emerald-950/30 border border-emerald-800/50 rounded-xl px-3 py-2">
+                        🛡️ Privacy &amp; Zero-Storage: CSV rows are counted in memory ONLY for <code class="text-white">Reg. Status = Complete</code> &amp; <code class="text-white">Ref Code</code>, then immediately discarded. No uploaded CSV file or candidate list is stored on the server.
+                    </p>
+                    <textarea id="csv-import-box" rows="2" class="form-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono" placeholder="Or paste CSV text directly (columns: Reg. Status, Ref Code)..."></textarea>
+                    <button type="button" onclick="importCsvNow()" class="px-4 py-2 rounded-xl bg-[#22C55E] text-black font-black text-xs uppercase cursor-pointer">Count &amp; Update Leaderboard</button>
                 </div>
-
-                <!-- Daily 24h Window Chrome Auto-Sync Guide -->
-                <details class="pt-3 border-t border-zinc-800 text-xs text-gray-300" open>
-                    <summary class="cursor-pointer font-mono font-bold uppercase text-[#CDFF29] select-none">⚡ Setup Daily Auto-Sync (Once in 24 Hr Between 9 AM – 11 AM)</summary>
-                    <div class="mt-2.5 space-y-2 text-[11px] font-mono text-gray-400 bg-black/50 p-3.5 rounded-xl border border-zinc-800">
-                        <div><strong class="text-white">Recommended (Daily Chrome Organizer Extension):</strong> Open <code class="text-sky-300">chrome://extensions</code> &rarr; Enable <em>Developer Mode</em> &rarr; Click <em>Load unpacked</em> &rarr; Select <code class="text-[#CDFF29]">chrome-extension-unstop-sync</code>. Whenever you sign into Unstop between <code class="text-sky-300">9:00 AM – 11:00 AM</code>, it automatically syncs <code class="text-sky-300">Ref Code</code> + <code class="text-sky-300">Reg. Status = Complete</code> once every 24 hours with zero file uploads.</div>
-                        <div><strong class="text-white">How Attribution Works:</strong> Every <code class="text-sky-300">/r/DEV-XXXXXX</code> link redirects straight to Unstop with <code class="text-[#CDFF29]">?lb=DEV-XXXXXX</code>, which Unstop writes directly into the registration's <code class="text-sky-300">Ref Code</code> column — zero link pasting required by participants.</div>
-                        <div><strong class="text-white">Manual Fallback Webhook:</strong> POST JSON <code class="text-sky-300">{"event":"hackdevengers-30","counts":{"DEV-XXXXXX":12}}</code> with header <code class="text-sky-300">X-Webhook-Secret</code> (or Admin cookie) to <code class="text-[#CDFF29]">https://www.devengers.org/api/refer-rank/webhook</code>.</div>
-                    </div>
-                </details>
             </div>
         </section>
 
@@ -149,21 +142,27 @@
         <section class="bg-[#16161b] border-2 border-black rounded-2xl p-6 shadow-brutal space-y-5">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
                 <div>
-                    <h2 class="text-xl font-black uppercase text-[#FCE205]">Silent Leaderboard &amp; Rank Adjustment Manager</h2>
-                    <p class="text-xs font-mono text-gray-400">Private admin control: add users, adjust bonus registrations (+/-), or force an exact Rank Slot (#1, #2...). Public pages never display admin override flags.</p>
+                    <h2 class="text-xl font-black uppercase text-[#FCE205]">Leaderboard &amp; Manual Rank Controls</h2>
+                    <p class="text-xs font-mono text-gray-400">Add members manually, use ▲ Up / ▼ Down buttons to adjust exact positions, or add bonus registrations (+/-).</p>
                 </div>
-                <select id="admin-event-select" onchange="loadAdminParticipants()" class="form-input px-4 py-2 rounded-xl text-xs font-mono"></select>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <button type="button" onclick="resetAllAutoRanks()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-[#7B42F6] text-white text-xs font-mono font-bold uppercase cursor-pointer transition-colors">
+                        ↻ Reset All to Auto Rank
+                    </button>
+                    <select id="admin-event-select" onchange="loadAdminParticipants()" class="form-input px-4 py-2 rounded-xl text-xs font-mono"></select>
+                </div>
             </div>
 
             <!-- Add or Edit Participant Silently -->
-            <form onsubmit="saveParticipant(event)" class="grid grid-cols-1 sm:grid-cols-7 gap-3 bg-black/40 p-4 rounded-2xl border border-zinc-800">
+            <form onsubmit="saveParticipant(event)" class="grid grid-cols-1 sm:grid-cols-8 gap-3 bg-black/40 p-4 rounded-2xl border border-zinc-800">
                 <input type="hidden" id="part-id">
-                <input type="text" id="part-name" required placeholder="Display Name" class="form-input px-3 py-2 rounded-xl text-xs sm:col-span-2">
+                <input type="text" id="part-name" required placeholder="Member Name *" class="form-input px-3 py-2 rounded-xl text-xs sm:col-span-2">
+                <input type="email" id="part-email" placeholder="Email (optional)" class="form-input px-3 py-2 rounded-xl text-xs">
                 <input type="text" id="part-uid" placeholder="UID (auto if blank)" class="form-input px-3 py-2 rounded-xl text-xs font-mono uppercase">
-                <input type="text" id="part-custom-tag" placeholder="Exact BI ref_id (opt)" class="form-input px-3 py-2 rounded-xl text-xs font-mono">
+                <input type="text" id="part-custom-tag" placeholder="Custom Ref Tag (opt)" class="form-input px-3 py-2 rounded-xl text-xs font-mono">
                 <input type="number" id="part-bonus" placeholder="Bonus Regs (+/-)" class="form-input px-3 py-2 rounded-xl text-xs" value="0">
-                <input type="number" id="part-rank-override" min="1" placeholder="Force Rank # (opt)" class="form-input px-3 py-2 rounded-xl text-xs">
-                <button type="submit" class="py-2 px-4 rounded-xl bg-[#CDFF29] text-black font-black text-xs uppercase cursor-pointer">Save User / Rank</button>
+                <input type="number" id="part-rank-override" min="1" placeholder="Lock Rank # (opt)" class="form-input px-3 py-2 rounded-xl text-xs">
+                <button type="submit" class="py-2 px-4 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase cursor-pointer">Save Member</button>
             </form>
 
             <div class="overflow-x-auto rounded-xl border border-zinc-800">
@@ -284,18 +283,28 @@
             const res = await fetch(`/api/admin/refer-rank/participants?event=${encodeURIComponent(eventId)}`, { headers: headers() });
             const data = await res.json();
             ADMIN_PARTS = data.participants || [];
-            document.getElementById('admin-participants-body').innerHTML = ADMIN_PARTS.map(p => `
+            document.getElementById('admin-participants-body').innerHTML = ADMIN_PARTS.map((p, idx) => `
                 <tr class="hover:bg-white/5">
-                    <td class="py-2.5 px-3 font-black text-[#FCE205]">#${p.rank}</td>
+                    <td class="py-2.5 px-3">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-black text-[#FCE205] min-w-[26px]">#${p.rank}</span>
+                            <button type="button" onclick="moveParticipantRank('${esc(p.id)}', 'up')" ${idx === 0 ? 'disabled' : ''} title="Move Up 1 Rank"
+                                    class="w-6 h-6 rounded-md bg-zinc-800 hover:bg-[#CDFF29] hover:text-black disabled:opacity-25 disabled:pointer-events-none flex items-center justify-center text-[10px] font-black cursor-pointer transition-colors">▲</button>
+                            <button type="button" onclick="moveParticipantRank('${esc(p.id)}', 'down')" ${idx === ADMIN_PARTS.length - 1 ? 'disabled' : ''} title="Move Down 1 Rank"
+                                    class="w-6 h-6 rounded-md bg-zinc-800 hover:bg-[#CDFF29] hover:text-black disabled:opacity-25 disabled:pointer-events-none flex items-center justify-center text-[10px] font-black cursor-pointer transition-colors">▼</button>
+                        </div>
+                    </td>
                     <td class="py-2.5 px-3 font-sans font-bold text-white">${esc(p.display_name)}</td>
                     <td class="py-2.5 px-3 text-gray-300">${esc(p.uid_code)}</td>
                     <td class="py-2.5 px-3 text-sky-400 max-w-[180px] truncate">${esc(p.custom_ref_tag || p.user_unstop_link || '—')}</td>
                     <td class="py-2.5 px-3 text-right text-emerald-300">${p.verified_registrations}</td>
                     <td class="py-2.5 px-3 text-right text-gray-500">${p.raw_clicks}</td>
                     <td class="py-2.5 px-3 text-right text-amber-300">${p.admin_bonus}</td>
-                    <td class="py-2.5 px-3 text-right text-purple-300">${p.admin_rank_override || 'Auto'}</td>
+                    <td class="py-2.5 px-3 text-right text-purple-300">
+                        ${p.admin_rank_override ? `<button type="button" onclick="clearRankLock('${esc(p.id)}')" title="Click to return to automatic score rank" class="px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-400/40 text-purple-200 hover:bg-white hover:text-black text-[10px] cursor-pointer">#${p.admin_rank_override} &times;</button>` : 'Auto'}
+                    </td>
                     <td class="py-2.5 px-3 text-right font-black text-[#CDFF29]">${p.effective_score}</td>
-                    <td class="py-2.5 px-3 text-right space-x-1.5">
+                    <td class="py-2.5 px-3 text-right space-x-1.5 whitespace-nowrap">
                         <button type="button" onclick="editParticipant('${esc(p.id)}')" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 cursor-pointer">Edit</button>
                         <button type="button" onclick="deleteParticipant('${esc(p.id)}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 cursor-pointer">Del</button>
                     </td>
@@ -308,10 +317,59 @@
             if (!p) return;
             document.getElementById('part-id').value = p.id;
             document.getElementById('part-name').value = p.display_name;
+            document.getElementById('part-email').value = p.email || '';
             document.getElementById('part-uid').value = p.uid_code;
             document.getElementById('part-custom-tag').value = p.custom_ref_tag || '';
             document.getElementById('part-bonus').value = p.admin_bonus;
             document.getElementById('part-rank-override').value = p.admin_rank_override || '';
+        }
+
+        async function moveParticipantRank(id, direction) {
+            const eventId = document.getElementById('admin-event-select').value;
+            const res = await fetch('/api/admin/refer-rank/participants/move', {
+                method: 'POST',
+                headers: headers(),
+                body: JSON.stringify({ event_id: eventId, participant_id: id, direction })
+            });
+            const d = await res.json();
+            if (d.success) {
+                toast(d.moved ? `Moved to #${d.new_rank}` : 'Already at boundary');
+                await loadAdminParticipants();
+            } else toast(d.error || 'Could not move rank');
+        }
+
+        async function clearRankLock(id) {
+            const p = ADMIN_PARTS.find(x => x.id === id);
+            if (!p) return;
+            const eventId = document.getElementById('admin-event-select').value;
+            const res = await fetch('/api/admin/refer-rank/participants/upsert', {
+                method: 'POST',
+                headers: headers(),
+                body: JSON.stringify({
+                    id: p.id,
+                    event_id: eventId,
+                    display_name: p.display_name,
+                    email: p.email || '',
+                    uid_code: p.uid_code,
+                    custom_ref_tag: p.custom_ref_tag || '',
+                    admin_bonus: p.admin_bonus || 0,
+                    admin_rank_override: null
+                })
+            });
+            const d = await res.json();
+            if (d.success) { toast('Returned to auto score rank'); await loadAdminParticipants(); }
+        }
+
+        async function resetAllAutoRanks() {
+            if (!confirm('Clear all manual Up/Down rank locks and rank everyone strictly by registrations + bonus?')) return;
+            const eventId = document.getElementById('admin-event-select').value;
+            const res = await fetch('/api/admin/refer-rank/participants/reset-ranks', {
+                method: 'POST',
+                headers: headers(),
+                body: JSON.stringify({ event_id: eventId })
+            });
+            const d = await res.json();
+            if (d.success) { toast('All ranks reset to Auto score order'); await loadAdminParticipants(); }
         }
 
         async function saveParticipant(ev) {
@@ -321,6 +379,7 @@
                 id: document.getElementById('part-id').value,
                 event_id: eventId,
                 display_name: document.getElementById('part-name').value,
+                email: document.getElementById('part-email').value,
                 uid_code: document.getElementById('part-uid').value,
                 custom_ref_tag: document.getElementById('part-custom-tag').value,
                 admin_bonus: Number(document.getElementById('part-bonus').value || 0),
@@ -329,9 +388,9 @@
             const res = await fetch('/api/admin/refer-rank/participants/upsert', { method: 'POST', headers: headers(), body: JSON.stringify(payload) });
             const d = await res.json();
             if (d.success) {
-                ['part-id','part-name','part-uid','part-custom-tag','part-rank-override'].forEach(i => document.getElementById(i).value = '');
+                ['part-id','part-name','part-email','part-uid','part-custom-tag','part-rank-override'].forEach(i => document.getElementById(i).value = '');
                 document.getElementById('part-bonus').value = '0';
-                toast('Participant & hidden rank updated!');
+                toast('Member & rank updated!');
                 await loadAdminParticipants();
             } else toast(d.error || 'Error updating participant');
         }
@@ -351,11 +410,100 @@
             await loadAdminParticipants();
         }
 
+        function parseUnstopCsvInBrowser(csvText) {
+            const cleanText = String(csvText || '').replace(/^\uFEFF/, '');
+            const rows = [];
+            let row = [];
+            let field = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < cleanText.length; i++) {
+                const ch = cleanText[i];
+                if (inQuotes) {
+                    if (ch === '"') {
+                        if (cleanText[i + 1] === '"') { field += '"'; i++; }
+                        else { inQuotes = false; }
+                    } else { field += ch; }
+                } else if (ch === '"') {
+                    inQuotes = true;
+                } else if (ch === ',') {
+                    row.push(field); field = '';
+                } else if (ch === '\r') {
+                    continue;
+                } else if (ch === '\n') {
+                    row.push(field); rows.push(row); row = []; field = '';
+                } else {
+                    field += ch;
+                }
+            }
+            if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+            if (rows.length < 2) throw new Error('CSV appears empty.');
+
+            const hdrs = rows[0].map(h => String(h || '').replace(/'s|\u2019s/gi, '').replace(/[._\s]+/g, ' ').trim().toLowerCase());
+            const statusIdx = hdrs.findIndex(h => h === 'reg status' || h === 'registration status' || h === 'status' || h === 'candidate status');
+            const refIdx = hdrs.findIndex(h => h === 'ref code' || h === 'ref id' || h === 'ref' || h === 'referral code' || h === 'utm campaign' || h === 'source');
+            if (refIdx === -1) return null;
+
+            const counts = {};
+            let completeRows = 0;
+            let skippedIncomplete = 0;
+            for (let r = 1; r < rows.length; r++) {
+                const cols = rows[r];
+                if (!cols || !cols.length) continue;
+                const st = statusIdx >= 0 ? String(cols[statusIdx] || '').trim().toLowerCase() : 'complete';
+                if (st.includes('incomplete') || st.includes('reject') || st.includes('cancel') || st.includes('draft') || st.includes('not registered')) {
+                    skippedIncomplete++;
+                    continue;
+                }
+                completeRows++;
+                const rc = String(cols[refIdx] || '').trim();
+                if (!rc || rc === '-') continue;
+                counts[rc] = (counts[rc] || 0) + 1;
+            }
+            return { counts, completeRows, skippedIncomplete };
+        }
+
         async function uploadUnstopExportFile(ev) {
             const file = ev.target.files[0];
             if (!file) return;
             const eventId = document.getElementById('admin-event-select').value;
-            const strict = document.getElementById('unstop-strict-reconcile')?.checked || false;
+            const strict = document.getElementById('unstop-strict-reconcile')?.checked ?? true;
+
+            // If CSV: aggregate in-browser RAM immediately so zero raw CSV bytes ever touch the server!
+            if (file.name.toLowerCase().endsWith('.csv')) {
+                try {
+                    const text = await file.text();
+                    const parsed = parseUnstopCsvInBrowser(text);
+                    ev.target.value = '';
+                    if (parsed) {
+                        const res = await fetch('/api/admin/refer-rank/sync', {
+                            method: 'POST',
+                            headers: headers(),
+                            body: JSON.stringify({ event_id: eventId, counts: parsed.counts, reconcile_strict: strict })
+                        });
+                        const d = await res.json();
+                        toast(d.success ? `Synced! ${parsed.completeRows.toLocaleString()} Complete rows counted • Updated ${d.matched} referrers (Zero CSV stored)` : (d.error || 'Sync failed'));
+                        await loadAdminParticipants();
+                        return;
+                    }
+                    // Fallback if custom header names need server-side column matching
+                    const res = await fetch('/api/admin/refer-rank/sync', {
+                        method: 'POST',
+                        headers: headers(),
+                        body: JSON.stringify({ event_id: eventId, csv_text: text, reconcile_strict: strict })
+                    });
+                    const d = await res.json();
+                    toast(d.success ? `Synced! Updated ${d.matched} referrers (CSV discarded)` : (d.error || 'Import failed'));
+                    await loadAdminParticipants();
+                    return;
+                } catch (err) {
+                    ev.target.value = '';
+                    toast(err.message || 'CSV parse failed');
+                    return;
+                }
+            }
+
+            // Excel (.xlsx/.xls): parsed in server RAM and immediately discarded
             const reader = new FileReader();
             reader.onload = async (e) => {
                 const res = await fetch('/api/admin/refer-rank/sync', {
@@ -369,7 +517,7 @@
                     })
                 });
                 const d = await res.json();
-                toast(d.success ? `Unstop export synced! Verified: ${d.matched}, Skipped: ${d.skipped}${d.removed ? `, Unverified removed: ${d.removed}` : ''}` : (d.error || 'Import failed'));
+                toast(d.success ? `Export synced! Verified: ${d.matched} (File discarded, not stored)` : (d.error || 'Import failed'));
                 ev.target.value = '';
                 await loadAdminParticipants();
             };
@@ -378,11 +526,13 @@
 
         async function importCsvNow() {
             const eventId = document.getElementById('admin-event-select').value;
-            const csv = document.getElementById('csv-import-box').value;
-            const strict = document.getElementById('unstop-strict-reconcile')?.checked || false;
+            const box = document.getElementById('csv-import-box');
+            const csv = box.value;
+            const strict = document.getElementById('unstop-strict-reconcile')?.checked ?? true;
             const res = await fetch('/api/admin/refer-rank/sync', { method: 'POST', headers: headers(), body: JSON.stringify({ event_id: eventId, csv_text: csv, reconcile_strict: strict }) });
             const d = await res.json();
-            toast(d.success ? `CSV imported! Verified: ${d.matched}, Skipped: ${d.skipped}` : (d.error || 'Import failed'));
+            if (d.success) box.value = '';
+            toast(d.success ? `CSV counted! Updated ${d.matched} referrers (Zero CSV stored)` : (d.error || 'Import failed'));
             await loadAdminParticipants();
         }
 
