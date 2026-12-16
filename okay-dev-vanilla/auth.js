@@ -126,8 +126,12 @@ window.DevengersAuth = {
 
     updateNavbar(user) {
         const profileBtns = document.querySelectorAll('.nav-profile-btn');
-        const loginLinks = document.querySelectorAll('a[href="login.html"]');
-        const signupLinks = document.querySelectorAll('a[href="register.html"]');
+        const loginLinks = Array.from(document.querySelectorAll('a[href="login.html"]')).filter(
+            el => el.closest('nav') || el.closest('footer') || el.classList.contains('nav-auth-link')
+        );
+        const signupLinks = Array.from(document.querySelectorAll('a[href="register.html"]')).filter(
+            el => el.closest('nav') || el.closest('footer') || el.classList.contains('nav-auth-link')
+        );
 
         // Set active state on current page link consistently
         let currentPage = window.location.pathname.split('/').pop() || 'index.html';
