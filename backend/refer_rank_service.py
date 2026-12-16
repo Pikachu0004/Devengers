@@ -26,6 +26,8 @@ from db import get_connection
 
 SYNC_INTERVAL_SECONDS = 600  # 10 minutes
 _scheduler_started = False
+_sync_lock = threading.Lock()
+_syncing_event_ids = set()
 
 
 def init_refer_rank_tables():
@@ -736,6 +738,7 @@ def get_public_leaderboard(event_id_or_slug: str = "") -> dict:
             })
 
         last_sync = evt["last_synced_at"] or evt["updated_at"]
+        _maybe_trigger_stale_sync(evt["id"], evt["status"], evt["sheet_csv_url"] or "", last_sync)
         return {
             "event": {
                 "id": evt["id"],
@@ -1245,6 +1248,33 @@ def sync_event_from_sheet_or_csv(
         conn.close()
 
 
+def _maybe_trigger_stale_sync(event_id: str, status: str, source_url: str, last_sync_iso: str):
+    """Triggers non-blocking background sync if server slept past the 10-min interval."""
+    if status != "Active" or not (source_url or "").strip():
+        return
+    try:
+        last_dt = datetime.fromisoformat((last_sync_iso or "").replace("Z", "+00:00"))
+        age = (datetime.now(timezone.utc) - last_dt).total_seconds()
+        if age < SYNC_INTERVAL_SECONDS:
+            return
+    except Exception:
+        return
+
+    with _sync_lock:
+        if event_id in _syncing_event_ids:
+            return
+        _syncing_event_ids.add(event_id)
+
+    def _bg():
+        try:
+            sync_event_from_sheet_or_csv(event_id, csv_text=None)
+        finally:
+            with _sync_lock:
+                _syncing_event_ids.discard(event_id)
+
+    threading.Thread(target=_bg, daemon=True).start()
+
+
 def sync_all_active_events():
     for evt in list_events(include_admin=True):
         if evt.get("status") == "Active":
@@ -1257,6 +1287,11 @@ class ReferRankSyncScheduler(threading.Thread):
 
     def run(self):
         print("[REFER RANK SCHEDULER] Started background 10-minute leaderboard sync.")
+        time.sleep(15)
+        try:
+            sync_all_active_events()
+        except Exception as e:
+            print(f"[REFER RANK SYNC] Initial catch-up error: {e}")
         while True:
             time.sleep(SYNC_INTERVAL_SECONDS)
             try:

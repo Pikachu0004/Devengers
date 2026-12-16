@@ -132,6 +132,16 @@
                     <textarea id="csv-import-box" rows="2" class="form-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono" placeholder="Or paste CSV text directly (columns: name, email, referral_code/ref/utm_campaign, status)"></textarea>
                     <button type="button" onclick="importCsvNow()" class="px-4 py-2 rounded-xl bg-[#22C55E] text-black font-black text-xs uppercase cursor-pointer">Import &amp; Verify Registrations</button>
                 </div>
+
+                <!-- 10-Min Hands-Free Auto-Sync Guide -->
+                <details class="pt-3 border-t border-zinc-800 text-xs text-gray-300">
+                    <summary class="cursor-pointer font-mono font-bold uppercase text-[#CDFF29] select-none">⚡ Setup 100% Automatic Sync (Zero Hourly Uploads)</summary>
+                    <div class="mt-2.5 space-y-2 text-[11px] font-mono text-gray-400 bg-black/50 p-3.5 rounded-xl border border-zinc-800">
+                        <div><strong class="text-white">Option 1 (Unstop Public BI Link):</strong> Paste <code class="text-sky-300">https://public-bi.unstop.works/public/question/...</code> in the campaign's Auto-Sync field &amp; Save. Devengers queries real <code class="text-[#CDFF29]">action='register'</code> counts every 10 minutes automatically.</div>
+                        <div><strong class="text-white">Option 2 (Google Sheet Auto-Sync):</strong> Set Sheet sharing to <em>Anyone with the link can view</em> (columns: <code class="text-sky-300">name, email, ref/utm_campaign, status</code>) and paste its link in Auto-Sync.</div>
+                        <div><strong class="text-white">Option 3 (Zapier / Make / Google Apps Script Webhook):</strong> POST JSON <code class="text-sky-300">{"event":"hackdevengers-30","rows":[{"name":"...","email":"...","ref":"DEV-XXXXXX","status":"Registered"}]}</code> with header <code class="text-sky-300">X-Webhook-Secret</code> to <code class="text-[#CDFF29]">https://www.devengers.org/api/refer-rank/webhook</code>.</div>
+                    </div>
+                </details>
             </div>
         </section>
 
