@@ -237,6 +237,11 @@ def is_rate_limited(client_ip: str, limit: int = 15, window_sec: int = 60) -> bo
     return False
 
 class DevengersHandler(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {
+        **http.server.SimpleHTTPRequestHandler.extensions_map,
+        '.webmanifest': 'application/manifest+json; charset=utf-8',
+    }
+
     def __init__(self, *args, **kwargs):
         self._req_start_ns = time.perf_counter_ns()
         self._raw_body_cache = None
@@ -469,10 +474,14 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         path_only = getattr(self, 'path', '').split('?')[0].lower()
         is_cacheable_asset = (
             not IS_DEV_MODE
+            and path_only != '/sw.js'
             and not path_only.startswith('/api/')
-            and any(path_only.endswith(ext) for ext in ('.css', '.js', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico', '.woff2'))
+            and any(path_only.endswith(ext) for ext in ('.css', '.js', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico', '.woff2', '.webmanifest'))
         )
-        if is_cacheable_asset:
+        if path_only == '/sw.js':
+            self.send_header('Service-Worker-Allowed', '/')
+            self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
+        elif is_cacheable_asset:
             self.send_header('Cache-Control', 'public, max-age=86400, stale-while-revalidate=3600')
         else:
             self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')

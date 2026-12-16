@@ -340,11 +340,18 @@ window.DevengersAuth = {
                 </button>
             </div>
             <div class="mobile-sidebar-scroll">
-                <div class="mobile-sidebar-cta-wrap">
+                <div class="mobile-sidebar-cta-wrap flex flex-col gap-2">
                     <a href="refer-rank.html" class="mobile-sidebar-refer-pill" onclick="window.DevengersAuth.closeMobileDrawer()">
                         <span>Refer &amp; Earn</span>
                         <span class="text-[10px] font-black uppercase bg-[#CDFF29] text-black px-2 py-0.5 rounded-full">Win Prizes</span>
                     </a>
+                    ${!(window.DevengersApp && window.DevengersApp.isStandalone()) ? `
+                    <button type="button" onclick="window.DevengersAuth.closeMobileDrawer(); if(window.DevengersApp){window.DevengersApp.promptInstall();}"
+                            class="mobile-sidebar-refer-pill cursor-pointer w-full text-left"
+                            style="background:rgba(205,255,41,0.12);border-color:rgba(205,255,41,0.5);">
+                        <span>Install Devengers App</span>
+                        <span class="text-[10px] font-black uppercase bg-white text-black px-2 py-0.5 rounded-full">Get App</span>
+                    </button>` : ''}
                 </div>
                 <div class="flex flex-col gap-0.5">
                     ${linksHtml}
