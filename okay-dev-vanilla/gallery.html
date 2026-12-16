@@ -220,24 +220,30 @@
     <!-- 1. GALLERY HERO SECTION (LATEST OPPORTUNITY ADVERTISING PANEL) -->
     <!-- ========================================================================= -->
     <!-- ========================================================================= -->
-    <section class="relative pt-24 sm:pt-40 pb-12 sm:pb-20 w-full flex flex-col items-center px-3 sm:px-4">
+    <section class="relative pt-28 sm:pt-36 pb-12 sm:pb-20 w-full flex flex-col items-center px-3 sm:px-4">
         <!-- Giant Title -->
-        <h1 class="font-black text-4xl sm:text-7xl md:text-[120px] lg:text-[180px] text-white uppercase tracking-tighter leading-none mb-5 sm:mb-10 select-none">
+        <h1 class="font-black text-4xl sm:text-6xl md:text-8xl lg:text-[132px] text-white uppercase tracking-tighter leading-none mb-5 sm:mb-8 select-none">
             GALLERY
         </h1>
 
-        <!-- Opportunity Advertising Frame with Left "LATEST" and Right "OPPORTUNITIES" -->
-        <div class="relative w-full max-w-[1240px] bg-[#111] rounded-2xl sm:rounded-[28px] border-3 sm:border-4 border-black shadow-brutal flex items-stretch overflow-hidden h-[300px] sm:h-[450px] md:h-[600px] lg:h-[680px] mb-8 sm:mb-12">
-            
-            <!-- Left Text: "LATEST" (Hidden on mobile phones to give carousel 100% width) -->
+        <!-- Opportunity Advertising Frame with Left "LATEST" and Right "OPPORTUNITIES" (Unified on Laptop & Mobile) -->
+        <div class="relative w-full max-w-[1240px] bg-[#111] rounded-2xl sm:rounded-[28px] border-3 sm:border-4 border-black shadow-brutal flex flex-col sm:flex-row items-stretch overflow-hidden h-auto sm:h-[460px] md:h-[580px] lg:h-[640px] mb-8 sm:mb-12">
+
+            <!-- Compact Mobile Top Header ("LATEST OPPORTUNITIES" visible in phone view too!) -->
+            <div class="sm:hidden flex items-center justify-between px-4 py-2 bg-[#111] border-b border-zinc-800 select-none">
+                <span class="font-black uppercase tracking-tight text-[#CDFF29] text-sm leading-none">LATEST</span>
+                <span class="font-black uppercase tracking-tight text-white text-sm leading-none">OPPORTUNITIES</span>
+            </div>
+
+            <!-- Left Text: "LATEST" (Desktop/Tablet) -->
             <div class="hidden sm:flex w-16 md:w-32 bg-[#111] flex-col justify-center items-center shrink-0 border-r border-zinc-800 select-none">
                 <span class="font-black uppercase tracking-tighter text-[#CDFF29] text-[40px] md:text-[85px] lg:text-[130px] transform -rotate-90 origin-center whitespace-nowrap leading-none drop-shadow-md">
                     LATEST
                 </span>
             </div>
 
-            <!-- Center Advertising Carousel Track (Auto Horizontal Moving Animation) -->
-            <div id="ad-carousel-viewport" class="flex-1 bg-black relative overflow-hidden flex items-stretch select-none group">
+            <!-- Center Advertising Carousel Track (Auto Horizontal Moving Animation — Same aspect & slides on Laptop & Mobile) -->
+            <div id="ad-carousel-viewport" class="flex-1 bg-black relative overflow-hidden flex items-stretch aspect-[16/10] sm:aspect-auto select-none group">
                 <!-- Posters Track -->
                 <div id="ad-carousel-track" class="ad-carousel-track w-full h-full flex">
                     <!-- Populated dynamically via JS with active posters -->
@@ -936,32 +942,53 @@
                 } else {
                     posters = [
                         {
-                            title: "Verified Hackathons & Tech Quizzes",
-                            subtitle: "Direct official registration links for Hackathons, Coding Quizzes, Internships & Jobs.",
-                            image_url: "Assest/hub/poster-events.jpg",
-                            link_url: "events.html",
-                            badge_text: "LIVE ARENA"
+                            title: "Hackdevengers 3.0 — Live Flagship Hackathon",
+                            subtitle: "Official Devengers event on Unstop • ₹70,000+ Prizes, Free Goodies, Domains, Trophies & Medals.",
+                            image_url: "Assest/events/hack-devengers-30.png",
+                            link_url: "https://unstop.com/hackathons/hack-devengers-30-devengers-1857389",
+                            badge_text: "LATEST EVENT"
                         },
                         {
-                            title: "Real IIT, NIT & University Exam Papers",
-                            subtitle: "Previous-year semester papers verified up to 5 years across Indian institutes.",
+                            title: "Refer & Earn — Win Mac Gadgets & Unstop Goodies",
+                            subtitle: "Get your short referral link, share Hackdevengers 3.0, and climb the Top 3 Rank Chart.",
+                            image_url: "Assest/hub/poster-refer-rank.jpg",
+                            link_url: "refer-rank.html",
+                            badge_text: "REFER RANK"
+                        },
+                        {
+                            title: "Webhurry — Free Drive Search, PDF & AI Tools",
+                            subtitle: "53+ free student utilities: Drive Search, Merge/Compress PDF, Background Remover & AI Detector.",
+                            image_url: "Assest/hub/poster-webhurry.jpg",
+                            link_url: "https://www.webhurry.com/",
+                            badge_text: "WEBHURRY.COM"
+                        },
+                        {
+                            title: "Verified Hackathons, Internships & Engineering Jobs",
+                            subtitle: "Explore real daily-synced hackathons, coding quizzes, internships, and SDE roles.",
+                            image_url: "Assest/hub/poster-hackathons.jpg",
+                            link_url: "events.html",
+                            badge_text: "EVENTS HUB"
+                        },
+                        {
+                            title: "Real IIT, NIT & University PYQs (2022–2026)",
+                            subtitle: "Browse and download official previous year exam papers across 90+ institutes and 40+ subjects.",
                             image_url: "Assest/hub/poster-campus.jpg",
                             link_url: "campus.html",
-                            badge_text: "CAMPUS ARCHIVE"
+                            badge_text: "CAMPUS PYQS"
                         },
                         {
-                            title: "Daily DSA Streak & Sheet Tracker",
-                            subtitle: "Track consistent problem solving and compare progress on your developer profile.",
+                            title: "Daily DSA Streak & 510+ Interview Sheet",
+                            subtitle: "Solve today's Problem of the Day, build your coding streak, and master key patterns.",
                             image_url: "Assest/hub/poster-dsa.jpg",
                             link_url: "dsa.html",
-                            badge_text: "DAILY PRACTICE"
+                            badge_text: "DSA STREAK"
                         },
                         {
-                            title: "Weekly Free Learning Courses",
-                            subtitle: "Curated free developer courses, university playlists, and official documentation.",
-                            image_url: "Assest/hub/poster-learn.jpg",
-                            link_url: "learn.html",
-                            badge_text: "FREE LEARN"
+                            title: "Free Tech Courses & Verified Certificates",
+                            subtitle: "Curated computer science tracks and official competition certificate verification.",
+                            image_url: "Assest/hub/banner-certificates-showcase.jpg",
+                            link_url: "certificates.html",
+                            badge_text: "CERTIFICATES"
                         }
                     ];
                 }
@@ -972,29 +999,43 @@
             }
         }
 
+        function openPosterTarget(url) {
+            const safe = safeUrl(url, 'events.html');
+            if (/^https?:\/\//i.test(safe) && !safe.startsWith(window.location.origin)) {
+                window.open(safe, '_blank', 'noopener,noreferrer');
+            } else {
+                window.location.href = safe;
+            }
+        }
+
         function renderPostersTrack() {
             const track = document.getElementById('ad-carousel-track');
             const dots = document.getElementById('carousel-dots');
 
             track.innerHTML = posters.map((p) => {
-                const targetUrl = esc(safeUrl(p.link_url, 'events.html'));
+                const rawUrl = safeUrl(p.link_url, 'events.html');
+                const safeAttrUrl = esc(rawUrl).replace(/'/g, '&#39;');
+                const isExternal = /^https?:\/\//i.test(rawUrl) && !rawUrl.startsWith(window.location.origin);
+                const ctaLabel = rawUrl.includes('webhurry.com')
+                    ? 'Open Webhurry ↗'
+                    : (isExternal ? 'View on Unstop ↗' : 'Explore Section →');
                 const imgUrl = esc(safeUrl(p.image_url, DEFAULT_PROJECT_THUMB));
                 return `
-                    <div class="w-full h-full shrink-0 relative flex items-center justify-center overflow-hidden cursor-pointer"
-                         onclick="window.location.href='${targetUrl}'">
-                        <img src="${imgUrl}" alt="${esc(p.title)}" class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent flex flex-col justify-end px-12 pt-5 pb-11 sm:p-8 md:p-12 z-10">
+                    <div class="w-full h-full shrink-0 relative flex items-center justify-center overflow-hidden cursor-pointer bg-[#0a0a0d]"
+                         onclick="openPosterTarget('${safeAttrUrl}')">
+                        <img src="${imgUrl}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-35 pointer-events-none">
+                        <img src="${imgUrl}" alt="${esc(p.title)}" class="relative z-[1] w-full h-full object-contain">
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent flex flex-col justify-end px-11 pt-10 pb-10 sm:px-10 sm:pt-14 sm:pb-12 z-10">
                             <div class="max-w-2xl">
-                                <span class="inline-block bg-[#CDFF29] text-black text-[9px] sm:text-xs font-mono font-black uppercase px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full mb-2 sm:mb-3 shadow-brutal-sm">
+                                <span class="inline-block bg-[#CDFF29] text-black text-[9px] sm:text-xs font-mono font-black uppercase px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full mb-1.5 sm:mb-2.5 shadow-brutal-sm">
                                     ${esc(p.badge_text || 'SPOTLIGHT')}
                                 </span>
-                                <h3 class="text-base sm:text-2xl md:text-3xl lg:text-4xl font-black text-white uppercase tracking-tight leading-tight mb-1.5 sm:mb-2 drop-shadow-md line-clamp-2">
+                                <h3 class="text-sm sm:text-2xl md:text-3xl font-black text-white uppercase tracking-tight leading-tight mb-1 sm:mb-1.5 drop-shadow-md line-clamp-1 sm:line-clamp-2">
                                     ${esc(p.title)}
                                 </h3>
-                                ${p.subtitle ? `<p class="text-[11px] sm:text-xs md:text-sm font-mono text-gray-300 mb-3 sm:mb-4 line-clamp-2">${esc(p.subtitle)}</p>` : ''}
-                                <button type="button" class="bg-white hover:bg-[#CDFF29] text-black font-black uppercase text-[10px] sm:text-xs px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border-2 border-black shadow-brutal-sm transition-transform hover:scale-105 inline-flex items-center gap-1.5">
-                                    <span>Explore Hub</span>
-                                    <span>&rarr;</span>
+                                ${p.subtitle ? `<p class="text-[10px] sm:text-xs md:text-sm font-mono text-gray-200 mb-2.5 sm:mb-3.5 line-clamp-1 sm:line-clamp-2">${esc(p.subtitle)}</p>` : ''}
+                                <button type="button" class="bg-white hover:bg-[#CDFF29] text-black font-black uppercase text-[10px] sm:text-xs px-4 sm:px-5 py-1.5 sm:py-2.5 rounded-full border-2 border-black shadow-brutal-sm transition-transform hover:scale-105 inline-flex items-center gap-1.5 cursor-pointer">
+                                    <span>${ctaLabel}</span>
                                 </button>
                             </div>
                         </div>

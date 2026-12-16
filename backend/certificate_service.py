@@ -126,6 +126,34 @@ def init_certificate_tables():
     if "organization" not in existing_part_cols:
         cursor.execute("ALTER TABLE certificate_participants ADD COLUMN organization TEXT DEFAULT '';")
 
+    # Purge any legacy starter/mock competitions so only real admin-published competitions appear
+    cursor.execute("""
+        DELETE FROM certificate_participants
+        WHERE competition_id IN ('comp_dev_hack_2026', 'comp_dsa_sprint_2026')
+           OR competition_id IN (
+               SELECT id FROM certificates_competitions
+               WHERE id IN ('comp_dev_hack_2026', 'comp_dsa_sprint_2026')
+                  OR LOWER(TRIM(title)) IN (
+                      'devengers national hackathon 2026',
+                      'national dsa & algorithmic code sprint',
+                      'code avengers',
+                      'national hackathon',
+                      'national dsa'
+                  )
+           )
+    """)
+    cursor.execute("""
+        DELETE FROM certificates_competitions
+        WHERE id IN ('comp_dev_hack_2026', 'comp_dsa_sprint_2026')
+           OR LOWER(TRIM(title)) IN (
+               'devengers national hackathon 2026',
+               'national dsa & algorithmic code sprint',
+               'code avengers',
+               'national hackathon',
+               'national dsa'
+           )
+    """)
+
     conn.commit()
     conn.close()
 

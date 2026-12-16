@@ -112,62 +112,121 @@ def seed_gallery_defaults_if_empty():
     conn = get_connection()
     cursor = conn.cursor()
 
-    # 1. Seed accurate platform showcase posters only if posters table is completely empty
+    # 1. Seed accurate platform showcase posters (Devengers latest event + Refer Rank + Webhurry + core sections)
+    # Also replace legacy Unsplash mock posters or old 4-card placeholder set automatically on upgrade.
     cursor.execute("SELECT COUNT(*) AS cnt FROM gallery_posters")
-    if cursor.fetchone()["cnt"] == 0:
+    poster_cnt = cursor.fetchone()["cnt"]
+    cursor.execute("""
+        SELECT COUNT(*) AS cnt FROM gallery_posters
+        WHERE image_url LIKE '%images.unsplash.com%'
+           OR title IN (
+               'Devengers National Hackathon 2026',
+               'Summer SDE & AI Internship Drive',
+               '100 Days of DSA & System Design',
+               'Global Open Source & AI Fellowship',
+               'Hackathons, Quizzes & Developer Openings'
+           )
+    """)
+    has_legacy_mock_posters = cursor.fetchone()["cnt"] > 0
+    cursor.execute("SELECT COUNT(*) AS cnt FROM gallery_posters WHERE id = 'poster_webhurry'")
+    has_v3_posters = cursor.fetchone()["cnt"] > 0
+
+    if poster_cnt == 0 or (has_legacy_mock_posters and not has_v3_posters):
+        if has_legacy_mock_posters:
+            cursor.execute("""
+                DELETE FROM gallery_posters
+                WHERE id IN ('poster_1', 'poster_2', 'poster_3', 'poster_4')
+                   OR image_url LIKE '%images.unsplash.com%'
+            """)
         now = datetime.now(timezone.utc).isoformat()
         starter_posters = [
             (
-                "poster_1",
-                "Hackathons, Quizzes & Developer Openings",
-                "Explore verified free hackathons, tech quizzes, internships, and engineering jobs synced daily.",
-                "Assest/hub/poster-hackathons.jpg",
-                "events.html",
-                "LIVE EVENTS",
+                "poster_hack30",
+                "Hackdevengers 3.0 — Live Flagship Hackathon",
+                "Official Devengers event on Unstop • ₹70,000+ Prizes, Free Goodies, Domains, Trophies & Medals.",
+                "Assest/events/hack-devengers-30.png",
+                "https://unstop.com/hackathons/hack-devengers-30-devengers-1857389",
+                "LATEST EVENT",
                 1,
                 1,
                 now,
                 now
             ),
             (
-                "poster_2",
-                "Real IIT, NIT & University PYQs (2022–2026)",
-                "Browse and download official previous year exam papers across 90+ institutes and 40+ B.Tech subjects.",
-                "Assest/hub/poster-campus.jpg",
-                "campus.html",
-                "CAMPUS PYQS",
+                "poster_refer_rank",
+                "Refer & Earn — Win Mac Gadgets & Unstop Goodies",
+                "Get your short referral link, share Hackdevengers 3.0, and climb the Top 3 Rank Chart.",
+                "Assest/hub/poster-refer-rank.jpg",
+                "refer-rank.html",
+                "REFER RANK",
                 2,
                 1,
                 now,
                 now
             ),
             (
-                "poster_3",
-                "Daily DSA Streak & 500+ Coding Sheet",
-                "Solve today's Problem of the Day, track your 52-week streak heatmap, and master key patterns.",
-                "Assest/hub/poster-dsa.jpg",
-                "dsa.html",
-                "DSA STREAK",
+                "poster_webhurry",
+                "Webhurry — Free Drive Search, PDF & AI Tools",
+                "53+ free student utilities: Drive Search, Merge/Compress PDF, Background Remover & AI Detector.",
+                "Assest/hub/poster-webhurry.jpg",
+                "https://www.webhurry.com/",
+                "WEBHURRY.COM",
                 3,
                 1,
                 now,
                 now
             ),
             (
-                "poster_4",
-                "Weekly Authentic Free Tech Courses",
-                "Curated free computer science tracks from MIT OCW, Harvard, Microsoft Learn, and official docs.",
-                "Assest/hub/poster-learn.jpg",
-                "learn.html",
-                "FREE LEARN",
+                "poster_events_hub",
+                "Verified Hackathons, Internships & Engineering Jobs",
+                "Explore real daily-synced hackathons, coding quizzes, internships, and SDE roles.",
+                "Assest/hub/poster-hackathons.jpg",
+                "events.html",
+                "EVENTS HUB",
                 4,
+                1,
+                now,
+                now
+            ),
+            (
+                "poster_campus_pyqs",
+                "Real IIT, NIT & University PYQs (2022–2026)",
+                "Browse and download official previous year exam papers across 90+ institutes and 40+ subjects.",
+                "Assest/hub/poster-campus.jpg",
+                "campus.html",
+                "CAMPUS PYQS",
+                5,
+                1,
+                now,
+                now
+            ),
+            (
+                "poster_dsa_streak",
+                "Daily DSA Streak & 510+ Interview Sheet",
+                "Solve today's Problem of the Day, build your coding streak, and master key patterns.",
+                "Assest/hub/poster-dsa.jpg",
+                "dsa.html",
+                "DSA STREAK",
+                6,
+                1,
+                now,
+                now
+            ),
+            (
+                "poster_learn_certs",
+                "Free Tech Courses & Verified Certificates",
+                "Curated computer science tracks and official competition certificate verification.",
+                "Assest/hub/banner-certificates-showcase.jpg",
+                "certificates.html",
+                "CERTIFICATES",
+                7,
                 1,
                 now,
                 now
             )
         ]
         cursor.executemany("""
-            INSERT INTO gallery_posters (id, title, subtitle, image_url, link_url, badge_text, order_index, is_active, created_at, updated_at)
+            INSERT OR REPLACE INTO gallery_posters (id, title, subtitle, image_url, link_url, badge_text, order_index, is_active, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, starter_posters)
 
