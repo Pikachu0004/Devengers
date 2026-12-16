@@ -4,6 +4,18 @@
  * role-based security lockdown, and real-time community notifications across all pages.
  */
 
+(function applyPrePaintAuthHint() {
+    try {
+        if (localStorage.getItem('devengers_user_session')) {
+            document.documentElement.classList.add('devengers-logged-in');
+            const st = document.createElement('style');
+            st.id = 'devengers-auth-prepaint';
+            st.textContent = 'html.devengers-logged-in nav a[href="register.html"], html.devengers-logged-in footer a[href="register.html"] { display: none !important; }';
+            (document.head || document.documentElement).appendChild(st);
+        }
+    } catch (_) {}
+})();
+
 window.DevengersAuth = {
     currentUser: null,
 
@@ -12,29 +24,64 @@ window.DevengersAuth = {
             const cached = localStorage.getItem('devengers_user_session');
             if (cached) {
                 const user = JSON.parse(cached);
-                this.currentUser = user;
-                this.applyRoleRestrictions(user);
-                this.updateNavbar(user);
-                return;
+                if (user && (user.id || user.email)) {
+                    document.documentElement.classList.add('devengers-logged-in');
+                    this.currentUser = user;
+                    this.applyRoleRestrictions(user);
+                    this.updateNavbar(user);
+                    return;
+                }
             }
         } catch (e) {}
+        document.documentElement.classList.remove('devengers-logged-in');
         this.updateNavbar(null);
     },
 
-    async checkSession() {
+    async checkSession(forceRefresh = false) {
         try {
-            const token = localStorage.getItem('devengers_token');
+            const token = localStorage.getItem('devengers_token') || '';
+            const now = Date.now();
+            if (!forceRefresh && token && this.currentUser) {
+                try {
+                    const lastTok = sessionStorage.getItem('devengers_auth_verified_tok');
+                    const lastTs = Number(sessionStorage.getItem('devengers_auth_verified_ts') || 0);
+                    if (lastTok === token && lastTs && (now - lastTs) < 45000) {
+                        if (window.DevengersNotifications) {
+                            window.DevengersNotifications.fetchNotifications();
+                        }
+                        return this.currentUser;
+                    }
+                } catch (_) {}
+            }
+
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), 9000) : null;
             const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
-            const res = await fetch('/api/auth/me', { headers });
+            let res;
+            try {
+                res = await fetch('/api/auth/me', {
+                    headers,
+                    signal: controller ? controller.signal : undefined
+                });
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+
             if (res.ok) {
                 const data = await res.json();
                 if (data.authenticated && data.user) {
                     this.currentUser = data.user;
+                    document.documentElement.classList.add('devengers-logged-in');
+                    const activeToken = data.token || token;
                     if (data.token && !localStorage.getItem('devengers_token')) {
                         try { localStorage.setItem('devengers_token', data.token); } catch(e) {}
                     }
                     try {
                         localStorage.setItem('devengers_user_session', JSON.stringify(data.user));
+                        if (activeToken) {
+                            sessionStorage.setItem('devengers_auth_verified_tok', activeToken);
+                            sessionStorage.setItem('devengers_auth_verified_ts', String(Date.now()));
+                        }
                     } catch(e) {}
                     this.applyRoleRestrictions(data.user);
                     this.updateNavbar(data.user);
@@ -42,19 +89,33 @@ window.DevengersAuth = {
                         window.DevengersNotifications.fetchNotifications();
                     }
                     return data.user;
-                } else if (!this.currentUser) {
+                } else {
+                    this.currentUser = null;
+                    document.documentElement.classList.remove('devengers-logged-in');
+                    try {
+                        localStorage.removeItem('devengers_user_session');
+                        localStorage.removeItem('devengers_token');
+                        localStorage.removeItem('devengers_rr_cache');
+                        sessionStorage.removeItem('devengers_auth_verified_tok');
+                        sessionStorage.removeItem('devengers_auth_verified_ts');
+                    } catch (e) {}
+                    this.applyRoleRestrictions(null);
                     this.updateNavbar(null);
                     if (window.DevengersNotifications) {
                         window.DevengersNotifications.fetchNotifications();
                     }
+                    return null;
                 }
             }
             if (res && res.status === 401) {
                 this.currentUser = null;
+                document.documentElement.classList.remove('devengers-logged-in');
                 try {
                     localStorage.removeItem('devengers_user_session');
                     localStorage.removeItem('devengers_token');
                     localStorage.removeItem('devengers_rr_cache');
+                    sessionStorage.removeItem('devengers_auth_verified_tok');
+                    sessionStorage.removeItem('devengers_auth_verified_ts');
                 } catch(e) {}
                 this.applyRoleRestrictions(null);
                 this.updateNavbar(null);
@@ -63,7 +124,7 @@ window.DevengersAuth = {
                 }
             }
         } catch (e) {
-            console.warn('[DevengersAuth] Session check failed:', e);
+            console.warn('[DevengersAuth] Session check deferred:', e);
             if (window.DevengersNotifications) {
                 window.DevengersNotifications.fetchNotifications();
             }
@@ -155,6 +216,11 @@ window.DevengersAuth = {
                 const initials = (user.name || user.email || 'D').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
                 const rawUrl = (user.avatar_url || '').trim();
                 const avatarSrc = rawUrl ? (rawUrl.startsWith('http') || rawUrl.startsWith('/') ? rawUrl : '/' + rawUrl) : null;
+                const prevRendered = btn.dataset.renderedAvatar || '';
+                if (prevRendered === (avatarSrc || initials) && btn.querySelector('.nav-profile-inner')) {
+                    return;
+                }
+                btn.dataset.renderedAvatar = avatarSrc || initials;
 
                 btn.innerHTML = '';
                 const inner = document.createElement('span');
@@ -163,6 +229,9 @@ window.DevengersAuth = {
 
                 if (avatarSrc) {
                     const img = document.createElement('img');
+                    img.loading = 'eager';
+                    img.decoding = 'sync';
+                    img.referrerPolicy = 'no-referrer';
                     img.src = avatarSrc;
                     img.alt = user.name || 'Profile';
                     img.className = 'w-full h-full object-cover rounded-full';
@@ -193,6 +262,7 @@ window.DevengersAuth = {
             });
         } else {
             profileBtns.forEach(btn => {
+                btn.dataset.renderedAvatar = '';
                 btn.href = 'profile.html';
                 btn.setAttribute('title', 'My Profile (Sign In)');
                 btn.innerHTML = `
@@ -486,7 +556,10 @@ window.DevengersAuth = {
             localStorage.removeItem('devengers_token');
             localStorage.removeItem('devengers_user_session');
             localStorage.removeItem('devengers_rr_cache');
+            sessionStorage.removeItem('devengers_auth_verified_tok');
+            sessionStorage.removeItem('devengers_auth_verified_ts');
         } catch(e) {}
+        document.documentElement.classList.remove('devengers-logged-in');
         this.currentUser = null;
         window.location.href = 'login.html';
     },
@@ -742,9 +815,24 @@ window.DevengersNotifications = {
     }
 };
 
-// Auto check session, zero-flicker cached render, and 25s live poll
+// Auto check session, zero-flicker cached render (immediately when navbar parses!), and 25s live poll
 (function() {
+    let initialized = false;
+    let earlyApplied = false;
+
+    function tryEarlyNavbarPaint() {
+        if (earlyApplied) return true;
+        if (document.querySelector('.devengers-navbar-notch') && document.body) {
+            earlyApplied = true;
+            window.DevengersAuth.applyFastCachedState();
+            return true;
+        }
+        return false;
+    }
+
     function init() {
+        if (initialized) return;
+        initialized = true;
         window.DevengersAuth.applyFastCachedState();
         window.DevengersAuth.checkSession();
         if (!window.DevengersNotifications.pollTimer) {
@@ -752,6 +840,14 @@ window.DevengersNotifications = {
                 window.DevengersNotifications.fetchNotifications();
             }, 25000);
         }
+    }
+
+    if (!tryEarlyNavbarPaint() && typeof MutationObserver !== 'undefined') {
+        const obs = new MutationObserver(() => {
+            if (tryEarlyNavbarPaint()) obs.disconnect();
+        });
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+        document.addEventListener('DOMContentLoaded', () => obs.disconnect(), { once: true });
     }
 
     if (document.readyState === 'loading') {

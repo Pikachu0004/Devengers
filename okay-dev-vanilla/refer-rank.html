@@ -430,7 +430,7 @@
                     <div class="flex flex-col items-center text-center w-full">
                         <img src="Assest/hub/unstop-goodies-cutout.png"
                              alt="Official Unstop Goodies Kit — Hoodie, Backpack, Sipper Bottle, Diary &amp; Stickers"
-                             class="goodie-cutout h-28 sm:h-40 md:h-44 w-auto max-w-full object-contain select-none">
+                             loading="eager" decoding="async" class="goodie-cutout h-28 sm:h-40 md:h-44 w-auto max-w-full object-contain select-none">
                         <span class="mt-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-white" style="color:#FFFFFF !important;">
                             Unstop Goodies Kit
                         </span>
@@ -438,7 +438,7 @@
                     <div class="flex flex-col items-center text-center w-full">
                         <img src="Assest/hub/hero-apple-gadgets.png"
                              alt="MacBook Pro, AirPods Max, AirPods Pro and iPhone Rewards"
-                             class="goodie-cutout h-28 sm:h-40 md:h-44 w-auto max-w-full object-contain select-none">
+                             loading="eager" decoding="async" class="goodie-cutout h-28 sm:h-40 md:h-44 w-auto max-w-full object-contain select-none">
                         <span class="mt-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-white" style="color:#FFFFFF !important;">
                             Mac &amp; Apple Gadgets
                         </span>
@@ -448,16 +448,16 @@
         </section>
 
         <!-- ALWAYS-VISIBLE SIGNED-IN USER REFERRAL CARD (Visible whenever user is signed in so closing the popup or revisiting in Chrome still shows their link & rank) -->
-        <section id="rr-my-link-section" class="hidden bento-card rounded-3xl p-4 sm:p-6 border-2 border-[#CDFF29]/70 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/70 pb-3.5">
-                <div class="min-w-0 space-y-1">
+        <section id="rr-my-link-section" class="hidden bento-card rounded-3xl p-4 sm:p-6 border-2 border-[#CDFF29]/70 space-y-4 min-w-0 max-w-full overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/70 pb-3.5 min-w-0">
+                <div class="min-w-0 space-y-1 flex-1">
                     <span class="rr-accent-label text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold block">
                         Your Personal Refer &amp; Earn Link
                     </span>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h3 id="rr-inline-name" class="rr-modal-title text-lg sm:text-xl font-black truncate">Builder</h3>
-                        <span id="rr-inline-uid" class="px-2.5 py-0.5 rounded-md bg-[#FCE205] text-black font-mono text-xs font-black">DEV-XXXXXX</span>
-                        <button type="button" onclick="copyText('rr-inline-uid', 'UID copied!')" class="rr-accent-label text-[11px] font-mono text-[#CDFF29] font-bold hover:underline cursor-pointer">Copy UID</button>
+                    <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <h3 id="rr-inline-name" class="rr-modal-title text-lg sm:text-xl font-black truncate max-w-full">Builder</h3>
+                        <span id="rr-inline-uid" class="px-2.5 py-0.5 rounded-md bg-[#FCE205] text-black font-mono text-xs font-black shrink-0">DEV-XXXXXX</span>
+                        <button type="button" onclick="copyText('rr-inline-uid', 'UID copied!')" class="rr-accent-label text-[11px] font-mono text-[#CDFF29] font-bold hover:underline cursor-pointer shrink-0">Copy UID</button>
                     </div>
                 </div>
                 <div class="flex items-center gap-4 shrink-0">
@@ -472,9 +472,9 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-                <div id="rr-inline-share-url" class="lg:col-span-6 rr-url-box p-3 sm:p-3.5 rounded-xl bg-black/60 border border-[#CDFF29]/45 font-mono text-xs sm:text-sm font-bold text-[#CDFF29] select-all break-all"></div>
-                <div class="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center min-w-0">
+                <div id="rr-inline-share-url" class="lg:col-span-6 min-w-0 rr-url-box p-3 sm:p-3.5 rounded-xl bg-black/60 border border-[#CDFF29]/45 font-mono text-xs sm:text-sm font-bold text-[#CDFF29] select-all break-all"></div>
+                <div class="lg:col-span-6 min-w-0 grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <button type="button" onclick="copyInlineShareUrl()"
                             class="col-span-2 sm:col-span-1 py-3 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-[11px] uppercase tracking-wider border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
                         Copy Short Link
@@ -1089,83 +1089,120 @@
             return reqPromise;
         }
 
+        function renderLeaderboardRows(rows) {
+            const tbody = document.getElementById('lb-table-body');
+            if (!tbody) return;
+            const rankedBadge = document.getElementById('campaign-ranked-badge');
+            if (rankedBadge) rankedBadge.textContent = `${rows.length} Ranked`;
+
+            const podiumGrid = document.getElementById('top3-podium-grid');
+            if (podiumGrid) {
+                const top3 = rows.slice(0, 3);
+                if (top3.length > 0) {
+                    const styles = [
+                        { badge: 'TOP #1', border: 'border-[#FCE205]', pillBg: 'bg-[#FCE205] text-black', scoreCls: 'rr-rank-top1' },
+                        { badge: 'TOP #2', border: 'border-slate-300', pillBg: 'bg-slate-200 text-slate-900', scoreCls: 'rr-rank-top2' },
+                        { badge: 'TOP #3', border: 'border-orange-400', pillBg: 'bg-orange-400 text-black', scoreCls: 'rr-rank-top3' },
+                    ];
+                    podiumGrid.classList.remove('hidden');
+                    podiumGrid.innerHTML = top3.map((r, i) => {
+                        const st = styles[i];
+                        return `
+                            <div class="rr-sub-surface rounded-2xl p-3.5 sm:p-4 bg-black/45 border-2 ${st.border} flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono font-black uppercase ${st.pillBg}">
+                                        ${st.badge}
+                                    </span>
+                                    <div class="font-black text-sm sm:text-base truncate mt-1.5">${esc(r.display_name)}</div>
+                                    <div class="text-[11px] font-mono rr-uid-cell">${esc(r.uid_code)}</div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <div class="text-2xl font-black font-mono ${st.scoreCls}">${r.registrations}</div>
+                                    <div class="text-[10px] font-mono uppercase rr-uid-cell">Regs</div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    podiumGrid.classList.add('hidden');
+                }
+            }
+
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-gray-400 text-xs font-mono">No registered builders yet. Click Refer &amp; Earn above to claim #1!</td></tr>`;
+                return;
+            }
+
+            const myUid = ME_DATA?.uid_code || '';
+            tbody.innerHTML = rows.map(r => {
+                const isMe = myUid && r.uid_code === myUid;
+                let rowCls = isMe ? 'rr-my-row' : 'hover:bg-white/5';
+                let rankCls = 'rr-rank-std';
+                if (r.rank === 1) { rowCls += ' rr-row-rank1'; rankCls = 'rr-rank-top1'; }
+                else if (r.rank === 2) { rowCls += ' rr-row-rank2'; rankCls = 'rr-rank-top2'; }
+                else if (r.rank === 3) { rowCls += ' rr-row-rank3'; rankCls = 'rr-rank-top3'; }
+
+                return `
+                    <tr class="${rowCls} transition-colors">
+                        <td class="py-3 px-3 sm:px-4 font-mono font-black ${rankCls}">#${r.rank}</td>
+                        <td class="py-3 px-3 sm:px-4 font-bold">
+                            <span class="truncate inline-block max-w-[140px] sm:max-w-none align-bottom">${esc(r.display_name)}</span>
+                            ${isMe ? '<span class="ml-1.5 px-2 py-0.5 rounded-full bg-[#CDFF29] text-black border border-black/20 text-[10px] font-black uppercase">You</span>' : ''}
+                        </td>
+                        <td class="py-3 px-3 sm:px-4 font-mono text-[11px] sm:text-xs rr-uid-cell">${esc(r.uid_code)}</td>
+                        <td class="py-3 px-3 sm:px-4 text-right font-mono font-black rr-reg-score">${r.registrations}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function hydrateCachedLeaderboard() {
+            try {
+                const evtParam = SELECTED_EVENT || extractRefAndEvent().eventSlug || 'default';
+                const raw = localStorage.getItem(`devengers_rr_lb_${evtParam}`);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.rows) && (Date.now() - (parsed.ts || 0)) < 1800000) {
+                    renderLeaderboardRows(parsed.rows);
+                    return true;
+                }
+            } catch (_) {}
+            return false;
+        }
+
         async function loadLeaderboard() {
             const tbody = document.getElementById('lb-table-body');
-            try {
-                const evtParam = SELECTED_EVENT || extractRefAndEvent().eventSlug;
-                const q = evtParam ? `?event=${encodeURIComponent(evtParam)}` : '';
-                const { ok, data } = await fetchJsonWithTimeout(`/api/refer-rank/leaderboard${q}`, {}, 8000);
-                if (!ok || !data || !Array.isArray(data.leaderboard)) {
-                    throw new Error('Leaderboard unavailable');
-                }
-                const rows = data.leaderboard;
+            const hadCachedRows = hydrateCachedLeaderboard();
+            const evtParam = SELECTED_EVENT || extractRefAndEvent().eventSlug;
+            const q = evtParam ? `?event=${encodeURIComponent(evtParam)}` : '';
 
-                const rankedBadge = document.getElementById('campaign-ranked-badge');
-                if (rankedBadge) rankedBadge.textContent = `${rows.length} Ranked`;
-
-                const podiumGrid = document.getElementById('top3-podium-grid');
-                if (podiumGrid) {
-                    const top3 = rows.slice(0, 3);
-                    if (top3.length > 0) {
-                        const styles = [
-                            { badge: 'TOP #1', border: 'border-[#FCE205]', pillBg: 'bg-[#FCE205] text-black', scoreCls: 'rr-rank-top1' },
-                            { badge: 'TOP #2', border: 'border-slate-300', pillBg: 'bg-slate-200 text-slate-900', scoreCls: 'rr-rank-top2' },
-                            { badge: 'TOP #3', border: 'border-orange-400', pillBg: 'bg-orange-400 text-black', scoreCls: 'rr-rank-top3' },
-                        ];
-                        podiumGrid.classList.remove('hidden');
-                        podiumGrid.innerHTML = top3.map((r, i) => {
-                            const st = styles[i];
-                            return `
-                                <div class="rr-sub-surface rounded-2xl p-3.5 sm:p-4 bg-black/45 border-2 ${st.border} flex items-center justify-between gap-3">
-                                    <div class="min-w-0">
-                                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono font-black uppercase ${st.pillBg}">
-                                            ${st.badge}
-                                        </span>
-                                        <div class="font-black text-sm sm:text-base truncate mt-1.5">${esc(r.display_name)}</div>
-                                        <div class="text-[11px] font-mono rr-uid-cell">${esc(r.uid_code)}</div>
-                                    </div>
-                                    <div class="text-right shrink-0">
-                                        <div class="text-2xl font-black font-mono ${st.scoreCls}">${r.registrations}</div>
-                                        <div class="text-[10px] font-mono uppercase rr-uid-cell">Regs</div>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('');
-                    } else {
-                        podiumGrid.classList.add('hidden');
+            let lastErr = null;
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    const { ok, data } = await fetchJsonWithTimeout(`/api/refer-rank/leaderboard${q}`, {}, 14000);
+                    if (!ok || !data || !Array.isArray(data.leaderboard)) {
+                        throw new Error('Leaderboard unavailable');
+                    }
+                    const rows = data.leaderboard;
+                    try {
+                        const cacheKey = evtParam || 'default';
+                        const payloadStr = JSON.stringify({ ts: Date.now(), rows });
+                        localStorage.setItem(`devengers_rr_lb_${cacheKey}`, payloadStr);
+                        if (!evtParam && data.event?.slug) {
+                            localStorage.setItem(`devengers_rr_lb_${data.event.slug}`, payloadStr);
+                        }
+                    } catch (_) {}
+                    renderLeaderboardRows(rows);
+                    return;
+                } catch (err) {
+                    lastErr = err;
+                    if (attempt === 0) {
+                        await new Promise(r => setTimeout(r, 900));
                     }
                 }
-
-                if (!rows.length) {
-                    tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-gray-400 text-xs font-mono">No registered builders yet. Click Refer &amp; Earn above to claim #1!</td></tr>`;
-                    return;
-                }
-
-                const myUid = ME_DATA?.uid_code || '';
-                tbody.innerHTML = rows.map(r => {
-                    const isMe = myUid && r.uid_code === myUid;
-                    let rowCls = isMe ? 'rr-my-row' : 'hover:bg-white/5';
-                    let rankCls = 'rr-rank-std';
-                    if (r.rank === 1) { rowCls += ' rr-row-rank1'; rankCls = 'rr-rank-top1'; }
-                    else if (r.rank === 2) { rowCls += ' rr-row-rank2'; rankCls = 'rr-rank-top2'; }
-                    else if (r.rank === 3) { rowCls += ' rr-row-rank3'; rankCls = 'rr-rank-top3'; }
-
-                    return `
-                        <tr class="${rowCls} transition-colors">
-                            <td class="py-3 px-3 sm:px-4 font-mono font-black ${rankCls}">#${r.rank}</td>
-                            <td class="py-3 px-3 sm:px-4 font-bold">
-                                <span class="truncate inline-block max-w-[140px] sm:max-w-none align-bottom">${esc(r.display_name)}</span>
-                                ${isMe ? '<span class="ml-1.5 px-2 py-0.5 rounded-full bg-[#CDFF29] text-black border border-black/20 text-[10px] font-black uppercase">You</span>' : ''}
-                            </td>
-                            <td class="py-3 px-3 sm:px-4 font-mono text-[11px] sm:text-xs rr-uid-cell">${esc(r.uid_code)}</td>
-                            <td class="py-3 px-3 sm:px-4 text-right font-mono font-black rr-reg-score">${r.registrations}</td>
-                        </tr>
-                    `;
-                }).join('');
-            } catch (err) {
-                if (tbody) {
-                    tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-gray-400 text-xs font-mono">Could not load live rank chart right now. <button type="button" onclick="loadLeaderboard()" class="ml-2 px-3 py-1 rounded-full bg-[#CDFF29] text-black font-black border border-black cursor-pointer">Retry</button></td></tr>`;
-                }
+            }
+            if (lastErr && !hadCachedRows && tbody) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-gray-400 text-xs font-mono">Could not load live rank chart right now. <button type="button" onclick="loadLeaderboard()" class="ml-2 px-3 py-1 rounded-full bg-[#CDFF29] text-black font-black border border-black cursor-pointer">Retry</button></td></tr>`;
             }
         }
 

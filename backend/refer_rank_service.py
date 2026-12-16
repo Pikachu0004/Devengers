@@ -31,9 +31,9 @@ _syncing_event_ids = set()
 
 # High-concurrency TTL caches & batched click accumulator (handles 1,000+ simultaneous visitors cleanly)
 _cache_lock = threading.Lock()
-_EVENTS_CACHE_TTL = 45.0
-_LEADERBOARD_CACHE_TTL = 45.0
-_REFERRER_CACHE_TTL = 120.0
+_EVENTS_CACHE_TTL = 180.0
+_LEADERBOARD_CACHE_TTL = 180.0
+_REFERRER_CACHE_TTL = 300.0
 _events_cache = {"ts": 0.0, "public": None}
 _leaderboard_cache = {}
 _referrer_cache = {}
@@ -1701,7 +1701,13 @@ class ReferRankSyncScheduler(threading.Thread):
 
     def run(self):
         print("[REFER RANK SCHEDULER] Started background 10-minute leaderboard sync.")
-        time.sleep(15)
+        time.sleep(2)
+        try:
+            list_events(include_admin=False)
+            get_public_leaderboard("")
+        except Exception:
+            pass
+        time.sleep(13)
         try:
             sync_all_active_events()
         except Exception as e:
