@@ -16,6 +16,185 @@
     } catch (_) {}
 })();
 
+(function installPublicApiSwrFetch() {
+    if (typeof window === 'undefined' || typeof window.fetch !== 'function' || window.__devengersSwrFetchInstalled) return;
+    window.__devengersSwrFetchInstalled = true;
+
+    const rawFetch = window.fetch.bind(window);
+    window.__devengersRawFetch = rawFetch;
+
+    const SWR_PREFIX = 'devengers_api_swr:';
+    const PUBLIC_SWR_SET = new Set([
+        '/api/events',
+        '/api/events/featured',
+        '/api/courses',
+        '/api/courses/sync-info',
+        '/api/pyqs',
+        '/api/dsa/sheet',
+        '/api/dsa/potd',
+        '/api/gallery/posters',
+        '/api/gallery/previous-events',
+        '/api/gallery/sync-info',
+        '/api/community/projects',
+        '/api/certificates/competitions',
+        '/api/refer-rank/events',
+        '/api/refer-rank/leaderboard'
+    ]);
+    const memoryCache = new Map();
+    const inflightReval = new Map();
+    const MAX_ENTRY_CHARS = 750000;
+    const HARD_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours stale fallback window
+    const REVALIDATE_AFTER_MS = 15000;      // Background refresh if older than 15s
+
+    function pruneSwrStorage(minFreeEntries = 3) {
+        try {
+            const keys = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith(SWR_PREFIX)) {
+                    let ts = 0;
+                    try { ts = JSON.parse(localStorage.getItem(k) || '{}').ts || 0; } catch (_) {}
+                    keys.push({ k, ts });
+                }
+            }
+            keys.sort((a, b) => a.ts - b.ts);
+            for (let i = 0; i < Math.min(minFreeEntries, keys.length); i++) {
+                localStorage.removeItem(keys[i].k);
+            }
+        } catch (_) {}
+    }
+
+    function readSwr(cacheKey) {
+        const mem = memoryCache.get(cacheKey);
+        if (mem && (Date.now() - mem.ts) < HARD_TTL_MS) return mem;
+        try {
+            const raw = localStorage.getItem(SWR_PREFIX + cacheKey);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed.text !== 'string' || (Date.now() - (parsed.ts || 0)) >= HARD_TTL_MS) {
+                localStorage.removeItem(SWR_PREFIX + cacheKey);
+                return null;
+            }
+            memoryCache.set(cacheKey, parsed);
+            return parsed;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function writeSwr(cacheKey, text) {
+        if (!text || text.length < 2) return;
+        const entry = { ts: Date.now(), text };
+        memoryCache.set(cacheKey, entry);
+        if (text.length > MAX_ENTRY_CHARS) return;
+        const payload = JSON.stringify(entry);
+        try {
+            localStorage.setItem(SWR_PREFIX + cacheKey, payload);
+        } catch (_) {
+            pruneSwrStorage(4);
+            try { localStorage.setItem(SWR_PREFIX + cacheKey, payload); } catch (_) {}
+        }
+    }
+
+    async function fetchWithRetry(input, init, maxAttempts = 2) {
+        let lastErr = null;
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                const resp = await rawFetch(input, init);
+                if (resp.status >= 502 && resp.status <= 504 && attempt < maxAttempts) {
+                    await new Promise(r => setTimeout(r, 700));
+                    continue;
+                }
+                return resp;
+            } catch (err) {
+                lastErr = err;
+                if (err && err.name === 'AbortError') throw err;
+                if (attempt < maxAttempts) {
+                    await new Promise(r => setTimeout(r, 700));
+                }
+            }
+        }
+        throw lastErr;
+    }
+
+    function revalidateInBackground(cacheKey, input, init, prevText) {
+        if (inflightReval.has(cacheKey)) return;
+        const p = fetchWithRetry(input, init, 2)
+            .then(async resp => {
+                if (!resp || !resp.ok) return;
+                const text = await resp.text();
+                try {
+                    const obj = JSON.parse(text);
+                    if (obj && obj.success !== false) {
+                        writeSwr(cacheKey, text);
+                        if (text !== prevText) {
+                            window.dispatchEvent(new CustomEvent('devengers:api-revalidated', {
+                                detail: { cacheKey, data: obj }
+                            }));
+                        }
+                    }
+                } catch (_) {}
+            })
+            .catch(() => {})
+            .finally(() => { inflightReval.delete(cacheKey); });
+        inflightReval.set(cacheKey, p);
+    }
+
+    window.fetch = async function(input, init) {
+        const method = ((init && init.method) || (typeof Request !== 'undefined' && input instanceof Request ? input.method : 'GET')).toUpperCase();
+        if (method !== 'GET') {
+            // Invalidate public client SWR cache after successful write operations
+            return rawFetch(input, init).then(resp => {
+                if (resp && resp.ok && typeof input === 'string' && !input.includes('/api/auth/') && !input.includes('/api/notifications/') && !input.includes('/api/user/dsa-progress')) {
+                    memoryCache.clear();
+                    pruneSwrStorage(50);
+                }
+                return resp;
+            });
+        }
+
+        let urlObj;
+        try {
+            const rawUrl = typeof input === 'string' ? input : (input && input.url) || '';
+            urlObj = new URL(rawUrl, window.location.origin);
+        } catch (_) {
+            return rawFetch(input, init);
+        }
+
+        if (urlObj.origin !== window.location.origin || !PUBLIC_SWR_SET.has(urlObj.pathname)) {
+            return rawFetch(input, init);
+        }
+        if (urlObj.searchParams.has('fresh') || urlObj.searchParams.has('nocache')) {
+            return fetchWithRetry(input, init, 2);
+        }
+
+        const cacheKey = urlObj.pathname + urlObj.search;
+        const cached = readSwr(cacheKey);
+        if (cached) {
+            if ((Date.now() - cached.ts) > REVALIDATE_AFTER_MS) {
+                revalidateInBackground(cacheKey, input, init, cached.text);
+            }
+            return new Response(cached.text, {
+                status: 200,
+                headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Client-SWR': 'HIT' }
+            });
+        }
+
+        const resp = await fetchWithRetry(input, init, 2);
+        if (resp && resp.ok) {
+            try {
+                const clone = resp.clone();
+                const text = await clone.text();
+                const parsed = JSON.parse(text);
+                if (parsed && parsed.success !== false) {
+                    writeSwr(cacheKey, text);
+                }
+            } catch (_) {}
+        }
+        return resp;
+    };
+})();
+
 window.DevengersAuth = {
     currentUser: null,
 

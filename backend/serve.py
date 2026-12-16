@@ -237,6 +237,67 @@ def is_rate_limited(client_ip: str, limit: int = 15, window_sec: int = 60) -> bo
     _RATE_LIMIT_STORE[client_ip] = history
     return False
 
+# ------------------ Pre-Compressed Public Catalog RAM Cache ------------------
+_PUBLIC_CACHE_LOCK = threading.Lock()
+_PUBLIC_API_CACHE = {}  # (path, query_str) -> (expires_monotonic, raw_bytes, gz_bytes)
+_PUBLIC_CACHE_TTL_MAP = {
+    '/api/events': 180.0,
+    '/api/events/featured': 180.0,
+    '/api/courses': 300.0,
+    '/api/courses/sync-info': 300.0,
+    '/api/pyqs': 600.0,
+    '/api/dsa/sheet': 600.0,
+    '/api/dsa/potd': 300.0,
+    '/api/gallery/posters': 300.0,
+    '/api/gallery/previous-events': 300.0,
+    '/api/gallery/sync-info': 300.0,
+    '/api/community/projects': 180.0,
+    '/api/certificates/competitions': 300.0,
+    '/api/refer-rank/events': 180.0,
+    '/api/refer-rank/leaderboard': 120.0,
+}
+
+def invalidate_public_api_cache():
+    """Clears pre-serialized public API RAM cache after admin/user write mutations."""
+    with _PUBLIC_CACHE_LOCK:
+        _PUBLIC_API_CACHE.clear()
+
+def prewarm_public_api_cache(port: int):
+    """Warms core public catalog endpoints in RAM + gzip right after server boot."""
+    import urllib.request
+    time.sleep(0.35)
+    warm_paths = [
+        '/api/events',
+        '/api/events/featured',
+        '/api/courses',
+        '/api/courses/sync-info',
+        '/api/pyqs',
+        '/api/dsa/sheet',
+        '/api/dsa/potd',
+        '/api/gallery/posters',
+        '/api/gallery/previous-events',
+        '/api/gallery/sync-info',
+        '/api/community/projects',
+        '/api/certificates/competitions',
+        '/api/refer-rank/events',
+        '/api/refer-rank/leaderboard',
+    ]
+    base = f"http://127.0.0.1:{port}"
+    warmed = 0
+    t0 = time.perf_counter()
+    for wp in warm_paths:
+        try:
+            req = urllib.request.Request(
+                base + wp,
+                headers={'Accept-Encoding': 'gzip', 'User-Agent': 'DevengersPrewarm/1.0'}
+            )
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                resp.read()
+            warmed += 1
+        except Exception as exc:
+            _LOGGER.warning("Prewarm failed for %s: %s", wp, exc)
+    _LOGGER.info("Prewarmed %d/%d public API endpoints in %.1fms", warmed, len(warm_paths), (time.perf_counter() - t0) * 1000)
+
 class DevengersHandler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
@@ -355,6 +416,33 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             "total_pages": total_pages,
         }
 
+    def _try_send_public_cache(self, cache_key):
+        now_m = time.monotonic()
+        with _PUBLIC_CACHE_LOCK:
+            entry = _PUBLIC_API_CACHE.get(cache_key)
+        if not entry or entry[0] <= now_m:
+            return False
+        _, raw_payload, gz_payload = entry
+        elapsed_ms = round((time.perf_counter_ns() - getattr(self, '_req_start_ns', time.perf_counter_ns())) / 1_000_000, 2)
+        _PERF_METRICS["total_requests"] += 1
+        _PERF_METRICS["latency_sum_ms"] += elapsed_ms
+        accept_enc = (self.headers.get('Accept-Encoding') or '').lower()
+        use_gzip = 'gzip' in accept_enc and gz_payload is not None
+        payload = gz_payload if use_gzip else raw_payload
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        if use_gzip:
+            self.send_header('Content-Encoding', 'gzip')
+        self.send_header('Content-Length', str(len(payload)))
+        self.send_header('X-Response-Time-Ms', str(elapsed_ms))
+        self.send_header('X-Cache', 'HIT')
+        self.apply_cors_headers()
+        self.send_header('Connection', 'close')
+        self.send_header('Cache-Control', 'public, max-age=20, stale-while-revalidate=90')
+        self.end_headers()
+        self.wfile.write(payload)
+        return True
+
     def send_json(self, data, status_code=200, extra_headers=None):
         raw_payload = json.dumps(data).encode('utf-8')
         elapsed_ms = round((time.perf_counter_ns() - getattr(self, '_req_start_ns', time.perf_counter_ns())) / 1_000_000, 2)
@@ -368,9 +456,33 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         elif status_code >= 400:
             _PERF_METRICS["error_4xx"] += 1
 
+        use_raw_gz = len(raw_payload) >= 512
+        gz_payload = gzip.compress(raw_payload, compresslevel=5) if use_raw_gz else None
+
+        cache_key = getattr(self, '_cache_store_key', None)
+        cache_ttl = getattr(self, '_cache_store_ttl', 0.0)
+        is_public_cached = False
+        if status_code == 200 and cache_key and cache_ttl > 0:
+            is_public_cached = True
+            with _PUBLIC_CACHE_LOCK:
+                if len(_PUBLIC_API_CACHE) > 250:
+                    now_m = time.monotonic()
+                    expired = [k for k, v in _PUBLIC_API_CACHE.items() if v[0] <= now_m]
+                    for k in expired:
+                        _PUBLIC_API_CACHE.pop(k, None)
+                    while len(_PUBLIC_API_CACHE) > 200:
+                        _PUBLIC_API_CACHE.pop(next(iter(_PUBLIC_API_CACHE)), None)
+                _PUBLIC_API_CACHE[cache_key] = (time.monotonic() + cache_ttl, raw_payload, gz_payload)
+
+        # Clear public catalog cache immediately on successful non-auth write mutations
+        req_cmd = getattr(self, 'command', 'GET')
+        req_path = getattr(self, 'path', '')
+        if req_cmd in ('POST', 'PUT', 'DELETE') and 200 <= status_code < 300 and not req_path.startswith('/api/auth/'):
+            invalidate_public_api_cache()
+
         accept_enc = (self.headers.get('Accept-Encoding') or '').lower()
-        use_gzip = 'gzip' in accept_enc and len(raw_payload) >= 512
-        payload = gzip.compress(raw_payload, compresslevel=5) if use_gzip else raw_payload
+        use_gzip = 'gzip' in accept_enc and gz_payload is not None
+        payload = gz_payload if use_gzip else raw_payload
 
         self.send_response(status_code)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
@@ -382,9 +494,13 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header('Retry-After', '60')
         self.apply_cors_headers()
         self.send_header('Connection', 'close')
-        self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
-        self.send_header('Pragma', 'no-cache')
-        self.send_header('Expires', '0')
+        if is_public_cached:
+            self.send_header('X-Cache', 'MISS')
+            self.send_header('Cache-Control', 'public, max-age=20, stale-while-revalidate=90')
+        else:
+            self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            self.send_header('Pragma', 'no-cache')
+            self.send_header('Expires', '0')
         if extra_headers:
             for k, v in extra_headers.items():
                 self.send_header(k, v)
@@ -557,6 +673,15 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         if self.is_blocked_path(path):
             self.send_error(403, "Access Denied: Protected System Resource")
             return
+
+        # Fast-path: Serve pre-compressed RAM cache for public catalog GET endpoints
+        cache_ttl = _PUBLIC_CACHE_TTL_MAP.get(path)
+        if cache_ttl is not None:
+            cache_key = (path, parsed.query)
+            if self._try_send_public_cache(cache_key):
+                return
+            self._cache_store_key = cache_key
+            self._cache_store_ttl = cache_ttl
 
         # 1. Root redirect to /index.html
         if path in ('/', '/index'):
@@ -4254,6 +4379,7 @@ if __name__ == '__main__':
     socketserver.ThreadingTCPServer.allow_reuse_address = True
     socketserver.ThreadingTCPServer.request_queue_size = 256
     socketserver.ThreadingTCPServer.daemon_threads = True
+    threading.Thread(target=prewarm_public_api_cache, args=(PORT,), daemon=True).start()
     with socketserver.ThreadingTCPServer(("", PORT), DevengersHandler) as httpd:
         print(f"Devengers Platform Server running on http://localhost:{PORT}")
         print("Ready for local testing.")
