@@ -1,26 +1,6 @@
 /* style.css */
 
-/* Global View Transitions for silky app-like MPA page changes */
-@media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-        navigation: auto;
-    }
-    ::view-transition-old(root) {
-        animation: devPageFadeOut 0.16s cubic-bezier(0.4, 0, 1, 1) forwards;
-    }
-    ::view-transition-new(root) {
-        animation: devPageFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes devPageFadeOut {
-        from { opacity: 1; transform: scale(1); }
-        to { opacity: 0.92; transform: scale(0.992); }
-    }
-    @keyframes devPageFadeIn {
-        from { opacity: 0.75; transform: translateY(4px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-}
-
+/* Smooth native transitions & tap responsiveness (never block MPA tab switches) */
 html {
     scroll-behavior: smooth;
     overflow-x: clip !important;
@@ -472,7 +452,6 @@ body.theme-peach #log-practice-modal > div {
     padding-left: 1rem !important;
     padding-right: 1rem !important;
     pointer-events: none !important;
-    view-transition-name: devengers-navbar;
 }
 
 .devengers-navbar-notch {
@@ -499,6 +478,7 @@ body.theme-peach #log-practice-modal > div {
 /* ========================================================= */
 .nav-link {
     position: relative;
+    z-index: 2;
     display: inline-flex;
     align-items: center;
     color: rgba(255, 255, 255, 0.8) !important;
@@ -641,9 +621,10 @@ body.theme-peach #log-practice-modal > div {
 /* UNIVERSAL MOBILE APP RESPONSIVENESS & TOUCH OPTIMIZATION   */
 /* ========================================================= */
 @media (max-width: 768px) {
-    /* 1. Global Viewport Lock & Anti-Overflow */
+    /* 1. Global Viewport Lock & Anti-Overflow without trapping vertical scroll */
     html, body {
-        overflow-x: hidden !important;
+        overflow-x: clip !important;
+        overflow-y: visible !important;
         max-width: 100vw !important;
         position: relative;
     }
@@ -1201,6 +1182,7 @@ body.is-admin button[data-action="delete"] {
     width: 16px;
     height: 12px;
     display: flex;
+    pointer-events: none;
     flex-direction: column;
     justify-content: space-between;
     pointer-events: none;

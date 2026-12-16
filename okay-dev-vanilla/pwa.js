@@ -297,10 +297,10 @@
         const mountTarget = document.body || document.documentElement;
         mountTarget.appendChild(splash);
 
-        const dismissDelay = standalone ? 920 : 680;
+        const dismissDelay = standalone ? 750 : 480;
         setTimeout(() => {
             splash.classList.add('splash-exit');
-            setTimeout(() => splash.remove(), 440);
+            setTimeout(() => splash.remove(), 340);
         }, dismissDelay);
     }
 
@@ -437,11 +437,7 @@
         }
 
         document.addEventListener('pointerover', (e) => {
-            const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-            if (a) prefetchLink(a);
-        }, { passive: true });
-
-        document.addEventListener('touchstart', (e) => {
+            if (e.pointerType !== 'mouse') return;
             const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
             if (a) prefetchLink(a);
         }, { passive: true });

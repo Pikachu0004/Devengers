@@ -1,10 +1,10 @@
 /**
- * Devengers App Service Worker (v20261216)
- * - Fast shell asset caching for instant page switches on desktop & mobile
- * - Network-First for HTML navigations so content is always up to date
+ * Devengers App Service Worker (v20261216b)
+ * - Fast shell asset caching (Stale-While-Revalidate) for zero-delay switches
+ * - Timeout-guarded Network-First (1.8s) for HTML navigations so mobile tabs never stall
  * - Zero interference with /api/, /admin-*, or Firebase auth requests
  */
-const SHELL_CACHE = 'devengers-shell-v20261216';
+const SHELL_CACHE = 'devengers-shell-v20261216b';
 const SHELL_ASSETS = [
   '/style.css',
   '/theme.js',
@@ -43,18 +43,42 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML page navigations: network-first, quick cache fallback if offline
+  // HTML page navigations: network-first with 1.8s race fallback to cached HTML if network stalls
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
-      fetch(req)
-        .then((resp) => {
-          if (resp && resp.status === 200) {
-            const copy = resp.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
-          }
-          return resp;
-        })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('/index.html')))
+      new Promise((resolve) => {
+        let settled = false;
+        const timer = setTimeout(() => {
+          caches.match(req).then((cached) => {
+            if (!settled && cached) {
+              settled = true;
+              resolve(cached);
+            }
+          });
+        }, 1800);
+
+        fetch(req)
+          .then((resp) => {
+            clearTimeout(timer);
+            if (resp && resp.status === 200) {
+              const copy = resp.clone();
+              caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+            }
+            if (!settled) {
+              settled = true;
+              resolve(resp);
+            }
+          })
+          .catch(() => {
+            clearTimeout(timer);
+            caches.match(req).then((cached) => {
+              if (!settled) {
+                settled = true;
+                resolve(cached || caches.match('/index.html'));
+              }
+            });
+          });
+      })
     );
     return;
   }
