@@ -10,6 +10,26 @@ services:
     envVars:
       - key: PORT
         value: 10000
+      - key: APP_ENV
+        value: production
       - key: DEVENGERS_DEV_MODE
         value: false
-    healthCheckPath: /api/events
+    healthCheckPath: /api/health
+
+  - type: web
+    name: devengers-api-staging
+    env: python
+    region: singapore
+    plan: free
+    branch: staging
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python serve.py
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: APP_ENV
+        value: staging
+      - key: DEVENGERS_DEV_MODE
+        value: false
+    healthCheckPath: /api/health

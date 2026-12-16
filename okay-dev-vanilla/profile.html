@@ -781,15 +781,41 @@
                 </div>
 
                 <!-- Modal Actions -->
-                <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-800">
-                    <button type="button" onclick="closeEditProfileModal()" class="px-5 py-2.5 rounded-xl border border-gray-700 text-gray-300 text-xs font-mono font-bold uppercase hover:bg-white/5 cursor-pointer">
-                        Cancel
+                <div class="flex items-center justify-between flex-wrap gap-3 pt-4 border-t border-gray-800">
+                    <button type="button" onclick="openDeleteAccountModal()" class="px-4 py-2 rounded-xl bg-red-950/50 hover:bg-red-900 border border-red-800/70 text-red-300 text-xs font-mono font-bold uppercase cursor-pointer transition-colors">
+                        Delete Account
                     </button>
-                    <button type="submit" id="btn-save-profile" class="px-6 py-2.5 rounded-xl bg-[#CDFF29] text-black text-xs font-mono font-black uppercase tracking-wider hover:bg-white transition-colors shadow-brutal-sm cursor-pointer">
-                        Save Changes
-                    </button>
+                    <div class="flex items-center gap-3 ml-auto">
+                        <button type="button" onclick="closeEditProfileModal()" class="px-5 py-2.5 rounded-xl border border-gray-700 text-gray-300 text-xs font-mono font-bold uppercase hover:bg-white/5 cursor-pointer">
+                            Cancel
+                        </button>
+                        <button type="submit" id="btn-save-profile" class="px-6 py-2.5 rounded-xl bg-[#CDFF29] text-black text-xs font-mono font-black uppercase tracking-wider hover:bg-white transition-colors shadow-brutal-sm cursor-pointer">
+                            Save Changes
+                        </button>
+                    </div>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Self-Service Account Deletion Modal -->
+    <div id="delete-account-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-[#18181c] border-2 border-red-500/60 rounded-3xl p-6 max-w-md w-full shadow-2xl text-white space-y-4">
+            <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+                <h3 class="text-base font-black uppercase text-red-400">Permanently Delete Account</h3>
+                <button type="button" onclick="closeDeleteAccountModal()" class="text-gray-400 hover:text-white text-xl font-bold cursor-pointer">&times;</button>
+            </div>
+            <p class="text-xs text-gray-300 leading-relaxed">
+                This permanently erases your profile, active sessions, saved opportunities, DSA streak logs, and submitted community builds. This action cannot be undone.
+            </p>
+            <div>
+                <label class="block text-[11px] font-mono uppercase text-gray-400 mb-1">Type DELETE to confirm</label>
+                <input type="text" id="delete-confirm-input" placeholder="DELETE" class="w-full bg-[#111] border border-gray-700 focus:border-red-500 rounded-xl px-4 py-2 text-white text-sm font-mono uppercase outline-none">
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeDeleteAccountModal()" class="px-4 py-2 rounded-xl border border-gray-700 text-gray-300 text-xs font-mono font-bold uppercase cursor-pointer">Cancel</button>
+                <button type="button" onclick="confirmDeleteAccount()" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-mono font-black uppercase cursor-pointer">Delete Permanently</button>
+            </div>
         </div>
     </div>
 
@@ -2014,6 +2040,40 @@
                 fetch('/api/auth/logout', { method: 'POST' }).then(() => {
                     window.location.href = 'login.html';
                 });
+            }
+        }
+
+        function openDeleteAccountModal() {
+            document.getElementById('delete-confirm-input').value = '';
+            document.getElementById('delete-account-modal').classList.remove('hidden');
+        }
+
+        function closeDeleteAccountModal() {
+            document.getElementById('delete-account-modal').classList.add('hidden');
+        }
+
+        async function confirmDeleteAccount() {
+            const val = (document.getElementById('delete-confirm-input').value || '').trim().toUpperCase();
+            if (val !== 'DELETE') {
+                showToast('Please type DELETE to confirm.', '⚠️');
+                return;
+            }
+            const token = localStorage.getItem('devengers_token');
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            const res = await fetch('/api/user/account', {
+                method: 'DELETE',
+                headers,
+                body: JSON.stringify({ confirm: 'DELETE' })
+            });
+            const d = await res.json();
+            if (res.ok && d.success) {
+                localStorage.removeItem('devengers_token');
+                localStorage.removeItem('devengers_user');
+                showToast('Account deleted permanently.', '✓');
+                setTimeout(() => { window.location.href = 'index.html'; }, 800);
+            } else {
+                showToast(d.error || 'Could not delete account', '⚠️');
             }
         }
 

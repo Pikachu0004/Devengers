@@ -1,0 +1,49 @@
+name: Devengers CI & Security Pipeline
+
+on:
+  push:
+    branches: [ main, staging ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Compile Python Backend
+        run: python3 -m compileall -q backend/
+
+      - name: Run Static Security & Dependency Audit
+        run: python3 backend/security_audit.py
+
+      - name: Start Test Server & Run Readiness + Unit + Security + Load Tests
+        env:
+          DEVENGERS_DEV_MODE: 'true'
+          APP_ENV: 'staging'
+          JWT_SECRET: 'ci-test-ephemeral-secret-key-2026-devengers'
+          REFER_RANK_WEBHOOK_SECRET: 'ci-test-webhook-secret-2026'
+          PORT: '3000'
+        run: |
+          python3 backend/serve.py > /tmp/devengers_ci.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          python3 backend/test_security_and_unit.py
+          python3 backend/test_production_readiness.py

@@ -4,11 +4,16 @@ Zero external dependencies - powered by Python's standard library and SQLite.
 Serves static frontend, handles authentication, and powers the Events management system.
 """
 
+import gzip
+import hmac
 import http.server
+import logging
+from logging.handlers import RotatingFileHandler
 import socketserver
 import os
 import sys
 import json
+import time
 import urllib.parse
 import urllib.request
 import urllib.error
@@ -42,9 +47,37 @@ import dsa_service
 import gallery_service
 import certificate_service
 import refer_rank_service
+import security_utils
+import backup_db
 from cloudinary_service import save_media_file
 import base64
 
+
+APP_ENV = (os.environ.get("APP_ENV") or ("development" if os.environ.get("DEVENGERS_DEV_MODE", "true").lower() == "true" else "production")).strip().lower()
+IS_DEV_MODE = os.environ.get("DEVENGERS_DEV_MODE", "false").lower() == "true"
+MAX_JSON_BODY_BYTES = 15 * 1024 * 1024  # 15 MB payload cap
+
+# Structured Rotating Error & Application Logger
+_LOG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
+os.makedirs(_LOG_DIR, exist_ok=True)
+_LOGGER = logging.getLogger("devengers")
+_LOGGER.setLevel(logging.INFO)
+if not _LOGGER.handlers:
+    try:
+        _fh = RotatingFileHandler(os.path.join(_LOG_DIR, "devengers.log"), maxBytes=2 * 1024 * 1024, backupCount=5, encoding="utf-8")
+        _fh.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(message)s"))
+        _LOGGER.addHandler(_fh)
+    except Exception:
+        pass
+
+_SERVER_START_TS = time.time()
+_PERF_METRICS = {
+    "total_requests": 0,
+    "error_4xx": 0,
+    "error_5xx": 0,
+    "latency_sum_ms": 0.0,
+    "max_latency_ms": 0.0,
+}
 
 PORT = int(os.environ.get("PORT", "3000"))
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
@@ -186,10 +219,14 @@ def validate_image_magic(data: bytes) -> str | None:
 _RATE_LIMIT_STORE = {}
 
 def is_rate_limited(client_ip: str, limit: int = 15, window_sec: int = 60) -> bool:
-    """Sliding-window rate limiter to protect authentication and API endpoints against brute-force attacks."""
+    """Sliding-window rate limiter with bounded memory cleanup to prevent brute-force & DoS attacks."""
     if client_ip in ("127.0.0.1", "localhost", "::1"):
         limit = max(limit, 120)
     now = datetime.now(timezone.utc).timestamp()
+    if len(_RATE_LIMIT_STORE) > 2000:
+        stale = [k for k, ts_list in _RATE_LIMIT_STORE.items() if not ts_list or (now - ts_list[-1]) > 3600]
+        for k in stale:
+            _RATE_LIMIT_STORE.pop(k, None)
     history = _RATE_LIMIT_STORE.get(client_ip, [])
     history = [t for t in history if now - t < window_sec]
     if len(history) >= limit:
@@ -201,7 +238,27 @@ def is_rate_limited(client_ip: str, limit: int = 15, window_sec: int = 60) -> bo
 
 class DevengersHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
+        self._req_start_ns = time.perf_counter_ns()
+        self._raw_body_cache = None
         super().__init__(*args, directory=DIRECTORY, **kwargs)
+
+    def setup(self):
+        self._req_start_ns = time.perf_counter_ns()
+        super().setup()
+
+    def handle_one_request(self):
+        self._req_start_ns = time.perf_counter_ns()
+        try:
+            super().handle_one_request()
+        except Exception as exc:
+            _LOGGER.exception("Unhandled exception on %s: %s", getattr(self, "path", "?"), exc)
+            try:
+                if getattr(self, "path", "").startswith("/api/"):
+                    self.send_json({"success": False, "error": "Internal server error"}, 500)
+                else:
+                    self.send_error(500, "Internal Server Error")
+            except Exception:
+                pass
 
     def get_client_ip(self) -> str:
         """Extracts client IP forwarded by Vercel edge proxy, Cloudflare, or direct connection."""
@@ -247,11 +304,77 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
     # ------------------ Utility Helpers ------------------
 
+    def apply_cors_headers(self):
+        origin = (self.headers.get('Origin') or '').strip()
+        if origin and security_utils.is_origin_allowed(origin):
+            self.send_header('Access-Control-Allow-Origin', origin)
+            self.send_header('Vary', 'Origin')
+            self.send_header('Access-Control-Allow-Credentials', 'true')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-CSRF-Token, X-Webhook-Secret, X-Webhook-Signature')
+
+    def build_session_cookie(self, token: str, max_age: int = 604800) -> str:
+        c = cookies.SimpleCookie()
+        c['devengers_session'] = token
+        c['devengers_session']['path'] = '/'
+        c['devengers_session']['httponly'] = True
+        c['devengers_session']['samesite'] = 'Lax'
+        c['devengers_session']['max-age'] = max_age
+        proto = (self.headers.get('X-Forwarded-Proto') or '').strip().lower()
+        if proto == 'https' or (not IS_DEV_MODE and 'localhost' not in (self.headers.get('Host') or 'localhost').lower()):
+            c['devengers_session']['secure'] = True
+        return c['devengers_session'].OutputString()
+
+    @staticmethod
+    def paginate_items(items: list, query: dict) -> tuple[list, dict | None]:
+        raw_page = (query.get('page', [''])[0] if query else '').strip()
+        raw_limit = (query.get('limit', [''])[0] if query else '').strip()
+        if not raw_page and not raw_limit:
+            return items, None
+        try:
+            page = max(1, int(raw_page or 1))
+        except ValueError:
+            page = 1
+        try:
+            limit = min(200, max(1, int(raw_limit or 25)))
+        except ValueError:
+            limit = 25
+        total = len(items)
+        total_pages = max(1, (total + limit - 1) // limit)
+        start = (page - 1) * limit
+        return items[start:start + limit], {
+            "page": page,
+            "limit": limit,
+            "total": total,
+            "total_pages": total_pages,
+        }
+
     def send_json(self, data, status_code=200, extra_headers=None):
-        payload = json.dumps(data).encode('utf-8')
+        raw_payload = json.dumps(data).encode('utf-8')
+        elapsed_ms = round((time.perf_counter_ns() - getattr(self, '_req_start_ns', time.perf_counter_ns())) / 1_000_000, 2)
+        _PERF_METRICS["total_requests"] += 1
+        _PERF_METRICS["latency_sum_ms"] += elapsed_ms
+        if elapsed_ms > _PERF_METRICS["max_latency_ms"]:
+            _PERF_METRICS["max_latency_ms"] = elapsed_ms
+        if status_code >= 500:
+            _PERF_METRICS["error_5xx"] += 1
+            _LOGGER.error("API %s -> %s (%sms)", getattr(self, 'path', ''), status_code, elapsed_ms)
+        elif status_code >= 400:
+            _PERF_METRICS["error_4xx"] += 1
+
+        accept_enc = (self.headers.get('Accept-Encoding') or '').lower()
+        use_gzip = 'gzip' in accept_enc and len(raw_payload) >= 512
+        payload = gzip.compress(raw_payload, compresslevel=5) if use_gzip else raw_payload
+
         self.send_response(status_code)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
+        if use_gzip:
+            self.send_header('Content-Encoding', 'gzip')
         self.send_header('Content-Length', str(len(payload)))
+        self.send_header('X-Response-Time-Ms', str(elapsed_ms))
+        if status_code == 429:
+            self.send_header('Retry-After', '60')
+        self.apply_cors_headers()
         self.send_header('Connection', 'close')
         self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
         self.send_header('Pragma', 'no-cache')
@@ -263,12 +386,17 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(payload)
 
     def read_json_body(self) -> dict:
-        content_length = int(self.headers.get('Content-Length', 0))
-        if content_length <= 0:
+        try:
+            content_length = int(self.headers.get('Content-Length', 0))
+        except ValueError:
+            return {}
+        if content_length <= 0 or content_length > MAX_JSON_BODY_BYTES:
             return {}
         raw = self.rfile.read(content_length)
+        self._raw_body_cache = raw
         try:
-            return json.loads(raw.decode('utf-8'))
+            data = json.loads(raw.decode('utf-8'))
+            return data if isinstance(data, dict) else {}
         except Exception:
             return {}
 
@@ -338,10 +466,18 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
     # ------------------ Overridden Static & Caching ------------------
 
     def end_headers(self):
-        # Force cache-busting on all responses during local testing
-        self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
-        self.send_header('Pragma', 'no-cache')
-        self.send_header('Expires', '0')
+        path_only = getattr(self, 'path', '').split('?')[0].lower()
+        is_cacheable_asset = (
+            not IS_DEV_MODE
+            and not path_only.startswith('/api/')
+            and any(path_only.endswith(ext) for ext in ('.css', '.js', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico', '.woff2'))
+        )
+        if is_cacheable_asset:
+            self.send_header('Cache-Control', 'public, max-age=86400, stale-while-revalidate=3600')
+        else:
+            self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            self.send_header('Pragma', 'no-cache')
+            self.send_header('Expires', '0')
 
         # Cyber Defense & Browser Security Headers
         self.send_header('X-Content-Type-Options', 'nosniff')
@@ -349,7 +485,16 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header('X-XSS-Protection', '1; mode=block')
         self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
         self.send_header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+        self.send_header('Cross-Origin-Opener-Policy', 'same-origin-allow-popups')
+        if (self.headers.get('X-Forwarded-Proto') or '').strip().lower() == 'https':
+            self.send_header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
         super().end_headers()
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.apply_cors_headers()
+        self.send_header('Content-Length', '0')
+        self.end_headers()
 
     def do_HEAD(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -468,6 +613,44 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json(get_firebase_public_config())
             return
 
+        # 2a-2. Uptime & Performance Health Endpoint
+        if path == '/api/health':
+            db_ok = False
+            try:
+                conn = get_connection()
+                conn.execute("SELECT 1").fetchone()
+                conn.close()
+                db_ok = True
+            except Exception as exc:
+                _LOGGER.error("Health check DB failure: %s", exc)
+            total_req = max(1, _PERF_METRICS["total_requests"])
+            self.send_json({
+                "status": "ok" if db_ok else "degraded",
+                "database": "connected" if db_ok else "error",
+                "environment": APP_ENV,
+                "uptime_seconds": round(time.time() - _SERVER_START_TS, 1),
+                "metrics": {
+                    "requests": _PERF_METRICS["total_requests"],
+                    "errors_4xx": _PERF_METRICS["error_4xx"],
+                    "errors_5xx": _PERF_METRICS["error_5xx"],
+                    "avg_latency_ms": round(_PERF_METRICS["latency_sum_ms"] / total_req, 2),
+                    "max_latency_ms": _PERF_METRICS["max_latency_ms"],
+                }
+            }, 200 if db_ok else 503)
+            return
+
+        if path == '/api/admin/metrics':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            self.send_json({
+                "success": True,
+                "environment": APP_ENV,
+                "uptime_seconds": round(time.time() - _SERVER_START_TS, 1),
+                **_PERF_METRICS,
+            })
+            return
+
         # 2b. User Profile API
         if path == '/api/user/profile':
             self.handle_get_user_profile()
@@ -485,6 +668,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         # 3. Public API: List Published Events
         if path == '/api/events':
+            self._last_query = query
             self.handle_public_events(query)
             return
 
@@ -944,7 +1128,12 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         if path == '/api/community/projects':
             search = query.get("search", [None])[0]
             category = query.get("category", [None])[0]
-            self.send_json({"success": True, "projects": gallery_service.get_community_projects(search=search, category=category)})
+            all_projs = gallery_service.get_community_projects(search=search, category=category)
+            paged_projs, pag_meta = self.paginate_items(all_projs, query)
+            resp = {"success": True, "projects": paged_projs}
+            if pag_meta:
+                resp["pagination"] = pag_meta
+            self.send_json(resp)
             return
 
         if path.startswith('/api/community/projects/') and path.endswith('/comments'):
@@ -996,6 +1185,28 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         # Cyber attack defense: block dangerous paths
         if self.is_blocked_path(path):
             self.send_error(403, "Access Denied: Protected System Resource")
+            return
+
+        if not security_utils.verify_csrf_origin(self.headers):
+            self.send_json({"success": False, "error": "Untrusted request origin (CSRF blocked)."}, 403)
+            return
+
+        # Self-service GDPR Account Deletion (POST alias)
+        if path == '/api/user/delete-account':
+            self.handle_delete_user_account()
+            return
+
+        # Admin: On-demand Database Snapshot Backup
+        if path == '/api/admin/system/backup':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            try:
+                res = backup_db.create_backup()
+                self.send_json(res)
+            except Exception as exc:
+                _LOGGER.error("Backup creation failed: %s", exc)
+                self.send_json({"success": False, "error": "Backup failed"}, 500)
             return
 
         # 0a. Auth: Send Email OTP
@@ -1478,16 +1689,20 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         if path == '/api/refer-rank/webhook':
-            import hmac
             secret_expected = (os.environ.get('REFER_RANK_WEBHOOK_SECRET') or os.environ.get('JWT_SECRET') or '').strip()
             auth_hdr = (self.headers.get('X-Webhook-Secret') or '').strip()
+            sig_hdr = (self.headers.get('X-Webhook-Signature') or '').strip()
             body = self.read_json_body()
             body_sec = (body.get('secret') or '').strip()
             is_admin_user = False
             u = self.get_current_user()
             if u and u.get('role') == 'admin':
                 is_admin_user = True
-            valid_secret = bool(secret_expected and (hmac.compare_digest(auth_hdr, secret_expected) or hmac.compare_digest(body_sec, secret_expected)))
+            valid_secret = bool(secret_expected and (
+                hmac.compare_digest(auth_hdr, secret_expected)
+                or hmac.compare_digest(body_sec, secret_expected)
+                or security_utils.verify_webhook_hmac(self._raw_body_cache or b'', sig_hdr, secret_expected)
+            ))
             if not is_admin_user and not valid_secret:
                 self.send_json({"error": "Unauthorized webhook secret"}, 401)
                 return
@@ -1504,6 +1719,9 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         self.send_json({"error": "Not Found"}, 404)
 
     def do_PUT(self):
+        if not security_utils.verify_csrf_origin(self.headers):
+            self.send_json({"success": False, "error": "Untrusted request origin (CSRF blocked)."}, 403)
+            return
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
 
@@ -1577,8 +1795,16 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
 
     def do_DELETE(self):
+        if not security_utils.verify_csrf_origin(self.headers):
+            self.send_json({"success": False, "error": "Untrusted request origin (CSRF blocked)."}, 403)
+            return
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+
+        # User: Self-Service Account Deletion
+        if path == '/api/user/account':
+            self.handle_delete_user_account()
+            return
 
         # Admin: Delete Notification
         match_notif = re.match(r'^/api/admin/notifications/([a-zA-Z0-9_\-]+)$', path)
@@ -1942,13 +2168,6 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         db.reset_owner_connect_notification_for_user(user_info["id"])
 
         token = create_session(user_info["id"], user_info["role"], ip_address=client_ip)
-        cookie = cookies.SimpleCookie()
-        cookie['devengers_session'] = token
-        cookie['devengers_session']['path'] = '/'
-        cookie['devengers_session']['httponly'] = True
-        cookie['devengers_session']['samesite'] = 'Lax'
-        cookie['devengers_session']['max-age'] = 604800
-
         self.send_json({
             "success": True,
             "message": "Account created successfully!",
@@ -1960,7 +2179,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             },
             "token": token,
             "redirect": "profile.html"
-        }, 201, extra_headers={"Set-Cookie": cookie['devengers_session'].OutputString()})
+        }, 201, extra_headers={"Set-Cookie": self.build_session_cookie(token, 604800)})
 
     def handle_login(self):
         body = self.read_json_body()
@@ -1996,22 +2215,13 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         db.reset_owner_connect_notification_for_user(user["id"])
         token = create_session(user["id"], user["role"], ip_address=client_ip)
-        cookie = cookies.SimpleCookie()
-        cookie['devengers_session'] = token
-        cookie['devengers_session']['path'] = '/'
-        cookie['devengers_session']['httponly'] = True
-        cookie['devengers_session']['samesite'] = 'Lax'
-        cookie['devengers_session']['max-age'] = 604800 # 7 days
-
-        # Determine redirect destination based on role
         redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
-
         self.send_json({
             "success": True,
             "user": user,
             "token": token,
             "redirect": redirect_url
-        }, 200, extra_headers={"Set-Cookie": cookie['devengers_session'].OutputString()})
+        }, 200, extra_headers={"Set-Cookie": self.build_session_cookie(token, 604800)})
 
     def handle_firebase_auth(self):
         client_ip = self.get_client_ip()
@@ -2069,13 +2279,6 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         user = res
         db.reset_owner_connect_notification_for_user(user["id"])
         token = create_session(user["id"], user["role"], ip_address=client_ip)
-        cookie = cookies.SimpleCookie()
-        cookie['devengers_session'] = token
-        cookie['devengers_session']['path'] = '/'
-        cookie['devengers_session']['httponly'] = True
-        cookie['devengers_session']['samesite'] = 'Lax'
-        cookie['devengers_session']['max-age'] = 604800  # 7 days
-
         redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
 
         self.send_json({
@@ -2083,7 +2286,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             "user": user,
             "token": token,
             "redirect": redirect_url
-        }, 200, extra_headers={"Set-Cookie": cookie['devengers_session'].OutputString()})
+        }, 200, extra_headers={"Set-Cookie": self.build_session_cookie(token, 604800)})
 
     def handle_google_auth(self):
         body = self.read_json_body()
@@ -2133,13 +2336,6 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         user = res
         db.reset_owner_connect_notification_for_user(user["id"])
         token = create_session(user["id"], user["role"], ip_address=client_ip)
-        cookie = cookies.SimpleCookie()
-        cookie['devengers_session'] = token
-        cookie['devengers_session']['path'] = '/'
-        cookie['devengers_session']['httponly'] = True
-        cookie['devengers_session']['samesite'] = 'Lax'
-        cookie['devengers_session']['max-age'] = 604800  # 7 days
-
         redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
 
         self.send_json({
@@ -2147,7 +2343,43 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             "user": user,
             "token": token,
             "redirect": redirect_url
-        }, 200, extra_headers={"Set-Cookie": cookie['devengers_session'].OutputString()})
+        }, 200, extra_headers={"Set-Cookie": self.build_session_cookie(token, 604800)})
+
+    def handle_delete_user_account(self):
+        user = self.get_current_user()
+        if not user:
+            self.send_json({"success": False, "error": "Unauthorized"}, 401)
+            return
+        if user.get("role") == "admin":
+            self.send_json({"success": False, "error": "Administrator account cannot be self-deleted here."}, 403)
+            return
+
+        body = self.read_json_body()
+        confirm_text = (body.get("confirm") or "").strip().upper()
+        password = (body.get("password") or "")
+        if confirm_text != "DELETE" and not password:
+            self.send_json({"success": False, "error": "Please type DELETE (or enter password) to confirm account erasure."}, 400)
+            return
+
+        if password:
+            from auth import verify_password
+            conn = get_connection()
+            row = conn.execute("SELECT password_hash, salt FROM users WHERE id = ?", (user["id"],)).fetchone()
+            conn.close()
+            if row and row["password_hash"] and row["salt"] and not row["password_hash"].startswith("oauth"):
+                if not verify_password(password, row["password_hash"], row["salt"]):
+                    self.send_json({"success": False, "error": "Incorrect password."}, 403)
+                    return
+
+        deleted = db.delete_user_account(user["id"])
+        if not deleted:
+            self.send_json({"success": False, "error": "Account not found."}, 404)
+            return
+        self.send_json(
+            {"success": True, "message": "Your account and personal data have been permanently deleted."},
+            200,
+            extra_headers={"Set-Cookie": self.build_session_cookie("", 0)}
+        )
 
     def handle_logout(self):
         cookie_header = self.headers.get('Cookie')
@@ -2372,11 +2604,15 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             )
         )
 
-        self.send_json({
+        paged_events, pag_meta = self.paginate_items(events, getattr(self, '_last_query', {}) or {})
+        resp = {
             "success": True,
             "count": len(events),
-            "events": events
-        })
+            "events": paged_events
+        }
+        if pag_meta:
+            resp["pagination"] = pag_meta
+        self.send_json(resp)
 
     def handle_featured_events(self):
         """
@@ -2993,13 +3229,17 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         search = query.get('search', [None])[0]
 
         courses = get_courses(category=cat, course_type=ctype, status='Published', search=search)
+        paged_courses, pag_meta = self.paginate_items(courses, query)
         settings = get_learn_settings()
-        self.send_json({
+        resp = {
             "success": True,
-            "courses": courses,
+            "courses": paged_courses,
             "total": len(courses),
             "coming_soon": settings
-        })
+        }
+        if pag_meta:
+            resp["pagination"] = pag_meta
+        self.send_json(resp)
 
     def handle_get_pyqs(self, query):
         catalog_path = os.path.join(DIRECTORY, "Assest", "pyqs", "pyqs_catalog.json")
@@ -3067,16 +3307,20 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 or s in (p.get("university_short") or "").lower()
             ]
 
-        self.send_json({
+        paged_papers, pag_meta = self.paginate_items(papers, query)
+        resp = {
             "success": True,
             "universities": data.get("universities", []),
             "curriculum": data.get("curriculum", {}),
-            "papers": papers,
+            "papers": paged_papers,
             "total": len(papers),
             "total_catalog": len(data.get("papers", [])),
             "last_synced_at": data.get("last_synced_at", ""),
             "year_window": data.get("year_window", f"{min_yr}-{min_yr+4}")
-        })
+        }
+        if pag_meta:
+            resp["pagination"] = pag_meta
+        self.send_json(resp)
 
     def handle_pyq_pdf_proxy(self, query):
         """

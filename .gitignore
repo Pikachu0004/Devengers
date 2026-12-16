@@ -46,8 +46,11 @@ Thumbs.db
 *.swo
 *~
 
-# Logs & Temporary Files
+# Logs & Temporary Files & DB Backups
 *.log
+logs/
+backend/logs/
+backups/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

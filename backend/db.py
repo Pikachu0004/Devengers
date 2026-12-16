@@ -30,6 +30,14 @@ def get_connection():
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode = WAL;")
     conn.execute("PRAGMA foreign_keys = ON;")
+    conn.execute("PRAGMA busy_timeout = 5000;")
+    try:
+        if os.path.exists(DB_PATH) and os.name != "nt":
+            mode = os.stat(DB_PATH).st_mode & 0o777
+            if mode != 0o600:
+                os.chmod(DB_PATH, 0o600)
+    except Exception:
+        pass
     return conn
 
 def init_db():
@@ -125,14 +133,21 @@ def init_db():
         )
     """)
 
-    # Indexes
+    # Indexes (Core + Performance Composite Indexes)
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_category ON events(category);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_status ON events(status);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_deadline ON events(reg_deadline);")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_status_cat_dead ON events(status, category, reg_deadline);")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_status_feat ON events(status, is_featured);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token);")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_courses_category ON courses(category);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_courses_type ON courses(type);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_courses_status ON courses(status);")
+    try:
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_pyqs_univ_year ON pyqs(university_short, exam_year);")
+    except Exception:
+        pass
 
     # Settings Table for System Configurations (Auto-Sync, schedule timings, etc.)
     cursor.execute("""
@@ -1662,5 +1677,57 @@ def delete_notification(notification_id):
     conn.commit()
     conn.close()
     return deleted
+
+
+def delete_user_account(user_id: str) -> bool:
+    """
+    Self-service GDPR/Privacy Account Erasure:
+    Atomically deletes sessions, profile activity, course/DSA/event tracking,
+    user-submitted community projects, refer-rank entries, OTPs, and user record.
+    """
+    if not user_id:
+        return False
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT email FROM users WHERE id = ?", (user_id,))
+        row = cursor.fetchone()
+        if not row:
+            return False
+        email = (row["email"] or "").strip().lower()
+
+        for stmt, params in (
+            ("DELETE FROM sessions WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM user_applications WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM user_course_progress WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM user_dsa_progress WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM user_study_activity WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM notification_reads WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM notifications WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM community_projects WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM project_comments WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM refer_rank_participants WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM refer_rank_conversions WHERE referred_user_id = ?", (user_id,)),
+        ):
+            try:
+                cursor.execute(stmt, params)
+            except Exception:
+                pass
+        if email:
+            try:
+                cursor.execute("DELETE FROM email_otps WHERE LOWER(email) = ?", (email,))
+                cursor.execute("DELETE FROM login_attempts WHERE LOWER(ip_or_email) = ?", (email,))
+            except Exception:
+                pass
+        cursor.execute("DELETE FROM users WHERE id = ?", (user_id,))
+        deleted = cursor.rowcount > 0
+        conn.commit()
+        return deleted
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
 
 
