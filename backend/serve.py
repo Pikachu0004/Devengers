@@ -1446,6 +1446,29 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json(res, 200 if res.get("success") else 400)
             return
 
+        if path == '/api/refer-rank/webhook':
+            import hmac
+            secret_expected = (os.environ.get('REFER_RANK_WEBHOOK_SECRET') or os.environ.get('JWT_SECRET') or '').strip()
+            auth_hdr = (self.headers.get('X-Webhook-Secret') or '').strip()
+            body = self.read_json_body()
+            body_sec = (body.get('secret') or '').strip()
+            is_admin_user = False
+            u = self.get_current_user()
+            if u and u.get('role') == 'admin':
+                is_admin_user = True
+            valid_secret = bool(secret_expected and (hmac.compare_digest(auth_hdr, secret_expected) or hmac.compare_digest(body_sec, secret_expected)))
+            if not is_admin_user and not valid_secret:
+                self.send_json({"error": "Unauthorized webhook secret"}, 401)
+                return
+            res = refer_rank_service.sync_event_from_sheet_or_csv(
+                body.get('event_id') or body.get('event') or '',
+                csv_text=body.get('csv_text'),
+                rows_list=body.get('rows'),
+                reconcile_strict=bool(body.get('reconcile_strict', False))
+            )
+            self.send_json(res, 200 if res.get("success") else 400)
+            return
+
         self.send_json({"error": "Not Found"}, 404)
 
     def do_PUT(self):

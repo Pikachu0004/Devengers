@@ -195,7 +195,7 @@
                     Refer <span class="bg-[#FCE205] text-black px-2.5 py-0.5 rounded-xl inline-block">Rank</span>
                 </h1>
                 <p class="text-sm sm:text-base text-gray-300 max-w-2xl leading-relaxed">
-                    Sign in, select any live opportunity below, copy your short UID referral link, and climb the leaderboard based on <strong class="text-white">verified registrations</strong> — zero extra link pasting needed.
+                    Sign in, select any live opportunity below, copy your short referral link, and climb the leaderboard. Friends go <strong class="text-white">straight to Unstop</strong> to register — zero Devengers signup needed for them!
                 </p>
             </div>
 
@@ -216,39 +216,19 @@
             </div>
         </section>
 
-        <!-- INVITED FRIEND VERIFICATION BANNER (Shown cleanly when arriving via /r/DEV-XXXXXX) -->
-        <section id="referral-invite-banner" class="hidden bento-card rounded-3xl p-5 sm:p-7 border-2 border-[#CDFF29]/70 space-y-4">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="space-y-1">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE205] text-black text-[11px] font-black uppercase tracking-wider">
-                        🤝 Invited via Refer Rank
-                    </span>
-                    <h2 id="invite-headline" class="text-xl sm:text-2xl font-black">You were invited by a Devengers Builder</h2>
-                    <p id="invite-subline" class="text-xs sm:text-sm text-gray-300">Complete sign in to credit your registration &amp; proceed straight to the official opportunity page.</p>
-                </div>
-                <a id="invite-unstop-open-btn" href="#" target="_blank" rel="noopener noreferrer" onclick="handleInviteUnstopClick(event)"
-                   class="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-black text-xs uppercase tracking-wider border border-white/25 shrink-0 text-center">
-                    View Official Unstop Page &#8599;
+        <!-- INSTANT REDIRECT TO UNSTOP BANNER (Shown briefly when arriving via /r/DEV-XXXXXX before jumping straight to Unstop) -->
+        <section id="referral-invite-banner" class="hidden bento-card rounded-3xl p-6 sm:p-8 border-2 border-[#CDFF29]/70 text-center space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FCE205] text-black text-[11px] font-black uppercase tracking-wider">
+                ⚡ Opening Official Unstop Registration
+            </div>
+            <h2 id="invite-headline" class="text-2xl sm:text-3xl font-black">Taking you to Unstop...</h2>
+            <p id="invite-subline" class="text-xs sm:text-sm text-gray-400">No Devengers sign-up required — redirecting straight to the official event page.</p>
+            <div class="pt-1">
+                <a id="invite-unstop-open-btn" href="#" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-brutal-sm">
+                    Continue to Unstop Registration &#8599;
                 </a>
             </div>
-
-            <div id="invite-auth-gate" class="hidden pt-3 border-t border-zinc-800 flex flex-wrap items-center gap-3">
-                <a id="invite-login-btn" href="login.html" class="px-5 py-2.5 rounded-full bg-[#7B42F6] text-white font-bold text-xs uppercase tracking-wider hover:opacity-95">
-                    Sign In with Google / Email &rarr;
-                </a>
-                <a id="invite-signup-btn" href="register.html" class="px-5 py-2.5 rounded-full bg-[#CDFF29] text-black font-black text-xs uppercase tracking-wider hover:bg-white">
-                    Create Free Account &rarr;
-                </a>
-            </div>
-
-            <div id="invite-verify-box" class="hidden pt-3 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-3">
-                <p class="text-xs text-gray-300">Signed in! Click below to confirm your entry &amp; jump directly to the registration page.</p>
-                <button type="button" id="invite-verify-submit-btn" onclick="confirmFriendRegistration()"
-                        class="px-6 py-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase tracking-wider cursor-pointer shrink-0 border-2 border-black shadow-brutal-sm">
-                    ✓ Confirm &amp; Register on Unstop &#8599;
-                </button>
-            </div>
-            <div id="invite-status-msg" class="hidden text-xs font-mono"></div>
         </section>
 
         <!-- EVENT SELECTOR BAR (Admin-Managed Live Campaigns) -->
@@ -355,7 +335,7 @@
                         <span>How Registration Counting Works</span>
                     </div>
                     <p class="text-gray-400 leading-relaxed">
-                        Plain link clicks never count toward leaderboard score. Friends invited through your UID link must sign in and confirm/complete event registration (or sync from the organizer registration sheet every 10 minutes).
+                        Friends who click your short link go straight to Unstop to register (no Devengers sign-up needed). Plain link clicks never inflate scores — rankings count verified Unstop registrations synced automatically.
                     </p>
                 </div>
             </div>
@@ -459,11 +439,6 @@
                 refCode = refCode || pathMatch[1].toUpperCase();
                 if (pathMatch[2]) eventSlug = eventSlug || pathMatch[2];
             }
-            if (refCode) {
-                try { sessionStorage.setItem('devengers_pending_ref', refCode); } catch (_) {}
-            } else {
-                try { refCode = (sessionStorage.getItem('devengers_pending_ref') || '').trim().toUpperCase(); } catch (_) {}
-            }
             return { refCode, eventSlug };
         }
 
@@ -547,24 +522,20 @@
                 }
             }
 
-            // Invite Banner (for friends arriving via /r/DEV-XXXXXX)
+            // Direct-to-Unstop Redirect when arriving via short link (/r/DEV-XXXXXX or ?ref=DEV-XXXXXX)
             const invBanner = document.getElementById('referral-invite-banner');
-            if (refCode && data.referrer && invBanner && (!data.authenticated || data.uid_code !== refCode)) {
+            if (refCode && data.referrer && invBanner) {
+                const targetUrl = data.referrer.outbound_unstop_url || data.referrer.unstop_url || evt?.unstop_url;
                 invBanner.classList.remove('hidden');
-                document.getElementById('invite-headline').textContent = `Invited by ${data.referrer.display_name} (${data.referrer.uid_code})`;
+                document.getElementById('invite-headline').textContent = `Invited by ${data.referrer.display_name} → ${evt?.title || 'Unstop'}`;
                 const unstopOpen = document.getElementById('invite-unstop-open-btn');
-                if (unstopOpen && (data.referrer.outbound_unstop_url || data.referrer.unstop_url)) {
-                    unstopOpen.href = data.referrer.outbound_unstop_url || data.referrer.unstop_url;
+                if (unstopOpen && targetUrl) {
+                    unstopOpen.href = targetUrl;
                 }
-                const backUrl = encodeURIComponent(window.location.pathname + window.location.search);
-                document.getElementById('invite-login-btn').href = `/login.html?redirect=${backUrl}`;
-                document.getElementById('invite-signup-btn').href = `/register.html?redirect=${backUrl}`;
-                if (data.authenticated) {
-                    document.getElementById('invite-auth-gate').classList.add('hidden');
-                    document.getElementById('invite-verify-box').classList.remove('hidden');
-                } else {
-                    document.getElementById('invite-auth-gate').classList.remove('hidden');
-                    document.getElementById('invite-verify-box').classList.add('hidden');
+                if (targetUrl) {
+                    setTimeout(() => {
+                        window.location.replace(targetUrl);
+                    }, 350);
                 }
             } else if (invBanner) {
                 invBanner.classList.add('hidden');
@@ -607,42 +578,6 @@
             document.getElementById('rr-share-url-display').textContent = fullShareUrl;
             document.getElementById('rr-share-message-preview').textContent = msg;
             document.getElementById('rr-whatsapp-share-btn').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-        }
-
-        async function handleInviteUnstopClick(e) {
-            if (ME_DATA && ME_DATA.authenticated) {
-                e.preventDefault();
-                await confirmFriendRegistration();
-            }
-        }
-
-        async function confirmFriendRegistration() {
-            const { refCode } = extractRefAndEvent();
-            const btn = document.getElementById('invite-verify-submit-btn');
-            const msgEl = document.getElementById('invite-status-msg');
-            if (btn) btn.disabled = true;
-            try {
-                const res = await fetch('/api/refer-rank/confirm-referral', {
-                    method: 'POST',
-                    headers: authHeaders(),
-                    body: JSON.stringify({ event: SELECTED_EVENT, referrer_uid: refCode })
-                });
-                const data = await res.json();
-                msgEl.classList.remove('hidden');
-                if (res.ok && data.success) {
-                    try { sessionStorage.removeItem('devengers_pending_ref'); } catch (_) {}
-                    msgEl.className = 'rr-reg-score text-xs font-mono font-bold';
-                    msgEl.textContent = '✓ Verified! Opening official Unstop registration page...';
-                    await loadLeaderboard();
-                    const offUrl = ME_DATA?.referrer?.outbound_unstop_url || ME_DATA?.referrer?.unstop_url || ME_DATA?.event?.unstop_url;
-                    if (offUrl) window.open(offUrl, '_blank', 'noopener,noreferrer');
-                } else {
-                    msgEl.className = 'text-xs font-mono text-rose-500 font-bold';
-                    msgEl.textContent = data.error || 'Verification failed.';
-                }
-            } finally {
-                if (btn) btn.disabled = false;
-            }
         }
 
         async function loadLeaderboard() {
