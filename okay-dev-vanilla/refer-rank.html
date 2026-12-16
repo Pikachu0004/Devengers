@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <base href="/">
     <title>Refer Rank | Verified Event Referral Leaderboard | Devengers</title>
-    <meta name="description" content="Join Devengers Refer Rank for any live hackathon, challenge, or event. Sign in to get your unique UID, grab your short referral link, share with builders, and climb the live 10-minute leaderboard.">
+    <meta name="description" content="Join Devengers Refer Rank for Hackdevengers 3.0 and live campaigns. Click Refer &amp; Earn to get your short referral link, win Mac gadgets and Unstop goodies, and climb the Top 3 Rank Chart updated every 24 hours.">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://www.devengers.org/refer-rank">
 
@@ -13,12 +13,12 @@
     <meta property="og:url" content="https://www.devengers.org/refer-rank">
     <meta property="og:site_name" content="Devengers">
     <meta property="og:title" content="Refer Rank | Live Event Referral Leaderboard | Devengers">
-    <meta property="og:description" content="Sign in, get your unique UID, share live Devengers opportunities, and track verified registration ranks.">
+    <meta property="og:description" content="Get your short referral link, refer builders to Hackdevengers 3.0, and win Mac gadgets and official Unstop goodies.">
     <meta property="og:image" content="https://www.devengers.org/og-image.jpg">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Refer Rank | Live Event Referral Leaderboard | Devengers">
-    <meta name="twitter:description" content="Sign in, get your unique UID, share live Devengers opportunities, and track verified registration ranks.">
+    <meta name="twitter:description" content="Get your short referral link, refer builders, and track verified rankings updated every 24 hours.">
     <meta name="twitter:image" content="https://www.devengers.org/og-image.jpg">
 
     <link rel="icon" type="image/x-icon" href="favicon.ico?v=3">
@@ -72,21 +72,63 @@
             background: #16161b;
             border: 1.5px solid rgba(255, 255, 255, 0.14);
         }
+        .goodie-cutout {
+            filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.45));
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
+        }
+        .goodie-cutout:hover {
+            transform: translateY(-4px) scale(1.03);
+            filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.55));
+        }
+
+        /* Top 3 Rank Highlight Rows (Dark Theme) */
+        .rr-row-rank1 {
+            background: linear-gradient(90deg, rgba(252, 226, 5, 0.16), rgba(252, 226, 5, 0.03) 70%) !important;
+            border-left: 4px solid #FCE205 !important;
+        }
+        .rr-row-rank2 {
+            background: linear-gradient(90deg, rgba(203, 213, 225, 0.14), rgba(203, 213, 225, 0.02) 70%) !important;
+            border-left: 4px solid #CBD5E1 !important;
+        }
+        .rr-row-rank3 {
+            background: linear-gradient(90deg, rgba(251, 146, 60, 0.15), rgba(251, 146, 60, 0.02) 70%) !important;
+            border-left: 4px solid #FB923C !important;
+        }
+        .rr-my-row {
+            box-shadow: inset 0 0 0 1.5px rgba(205, 255, 41, 0.6);
+            background: rgba(123, 66, 246, 0.22);
+        }
+        .rr-rank-top1 { color: #FCE205; }
+        .rr-rank-top2 { color: #E2E8F0; }
+        .rr-rank-top3 { color: #FDBA74; }
+        .rr-rank-std { color: #D1D5DB; }
+        .rr-uid-cell { color: #9CA3AF; }
+        .rr-reg-score { color: #CDFF29; }
+
         /* Crisp High-Contrast Overrides for Bright (Peach/White) Mode */
         html[data-theme="peach"] .bento-card {
             background: #FFFFFF !important;
             border: 1.5px solid #E2E8F0 !important;
             box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.08);
         }
-        html[data-theme="peach"] .rr-accent-label { color: #5B21B6 !important; }
-        html[data-theme="peach"] .rr-verified-pill {
-            background: #ECFDF5 !important;
-            border-color: #A7F3D0 !important;
-            color: #047857 !important;
+        html[data-theme="peach"] .rr-page-heading,
+        html[data-theme="peach"] #lb-event-heading,
+        html[data-theme="peach"] .rr-modal-title {
+            color: #0F172A !important;
         }
+        html[data-theme="peach"] .rr-page-sub {
+            color: #475569 !important;
+        }
+        html[data-theme="peach"] .rr-update-pill {
+            background: #F1F5F9 !important;
+            border-color: #CBD5E1 !important;
+            color: #334155 !important;
+        }
+        html[data-theme="peach"] .rr-accent-label { color: #5B21B6 !important; }
         html[data-theme="peach"] .rr-sub-surface {
             background: #F8FAFC !important;
             border-color: #E2E8F0 !important;
+            color: #0F172A !important;
         }
         html[data-theme="peach"] .rr-url-box {
             background: #F1F5F9 !important;
@@ -107,24 +149,39 @@
         }
         html[data-theme="peach"] #lb-table-body > tr {
             border-color: #F1F5F9 !important;
+            color: #0F172A !important;
         }
         html[data-theme="peach"] #lb-table-body > tr:hover {
             background: #F8FAFC !important;
         }
+        html[data-theme="peach"] .rr-row-rank1 {
+            background: linear-gradient(90deg, #FEF9C3, #FFFDF5 75%) !important;
+            border-left: 4px solid #D97706 !important;
+        }
+        html[data-theme="peach"] .rr-row-rank2 {
+            background: linear-gradient(90deg, #F1F5F9, #FFFFFF 75%) !important;
+            border-left: 4px solid #64748B !important;
+        }
+        html[data-theme="peach"] .rr-row-rank3 {
+            background: linear-gradient(90deg, #FFEDD5, #FFFFFF 75%) !important;
+            border-left: 4px solid #EA580C !important;
+        }
         html[data-theme="peach"] .rr-my-row {
             background: #F3E8FF !important;
         }
-        .rr-my-row { background: rgba(123, 66, 246, 0.22); }
-        html[data-theme="peach"] .rr-rank-top { color: #B45309 !important; }
-        .rr-rank-top { color: #FCE205; }
-        html[data-theme="peach"] .rr-rank-std { color: #334155 !important; }
-        .rr-rank-std { color: #D1D5DB; }
+        html[data-theme="peach"] .rr-rank-top1 { color: #B45309 !important; }
+        html[data-theme="peach"] .rr-rank-top2 { color: #334155 !important; }
+        html[data-theme="peach"] .rr-rank-top3 { color: #C2410C !important; }
+        html[data-theme="peach"] .rr-rank-std { color: #475569 !important; }
         html[data-theme="peach"] .rr-uid-cell { color: #475569 !important; }
-        .rr-uid-cell { color: #9CA3AF; }
         html[data-theme="peach"] .rr-reg-score { color: #15803D !important; }
-        .rr-reg-score { color: #CDFF29; }
         html[data-theme="peach"] .rr-msg-btn {
             border: 1.5px solid #CBD5E1 !important;
+        }
+        html[data-theme="peach"] .rr-modal-panel {
+            background: #FFFFFF !important;
+            color: #0F172A !important;
+            border-color: #0F172A !important;
         }
     </style>
 </head>
@@ -182,47 +239,29 @@
         </div>
     </nav>
 
-    <main class="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 md:px-10 pt-28 sm:pt-32 pb-20 space-y-8">
+    <main class="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 md:px-10 pt-28 sm:pt-32 pb-20 space-y-7">
 
-        <!-- HERO HEADER -->
-        <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div class="space-y-3">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#7B42F6]/20 border border-[#7B42F6]/50 text-[#CDFF29] text-xs font-mono font-bold uppercase tracking-wider">
-                    <span class="w-2 h-2 rounded-full bg-[#CDFF29] animate-pulse"></span>
-                    <span>Live Verified Refer Rank • 10-Min Auto Refresh</span>
-                </div>
-                <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none">
+        <!-- HERO TITLE (Clean, Minimal Heading & Font Preserved) -->
+        <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div class="space-y-2">
+                <h1 class="rr-page-heading text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none">
                     Refer <span class="bg-[#FCE205] text-black px-2.5 py-0.5 rounded-xl inline-block">Rank</span>
                 </h1>
-                <p class="text-sm sm:text-base text-gray-300 max-w-2xl leading-relaxed">
-                    Sign in, select any live opportunity below, copy your short referral link, and climb the leaderboard. Friends go <strong class="text-white">straight to Unstop</strong> to register — zero Devengers signup needed for them!
+                <p class="rr-page-sub text-xs sm:text-sm text-gray-300 font-medium">
+                    Win Mac gadgets &amp; official Unstop goodies • Leaderboard updates every 24 hours.
                 </p>
             </div>
-
-            <div class="bento-card rounded-2xl px-4 py-3 flex items-center gap-4 shrink-0">
-                <div>
-                    <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Next Auto-Sync</div>
-                    <div id="sync-countdown" class="text-xl font-black font-mono text-[#CDFF29]">10:00</div>
-                </div>
-                <div class="h-8 w-px bg-zinc-700"></div>
-                <div>
-                    <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Last Updated</div>
-                    <div id="sync-last-updated" class="text-xs font-mono text-gray-200">Just now</div>
-                </div>
-                <button type="button" onclick="refreshAll(true)" title="Refresh Live Rank Now"
-                        class="px-3 py-2 rounded-xl bg-white/10 hover:bg-[#CDFF29] hover:text-black text-xs font-bold font-mono cursor-pointer transition-colors">
-                    ↻ Sync
-                </button>
-            </div>
+            <a id="admin-rr-shortcut" href="admin-refer-rank.html" class="admin-only hidden w-fit px-3.5 py-2 rounded-full bg-[#7B42F6] text-white text-xs font-bold uppercase tracking-wider border border-black shadow-brutal-sm">
+                &#9881; Manage in Admin Panel
+            </a>
         </section>
 
-        <!-- INSTANT REDIRECT TO UNSTOP BANNER (Shown briefly when arriving via /r/DEV-XXXXXX before jumping straight to Unstop) -->
+        <!-- INSTANT REDIRECT TO UNSTOP BANNER (Shown only when arriving via /r/DEV-XXXXXX short link) -->
         <section id="referral-invite-banner" class="hidden bento-card rounded-3xl p-6 sm:p-8 border-2 border-[#CDFF29]/70 text-center space-y-4">
             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FCE205] text-black text-[11px] font-black uppercase tracking-wider">
-                ⚡ Opening Official Unstop Registration
+                &#9889; Opening Official Unstop Registration
             </div>
             <h2 id="invite-headline" class="text-2xl sm:text-3xl font-black">Taking you to Unstop...</h2>
-            <p id="invite-subline" class="text-xs sm:text-sm text-gray-400">No Devengers sign-up required — redirecting straight to the official event page.</p>
             <div class="pt-1">
                 <a id="invite-unstop-open-btn" href="#" rel="noopener noreferrer"
                    class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-brutal-sm">
@@ -231,154 +270,175 @@
             </div>
         </section>
 
-        <!-- EVENT SELECTOR BAR (Admin-Managed Live Campaigns) -->
-        <section class="space-y-3">
-            <div class="flex items-center justify-between gap-3 flex-wrap">
-                <h2 class="text-sm font-mono font-bold uppercase tracking-widest text-gray-400">Live Opportunity • Click to Get Your Short Referral Link</h2>
-                <a id="admin-rr-shortcut" href="admin-refer-rank.html" class="admin-only hidden px-3.5 py-1.5 rounded-full bg-[#7B42F6] text-white text-xs font-bold uppercase tracking-wider">
-                    ⚙ Manage in Admin Panel
-                </a>
-            </div>
-            <div id="events-selector-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="bento-card rounded-2xl p-5 animate-pulse h-28"></div>
+        <!-- OPTIONAL MULTI-CAMPAIGN TABS (Shown cleanly only if 2+ campaigns are live) -->
+        <div id="campaign-tabs-bar" class="hidden flex flex-wrap items-center gap-2"></div>
+
+        <!-- EXTENDED HORIZONTAL PURPLE CAMPAIGN HERO CARD + TRANSPARENT GOODIES & MAC GADGETS -->
+        <section class="bg-[#7B42F6] border-2 sm:border-[3px] border-black shadow-brutal rounded-3xl p-5 sm:p-8 text-white relative overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Left: Campaign Title + Refer & Earn CTA Button -->
+                <div class="lg:col-span-6 space-y-4 z-10">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="px-3 py-1 rounded-full bg-[#CDFF29] text-black text-[10px] sm:text-[11px] font-mono font-black uppercase tracking-wider border border-black">
+                            &#9679; Live Campaign
+                        </span>
+                        <span id="campaign-ranked-badge" class="px-3 py-1 rounded-full bg-black/25 text-white text-[11px] font-mono font-bold">
+                            0 Ranked
+                        </span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <h2 id="campaign-title" class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+                            Hackdevengers 3.0
+                        </h2>
+                        <p id="campaign-prize-line" class="text-xs sm:text-sm text-white/90 font-medium leading-relaxed">
+                            Top referrers win MacBook, AirPods Max, iPhone &amp; official Unstop goodies kits.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <button type="button" id="refer-earn-btn" onclick="handleReferEarnClick()"
+                                class="px-6 py-3 rounded-2xl bg-[#CDFF29] hover:bg-white text-black border-2 border-black shadow-brutal-sm cursor-pointer transition-all flex flex-col items-start text-left group">
+                            <span class="text-sm sm:text-base font-black uppercase tracking-wider leading-tight flex items-center gap-2">
+                                Refer &amp; Earn <span class="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+                            </span>
+                            <span id="refer-earn-sub" class="text-[11px] font-bold text-black/80 leading-tight mt-0.5">
+                                Get My Refer Link
+                            </span>
+                        </button>
+
+                        <a id="campaign-unstop-direct" href="#" target="_blank" rel="noopener noreferrer"
+                           class="px-4 py-3 rounded-2xl bg-black/25 hover:bg-black/40 border border-white/25 text-white text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap">
+                            Event Page &#8599;
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right: Isolated Transparent Mac Gadgets & Real Official Unstop Goodies (Visible on Desktop & Mobile!) -->
+                <div class="lg:col-span-6 grid grid-cols-2 gap-3 sm:gap-5 items-center justify-items-center pt-1 lg:pt-0">
+                    <div class="flex flex-col items-center text-center w-full">
+                        <img src="Assest/hub/unstop-goodies-cutout.png"
+                             alt="Official Unstop Goodies Kit — Hoodie, Backpack, Sipper Bottle, Diary &amp; Stickers"
+                             class="goodie-cutout h-28 sm:h-40 md:h-44 w-auto max-w-full object-contain select-none">
+                        <span class="mt-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-[#CDFF29]">
+                            Unstop Goodies Kit
+                        </span>
+                    </div>
+                    <div class="flex flex-col items-center text-center w-full">
+                        <img src="Assest/hub/hero-apple-gadgets.png"
+                             alt="MacBook Pro, AirPods Max, AirPods Pro and iPhone Rewards"
+                             class="goodie-cutout h-28 sm:h-40 md:h-44 w-auto max-w-full object-contain select-none">
+                        <span class="mt-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-[#FCE205]">
+                            Mac &amp; Apple Gadgets
+                        </span>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- PARTICIPATE / SIGN IN / UID / SHORT SHARE LINK + LIVE LEADERBOARD -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-            <!-- LEFT: STEP 1-2 USER REFERRAL WORKBENCH -->
-            <div class="lg:col-span-5 space-y-5">
-                <div class="bento-card rounded-3xl p-5 sm:p-6 space-y-5">
-                    <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
-                        <div>
-                            <span class="text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">Live Opportunity</span>
-                            <h2 id="selected-event-title-card" class="text-xl font-black mt-0.5">Live Opportunity</h2>
-                        </div>
-                        <a id="event-official-unstop-link" href="#" target="_blank" rel="noopener noreferrer"
-                           class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-[#CDFF29] hover:text-black text-xs font-bold whitespace-nowrap transition-colors">
-                            Register on Unstop &#8599;
-                        </a>
-                    </div>
-
-                    <!-- AUTH STATE A: LOGGED OUT -->
-                    <div id="rr-logged-out-box" class="space-y-4">
-                        <div class="p-4 rounded-2xl bg-[#7B42F6]/15 border border-[#7B42F6]/40 space-y-2">
-                            <h3 class="text-base font-black">Sign In or Sign Up to Get Your UID</h3>
-                            <p class="text-xs text-gray-300 leading-relaxed">
-                                Sign in with Google or Email to instantly receive your unique UID and short shareable link with your profile name — no external link pasting needed.
-                            </p>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <a id="rr-login-cta" href="login.html?redirect=refer-rank.html"
-                               class="py-3 px-4 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase tracking-wider text-center border-2 border-black shadow-brutal-sm transition-colors">
-                                Sign In (Google / Email) &rarr;
-                            </a>
-                            <a id="rr-signup-cta" href="register.html?redirect=refer-rank.html"
-                               class="py-3 px-4 rounded-xl bg-white hover:bg-gray-200 text-black font-black text-xs uppercase tracking-wider text-center border-2 border-black shadow-brutal-sm transition-colors">
-                                Sign Up Free &rarr;
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- AUTH STATE B: LOGGED IN -->
-                    <div id="rr-logged-in-box" class="hidden space-y-5">
-                        <!-- Profile Identity + Unique UID -->
-                        <div class="p-4 rounded-2xl rr-sub-surface bg-black/40 border border-zinc-800 flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Your Profile &amp; Unique UID</div>
-                                <div id="rr-user-name" class="text-base font-black truncate">Builder</div>
-                                <div class="flex items-center gap-2 mt-1">
-                                    <span id="rr-user-uid" class="px-2.5 py-0.5 rounded-md bg-[#FCE205] text-black font-mono text-xs font-black">DEV-XXXXXX</span>
-                                    <button type="button" onclick="copyText('rr-user-uid', 'UID copied!')" class="rr-accent-label text-[11px] font-mono text-[#CDFF29] font-bold hover:underline cursor-pointer">Copy UID</button>
-                                </div>
-                            </div>
-                            <div class="text-right shrink-0">
-                                <div class="text-[10px] font-mono uppercase text-gray-400">Live Rank</div>
-                                <div id="rr-my-rank-pill" class="rr-reg-score text-2xl font-black">--</div>
-                                <div id="rr-my-reg-count" class="text-[11px] font-mono text-gray-400">0 Verified</div>
-                            </div>
-                        </div>
-
-                        <!-- Instant Short Referral Link Box -->
-                        <div id="rr-share-box" class="space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="rr-reg-score text-xs font-mono font-bold uppercase tracking-wider">✓ Your Short Referral Link</span>
-                                <span class="text-[10px] font-mono text-gray-400">UID + Domain</span>
-                            </div>
-                            <div class="rr-url-box p-3.5 rounded-xl bg-black/60 border border-[#CDFF29]/40 font-mono text-sm font-bold text-[#CDFF29] select-all break-all" id="rr-share-url-display"></div>
-
-                            <div class="rr-sub-surface p-3 rounded-xl bg-black/40 border border-zinc-800 text-xs text-gray-300 whitespace-pre-line" id="rr-share-message-preview"></div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                <button type="button" onclick="copyShareUrl()"
-                                        class="py-2.5 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-[11px] uppercase tracking-wider border border-black/20 cursor-pointer transition-colors">
-                                    Copy Short Link
-                                </button>
-                                <button type="button" onclick="copyFullInviteMessage()"
-                                        class="rr-msg-btn py-2.5 px-3 rounded-xl bg-white hover:bg-gray-200 text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-colors">
-                                    Copy Message
-                                </button>
-                                <a id="rr-whatsapp-share-btn" href="#" target="_blank" rel="noopener noreferrer"
-                                   class="py-2.5 px-3 rounded-xl bg-[#22C55E] hover:bg-emerald-400 text-black font-black text-[11px] uppercase tracking-wider text-center transition-colors">
-                                    WhatsApp &#8599;
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+        <!-- TOP 3 HIGHLIGHTS + FULL RANK CHART (Shows ALL registered users, even with 0 count) -->
+        <section class="bento-card rounded-3xl p-4 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between flex-wrap gap-3 border-b border-zinc-800/70 pb-4">
+                <div>
+                    <span class="rr-accent-label text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">
+                        Live Standings
+                    </span>
+                    <h2 id="lb-event-heading" class="text-xl sm:text-2xl font-black mt-0.5">Hackdevengers 3.0 Rank Chart</h2>
                 </div>
-
-                <!-- Fair Verification Notice -->
-                <div class="bento-card rounded-2xl p-4 text-xs text-gray-300 space-y-1.5">
-                    <div class="font-bold text-white flex items-center gap-2">
-                        <span>🛡️</span>
-                        <span>How Registration Counting Works</span>
-                    </div>
-                    <p class="text-gray-400 leading-relaxed">
-                        Friends who click your short link go straight to Unstop to register (no Devengers sign-up needed). Plain link clicks never inflate scores — rankings count verified Unstop registrations synced automatically.
-                    </p>
-                </div>
+                <span class="rr-update-pill px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-gray-300 text-[11px] font-mono font-bold">
+                    Updates every 24 hours
+                </span>
             </div>
 
-            <!-- RIGHT: LIVE LEADERBOARD -->
-            <div class="lg:col-span-7 bento-card rounded-3xl p-5 sm:p-7 space-y-5">
-                <div class="flex items-center justify-between flex-wrap gap-3 border-b border-zinc-800 pb-4">
-                    <div>
-                        <span class="rr-accent-label text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">Live Standings</span>
-                        <h2 id="lb-event-heading" class="text-2xl font-black">Live Leaderboard</h2>
-                    </div>
-                    <span class="rr-verified-pill px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold">
-                        Verified Registrations Only
-                    </span>
-                </div>
+            <!-- TOP 3 PODIUM HIGHLIGHTS (Visible cleanly on Desktop & Mobile) -->
+            <div id="top3-podium-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 hidden"></div>
 
-                <!-- Clean Leaderboard Table Only (No Big Name Cards) -->
-                <div class="rr-table-wrap overflow-x-auto rounded-2xl border border-zinc-800">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="rr-table-head bg-black/60 text-[11px] font-mono uppercase tracking-wider text-gray-400 border-b border-zinc-800">
-                                <th class="py-3 px-4">Rank</th>
-                                <th class="py-3 px-4">Participant</th>
-                                <th class="py-3 px-4">UID</th>
-                                <th class="py-3 px-4 text-right">Verified Regs</th>
-                            </tr>
-                        </thead>
-                        <tbody id="lb-table-body" class="divide-y divide-zinc-800/70 text-sm">
-                            <tr><td colspan="4" class="py-8 text-center text-gray-500 font-mono text-xs">Loading live rankings...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
+            <!-- FULL RANK CHART TABLE -->
+            <div class="rr-table-wrap overflow-x-auto rounded-2xl border border-zinc-800">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="rr-table-head bg-black/60 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-gray-400 border-b border-zinc-800">
+                            <th class="py-3 px-3 sm:px-4">Rank</th>
+                            <th class="py-3 px-3 sm:px-4">Participant</th>
+                            <th class="py-3 px-3 sm:px-4">UID</th>
+                            <th class="py-3 px-3 sm:px-4 text-right">Verified Regs</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lb-table-body" class="divide-y divide-zinc-800/70 text-xs sm:text-sm">
+                        <tr><td colspan="4" class="py-8 text-center text-gray-500 font-mono text-xs">Loading rank chart...</td></tr>
+                    </tbody>
+                </table>
             </div>
         </section>
 
     </main>
 
+    <!-- POPUP MODAL: USER'S SHORT REFER LINK & COPY PANEL (Opens on Refer & Earn click / post-signin) -->
+    <div id="rr-share-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="rr-modal-panel bento-card rounded-3xl border-2 border-[#CDFF29] max-w-lg w-full p-5 sm:p-7 space-y-5 relative shadow-2xl">
+            <button type="button" onclick="closeShareModal()" aria-label="Close refer link dialog"
+                    class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-black cursor-pointer">
+                &times;
+            </button>
+
+            <div class="space-y-1 pr-8">
+                <span class="rr-accent-label text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">
+                    Your Refer &amp; Earn Link
+                </span>
+                <h3 id="rr-modal-event-title" class="rr-modal-title text-xl sm:text-2xl font-black">Hackdevengers 3.0</h3>
+            </div>
+
+            <!-- Profile & UID Row -->
+            <div class="p-4 rounded-2xl rr-sub-surface bg-black/40 border border-zinc-800 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Your Profile &amp; UID</div>
+                    <div id="rr-user-name" class="text-base font-black truncate">Builder</div>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span id="rr-user-uid" class="px-2.5 py-0.5 rounded-md bg-[#FCE205] text-black font-mono text-xs font-black">DEV-XXXXXX</span>
+                        <button type="button" onclick="copyText('rr-user-uid', 'UID copied!')" class="rr-accent-label text-[11px] font-mono text-[#CDFF29] font-bold hover:underline cursor-pointer">Copy UID</button>
+                    </div>
+                </div>
+                <div class="text-right shrink-0">
+                    <div class="text-[10px] font-mono uppercase text-gray-400">Your Rank</div>
+                    <div id="rr-my-rank-pill" class="rr-reg-score text-2xl font-black">--</div>
+                    <div id="rr-my-reg-count" class="text-[11px] font-mono text-gray-400">0 Verified</div>
+                </div>
+            </div>
+
+            <!-- Short URL + Copy Actions -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="rr-reg-score text-xs font-mono font-bold uppercase tracking-wider">&#10003; Short Referral Link</span>
+                    <span class="text-[10px] font-mono text-gray-400">UID + Domain</span>
+                </div>
+                <div class="rr-url-box p-3.5 rounded-xl bg-black/60 border border-[#CDFF29]/40 font-mono text-xs sm:text-sm font-bold text-[#CDFF29] select-all break-all" id="rr-share-url-display"></div>
+
+                <div class="rr-sub-surface p-3 rounded-xl bg-black/40 border border-zinc-800 text-xs text-gray-300 whitespace-pre-line" id="rr-share-message-preview"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button type="button" onclick="copyShareUrl()"
+                            class="py-3 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-[11px] uppercase tracking-wider border border-black cursor-pointer transition-colors">
+                        Copy Short Link
+                    </button>
+                    <button type="button" onclick="copyFullInviteMessage()"
+                            class="rr-msg-btn py-3 px-3 rounded-xl bg-white hover:bg-gray-200 text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-colors">
+                        Copy Message
+                    </button>
+                    <a id="rr-whatsapp-share-btn" href="#" target="_blank" rel="noopener noreferrer"
+                       class="py-3 px-3 rounded-xl bg-[#22C55E] hover:bg-emerald-400 text-black font-black text-[11px] uppercase tracking-wider text-center transition-colors">
+                        WhatsApp &#8599;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Feedback -->
     <div id="toast" class="hidden fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl bg-[#CDFF29] text-black font-black text-xs border-2 border-black shadow-brutal"></div>
 
     <!-- FOOTER -->
-    <footer class="relative bg-[#0b0b0b] border-t-4 border-[#FCE205] w-full pt-16 pb-12 px-6 overflow-hidden text-center select-none" id="site-footer">
-        <div class="max-w-[1000px] mx-auto flex flex-col items-center gap-6">
+    <footer class="relative bg-[#0b0b0b] border-t-4 border-[#FCE205] w-full pt-14 pb-10 px-6 overflow-hidden text-center select-none" id="site-footer">
+        <div class="max-w-[1000px] mx-auto flex flex-col items-center gap-5">
             <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-white font-medium text-sm">
                 <a href="index.html" class="hover:text-[#CDFF29] transition-colors">Home</a>
                 <a href="events.html" class="hover:text-[#CDFF29] transition-colors">Events</a>
@@ -407,7 +467,7 @@
         let ALL_EVENTS = [];
         let SELECTED_EVENT = '';
         let ME_DATA = null;
-        let NEXT_SYNC_MS = Date.now() + 600000;
+        let AUTO_ENROLLING_SET = new Set();
 
         function esc(s) {
             return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -428,18 +488,17 @@
             return h;
         }
 
-        let AUTO_ENROLLING_SET = new Set();
-
         function extractRefAndEvent() {
             const params = new URLSearchParams(window.location.search);
             let refCode = (params.get('ref') || '').trim().toUpperCase();
             let eventSlug = (params.get('event') || params.get('event_id') || '').trim();
+            const openShare = params.get('openShare') === '1';
             const pathMatch = window.location.pathname.match(/^\/r\/([A-Za-z0-9_-]+)(?:\/([A-Za-z0-9_-]+))?\/?$/i);
             if (pathMatch) {
                 refCode = refCode || pathMatch[1].toUpperCase();
                 if (pathMatch[2]) eventSlug = eventSlug || pathMatch[2];
             }
-            return { refCode, eventSlug };
+            return { refCode, eventSlug, openShare };
         }
 
         async function loadEvents() {
@@ -451,35 +510,43 @@
                 const match = ALL_EVENTS.find(e => e.slug === eventSlug || e.id === eventSlug);
                 SELECTED_EVENT = match ? match.slug : (ALL_EVENTS[0]?.slug || '');
             }
-            renderEventCards();
+            renderCampaignBanner();
         }
 
-        function renderEventCards() {
-            const grid = document.getElementById('events-selector-grid');
-            if (!grid) return;
-            if (!ALL_EVENTS.length) {
-                grid.innerHTML = `<div class="col-span-full bento-card rounded-2xl p-6 text-center text-gray-400 text-sm">No active Refer Rank campaigns right now. Check back soon!</div>`;
-                return;
+        function renderCampaignBanner() {
+            const tabsBar = document.getElementById('campaign-tabs-bar');
+            if (tabsBar) {
+                if (ALL_EVENTS.length > 1) {
+                    tabsBar.classList.remove('hidden');
+                    tabsBar.innerHTML = ALL_EVENTS.map(e => {
+                        const active = e.slug === SELECTED_EVENT || e.id === SELECTED_EVENT;
+                        return `
+                            <button type="button" onclick="selectEvent('${esc(e.slug)}')"
+                                    class="px-4 py-2 rounded-full text-xs font-black uppercase tracking-wider border-2 cursor-pointer transition-all ${active ? 'bg-[#7B42F6] border-black text-white shadow-brutal-sm' : 'bento-card text-gray-300 hover:border-[#CDFF29]'}">
+                                ${esc(e.title)} (${e.participant_count || 0})
+                            </button>
+                        `;
+                    }).join('');
+                } else {
+                    tabsBar.classList.add('hidden');
+                }
             }
-            grid.innerHTML = ALL_EVENTS.map(e => {
-                const active = e.slug === SELECTED_EVENT || e.id === SELECTED_EVENT;
-                return `
-                    <button type="button" onclick="selectEvent('${esc(e.slug)}')"
-                            class="text-left p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between gap-2 ${active ? 'bg-[#7B42F6] border-black text-white shadow-brutal' : 'bento-card hover:border-[#CDFF29] text-white'}">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-black uppercase ${active ? 'bg-[#CDFF29] text-black' : 'bg-emerald-500/20 text-emerald-300'}">● Live Campaign</span>
-                            <span class="text-xs font-mono ${active ? 'text-white/90' : 'text-gray-400'}">${e.participant_count || 0} Ranked</span>
-                        </div>
-                        <div class="text-lg font-black">${esc(e.title)}</div>
-                        <div class="text-xs ${active ? 'text-white/85' : 'text-gray-400'} line-clamp-2">${esc(e.prize_label || e.subtitle || 'Verified Registration Challenge')}</div>
-                    </button>
-                `;
-            }).join('');
+
+            const current = ALL_EVENTS.find(e => e.slug === SELECTED_EVENT || e.id === SELECTED_EVENT) || ALL_EVENTS[0];
+            if (!current) return;
+            document.getElementById('campaign-title').textContent = current.title;
+            document.getElementById('campaign-ranked-badge').textContent = `${current.participant_count || 0} Ranked`;
+            if (current.prize_label) {
+                document.getElementById('campaign-prize-line').textContent = `${current.prize_label} — Mac Gadgets & Official Unstop Goodies.`;
+            }
+            const directLink = document.getElementById('campaign-unstop-direct');
+            if (directLink && current.unstop_url) directLink.href = current.unstop_url;
+            document.getElementById('rr-modal-event-title').textContent = current.title;
         }
 
         async function selectEvent(slug) {
             SELECTED_EVENT = slug;
-            renderEventCards();
+            renderCampaignBanner();
             await ensureAutoEnrolled();
             await Promise.all([loadMeAndInvite(), loadLeaderboard()]);
         }
@@ -500,6 +567,31 @@
             }
         }
 
+        async function handleReferEarnClick() {
+            const targetRedirect = `${window.location.pathname}?openShare=1`;
+            if (!ME_DATA || !ME_DATA.authenticated) {
+                // Check live token session first before redirecting
+                await loadMeAndInvite();
+            }
+            if (!ME_DATA || !ME_DATA.authenticated) {
+                window.location.href = `/login.html?redirect=${encodeURIComponent(targetRedirect)}`;
+                return;
+            }
+            await ensureAutoEnrolled();
+            await Promise.all([loadMeAndInvite(), loadLeaderboard()]);
+            openShareModal();
+        }
+
+        function openShareModal() {
+            const modal = document.getElementById('rr-share-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeShareModal() {
+            const modal = document.getElementById('rr-share-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
         async function loadMeAndInvite() {
             const { refCode } = extractRefAndEvent();
             const q = new URLSearchParams();
@@ -512,14 +604,11 @@
 
             const evt = data.event;
             if (evt) {
-                document.getElementById('selected-event-title-card').textContent = evt.title;
-                document.getElementById('lb-event-heading').textContent = `${evt.title} Leaderboard`;
-                const offBtn = document.getElementById('event-official-unstop-link');
-                if (offBtn) offBtn.href = evt.unstop_url;
-                if (evt.next_sync_at) NEXT_SYNC_MS = new Date(evt.next_sync_at).getTime();
-                if (evt.last_synced_at) {
-                    document.getElementById('sync-last-updated').textContent = new Date(evt.last_synced_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                }
+                document.getElementById('campaign-title').textContent = evt.title;
+                document.getElementById('lb-event-heading').textContent = `${evt.title} Rank Chart`;
+                document.getElementById('rr-modal-event-title').textContent = evt.title;
+                const offBtn = document.getElementById('campaign-unstop-direct');
+                if (offBtn && evt.unstop_url) offBtn.href = evt.unstop_url;
             }
 
             // Direct-to-Unstop Redirect when arriving via short link (/r/DEV-XXXXXX or ?ref=DEV-XXXXXX)
@@ -527,42 +616,25 @@
             if (refCode && data.referrer && invBanner) {
                 const targetUrl = data.referrer.outbound_unstop_url || data.referrer.unstop_url || evt?.unstop_url;
                 invBanner.classList.remove('hidden');
-                document.getElementById('invite-headline').textContent = `Invited by ${data.referrer.display_name} → ${evt?.title || 'Unstop'}`;
+                document.getElementById('invite-headline').textContent = `Invited by ${data.referrer.display_name} -> ${evt?.title || 'Unstop'}`;
                 const unstopOpen = document.getElementById('invite-unstop-open-btn');
-                if (unstopOpen && targetUrl) {
-                    unstopOpen.href = targetUrl;
-                }
+                if (unstopOpen && targetUrl) unstopOpen.href = targetUrl;
                 if (targetUrl) {
-                    setTimeout(() => {
-                        window.location.replace(targetUrl);
-                    }, 350);
+                    setTimeout(() => { window.location.replace(targetUrl); }, 350);
                 }
             } else if (invBanner) {
                 invBanner.classList.add('hidden');
             }
 
-            // Auth state workbench
-            const loggedOutBox = document.getElementById('rr-logged-out-box');
-            const loggedInBox = document.getElementById('rr-logged-in-box');
-            const backUrl = encodeURIComponent(window.location.pathname + window.location.search);
-            document.getElementById('rr-login-cta').href = `/login.html?redirect=${backUrl}`;
-            document.getElementById('rr-signup-cta').href = `/register.html?redirect=${backUrl}`;
-
             if (!data.authenticated) {
-                loggedOutBox.classList.remove('hidden');
-                loggedInBox.classList.add('hidden');
                 return;
             }
 
-            // Auto-enroll signed-in user on the live campaign so UID + Short Link work in 1 click without extra inputs
             if (!data.enrolled && SELECTED_EVENT && !AUTO_ENROLLING_SET.has(`done:${SELECTED_EVENT}`)) {
                 AUTO_ENROLLING_SET.add(`done:${SELECTED_EVENT}`);
                 await ensureAutoEnrolled();
                 return loadMeAndInvite();
             }
-
-            loggedOutBox.classList.add('hidden');
-            loggedInBox.classList.remove('hidden');
 
             document.getElementById('rr-user-name').textContent = data.display_name || 'Devengers Builder';
             document.getElementById('rr-user-uid').textContent = data.uid_code || 'DEV-XXXXXX';
@@ -574,7 +646,7 @@
                 ? `/r/${encodeURIComponent(data.uid_code)}`
                 : `/r/${encodeURIComponent(data.uid_code)}/${encodeURIComponent(evt?.slug || SELECTED_EVENT)}`;
             const fullShareUrl = `${window.location.origin}${shortPath}`;
-            const msg = `Join ${evt?.title || 'this live event'} on Devengers!\nInvited by: ${data.display_name} (${data.uid_code})\nRegister here: ${fullShareUrl}`;
+            const msg = `Join ${evt?.title || 'Hackdevengers 3.0'} on Devengers!\nInvited by: ${data.display_name} (${data.uid_code})\nRegister here: ${fullShareUrl}`;
             document.getElementById('rr-share-url-display').textContent = fullShareUrl;
             document.getElementById('rr-share-message-preview').textContent = msg;
             document.getElementById('rr-whatsapp-share-btn').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
@@ -585,27 +657,67 @@
             const res = await fetch(`/api/refer-rank/leaderboard${q}`);
             const data = await res.json();
             const rows = data.leaderboard || [];
-            const evt = data.event;
-            if (evt && evt.next_sync_at) NEXT_SYNC_MS = new Date(evt.next_sync_at).getTime();
+
+            const rankedBadge = document.getElementById('campaign-ranked-badge');
+            if (rankedBadge) rankedBadge.textContent = `${rows.length} Ranked`;
+
+            const podiumGrid = document.getElementById('top3-podium-grid');
+            if (podiumGrid) {
+                const top3 = rows.slice(0, 3);
+                if (top3.length > 0) {
+                    const styles = [
+                        { badge: 'TOP #1', border: 'border-[#FCE205]', pillBg: 'bg-[#FCE205] text-black', scoreCls: 'rr-rank-top1' },
+                        { badge: 'TOP #2', border: 'border-slate-300', pillBg: 'bg-slate-200 text-slate-900', scoreCls: 'rr-rank-top2' },
+                        { badge: 'TOP #3', border: 'border-orange-400', pillBg: 'bg-orange-400 text-black', scoreCls: 'rr-rank-top3' },
+                    ];
+                    podiumGrid.classList.remove('hidden');
+                    podiumGrid.innerHTML = top3.map((r, i) => {
+                        const st = styles[i];
+                        return `
+                            <div class="rr-sub-surface rounded-2xl p-3.5 sm:p-4 bg-black/45 border-2 ${st.border} flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono font-black uppercase ${st.pillBg}">
+                                        ${st.badge}
+                                    </span>
+                                    <div class="font-black text-sm sm:text-base truncate mt-1.5">${esc(r.display_name)}</div>
+                                    <div class="text-[11px] font-mono rr-uid-cell">${esc(r.uid_code)}</div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <div class="text-2xl font-black font-mono ${st.scoreCls}">${r.registrations}</div>
+                                    <div class="text-[10px] font-mono uppercase rr-uid-cell">Regs</div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    podiumGrid.classList.add('hidden');
+                }
+            }
 
             const tbody = document.getElementById('lb-table-body');
             if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-gray-400 text-xs font-mono">No participants ranked yet. Sign in &amp; share your short UID link to claim #1!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-gray-400 text-xs font-mono">No registered builders yet. Click Refer &amp; Earn above to claim #1!</td></tr>`;
                 return;
             }
 
             const myUid = ME_DATA?.uid_code || '';
             tbody.innerHTML = rows.map(r => {
                 const isMe = myUid && r.uid_code === myUid;
+                let rowCls = isMe ? 'rr-my-row' : 'hover:bg-white/5';
+                let rankCls = 'rr-rank-std';
+                if (r.rank === 1) { rowCls += ' rr-row-rank1'; rankCls = 'rr-rank-top1'; }
+                else if (r.rank === 2) { rowCls += ' rr-row-rank2'; rankCls = 'rr-rank-top2'; }
+                else if (r.rank === 3) { rowCls += ' rr-row-rank3'; rankCls = 'rr-rank-top3'; }
+
                 return `
-                    <tr class="${isMe ? 'rr-my-row' : 'hover:bg-white/5'} transition-colors">
-                        <td class="py-3 px-4 font-mono font-black ${r.rank <= 3 ? 'rr-rank-top' : 'rr-rank-std'}">#${r.rank}</td>
-                        <td class="py-3 px-4 font-bold">
-                            ${esc(r.display_name)}
-                            ${isMe ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-[#CDFF29] text-black border border-black/20 text-[10px] font-black uppercase">You</span>' : ''}
+                    <tr class="${rowCls} transition-colors">
+                        <td class="py-3 px-3 sm:px-4 font-mono font-black ${rankCls}">#${r.rank}</td>
+                        <td class="py-3 px-3 sm:px-4 font-bold">
+                            <span class="truncate inline-block max-w-[140px] sm:max-w-none align-bottom">${esc(r.display_name)}</span>
+                            ${isMe ? '<span class="ml-1.5 px-2 py-0.5 rounded-full bg-[#CDFF29] text-black border border-black/20 text-[10px] font-black uppercase">You</span>' : ''}
                         </td>
-                        <td class="py-3 px-4 font-mono text-xs rr-uid-cell">${esc(r.uid_code)}</td>
-                        <td class="py-3 px-4 text-right font-mono font-black rr-reg-score">${r.registrations}</td>
+                        <td class="py-3 px-3 sm:px-4 font-mono text-[11px] sm:text-xs rr-uid-cell">${esc(r.uid_code)}</td>
+                        <td class="py-3 px-3 sm:px-4 text-right font-mono font-black rr-reg-score">${r.registrations}</td>
                     </tr>
                 `;
             }).join('');
@@ -621,28 +733,33 @@
         }
         function copyFullInviteMessage() {
             const text = document.getElementById('rr-share-message-preview')?.textContent || '';
-            navigator.clipboard.writeText(text).then(() => showToast('Phone share message copied!'));
+            navigator.clipboard.writeText(text).then(() => showToast('Invite message copied!'));
         }
 
-        async function refreshAll(manual = false) {
-            await Promise.all([loadEvents(), loadMeAndInvite(), loadLeaderboard()]);
-            if (manual) showToast('Leaderboard synced!');
-        }
+        document.getElementById('rr-share-modal')?.addEventListener('click', (e) => {
+            if (e.target.id === 'rr-share-modal') closeShareModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeShareModal();
+        });
 
-        setInterval(() => {
-            const rem = Math.max(0, Math.floor((NEXT_SYNC_MS - Date.now()) / 1000));
-            const mm = String(Math.floor(rem / 60)).padStart(2, '0');
-            const ss = String(rem % 60).padStart(2, '0');
-            const el = document.getElementById('sync-countdown');
-            if (el) el.textContent = `${mm}:${ss}`;
-            if (rem === 0) {
-                NEXT_SYNC_MS = Date.now() + 600000;
-                refreshAll(false);
+        async function initPage() {
+            await loadEvents();
+            await Promise.all([loadMeAndInvite(), loadLeaderboard()]);
+            const { openShare } = extractRefAndEvent();
+            if (openShare && ME_DATA && ME_DATA.authenticated) {
+                openShareModal();
+                // Clean ?openShare=1 from URL bar silently
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('openShare');
+                    window.history.replaceState({}, '', url.toString());
+                } catch (_) {}
             }
-        }, 1000);
+        }
 
         document.addEventListener('DOMContentLoaded', () => {
-            refreshAll(false);
+            initPage();
         });
     </script>
 </body>

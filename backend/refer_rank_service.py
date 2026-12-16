@@ -218,6 +218,109 @@ def get_or_create_user_uid(user_id: str) -> str:
         conn.close()
 
 
+def sync_registered_users_to_event(cursor, event_id: str) -> int:
+    """
+    Ensures every genuine registered Devengers user appears on the Refer Rank
+    leaderboard (even with 0 verified registrations), excluding synthetic test/admin rows.
+    """
+    if not event_id:
+        return 0
+    now_iso = datetime.now(timezone.utc).isoformat()
+    cursor.execute("""
+        SELECT id, name, email, avatar_url, referral_uid, created_at
+        FROM users
+        WHERE COALESCE(role, 'user') != 'admin'
+          AND LOWER(COALESCE(email, '')) NOT LIKE 'e2e_%'
+          AND LOWER(COALESCE(email, '')) NOT LIKE 'sec_test_%'
+          AND LOWER(COALESCE(email, '')) NOT LIKE '%@devengers.test'
+          AND LOWER(COALESCE(email, '')) NOT IN ('student@devengers.org', 'student_verify_2026@devengers.org')
+    """)
+    users = cursor.fetchall()
+    inserted = 0
+    for u in users:
+        u_id = u["id"]
+        uid_code = (u["referral_uid"] or "").strip().upper()
+        if not uid_code:
+            digest = hashlib.sha256(f"devengers:{u_id}".encode("utf-8")).hexdigest().upper()
+            uid_code = f"DEV-{digest[:6]}"
+            cursor.execute("SELECT id FROM users WHERE referral_uid = ? AND id != ?", (uid_code, u_id))
+            if cursor.fetchone():
+                uid_code = f"DEV-{uuid.uuid4().hex[:6].upper()}"
+            cursor.execute("UPDATE users SET referral_uid = ? WHERE id = ?", (uid_code, u_id))
+
+        cursor.execute(
+            "SELECT id FROM refer_rank_participants WHERE event_id = ? AND (user_id = ? OR uid_code = ?) LIMIT 1",
+            (event_id, u_id, uid_code)
+        )
+        if cursor.fetchone():
+            continue
+
+        cursor.execute("""
+            INSERT OR IGNORE INTO refer_rank_participants (
+                id, event_id, user_id, uid_code, display_name, email, avatar_url,
+                user_unstop_link, verified_registrations, raw_clicks,
+                admin_bonus, admin_rank_override, is_admin_managed, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, '', 0, 0, 0, NULL, 0, ?, ?)
+        """, (
+            f"rrp_{uuid.uuid4().hex[:10]}",
+            event_id,
+            u_id,
+            uid_code,
+            (u["name"] or "").strip() or "Devengers Builder",
+            (u["email"] or "").strip().lower(),
+            u["avatar_url"] or "",
+            u["created_at"] or now_iso,
+            now_iso,
+        ))
+        inserted += 1
+    return inserted
+
+
+def ensure_user_enrolled_in_active_events(user: dict) -> None:
+    """Auto-enrolls a newly registered or signed-in user into all active Refer Rank events."""
+    if not user or not user.get("id") or user.get("role") == "admin":
+        return
+    email_lower = (user.get("email") or "").strip().lower()
+    if email_lower.startswith(("e2e_", "sec_test_")) or email_lower.endswith("@devengers.test"):
+        return
+    uid_code = get_or_create_user_uid(user["id"])
+    now_iso = datetime.now(timezone.utc).isoformat()
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT id FROM refer_rank_events WHERE status = 'Active'")
+        events = cursor.fetchall()
+        for ev in events:
+            cursor.execute(
+                "SELECT id FROM refer_rank_participants WHERE event_id = ? AND (user_id = ? OR uid_code = ?) LIMIT 1",
+                (ev["id"], user["id"], uid_code)
+            )
+            if cursor.fetchone():
+                continue
+            cursor.execute("""
+                INSERT OR IGNORE INTO refer_rank_participants (
+                    id, event_id, user_id, uid_code, display_name, email, avatar_url,
+                    user_unstop_link, verified_registrations, raw_clicks,
+                    admin_bonus, admin_rank_override, is_admin_managed, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, '', 0, 0, 0, NULL, 0, ?, ?)
+            """, (
+                f"rrp_{uuid.uuid4().hex[:10]}",
+                ev["id"],
+                user["id"],
+                uid_code,
+                (user.get("name") or "").strip() or "Devengers Builder",
+                email_lower,
+                user.get("avatar_url") or "",
+                now_iso,
+                now_iso,
+            ))
+        conn.commit()
+    except Exception:
+        pass
+    finally:
+        conn.close()
+
+
 def _resolve_event_by_id_or_slug(cursor, id_or_slug: str):
     key = (id_or_slug or '').strip()
     if key:
@@ -240,6 +343,9 @@ def list_events(include_admin: bool = False) -> list:
         rows = cursor.fetchall()
         results = []
         for r in rows:
+            if r["status"] == "Active":
+                if sync_registered_users_to_event(cursor, r["id"]):
+                    conn.commit()
             cursor.execute("SELECT COUNT(*) FROM refer_rank_participants WHERE event_id = ?", (r["id"],))
             p_count = cursor.fetchone()[0]
             last_sync = r["last_synced_at"] or r["updated_at"]
@@ -840,6 +946,9 @@ def get_public_leaderboard(event_id_or_slug: str = "") -> dict:
         evt = _resolve_event_by_id_or_slug(cursor, event_id_or_slug)
         if not evt:
             return {"event": None, "leaderboard": []}
+
+        if sync_registered_users_to_event(cursor, evt["id"]):
+            conn.commit()
 
         cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
         rows = cursor.fetchall()

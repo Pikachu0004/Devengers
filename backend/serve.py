@@ -2166,6 +2166,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         update_user_profile(user_info["id"], profile_updates)
         db.reset_owner_connect_notification_for_user(user_info["id"])
+        refer_rank_service.ensure_user_enrolled_in_active_events(user_info)
 
         token = create_session(user_info["id"], user_info["role"], ip_address=client_ip)
         self.send_json({
@@ -2214,6 +2215,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         db.reset_owner_connect_notification_for_user(user["id"])
+        refer_rank_service.ensure_user_enrolled_in_active_events(user)
         token = create_session(user["id"], user["role"], ip_address=client_ip)
         redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
         self.send_json({
@@ -2278,6 +2280,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         user = res
         db.reset_owner_connect_notification_for_user(user["id"])
+        refer_rank_service.ensure_user_enrolled_in_active_events(user)
         token = create_session(user["id"], user["role"], ip_address=client_ip)
         redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
 
@@ -2335,6 +2338,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         user = res
         db.reset_owner_connect_notification_for_user(user["id"])
+        refer_rank_service.ensure_user_enrolled_in_active_events(user)
         token = create_session(user["id"], user["role"], ip_address=client_ip)
         redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
 
