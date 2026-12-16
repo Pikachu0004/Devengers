@@ -244,43 +244,51 @@ window.DevengersAuth = {
             rightCluster.appendChild(menuBtn);
         }
 
-        // 2. Ensure mobile drawer container exists in fixedNav
+        // 2. Ensure left slide-in mobile sidebar backdrop + drawer live on document.body (outside rounded notch)
+        let backdrop = document.getElementById('devengers-mobile-backdrop');
+        if (!backdrop) {
+            backdrop = document.createElement('div');
+            backdrop.id = 'devengers-mobile-backdrop';
+            backdrop.className = 'drawer-closed';
+            backdrop.onclick = () => this.closeMobileDrawer();
+            document.body.appendChild(backdrop);
+        }
+
         let drawer = document.getElementById('devengers-mobile-drawer');
-        if (!drawer && fixedNav) {
-            drawer = document.createElement('div');
+        if (!drawer) {
+            drawer = document.createElement('aside');
             drawer.id = 'devengers-mobile-drawer';
             drawer.className = 'drawer-closed';
-            fixedNav.appendChild(drawer);
+            drawer.setAttribute('aria-label', 'Mobile Sidebar Navigation');
+            document.body.appendChild(drawer);
 
-            // Click outside closes drawer
-            document.addEventListener('click', (e) => {
-                if (drawer && !drawer.contains(e.target) && menuBtn && !menuBtn.contains(e.target)) {
-                    drawer.classList.remove('drawer-open');
-                    drawer.classList.add('drawer-closed');
-                    if (menuBtn) menuBtn.classList.remove('menu-open');
-                }
+            // Escape closes sidebar
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') this.closeMobileDrawer();
             });
         }
 
         if (!drawer) return;
 
-        let currentPage = window.location.pathname.split('/').pop() || 'index.html';
-        if (!currentPage || currentPage === '') currentPage = 'index.html';
+        let currentPage = (window.location.pathname.split('/').pop() || 'index.html').replace(/\.html$/i, '') || 'index';
 
+        const svgIcon = (paths) => `<svg class="w-[18px] h-[18px] shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
         const links = [
-            { label: 'Events', href: 'events.html', icon: '⚡' },
-            { label: 'Learn', href: 'learn.html', icon: '📚' },
-            { label: 'Campus Resource', href: 'campus.html', icon: '🎓' },
-            { label: 'DSA Streak', href: 'dsa.html', icon: '🔥' },
-            { label: 'Gallery', href: 'gallery.html', icon: '🖼️' },
-            { label: 'Certificates', href: 'certificates.html', icon: '📜' },
-            { label: 'Refer Rank', href: 'refer-rank.html', icon: '🏆' },
-            { label: 'About', href: 'about.html', icon: '✨' },
+            { label: 'Home', href: 'index.html', icon: svgIcon('<path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/>') },
+            { label: 'Events', href: 'events.html', icon: svgIcon('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>') },
+            { label: 'Learn', href: 'learn.html', icon: svgIcon('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>') },
+            { label: 'Campus Resource', href: 'campus.html', icon: svgIcon('<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>') },
+            { label: 'DSA Streak', href: 'dsa.html', icon: svgIcon('<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>') },
+            { label: 'Gallery', href: 'gallery.html', icon: svgIcon('<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>') },
+            { label: 'Certificates', href: 'certificates.html', icon: svgIcon('<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>') },
+            { label: 'Refer Rank', href: 'refer-rank.html', icon: svgIcon('<path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>') },
+            { label: 'About', href: 'about.html', icon: svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>') },
         ];
 
         let linksHtml = links.map(l => {
-            const isActive = l.href === currentPage ? 'active' : '';
-            return `<a href="${l.href}" class="mobile-drawer-link ${isActive}"><span>${l.label}</span><span class="text-xs">${l.icon}</span></a>`;
+            const slug = l.href.replace(/\.html$/i, '');
+            const isActive = slug === currentPage ? 'active' : '';
+            return `<a href="${l.href}" class="mobile-drawer-link ${isActive}" onclick="window.DevengersAuth.closeMobileDrawer()"><span class="flex items-center gap-3">${l.icon}<span>${l.label}</span></span><svg class="w-3.5 h-3.5 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg></a>`;
         }).join('');
 
         let authSectionHtml = '';
@@ -288,57 +296,97 @@ window.DevengersAuth = {
             const rawDrawerUrl = (user.avatar_url || '').trim();
             const drawerAvatarSrc = rawDrawerUrl ? (rawDrawerUrl.startsWith('http') || rawDrawerUrl.startsWith('/') ? rawDrawerUrl : '/' + rawDrawerUrl) : null;
             const drawerAvatarHtml = drawerAvatarSrc
-                ? `<img src="${drawerAvatarSrc}" alt="Avatar" class="w-5 h-5 rounded-full object-cover border border-[#CDFF29]/40 shrink-0">`
-                : `<span class="w-5 h-5 rounded-full bg-[#CDFF29]/20 text-[#CDFF29] flex items-center justify-center text-[10px] font-mono font-bold shrink-0">⚡</span>`;
+                ? `<img src="${drawerAvatarSrc}" alt="Avatar" class="w-6 h-6 rounded-full object-cover border border-[#CDFF29]/50 shrink-0">`
+                : `<span class="w-6 h-6 rounded-full bg-[#7B42F6] text-white flex items-center justify-center text-[11px] font-black shrink-0">${this.escape((user.name || user.email || 'D').charAt(0).toUpperCase())}</span>`;
 
             authSectionHtml = `
-                <div class="pt-3 mt-2 border-t border-zinc-800 flex flex-col gap-2">
-                    <a href="profile.html" class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-[#CDFF29] text-xs font-mono font-bold text-white transition-colors">
-                        <div class="flex items-center gap-2 truncate">
+                <div class="mobile-sidebar-footer">
+                    <a href="profile.html" class="mobile-sidebar-profile-card" onclick="window.DevengersAuth.closeMobileDrawer()">
+                        <div class="flex items-center gap-2.5 truncate">
                             ${drawerAvatarHtml}
-                            <span class="truncate">${this.escape(user.name || user.email)}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold truncate">${this.escape(user.name || user.email)}</div>
+                                <div class="text-[10px] font-mono opacity-65">My Profile &rarr;</div>
+                            </div>
                         </div>
-                        <span class="text-[10px] text-[#CDFF29] uppercase tracking-wider shrink-0">Profile &rarr;</span>
                     </a>
-                    <button type="button" onclick="window.DevengersAuth.logout()" class="w-full py-2 rounded-xl bg-red-950/60 hover:bg-red-900 border border-red-800 text-red-300 text-xs font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer text-center">
-                        LOGOUT
+                    <button type="button" onclick="window.DevengersAuth.logout()" class="w-full py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer text-center">
+                        Logout
                     </button>
                 </div>
             `;
         } else {
             authSectionHtml = `
-                <div class="pt-3 mt-2 border-t border-zinc-800 grid grid-cols-2 gap-2">
-                    <a href="login.html" class="text-center py-2 rounded-xl bg-black/60 border border-zinc-700 text-white text-xs font-bold uppercase tracking-wider hover:border-white transition-colors">
-                        LOGIN
-                    </a>
-                    <a href="register.html" class="text-center py-2 rounded-xl bg-[#CDFF29] text-black text-xs font-bold uppercase tracking-wider hover:bg-white transition-colors shadow-sm">
-                        SIGN UP
-                    </a>
+                <div class="mobile-sidebar-footer">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <a href="login.html" class="mobile-sidebar-login-btn text-center py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors">
+                            Login
+                        </a>
+                        <a href="register.html" class="text-center py-2.5 rounded-xl bg-[#CDFF29] text-black border border-black text-xs font-black uppercase tracking-wider hover:bg-white transition-colors shadow-sm">
+                            Sign Up
+                        </a>
+                    </div>
                 </div>
             `;
         }
 
         drawer.innerHTML = `
-            <div class="flex flex-col gap-1">
-                ${linksHtml}
-                ${authSectionHtml}
+            <div class="mobile-sidebar-header">
+                <a href="index.html" class="flex items-center gap-2 select-none" onclick="window.DevengersAuth.closeMobileDrawer()">
+                    <span class="font-black text-xl tracking-tight uppercase" style="-webkit-text-stroke: 1.5px black; color: #CDFF29; text-shadow: 2px 2px 0px #000;">DEVENGERS</span>
+                </a>
+                <button type="button" onclick="window.DevengersAuth.closeMobileDrawer()" class="mobile-sidebar-close-btn" aria-label="Collapse sidebar">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg>
+                </button>
             </div>
+            <div class="mobile-sidebar-scroll">
+                <div class="mobile-sidebar-cta-wrap">
+                    <a href="refer-rank.html" class="mobile-sidebar-refer-pill" onclick="window.DevengersAuth.closeMobileDrawer()">
+                        <span>Refer &amp; Earn</span>
+                        <span class="text-[10px] font-black uppercase bg-[#CDFF29] text-black px-2 py-0.5 rounded-full">Win Prizes</span>
+                    </a>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                    ${linksHtml}
+                </div>
+            </div>
+            ${authSectionHtml}
         `;
+    },
+
+    closeMobileDrawer() {
+        const drawer = document.getElementById('devengers-mobile-drawer');
+        const backdrop = document.getElementById('devengers-mobile-backdrop');
+        const menuBtn = document.getElementById('devengers-mobile-menu-btn');
+        if (drawer) {
+            drawer.classList.remove('drawer-open');
+            drawer.classList.add('drawer-closed');
+        }
+        if (backdrop) {
+            backdrop.classList.remove('drawer-open');
+            backdrop.classList.add('drawer-closed');
+        }
+        if (menuBtn) menuBtn.classList.remove('menu-open');
+        document.body.classList.remove('overflow-hidden');
     },
 
     toggleMobileDrawer() {
         const drawer = document.getElementById('devengers-mobile-drawer');
+        const backdrop = document.getElementById('devengers-mobile-backdrop');
         const menuBtn = document.getElementById('devengers-mobile-menu-btn');
         if (!drawer) return;
         const isOpen = drawer.classList.contains('drawer-open');
         if (isOpen) {
-            drawer.classList.remove('drawer-open');
-            drawer.classList.add('drawer-closed');
-            if (menuBtn) menuBtn.classList.remove('menu-open');
+            this.closeMobileDrawer();
         } else {
             drawer.classList.remove('drawer-closed');
             drawer.classList.add('drawer-open');
+            if (backdrop) {
+                backdrop.classList.remove('drawer-closed');
+                backdrop.classList.add('drawer-open');
+            }
             if (menuBtn) menuBtn.classList.add('menu-open');
+            document.body.classList.add('overflow-hidden');
         }
     },
 

@@ -886,38 +886,114 @@ body.theme-peach #log-practice-modal > div {
     }
 }
 
-/* Mobile Navigation Drawer */
-#devengers-mobile-drawer {
-    position: absolute;
-    top: calc(100% + 10px);
-    left: 0.75rem;
-    right: 0.75rem;
-    max-width: 480px;
-    margin-left: auto;
-    margin-right: auto;
-    background: #0E0E12;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 3px solid #000000;
-    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.9), 4px 4px 0px 0px #CDFF29;
-    border-radius: 1.5rem;
-    padding: 1.25rem;
-    z-index: 60;
+/* Mobile Left-Side Navigation Sidebar Drawer (Inspired by clean app drawers; mobile-only <= 767px) */
+#devengers-mobile-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 80;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+#devengers-mobile-backdrop.drawer-closed {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+#devengers-mobile-backdrop.drawer-open {
+    opacity: 1;
+    visibility: visible;
     pointer-events: auto;
-    transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#devengers-mobile-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 80vw;
+    max-width: 315px;
+    background: #111116;
+    color: #F8FAFC;
+    border-right: 1.5px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 12px 0 42px rgba(0, 0, 0, 0.75);
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    pointer-events: auto;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
 }
 
 #devengers-mobile-drawer.drawer-closed {
-    opacity: 0;
-    transform: translateY(-12px) scale(0.96);
+    transform: translateX(-104%);
+    visibility: hidden;
     pointer-events: none;
-    display: none;
 }
 
 #devengers-mobile-drawer.drawer-open {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    display: block;
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+}
+
+@media (min-width: 768px) {
+    #devengers-mobile-drawer,
+    #devengers-mobile-backdrop {
+        display: none !important;
+    }
+}
+
+.mobile-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.05rem 1.1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+}
+
+.mobile-sidebar-close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.08);
+    color: #E2E8F0;
+    cursor: pointer;
+    transition: background 0.18s ease;
+}
+
+.mobile-sidebar-close-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.mobile-sidebar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.85rem 0.75rem;
+}
+
+.mobile-sidebar-cta-wrap {
+    margin-bottom: 0.75rem;
+}
+
+.mobile-sidebar-refer-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.9rem;
+    background: rgba(123, 66, 246, 0.22);
+    border: 1.5px solid rgba(123, 66, 246, 0.65);
+    color: #FFFFFF;
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-decoration: none;
 }
 
 .mobile-drawer-link {
@@ -925,22 +1001,100 @@ body.theme-peach #log-practice-modal > div {
     align-items: center;
     justify-content: space-between;
     padding: 0.65rem 0.85rem;
-    border-radius: 0.75rem;
-    color: rgba(255, 255, 255, 0.9);
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    border-radius: 0.8rem;
+    color: rgba(248, 250, 252, 0.88);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
     text-decoration: none;
-    transition: all 0.2s ease;
+    transition: background 0.18s ease, color 0.18s ease;
 }
 
 .mobile-drawer-link:hover,
 .mobile-drawer-link.active {
-    background: rgba(205, 255, 41, 0.15);
+    background: rgba(123, 66, 246, 0.22);
     color: #CDFF29;
-    border-left: 3px solid #CDFF29;
-    padding-left: 1rem;
+    font-weight: 800;
+}
+
+.mobile-sidebar-footer {
+    padding: 0.9rem 1rem 1.2rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.mobile-sidebar-profile-card {
+    display: block;
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.9rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.mobile-sidebar-login-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+}
+
+/* Crisp White Sidebar Theme in Bright / Peach Mode (mirrors clean light drawer look) */
+html[data-theme="peach"] #devengers-mobile-drawer,
+body.theme-peach #devengers-mobile-drawer {
+    background: #FFFFFF;
+    color: #0F172A;
+    border-right: 1px solid #E2E8F0;
+    box-shadow: 10px 0 35px rgba(15, 23, 42, 0.16);
+}
+
+html[data-theme="peach"] .mobile-sidebar-header,
+body.theme-peach .mobile-sidebar-header,
+html[data-theme="peach"] .mobile-sidebar-footer,
+body.theme-peach .mobile-sidebar-footer {
+    border-color: #E2E8F0;
+}
+
+html[data-theme="peach"] .mobile-sidebar-close-btn,
+body.theme-peach .mobile-sidebar-close-btn {
+    background: #F1F5F9;
+    color: #334155;
+}
+
+html[data-theme="peach"] .mobile-sidebar-refer-pill,
+body.theme-peach .mobile-sidebar-refer-pill {
+    background: #F5F3FF;
+    border-color: #C4B5FD;
+    color: #4C1D95;
+}
+
+html[data-theme="peach"] .mobile-drawer-link,
+body.theme-peach .mobile-drawer-link {
+    color: #334155;
+}
+
+html[data-theme="peach"] .mobile-drawer-link:hover,
+body.theme-peach .mobile-drawer-link:hover,
+html[data-theme="peach"] .mobile-drawer-link.active,
+body.theme-peach .mobile-drawer-link.active {
+    background: #F1F5F9;
+    color: #6D28D9;
+}
+
+html[data-theme="peach"] .mobile-sidebar-profile-card,
+body.theme-peach .mobile-sidebar-profile-card {
+    background: #F8FAFC;
+    border-color: #E2E8F0;
+    color: #0F172A;
+}
+
+html[data-theme="peach"] .mobile-sidebar-login-btn,
+body.theme-peach .mobile-sidebar-login-btn {
+    background: #F8FAFC;
+    border-color: #CBD5E1;
+    color: #0F172A;
 }
 
 
@@ -1359,13 +1513,10 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
 /* Strictly isolated <= 767px (Desktop 768px+ untouched)     */
 /* ========================================================= */
 @media (max-width: 767px) {
-    /* Solid drawer compactness on shorter phones */
-    #devengers-mobile-drawer {
-        padding: 0.95rem 1rem !important;
-    }
+    /* Mobile sidebar compactness */
     .mobile-drawer-link {
-        padding: 0.55rem 0.8rem !important;
-        font-size: 0.8rem !important;
+        padding: 0.6rem 0.8rem !important;
+        font-size: 0.85rem !important;
     }
 
     /* 1. Landing Page Hero: ultra-compact header + search on phones so Explore grid renders right on first screen */
