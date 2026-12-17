@@ -394,14 +394,18 @@ window.DevengersAuth = {
                 
                 const initials = (user.name || user.email || 'D').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
                 const rawUrl = (user.avatar_url || '').trim();
-                const avatarSrc = rawUrl ? (rawUrl.startsWith('http') || rawUrl.startsWith('/') ? rawUrl : '/' + rawUrl) : null;
+                const avatarSrc = rawUrl
+                    ? ((rawUrl.startsWith('http') || rawUrl.startsWith('/') || rawUrl.startsWith('data:')) ? rawUrl : '/' + rawUrl)
+                    : null;
+                const renderSig = avatarSrc || initials;
                 const prevRendered = btn.dataset.renderedAvatar || '';
-                if (prevRendered === (avatarSrc || initials) && btn.querySelector('.nav-profile-inner')) {
+                const existingImg = btn.querySelector('.nav-profile-inner img');
+                if (prevRendered === renderSig && btn.querySelector('.nav-profile-inner') && (!avatarSrc || existingImg)) {
                     return;
                 }
-                btn.dataset.renderedAvatar = avatarSrc || initials;
+                btn.dataset.renderedAvatar = renderSig;
 
-                btn.innerHTML = '';
+                btn.innerHTML = '<span class="sr-only">Profile</span>';
                 const inner = document.createElement('span');
                 inner.className = 'nav-profile-inner';
                 inner.title = user.name || 'User';
@@ -410,11 +414,12 @@ window.DevengersAuth = {
                     const img = document.createElement('img');
                     img.loading = 'eager';
                     img.decoding = 'sync';
-                    img.referrerPolicy = 'no-referrer';
+                    if (!avatarSrc.startsWith('data:')) img.referrerPolicy = 'no-referrer';
                     img.src = avatarSrc;
                     img.alt = user.name || 'Profile';
                     img.className = 'w-full h-full object-cover rounded-full';
                     img.onerror = function() {
+                        btn.dataset.renderedAvatar = '';
                         inner.innerHTML = `<span class="nav-avatar-initials">${initials}</span>`;
                     };
                     inner.appendChild(img);
@@ -445,6 +450,7 @@ window.DevengersAuth = {
                 btn.href = 'profile.html';
                 btn.setAttribute('title', 'My Profile (Sign In)');
                 btn.innerHTML = `
+                    <span class="sr-only">Profile</span>
                     <span class="nav-profile-inner">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />

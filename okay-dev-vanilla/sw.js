@@ -4,7 +4,7 @@
  * - Timeout-guarded Network-First (1.8s) for HTML navigations so mobile tabs never stall
  * - Zero interference with /api/, /admin-*, or Firebase auth requests
  */
-const SHELL_CACHE = 'devengers-shell-v20261216i';
+const SHELL_CACHE = 'devengers-shell-v20261217a';
 const SHELL_ASSETS = [
   '/style.css',
   '/theme.js',
@@ -12,9 +12,9 @@ const SHELL_ASSETS = [
   '/pwa.js',
   '/script.js',
   '/favicon.png',
-  '/Assest/app/icon-192.png?v=2',
-  '/Assest/app/icon-512.png?v=2',
-  '/Assest/devengers-official-logo.png'
+  '/Assets/app/icon-192.png?v=2',
+  '/Assets/app/icon-512.png?v=2',
+  '/Assets/devengers-official-logo.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -76,7 +76,7 @@ self.addEventListener('fetch', (event) => {
             caches.match(req).then((cached) => {
               if (!settled) {
                 settled = true;
-                resolve(cached || caches.match('/index.html'));
+                resolve(cached || caches.match('/') || caches.match('/index.html'));
               }
             });
           });

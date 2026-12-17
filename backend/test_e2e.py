@@ -282,7 +282,7 @@ def run_tests():
         "portfolio_url": "https://kishandev.org",
         "twitter_handle": "@kishandev",
         "skills": "Python, TypeScript, Go, React, PostgreSQL, Docker",
-        "avatar_url": "Assest/uploads/sample_avatar.png"
+        "avatar_url": "Assets/uploads/sample_avatar.png"
     }
     status, res = request("POST", "/api/user/profile", profile_updates)
     assert status == 200, f"Profile update failed: {res}"
@@ -292,7 +292,7 @@ def run_tests():
     assert updated_profile.get("github_handle") == "kishan-dev", "GitHub handle not saved"
     assert updated_profile.get("portfolio_url") == "https://kishandev.org", "Portfolio URL not saved"
     assert updated_profile.get("skills") == "Python, TypeScript, Go, React, PostgreSQL, Docker", "Skills not saved"
-    assert updated_profile.get("avatar_url") == "Assest/uploads/sample_avatar.png", "Avatar URL not saved"
+    assert updated_profile.get("avatar_url") == "Assets/uploads/sample_avatar.png", "Avatar URL not saved"
     print("  ✓ Full profile saved and verified in database!")
 
     # Test 15: Daily Streak Check-in & DSA Problem Progress

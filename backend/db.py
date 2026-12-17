@@ -316,13 +316,13 @@ def init_db():
                 pass
 
     # For Hackathons & Community Events, use Devengers official logo
-    cursor.execute("UPDATE events SET thumbnail = 'Assest/devengers-logo.png' WHERE category NOT IN ('Jobs', 'Internships') AND thumbnail LIKE '%hackwithindia%'")
-    cursor.execute("UPDATE events SET org_logo = 'Assest/devengers-logo.png' WHERE category NOT IN ('Jobs', 'Internships') AND (org_logo IS NULL OR org_logo LIKE '%hackwithindia%')")
+    cursor.execute("UPDATE events SET thumbnail = 'Assets/devengers-logo.png' WHERE category NOT IN ('Jobs', 'Internships') AND thumbnail LIKE '%hackwithindia%'")
+    cursor.execute("UPDATE events SET org_logo = 'Assets/devengers-logo.png' WHERE category NOT IN ('Jobs', 'Internships') AND (org_logo IS NULL OR org_logo LIKE '%hackwithindia%')")
 
     # For Jobs and Internships, NEVER use Devengers logo as default or fallback
     cursor.execute("""
         UPDATE events 
-        SET thumbnail = 'Assest/company-default-logo.svg' 
+        SET thumbnail = 'Assets/company-default-logo.svg' 
         WHERE category IN ('Jobs', 'Internships') 
           AND (thumbnail LIKE '%devengers%' OR thumbnail LIKE '%hackwithindia%')
     """)
@@ -392,6 +392,19 @@ def init_db():
             (datetime.now(timezone.utc).isoformat(),)
         )
 
+    # Normalize legacy Assest/ asset paths cleanly on startup (local SQLite & Turso)
+    for _tbl, _col in (
+        ("users", "avatar_url"),
+        ("events", "thumbnail"),
+        ("events", "org_logo"),
+        ("gallery_posters", "image_url"),
+        ("previous_events", "thumbnail"),
+    ):
+        try:
+            cursor.execute(f"UPDATE {_tbl} SET {_col} = REPLACE({_col}, 'Assest/', 'Assets/') WHERE {_col} LIKE '%Assest/%'")
+        except Exception:
+            pass
+
     conn.commit()
     conn.close()
 
@@ -451,7 +464,7 @@ def seed_starter_events_if_empty(admin_id=None):
                 "full_description": "Join India's premier student and developer hackathon. 36 hours of relentless innovation, live workshops, mentor office hours, and national spotlight.",
                 "category": "Hackathons",
                 "organizer": "Devengers Tech Community",
-                "thumbnail": "Assest/devengers-logo.png",
+                "thumbnail": "Assets/devengers-logo.png",
                 "reg_open_date": "2026-10-01T00:00:00Z",
                 "reg_deadline": "2026-11-15T23:59:59Z",
                 "event_start_date": "2026-11-20T10:00:00Z",
@@ -474,7 +487,7 @@ def seed_starter_events_if_empty(admin_id=None):
                 "full_description": "Live timed challenges covering Dynamic Programming, Graph Theory, System Scaling, and High Availability. Top performers receive referral perks.",
                 "category": "Quizzes",
                 "organizer": "Devengers DSA Guild",
-                "thumbnail": "Assest/images Homepage/1.png",
+                "thumbnail": "Assets/images Homepage/1.png",
                 "reg_open_date": "2026-10-05T00:00:00Z",
                 "reg_deadline": "2026-11-10T20:00:00Z",
                 "event_start_date": "2026-11-11T18:00:00Z",
@@ -497,7 +510,7 @@ def seed_starter_events_if_empty(admin_id=None):
                 "full_description": "Gain hands-on experience building scalable applications, CI/CD pipelines, and microservices alongside senior engineers.",
                 "category": "Internships",
                 "organizer": "Devengers CareerHub",
-                "thumbnail": "Assest/devfolio-logo.png",
+                "thumbnail": "Assets/devfolio-logo.png",
                 "reg_open_date": "2026-10-10T00:00:00Z",
                 "reg_deadline": "2026-11-30T23:59:59Z",
                 "event_start_date": "2027-01-10T09:00:00Z",
@@ -520,7 +533,7 @@ def seed_starter_events_if_empty(admin_id=None):
                 "full_description": "Join an innovative tech team developing high-traffic web platforms and developer tooling. Equity and healthcare benefits included.",
                 "category": "Jobs",
                 "organizer": "Devengers Partner Studio",
-                "thumbnail": "Assest/webhurry-logo.png",
+                "thumbnail": "Assets/webhurry-logo.png",
                 "reg_open_date": "2026-10-12T00:00:00Z",
                 "reg_deadline": "2026-12-05T23:59:59Z",
                 "event_start_date": "2027-01-01T09:00:00Z",

@@ -68,11 +68,11 @@ def get_best_logo_for_company(company_name, fallback_url=None):
         return fallback_url
         
     if not company_name:
-        return 'Assest/company-default-logo.svg'
+        return 'Assets/company-default-logo.svg'
     
     clean_name = company_name.lower().strip()
     if 'unstop' in clean_name:
-        return 'Assest/unstop-logo.png'
+        return 'Assets/unstop-logo.png'
         
     for brand, domain in TECH_COMPANY_DOMAINS.items():
         if brand in clean_name:
@@ -83,7 +83,7 @@ def get_best_logo_for_company(company_name, fallback_url=None):
     if first_word and len(first_word) >= 2:
         return f"https://www.google.com/s2/favicons?domain={first_word}.com&sz=128"
         
-    return 'Assest/company-default-logo.svg'
+    return 'Assets/company-default-logo.svg'
 
 def fetch_unstop_opportunities(opp_type='jobs', search_keyword='developer'):
     """Fetch live opportunities from Unstop public search API"""
@@ -168,7 +168,7 @@ def fetch_unstop_opportunities(opp_type='jobs', search_keyword='developer'):
                     'category': category,
                     'destination_url': dest_url,
                     'org_logo': logo,
-                    'thumbnail': 'Assest/company-default-logo.svg',
+                    'thumbnail': 'Assets/company-default-logo.svg',
                     'banner_fit': 'cover',
                     'location': location_str,
                     'job_type': job_type,
@@ -222,7 +222,7 @@ def fetch_remote_tech_jobs():
                         'category': 'Jobs',
                         'destination_url': dest_url,
                         'org_logo': logo,
-                        'thumbnail': 'Assest/company-default-logo.svg',
+                        'thumbnail': 'Assets/company-default-logo.svg',
                         'banner_fit': 'cover',
                         'location': 'Remote (Global)',
                         'job_type': 'Full Time',
@@ -248,7 +248,7 @@ def get_curated_tech_opportunities():
             'category': 'Internships',
             'destination_url': 'https://www.google.com/about/careers/applications/jobs/results/?q=software%20intern&location=India',
             'org_logo': 'https://www.google.com/s2/favicons?domain=google.com&sz=128',
-            'thumbnail': 'Assest/company-default-logo.svg',
+            'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Bengaluru / Hyderabad (Hybrid)',
             'job_type': 'Internship',
@@ -265,7 +265,7 @@ def get_curated_tech_opportunities():
             'category': 'Jobs',
             'destination_url': 'https://careers.microsoft.com/v2/global/en/home.html',
             'org_logo': 'https://www.google.com/s2/favicons?domain=microsoft.com&sz=128',
-            'thumbnail': 'Assest/company-default-logo.svg',
+            'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Noida / Bengaluru / Hyderabad',
             'job_type': 'Full Time',
@@ -281,8 +281,8 @@ def get_curated_tech_opportunities():
             'organizer': 'Unstop',
             'category': 'Internships',
             'destination_url': 'https://unstop.com/internships',
-            'org_logo': 'Assest/unstop-logo.png',
-            'thumbnail': 'Assest/unstop-logo.png',
+            'org_logo': 'Assets/unstop-logo.png',
+            'thumbnail': 'Assets/unstop-logo.png',
             'banner_fit': 'cover',
             'location': 'Delhi NCR (Hybrid) / Remote',
             'job_type': 'Internship',
@@ -299,7 +299,7 @@ def get_curated_tech_opportunities():
             'category': 'Jobs',
             'destination_url': 'https://careers.swiggy.com',
             'org_logo': 'https://www.google.com/s2/favicons?domain=swiggy.com&sz=128',
-            'thumbnail': 'Assest/company-default-logo.svg',
+            'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Bengaluru, India (Remote-Friendly)',
             'job_type': 'Full Time',
@@ -316,7 +316,7 @@ def get_curated_tech_opportunities():
             'category': 'Internships',
             'destination_url': 'https://razorpay.com/jobs',
             'org_logo': 'https://www.google.com/s2/favicons?domain=razorpay.com&sz=128',
-            'thumbnail': 'Assest/company-default-logo.svg',
+            'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Bengaluru, Karnataka',
             'job_type': 'Internship',
@@ -333,7 +333,7 @@ def get_curated_tech_opportunities():
             'category': 'Internships',
             'destination_url': 'https://amazon.jobs/en/job_categories/software-development',
             'org_logo': 'https://www.google.com/s2/favicons?domain=amazon.com&sz=128',
-            'thumbnail': 'Assest/company-default-logo.svg',
+            'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Bengaluru / Hyderabad / Chennai',
             'job_type': 'Internship',
@@ -350,7 +350,7 @@ def get_curated_tech_opportunities():
             'category': 'Internships',
             'destination_url': 'https://www.flipkartcareers.com',
             'org_logo': 'https://www.google.com/s2/favicons?domain=flipkart.com&sz=128',
-            'thumbnail': 'Assest/company-default-logo.svg',
+            'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Bengaluru, Karnataka',
             'job_type': 'Internship',
@@ -367,7 +367,7 @@ def get_curated_tech_opportunities():
             'category': 'Jobs',
             'destination_url': 'https://cred.club/careers',
             'org_logo': 'https://www.google.com/s2/favicons?domain=cred.club&sz=128',
-            'thumbnail': 'Assest/company-default-logo.svg',
+            'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Bengaluru (On-site)',
             'job_type': 'Full Time',
@@ -384,7 +384,7 @@ def get_curated_tech_opportunities():
             'category': 'Jobs',
             'destination_url': 'https://www.zomato.com/careers',
             'org_logo': 'https://www.google.com/s2/favicons?domain=zomato.com&sz=128',
-            'thumbnail': 'Assest/company-default-logo.svg',
+            'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Gurugram, NCR (Hybrid)',
             'job_type': 'Full Time',
@@ -571,8 +571,8 @@ def fetch_unstop_hackathons_and_quizzes():
                 if not logo:
                     logo = it.get('logoUrl2')
                 logo = get_best_logo_for_company(org_name, logo)
-                if logo == 'Assest/company-default-logo.svg':
-                    logo = 'Assest/unstop-logo.png'
+                if logo == 'Assets/company-default-logo.svg':
+                    logo = 'Assets/unstop-logo.png'
 
                 reg_req = it.get('regnRequirements') or {}
                 raw_end = reg_req.get('end_regn_dt') or it.get('end_date')
@@ -748,8 +748,8 @@ def fetch_devfolio_hackathons():
             org_name = (src.get('hosted_by') or f"{title} (Devfolio)").strip()
             raw_logo = setting.get('logo') or src.get('cover_img')
             logo = get_best_logo_for_company(org_name, raw_logo if (raw_logo and str(raw_logo).startswith('http')) else None)
-            if logo == 'Assest/company-default-logo.svg':
-                logo = 'Assest/devfolio-logo.png'
+            if logo == 'Assets/company-default-logo.svg':
+                logo = 'Assets/devfolio-logo.png'
 
             is_online = bool(src.get('is_online'))
             city = src.get('city') or ''
@@ -938,13 +938,13 @@ def _is_high_quality_event(item, now_utc=None):
 def _build_sync_item_row(item, new_id, admin_id, now_iso):
     """Normalizes and validates a synced opportunity/event row for insertion."""
     is_job_or_intern = item['category'] in ('Jobs', 'Internships')
-    safe_thumbnail = item.get('thumbnail') or ('Assest/company-default-logo.svg' if is_job_or_intern else 'Assest/unstop-logo.png')
+    safe_thumbnail = item.get('thumbnail') or ('Assets/company-default-logo.svg' if is_job_or_intern else 'Assets/unstop-logo.png')
     if 'devengers' in safe_thumbnail.lower() and item.get('source', '').startswith('auto-sync'):
-        safe_thumbnail = 'Assest/company-default-logo.svg'
+        safe_thumbnail = 'Assets/company-default-logo.svg'
 
     safe_org_logo = item.get('org_logo') or safe_thumbnail
     if 'devengers' in safe_org_logo.lower() and item.get('source', '').startswith('auto-sync'):
-        safe_org_logo = 'Assest/company-default-logo.svg'
+        safe_org_logo = 'Assets/company-default-logo.svg'
 
     default_action = '> APPLY NOW' if is_job_or_intern else 'Register Now'
     return (

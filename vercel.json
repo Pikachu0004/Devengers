@@ -10,6 +10,21 @@
   ],
   "routes": [
     {
+      "src": "/(.*)",
+      "has": [{ "type": "host", "value": "devengers.org" }],
+      "status": 301,
+      "headers": { "Location": "https://www.devengers.org/$1" }
+    },
+    {
+      "src": "/index(?:\\.html)?",
+      "status": 301,
+      "headers": { "Location": "/" }
+    },
+    {
+      "src": "/Assest/(.*)",
+      "dest": "/okay-dev-vanilla/Assets/$1"
+    },
+    {
       "src": "/__/auth/(.*)",
       "dest": "https://devengersbykishan.firebaseapp.com/__/auth/$1"
     },

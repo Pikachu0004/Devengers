@@ -164,7 +164,7 @@ def run_certificate_e2e_tests():
         "certificate_type": "Certificate of Achievement",
         "issue_date": "November 10, 2026",
         "description": "National AI & Agentic coding hackathon challenge.",
-        "template_url": "Assest/uploads/cert_template_gold_luxury.jpg",
+        "template_url": "Assets/uploads/cert_template_gold_luxury.jpg",
         "name_x": 50.0,
         "name_y": 49.5,
         "name_font": "Playfair Display",
@@ -217,7 +217,7 @@ def run_certificate_e2e_tests():
         "image_base64": base64.b64encode(tiny_png).decode('utf-8')
     })
     assert status == 200 and res.get("success") is True, f"Upload failed: {res}"
-    assert "Assest/uploads/" in res.get("url", ""), f"Invalid URL: {res}"
+    assert "Assets/uploads/" in res.get("url", ""), f"Invalid URL: {res}"
     print(f"  ✓ Template uploaded with magic bytes validation: {res.get('url')}.")
 
     # Test 13: Admin Issues Review

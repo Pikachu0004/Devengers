@@ -95,7 +95,7 @@ DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 candidate_static = os.path.abspath(os.path.join(DIRECTORY, "..", "okay-dev-vanilla"))
 if os.path.exists(os.path.join(candidate_static, "index.html")):
     DIRECTORY = candidate_static
-UPLOADS_DIR = os.path.join(DIRECTORY, "Assest", "uploads")
+UPLOADS_DIR = os.path.join(DIRECTORY, "Assets", "uploads")
 ALLOWED_CATEGORIES = {'Hackathons', 'Quizzes', 'Internships', 'Jobs'}
 ALLOWED_STATUSES = {'Draft', 'Published', 'Unpublished', 'Archived'}
 
@@ -688,10 +688,23 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
 
+        # Canonical host redirect: bare devengers.org -> https://www.devengers.org
+        host_only = (self.headers.get('Host') or '').split(':')[0].strip().lower()
+        if host_only == 'devengers.org':
+            self.send_response(301)
+            self.send_header('Location', f'https://www.devengers.org{self.path}')
+            self.end_headers()
+            return
+
         # Cyber attack defense: block sensitive resources
         if self.is_blocked_path(path):
             self.send_error(403, "Access Denied: Protected System Resource")
             return
+
+        # Backward-compatible asset folder alias (/Assest/* -> /Assets/*)
+        if path.startswith('/Assest/'):
+            self.path = '/Assets/' + self.path[len('/Assest/'):]
+            path = urllib.parse.urlparse(self.path).path
 
         # UptimeRobot / health-check: respond 200 OK for any /api/ HEAD request
         # without executing the full handler (HEAD must not send a body)
@@ -701,11 +714,14 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             return
 
-        if path in ('/', '/index'):
-            self.send_response(302)
-            self.send_header('Location', '/index.html')
+        # Duplicate URL normalization: /index(.html) -> /
+        if path in ('/index', '/index.html'):
+            self.send_response(301)
+            self.send_header('Location', '/')
             self.end_headers()
             return
+        if path == '/':
+            self.path = '/index.html'
         if self.handle_admin_view_request(path, head_only=True):
             return
         if path.startswith('/admin-'):
@@ -736,10 +752,23 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         path = parsed.path
         query = urllib.parse.parse_qs(parsed.query)
 
+        # Canonical host redirect: bare devengers.org -> https://www.devengers.org
+        host_only = (self.headers.get('Host') or '').split(':')[0].strip().lower()
+        if host_only == 'devengers.org':
+            self.send_response(301)
+            self.send_header('Location', f'https://www.devengers.org{self.path}')
+            self.end_headers()
+            return
+
         # Cyber attack defense: block sensitive files from being read/downloaded
         if self.is_blocked_path(path):
             self.send_error(403, "Access Denied: Protected System Resource")
             return
+
+        # Backward-compatible asset folder alias (/Assest/* -> /Assets/*)
+        if path.startswith('/Assest/'):
+            self.path = '/Assets/' + self.path[len('/Assest/'):]
+            path = urllib.parse.urlparse(self.path).path
 
         # Fast-path: Serve pre-compressed RAM cache for public catalog GET endpoints
         cache_ttl = _PUBLIC_CACHE_TTL_MAP.get(path)
@@ -759,16 +788,15 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_error(404, "Not Found")
             return
 
-        # 1. Root redirect to /index.html
-        if path in ('/', '/index'):
-            self.send_response(302)
-            self.send_header('Location', '/index.html')
+        # 1. Duplicate URL normalization: /index(.html) -> 301 /, and / serves index.html directly (200 OK)
+        if path in ('/index', '/index.html'):
+            self.send_response(301)
+            self.send_header('Location', '/')
             self.end_headers()
             return
-        if self.handle_admin_view_request(path, head_only=True):
-            return
-        if path.startswith('/admin-'):
-            self.send_error(404, "Not Found")
+        if path == '/':
+            self.path = '/index.html'
+            super().do_GET()
             return
 
         # 1a. Explicit 500 error page route / test endpoint
@@ -1060,9 +1088,9 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(content)
             return
 
-        # Assets typo tolerance (/assets/ -> /Assest/)
+        # Assets typo tolerance (/assets/ -> /Assets/)
         if path.startswith('/assets/'):
-            self.path = '/Assest/' + path[len('/assets/'):]
+            self.path = '/Assets/' + path[len('/assets/'):]
             super().do_GET()
             return
 
@@ -2628,7 +2656,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
     def _resolve_valid_asset_or_url(self, media_val, category, organizer, source):
         val = (media_val or '').strip()
         is_job = category in ('Jobs', 'Internships')
-        default_asset = 'Assest/company-default-logo.svg' if is_job else ('Assest/unstop-logo.png' if 'unstop' in (source or '').lower() else 'Assest/devengers-logo.png')
+        default_asset = 'Assets/company-default-logo.svg' if is_job else ('Assets/unstop-logo.png' if 'unstop' in (source or '').lower() else 'Assets/devengers-logo.png')
         if not val:
             return default_asset
         if 'devengers' in val.lower() and (source or '').startswith('auto-sync'):
@@ -2992,7 +3020,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         location = body.get('location', '').strip() or "(Remote)"
         job_type = body.get('job_type', '').strip() or "Full Time"
         experience_level = body.get('experience_level', '').strip() or "Entry Level"
-        org_logo = body.get('org_logo', '').strip() or "Assest/devengers-logo.png"
+        org_logo = body.get('org_logo', '').strip() or "Assets/devengers-logo.png"
         banner_fit = body.get('banner_fit', 'cover').strip() or "cover"
         tags = body.get('tags', '').strip()
         is_featured = 1 if body.get('is_featured') else 0
@@ -3047,7 +3075,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             event_id, title, short_desc, full_desc, category, organizer,
-            thumbnail or "Assest/devengers-logo.png", reg_open, reg_deadline,
+            thumbnail or "Assets/devengers-logo.png", reg_open, reg_deadline,
             event_start, event_end, prize_amt, prize_curr, prize_desc, reg_fee,
             dest_url, action_label, status, admin_user["id"], now_iso, now_iso,
             location, job_type, experience_level, org_logo, banner_fit, tags, is_featured
@@ -3093,7 +3121,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         location = body.get('location', existing['location'] if 'location' in existing_keys else '(Remote)')
         job_type = body.get('job_type', existing['job_type'] if 'job_type' in existing_keys else 'Full Time')
         experience_level = body.get('experience_level', existing['experience_level'] if 'experience_level' in existing_keys else 'Entry Level')
-        org_logo = body.get('org_logo', existing['org_logo'] if 'org_logo' in existing_keys else 'Assest/devengers-logo.png')
+        org_logo = body.get('org_logo', existing['org_logo'] if 'org_logo' in existing_keys else 'Assets/devengers-logo.png')
         banner_fit = body.get('banner_fit', existing['banner_fit'] if 'banner_fit' in existing_keys else 'cover')
         tags = body.get('tags', existing['tags'] if 'tags' in existing_keys else '').strip()
         if 'is_featured' in body:
@@ -3457,7 +3485,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         self.send_json(resp)
 
     def handle_get_pyqs(self, query):
-        catalog_path = os.path.join(DIRECTORY, "Assest", "pyqs", "pyqs_catalog.json")
+        catalog_path = os.path.join(DIRECTORY, "Assets", "pyqs", "pyqs_catalog.json")
         if not os.path.exists(catalog_path):
             self.send_json({"success": False, "error": "PYQs catalog not built yet."}, 404)
             return
@@ -3484,7 +3512,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             # Strict rule: never emit legacy generated local files or papers older than 5 years
             src = (p.get("source") or "").strip()
             purl = (p.get("pdf_url") or "").strip()
-            if purl.startswith("/Assest/pyqs/") and src != "real-admin-upload":
+            if purl.startswith("/Assets/pyqs/") and src != "real-admin-upload":
                 continue
             m_yr = re.search(r'(202[0-9])', str(p.get("exam_year") or ""))
             if not m_yr or int(m_yr.group(1)) < min_yr:
@@ -4058,14 +4086,14 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         if not clean_filename.lower().endswith(".pdf"):
             clean_filename += ".pdf"
 
-        target_dir = os.path.join(DIRECTORY, "Assest", "pyqs", uni_id)
+        target_dir = os.path.join(DIRECTORY, "Assets", "pyqs", uni_id)
         os.makedirs(target_dir, exist_ok=True)
         target_path = os.path.join(target_dir, clean_filename)
 
         with open(target_path, "wb") as f:
             f.write(file_bytes)
 
-        pdf_url = f"/Assest/pyqs/{uni_id}/{clean_filename}"
+        pdf_url = f"/Assets/pyqs/{uni_id}/{clean_filename}"
         self.send_json({
             "success": True,
             "pdf_url": pdf_url,

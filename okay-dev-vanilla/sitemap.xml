@@ -21,7 +21,7 @@
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
     <image:image>
-      <image:loc>https://www.devengers.org/Assest/events/hack-devengers-30.png</image:loc>
+      <image:loc>https://www.devengers.org/Assets/events/hack-devengers-30.png</image:loc>
       <image:title>Devengers Hackathons, Quizzes &amp; Competitions</image:title>
       <image:caption>Live verified hackathons, technical quizzes, and developer events on Unstop</image:caption>
     </image:image>
@@ -34,7 +34,7 @@
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
     <image:image>
-      <image:loc>https://www.devengers.org/Assest/hub/poster-refer-rank.jpg</image:loc>
+      <image:loc>https://www.devengers.org/Assets/hub/poster-refer-rank.jpg</image:loc>
       <image:title>Devengers Refer &amp; Earn Leaderboard</image:title>
       <image:caption>Win Mac gadgets and official Unstop goodies by climbing the Refer Rank chart</image:caption>
     </image:image>

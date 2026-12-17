@@ -48,7 +48,7 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico?v=3">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=3">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon.png?v=3">
-    <link rel="apple-touch-icon" href="/Assest/app/icon-192.png?v=2">
+    <link rel="apple-touch-icon" href="/Assets/app/icon-192.png?v=2">
 
     <!-- Structured Data (JSON-LD) for Google Rich Results & Breadcrumbs -->
     <script type="application/ld+json">
@@ -249,6 +249,7 @@
 
                 <!-- Profile Symbol Button with Instagram Ring -->
                 <a href="profile.html" class="nav-profile-btn group" title="My Profile" aria-label="My Profile">
+                    <span class="sr-only">Profile</span>
                     <span class="nav-profile-inner">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -534,6 +535,11 @@
 
             <!-- Papers Grid -->
             <div id="papers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="col-span-full dev-brand-loader rounded-3xl bg-[#141418] border-2 border-black">
+                    <div class="dev-brand-loader-ring"><div class="dev-brand-loader-core">D</div></div>
+                    <div class="dev-brand-loader-title">Loading Question Papers...</div>
+                    <div class="dev-brand-loader-sub">We value your time; working to make this perfect for you!</div>
+                </div>
                 <div class="h-52 rounded-2xl border-2 border-black dev-shimmer"></div>
                 <div class="h-52 rounded-2xl border-2 border-black dev-shimmer"></div>
                 <div class="h-52 rounded-2xl border-2 border-black dev-shimmer"></div>
@@ -671,7 +677,7 @@
 
             <!-- 3D Extruded Logo (DEVENGERS) -->
             <div class="w-full max-w-[620px] flex justify-center mb-8 px-4">
-                <svg class="w-full h-auto overflow-visible select-none drop-shadow-lg transition-transform hover:scale-[1.02] duration-300" viewBox="0 0 850 140" xmlns="http://www.w3.org/2000/svg">
+                <svg role="img" aria-label="Devengers" class="w-full h-auto overflow-visible select-none drop-shadow-lg transition-transform hover:scale-[1.02] duration-300" viewBox="0 0 850 140" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <style>
                             .svg-devengers-text {
@@ -683,34 +689,35 @@
                                 dominant-baseline: central;
                             }
                         </style>
+                        <text id="dvg-3d-wordmark" class="svg-devengers-text" x="0" y="0">DEVENGERS</text>
                     </defs>
-                    <g transform="translate(425, 65) skewX(-5)">
+                    <g aria-hidden="true" transform="translate(425, 65) skewX(-5)">
                         <!-- Bottom Black Shadow -->
-                        <text class="svg-devengers-text" x="-18" y="18" fill="#000000" stroke="#000000" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-17" y="17" fill="#000000" stroke="#000000" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
+                        <use href="#dvg-3d-wordmark" x="-18" y="18" fill="#000000" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-17" y="17" fill="#000000" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
                         
                         <!-- 3D White/Gray Extrusion Layers -->
-                        <text class="svg-devengers-text" x="-16" y="16" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-15" y="15" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-14" y="14" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-13" y="13" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-12" y="12" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-11" y="11" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-10" y="10" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-9" y="9" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-8" y="8" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-7" y="7" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-6" y="6" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-5" y="5" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-4" y="4" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-3" y="3" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-2" y="2" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-1" y="1" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
+                        <use href="#dvg-3d-wordmark" x="-16" y="16" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-15" y="15" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-14" y="14" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-13" y="13" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-12" y="12" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-11" y="11" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-10" y="10" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-9" y="9" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-8" y="8" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-7" y="7" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-6" y="6" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-5" y="5" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-4" y="4" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-3" y="3" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-2" y="2" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-1" y="1" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
 
                         <!-- Top Front White Outline -->
-                        <text class="svg-devengers-text" x="0" y="0" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
+                        <use href="#dvg-3d-wordmark" x="0" y="0" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
                         <!-- Top Front Solid Black Face -->
-                        <text class="svg-devengers-text" x="0" y="0" fill="#000000">DEVENGERS</text>
+                        <use href="#dvg-3d-wordmark" x="0" y="0" fill="#000000"/>
                     </g>
                 </svg>
             </div>
@@ -852,7 +859,7 @@
 
         function getPdfStreamUrl(rawUrl, downloadFlag, filename) {
             if (!rawUrl) return '#';
-            if (rawUrl.startsWith('/Assest/') || rawUrl.startsWith('Assest/')) {
+            if (rawUrl.startsWith('/Assets/') || rawUrl.startsWith('Assets/')) {
                 return rawUrl;
             }
             const dl = downloadFlag ? '1' : '0';
@@ -886,12 +893,12 @@
                 if (data && data.success) {
                     CATALOG = data;
                 } else {
-                    const fallback = await fetch('/Assest/pyqs/pyqs_catalog.json');
+                    const fallback = await fetch('/Assets/pyqs/pyqs_catalog.json');
                     CATALOG = await fallback.json();
                 }
             } catch (e) {
                 console.warn('API fetch error, falling back to static JSON catalog:', e);
-                const fallback = await fetch('/Assest/pyqs/pyqs_catalog.json');
+                const fallback = await fetch('/Assets/pyqs/pyqs_catalog.json');
                 CATALOG = await fallback.json();
             }
 

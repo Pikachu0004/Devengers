@@ -72,7 +72,7 @@ def extract_meta_content(html, prop_name):
 
 def download_and_cache_image(img_url, base_dir, prefix='flash'):
     """
-    Downloads image and caches it in Assest/uploads/ if valid,
+    Downloads image and caches it in Assets/uploads/ if valid,
     returning the local relative path or the fallback remote URL.
     """
     if not img_url or not img_url.startswith(('http://', 'https://')):
@@ -107,7 +107,7 @@ def download_and_cache_image(img_url, base_dir, prefix='flash'):
                 except Exception as ce:
                     print(f"[FLASH CLOUDINARY NOTICE] CDN upload failed ({ce}), falling back to local cache.")
 
-            uploads_dir = os.path.join(base_dir, 'Assest', 'uploads')
+            uploads_dir = os.path.join(base_dir, 'Assets', 'uploads')
             os.makedirs(uploads_dir, exist_ok=True)
 
             url_hash = hashlib.md5(img_url.encode('utf-8')).hexdigest()[:8]
@@ -117,7 +117,7 @@ def download_and_cache_image(img_url, base_dir, prefix='flash'):
             with open(file_path, 'wb') as f:
                 f.write(data)
 
-            return f"Assest/uploads/{fname}"
+            return f"Assets/uploads/{fname}"
     except Exception as e:
         print(f"[FLASH FETCH] Notice: Direct cache failed ({e}), using remote URL directly.")
         return img_url
@@ -537,18 +537,18 @@ def extract_flash_event(url: str, selected_category: str = 'Hackathons', base_di
     # Logo fallback
     if not logo_url or 'devengers' in logo_url.lower():
         if 'unstop' in domain:
-            logo_url = 'Assest/unstop-logo.png'
+            logo_url = 'Assets/unstop-logo.png'
         elif 'devfolio' in domain:
-            logo_url = 'Assest/devfolio-logo.png'
+            logo_url = 'Assets/devfolio-logo.png'
         else:
             logo_url = f"https://www.google.com/s2/favicons?domain={domain}&sz=128"
 
     # Banner fallback (Ensure 16:9 full banner graphic)
     if not banner_url or 'unstop-logo.png' in banner_url:
         if 'devfolio' in domain:
-            banner_url = 'Assest/devfolio-logo.png'
+            banner_url = 'Assets/devfolio-logo.png'
         else:
-            banner_url = 'Assest/images Homepage/1.png' if category == 'Hackathons' else 'Assest/images Homepage/2.png'
+            banner_url = 'Assets/images Homepage/1.png' if category == 'Hackathons' else 'Assets/images Homepage/2.png'
 
     # Action Label
     if 'unstop' in domain:

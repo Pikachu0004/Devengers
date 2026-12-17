@@ -476,8 +476,8 @@ def run_campus_sync(source_trigger='weekly_scheduled'):
     for p in data.get('papers', []):
         pdf_url = (p.get('pdf_url') or '').strip()
         src = (p.get('source') or '').strip()
-        # Exclude legacy generated /Assest/pyqs/... files unless explicitly marked real-uploaded
-        if pdf_url.startswith('/Assest/pyqs/') and src != 'real-admin-upload':
+        # Exclude legacy generated /Assets/pyqs/... files unless explicitly marked real-uploaded
+        if pdf_url.startswith('/Assets/pyqs/') and src != 'real-admin-upload':
             continue
         yr = _extract_year_within_window(str(p.get('exam_year') or ''), min_yr, max_yr)
         if not yr:

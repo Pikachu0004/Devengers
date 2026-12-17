@@ -26,7 +26,7 @@ Allow: /style.css
 Allow: /script.js
 Allow: /auth.js
 Allow: /theme.js
-Allow: /Assest/
+Allow: /Assets/
 
 # Disallow Private & Admin Areas
 Disallow: /admin-*
@@ -41,7 +41,7 @@ Allow: /
 User-agent: Googlebot-Image
 Allow: /og-image.jpg
 Allow: /favicon.png
-Allow: /Assest/
+Allow: /Assets/
 
 User-agent: Bingbot
 Allow: /

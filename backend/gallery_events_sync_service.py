@@ -28,23 +28,23 @@ HEADERS = {
 }
 
 _ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_EVENTS_ASSET_DIR = os.path.join(_ROOT_DIR, "okay-dev-vanilla", "Assest", "events")
+_EVENTS_ASSET_DIR = os.path.join(_ROOT_DIR, "okay-dev-vanilla", "Assets", "events")
 
 # Known verified 16:9 local artwork keyed by Unstop opportunity ID or normalized title tokens
 LOCAL_POSTER_BY_UNSTOP_ID = {
-    "1857389": "Assest/events/hack-devengers-30.png",
-    "1774613": "Assest/events/dsa-war-2026-16x9.jpg",
-    "1774177": "Assest/events/chatgpt-ai-quizoff-16x9.jpg",
-    "1760867": "Assest/events/gemini-quizwar-2026-16x9.jpg",
-    "1749441": "Assest/events/hack-devengers-20.png",
-    "1735538": "Assest/events/codecraft-2026-16x9.jpg",
-    "1740270": "Assest/events/eureka-devengers-16x9.jpg",
-    "493535": "Assest/events/know-your-india-2026-16x9.jpg",
-    "1720006": "Assest/events/hack-devengers-10-16x9.jpg",
-    "488378": "Assest/events/hack-devengers-10-16x9.jpg",
-    "1715305": "Assest/events/devquest-20-16x9.jpg",
-    "1709488": "Assest/events/promptwars-2026-16x9.jpg",
-    "1695445": "Assest/events/devquest-2026-16x9.jpg",
+    "1857389": "Assets/events/hack-devengers-30.png",
+    "1774613": "Assets/events/dsa-war-2026-16x9.jpg",
+    "1774177": "Assets/events/chatgpt-ai-quizoff-16x9.jpg",
+    "1760867": "Assets/events/gemini-quizwar-2026-16x9.jpg",
+    "1749441": "Assets/events/hack-devengers-20.png",
+    "1735538": "Assets/events/codecraft-2026-16x9.jpg",
+    "1740270": "Assets/events/eureka-devengers-16x9.jpg",
+    "493535": "Assets/events/know-your-india-2026-16x9.jpg",
+    "1720006": "Assets/events/hack-devengers-10-16x9.jpg",
+    "488378": "Assets/events/hack-devengers-10-16x9.jpg",
+    "1715305": "Assets/events/devquest-20-16x9.jpg",
+    "1709488": "Assets/events/promptwars-2026-16x9.jpg",
+    "1695445": "Assets/events/devquest-2026-16x9.jpg",
 }
 
 
@@ -205,7 +205,7 @@ def _generate_16_9_poster_svg(slug: str, title: str, category: str, date_label: 
 """
     with open(dest_path, "w", encoding="utf-8") as f:
         f.write(svg)
-    return f"Assest/events/{filename}"
+    return f"Assets/events/{filename}"
 
 
 def _resolve_best_16_9_poster(opp_id: str, comp: dict, title: str, category: str, date_label: str, regs: int) -> str:
@@ -241,7 +241,7 @@ def _resolve_best_16_9_poster(opp_id: str, comp: dict, title: str, category: str
                         fname = f"{slug}-16x9.{ext}"
                         with open(os.path.join(_EVENTS_ASSET_DIR, fname), "wb") as f:
                             f.write(img_data)
-                        return f"Assest/events/{fname}"
+                        return f"Assets/events/{fname}"
         except Exception:
             continue
 

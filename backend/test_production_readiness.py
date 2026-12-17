@@ -118,8 +118,8 @@ required_assets = [
     "og-image.jpg",
     "favicon.png",
     "favicon.ico",
-    "Assest/devengers-official-logo.png",
-    "Assest/devengers-logo.png"
+    "Assets/devengers-official-logo.png",
+    "Assets/devengers-logo.png"
 ]
 for asset in required_assets:
     apath = os.path.join(PROJECT_DIR, asset)

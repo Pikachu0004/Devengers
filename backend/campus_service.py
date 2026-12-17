@@ -10,10 +10,10 @@ import re
 
 SERVICE_DIR = os.path.dirname(os.path.abspath(__file__))
 candidate_parent = os.path.abspath(os.path.join(SERVICE_DIR, "..", "okay-dev-vanilla"))
-if os.path.exists(os.path.join(candidate_parent, "Assest", "pyqs", "pyqs_catalog.json")):
+if os.path.exists(os.path.join(candidate_parent, "Assets", "pyqs", "pyqs_catalog.json")):
     SERVICE_DIR = candidate_parent
-CATALOG_PATH = os.path.join(SERVICE_DIR, "Assest", "pyqs", "pyqs_catalog.json")
-PYQS_DIR = os.path.join(SERVICE_DIR, "Assest", "pyqs")
+CATALOG_PATH = os.path.join(SERVICE_DIR, "Assets", "pyqs", "pyqs_catalog.json")
+PYQS_DIR = os.path.join(SERVICE_DIR, "Assets", "pyqs")
 
 def get_catalog_data():
     if not os.path.exists(CATALOG_PATH):
@@ -281,7 +281,7 @@ def save_paper(paper_dict, pdf_bytes=None, pdf_filename=None):
     # Determine PDF target location
     clean_code = re.sub(r'[^a-zA-Z0-9]+', '_', sub_code)
     clean_yr = re.sub(r'[^a-zA-Z0-9]+', '_', exam_yr)
-    rel_pdf_dir = os.path.join("Assest", "pyqs", uni_id)
+    rel_pdf_dir = os.path.join("Assets", "pyqs", uni_id)
     abs_pdf_dir = os.path.join(SERVICE_DIR, rel_pdf_dir)
     os.makedirs(abs_pdf_dir, exist_ok=True)
 
@@ -293,7 +293,7 @@ def save_paper(paper_dict, pdf_bytes=None, pdf_filename=None):
         filename = f"{uni_id}_{clean_code}_{clean_yr}.pdf"
 
     abs_pdf_path = os.path.join(abs_pdf_dir, filename)
-    pdf_url = f"/Assest/pyqs/{uni_id}/{filename}"
+    pdf_url = f"/Assets/pyqs/{uni_id}/{filename}"
 
     if pdf_bytes:
         # Save uploaded real PDF binary directly

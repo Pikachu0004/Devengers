@@ -49,7 +49,7 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico?v=3">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=3">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon.png?v=3">
-    <link rel="apple-touch-icon" href="/Assest/app/icon-192.png?v=2">
+    <link rel="apple-touch-icon" href="/Assets/app/icon-192.png?v=2">
 
     <!-- Structured Data (JSON-LD) for Google Rich Results & Breadcrumbs -->
     <script type="application/ld+json">
@@ -216,6 +216,7 @@
 
                 <!-- Profile Symbol Button with Instagram Ring -->
                 <a href="profile.html" class="nav-profile-btn group" title="My Profile" aria-label="My Profile">
+                    <span class="sr-only">Profile</span>
                     <span class="nav-profile-inner">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -300,7 +301,7 @@
         
         <!-- Devengers Community Showcase Badge -->
         <div class="gal-card flex items-center gap-3 bg-[#141418] px-5 py-2.5 rounded-full border-2 border-black shadow-brutal-sm hover:scale-105 transition-transform duration-200">
-            <img src="Assest/devengers-logo.png" onerror="this.src='favicon.png'"
+            <img src="Assets/devengers-logo.png" onerror="this.src='favicon.png'"
                  class="w-8 h-8 rounded-full object-cover border-2 border-black shadow-sm bg-black" alt="Devengers Community">
             <div class="flex flex-col text-left">
                 <span class="text-xs font-black uppercase tracking-tight text-white leading-tight">Devengers</span>
@@ -351,6 +352,11 @@
 
             <!-- Horizontal Scrollable Events Row -->
             <div id="prev-events-container" class="flex gap-6 overflow-x-auto pb-4 scroll-smooth snap-x snap-mandatory">
+                <div class="min-w-[280px] sm:min-w-[320px] h-72 rounded-3xl border-3 border-black bg-[#141418] shrink-0 dev-brand-loader">
+                    <div class="dev-brand-loader-ring"><div class="dev-brand-loader-core">D</div></div>
+                    <div class="dev-brand-loader-title">Loading Archive...</div>
+                    <div class="dev-brand-loader-sub">We value your time; working to make this perfect for you!</div>
+                </div>
                 <div class="min-w-[280px] sm:min-w-[320px] h-72 rounded-3xl border-3 border-black dev-shimmer shrink-0"></div>
                 <div class="min-w-[280px] sm:min-w-[320px] h-72 rounded-3xl border-3 border-black dev-shimmer shrink-0"></div>
                 <div class="min-w-[280px] sm:min-w-[320px] h-72 rounded-3xl border-3 border-black dev-shimmer shrink-0"></div>
@@ -623,11 +629,11 @@
                         <span class="text-xs text-gray-500 font-mono">or paste an image URL:</span>
                     </div>
                     <input type="url" id="up-thumb-url" placeholder="https://... or uploaded URL (defaults to showcase cover)"
-                           oninput="document.getElementById('up-thumb-preview').src = this.value || 'Assest/hub/hero-showcase.jpg'"
+                           oninput="document.getElementById('up-thumb-preview').src = this.value || 'Assets/hub/hero-showcase.jpg'"
                            class="form-input w-full px-3.5 py-2 rounded-xl text-xs font-mono bg-zinc-900 border-2 border-zinc-700 text-white focus:border-[#CDFF29] outline-none">
                     
                     <div class="mt-2 aspect-video bg-black rounded-xl overflow-hidden border border-zinc-800 max-w-sm">
-                        <img id="up-thumb-preview" src="Assest/hub/hero-showcase.jpg"
+                        <img id="up-thumb-preview" src="Assets/hub/hero-showcase.jpg"
                              alt="Thumbnail Preview" class="w-full h-full object-cover">
                     </div>
                 </div>
@@ -694,7 +700,7 @@
 
             <!-- 3D Extruded Logo (DEVENGERS) -->
             <div class="w-full max-w-[620px] flex justify-center mb-8 px-4">
-                <svg class="w-full h-auto overflow-visible select-none drop-shadow-lg transition-transform hover:scale-[1.02] duration-300" viewBox="0 0 850 140" xmlns="http://www.w3.org/2000/svg">
+                <svg role="img" aria-label="Devengers" class="w-full h-auto overflow-visible select-none drop-shadow-lg transition-transform hover:scale-[1.02] duration-300" viewBox="0 0 850 140" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <style>
                             .svg-devengers-text {
@@ -706,34 +712,35 @@
                                 dominant-baseline: central;
                             }
                         </style>
+                        <text id="dvg-3d-wordmark" class="svg-devengers-text" x="0" y="0">DEVENGERS</text>
                     </defs>
-                    <g transform="translate(425, 65) skewX(-5)">
+                    <g aria-hidden="true" transform="translate(425, 65) skewX(-5)">
                         <!-- Bottom Black Shadow -->
-                        <text class="svg-devengers-text" x="-18" y="18" fill="#000000" stroke="#000000" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-17" y="17" fill="#000000" stroke="#000000" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
+                        <use href="#dvg-3d-wordmark" x="-18" y="18" fill="#000000" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-17" y="17" fill="#000000" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
                         
                         <!-- 3D White/Gray Extrusion Layers -->
-                        <text class="svg-devengers-text" x="-16" y="16" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-15" y="15" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-14" y="14" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-13" y="13" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-12" y="12" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-11" y="11" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-10" y="10" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-9" y="9" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-8" y="8" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-7" y="7" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-6" y="6" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-5" y="5" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-4" y="4" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-3" y="3" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-2" y="2" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
-                        <text class="svg-devengers-text" x="-1" y="1" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
+                        <use href="#dvg-3d-wordmark" x="-16" y="16" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-15" y="15" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-14" y="14" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-13" y="13" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-12" y="12" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-11" y="11" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-10" y="10" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-9" y="9" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-8" y="8" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-7" y="7" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-6" y="6" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-5" y="5" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-4" y="4" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-3" y="3" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-2" y="2" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
+                        <use href="#dvg-3d-wordmark" x="-1" y="1" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
 
                         <!-- Top Front White Outline -->
-                        <text class="svg-devengers-text" x="0" y="0" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">DEVENGERS</text>
+                        <use href="#dvg-3d-wordmark" x="0" y="0" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
                         <!-- Top Front Solid Black Face -->
-                        <text class="svg-devengers-text" x="0" y="0" fill="#000000">DEVENGERS</text>
+                        <use href="#dvg-3d-wordmark" x="0" y="0" fill="#000000"/>
                     </g>
                 </svg>
             </div>
@@ -859,7 +866,7 @@
         let activeModalProject = null;
         let editingProjectId = null;
         let currentUser = null;
-        const DEFAULT_PROJECT_THUMB = 'Assest/hub/hero-showcase.jpg';
+        const DEFAULT_PROJECT_THUMB = 'Assets/hub/hero-showcase.jpg';
 
         function esc(value) {
             return String(value == null ? '' : value)
@@ -873,7 +880,7 @@
         function safeUrl(value, fallback = '') {
             const raw = String(value || '').trim();
             if (!raw) return fallback;
-            if (raw.startsWith('/') || raw.startsWith('Assest/') || raw.startsWith('./') || raw.endsWith('.html')) {
+            if (raw.startsWith('/') || raw.startsWith('Assets/') || raw.startsWith('./') || raw.endsWith('.html')) {
                 return raw;
             }
             try {
@@ -949,49 +956,49 @@
                         {
                             title: "Hackdevengers 3.0 — Live Flagship Hackathon",
                             subtitle: "Official Devengers event on Unstop • ₹70,000+ Prizes, Free Goodies, Domains, Trophies & Medals.",
-                            image_url: "Assest/events/hack-devengers-30.png",
+                            image_url: "Assets/events/hack-devengers-30.png",
                             link_url: "https://unstop.com/hackathons/hack-devengers-30-devengers-1857389",
                             badge_text: "LATEST EVENT"
                         },
                         {
                             title: "Refer & Earn — Win Mac Gadgets & Unstop Goodies",
                             subtitle: "Get your short referral link, share Hackdevengers 3.0, and climb the Top 3 Rank Chart.",
-                            image_url: "Assest/hub/poster-refer-rank.jpg",
+                            image_url: "Assets/hub/poster-refer-rank.jpg",
                             link_url: "refer-rank.html",
                             badge_text: "REFER RANK"
                         },
                         {
                             title: "Webhurry — Free Drive Search, PDF & AI Tools",
                             subtitle: "53+ free student utilities: Drive Search, Merge/Compress PDF, Background Remover & AI Detector.",
-                            image_url: "Assest/hub/poster-webhurry.jpg",
+                            image_url: "Assets/hub/poster-webhurry.jpg",
                             link_url: "https://www.webhurry.com/",
                             badge_text: "WEBHURRY.COM"
                         },
                         {
                             title: "Verified Hackathons, Internships & Engineering Jobs",
                             subtitle: "Explore real daily-synced hackathons, coding quizzes, internships, and SDE roles.",
-                            image_url: "Assest/hub/poster-hackathons.jpg",
+                            image_url: "Assets/hub/poster-hackathons.jpg",
                             link_url: "events.html",
                             badge_text: "EVENTS HUB"
                         },
                         {
                             title: "Real IIT, NIT & University PYQs (2022–2026)",
                             subtitle: "Browse and download official previous year exam papers across 90+ institutes and 40+ subjects.",
-                            image_url: "Assest/hub/poster-campus.jpg",
+                            image_url: "Assets/hub/poster-campus.jpg",
                             link_url: "campus.html",
                             badge_text: "CAMPUS PYQS"
                         },
                         {
                             title: "Daily DSA Streak & 510+ Interview Sheet",
                             subtitle: "Solve today's Problem of the Day, build your coding streak, and master key patterns.",
-                            image_url: "Assest/hub/poster-dsa.jpg",
+                            image_url: "Assets/hub/poster-dsa.jpg",
                             link_url: "dsa.html",
                             badge_text: "DSA STREAK"
                         },
                         {
                             title: "Free Tech Courses & Verified Certificates",
                             subtitle: "Curated computer science tracks and official competition certificate verification.",
-                            image_url: "Assest/hub/banner-certificates-showcase.jpg",
+                            image_url: "Assets/hub/banner-certificates-showcase.jpg",
                             link_url: "certificates.html",
                             badge_text: "CERTIFICATES"
                         }

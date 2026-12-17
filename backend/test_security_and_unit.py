@@ -157,8 +157,21 @@ def run_security_and_integration_tests():
         c.close()
         return r.status, hdrs, body_s
 
-    st_pub, _, pub_html = raw_get("/index.html")
+    st_pub, _, pub_html = raw_get("/")
     assert st_pub == 200 and "admin-events.html" not in pub_html and "dvg-studio-k9x2-" not in pub_html, "Public homepage exposed admin URL!"
+    assert "Loading today's Problem of the Day" not in pub_html, "Legacy JS placeholder found in homepage HTML"
+    assert '<span class="sr-only">Profile</span>' in pub_html, "Missing accessible Profile link text"
+    assert pub_html.count(">DEVENGERS<") <= 2, f"Repeated DEVENGERS wordmark detected: {pub_html.count('>DEVENGERS<')}"
+
+    st_idx, hdr_idx, _ = raw_get("/index.html")
+    assert st_idx == 301 and hdr_idx.get("location") == "/", (st_idx, hdr_idx)
+
+    st_host, hdr_host, _ = raw_get("/", {"Host": "devengers.org"})
+    assert st_host == 301 and hdr_host.get("location") == "https://www.devengers.org/", (st_host, hdr_host)
+
+    st_asset, _, _ = raw_get("/Assets/devengers-logo.png")
+    st_legacy_asset, _, _ = raw_get("/Assest/devengers-logo.png")
+    assert st_asset == 200 and st_legacy_asset == 200, (st_asset, st_legacy_asset)
 
     st_old, hdr_old, _ = raw_get("/admin-events.html")
     assert st_old == 404 and "noindex" in hdr_old.get("x-robots-tag", ""), (st_old, hdr_old)

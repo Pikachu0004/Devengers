@@ -9,7 +9,7 @@ Provides permanent media storage for:
 - Certificate templates & logos
 
 If Cloudinary environment variables are present, files are uploaded to Cloudinary CDN over HTTPS (port 443).
-If not configured (e.g. local testing), falls back seamlessly to saving locally in Assest/uploads/.
+If not configured (e.g. local testing), falls back seamlessly to saving locally in Assets/uploads/.
 """
 
 import os
@@ -122,7 +122,7 @@ def save_media_file(file_bytes: bytes, detected_ext: str = "png", prefix: str = 
     """
     Unified media saver:
     1. If Cloudinary is configured, uploads directly to Cloudinary CDN.
-    2. Otherwise, saves to local uploads_dir and returns relative URL (e.g. Assest/uploads/xyz.png).
+    2. Otherwise, saves to local uploads_dir and returns relative URL (e.g. Assets/uploads/xyz.png).
     """
     if is_cloudinary_configured():
         try:
@@ -132,14 +132,34 @@ def save_media_file(file_bytes: bytes, detected_ext: str = "png", prefix: str = 
         except Exception as e:
             print(f"[CLOUDINARY ERROR] Upload to Cloudinary failed: {e}. Falling back to local storage.")
 
+    # Permanent DB-backed inline storage for small profile avatars when Cloudinary CDN is not configured
+    # Prevents uploaded profile photos from disappearing on ephemeral Render restarts or Vercel static routing
+    if 'avatar' in (prefix or '').lower() and len(file_bytes) <= 95_000:
+        mime_map = {
+            "png": "image/png",
+            "jpg": "image/jpeg",
+            "jpeg": "image/jpeg",
+            "webp": "image/webp",
+            "gif": "image/gif",
+        }
+        mime_t = mime_map.get((detected_ext or "jpg").lower(), "image/jpeg")
+        inline_uri = f"data:{mime_t};base64,{base64.b64encode(file_bytes).decode('ascii')}"
+        return {
+            "success": True,
+            "url": inline_uri,
+            "filename": f"{prefix}_{int(time.time())}.{detected_ext}",
+            "size": len(file_bytes),
+            "provider": "db-inline"
+        }
+
     # Local storage fallback
     if not uploads_dir:
         current_dir = os.path.dirname(os.path.abspath(__file__))
         candidate_static = os.path.abspath(os.path.join(current_dir, "..", "okay-dev-vanilla"))
         if os.path.exists(os.path.join(candidate_static, "index.html")):
-            uploads_dir = os.path.join(candidate_static, "Assest", "uploads")
+            uploads_dir = os.path.join(candidate_static, "Assets", "uploads")
         else:
-            uploads_dir = os.path.join(current_dir, "Assest", "uploads")
+            uploads_dir = os.path.join(current_dir, "Assets", "uploads")
 
     os.makedirs(uploads_dir, exist_ok=True)
     safe_name = f"{prefix}_{int(time.time())}_{secrets.token_hex(4)}.{detected_ext}"
@@ -148,7 +168,7 @@ def save_media_file(file_bytes: bytes, detected_ext: str = "png", prefix: str = 
     with open(target_path, "wb") as f:
         f.write(file_bytes)
 
-    rel_url = f"Assest/uploads/{safe_name}"
+    rel_url = f"Assets/uploads/{safe_name}"
     return {
         "success": True,
         "url": rel_url,

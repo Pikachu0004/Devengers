@@ -10,4 +10,4 @@ __pycache__/
 .env
 .env.*
 !.env.example
-Assest/dsa/solutions/
+Assets/dsa/solutions/
