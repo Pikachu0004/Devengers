@@ -81,6 +81,16 @@ _PERF_METRICS = {
 }
 
 PORT = int(os.environ.get("PORT", "3000"))
+ADMIN_VIEWS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "admin_views")
+ADMIN_PORTAL_HOME = "dvg-studio-k9x2-events"
+_ADMIN_VIEW_ROUTES = {
+    "/dvg-studio-k9x2-events": "events.html",
+    "/dvg-studio-k9x2-refer-rank": "refer-rank.html",
+    "/dvg-studio-k9x2-learn": "learn.html",
+    "/dvg-studio-k9x2-campus": "campus.html",
+    "/dvg-studio-k9x2-gallery": "gallery.html",
+    "/dvg-studio-k9x2-certificates": "certificates.html",
+}
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 candidate_static = os.path.abspath(os.path.join(DIRECTORY, "..", "okay-dev-vanilla"))
 if os.path.exists(os.path.join(candidate_static, "index.html")):
@@ -557,6 +567,56 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             return None, False
         return user, True
 
+    def handle_admin_view_request(self, path: str, head_only: bool = False) -> bool:
+        """Enforces real server-side admin authentication before reading or serving any admin HTML view."""
+        clean_path = path[:-5] if path.endswith('.html') else path
+        view_file = _ADMIN_VIEW_ROUTES.get(clean_path)
+        if not view_file:
+            return False
+
+        user = self.get_current_user()
+        if not user:
+            login_loc = f"/login?redirect={urllib.parse.quote(clean_path.lstrip('/'), safe='')}"
+            self.send_response(302)
+            self.send_header('Location', login_loc)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return True
+
+        if user.get('role') != 'admin':
+            denied_html = (
+                '<!DOCTYPE html><html><head><meta charset="utf-8">'
+                '<meta name="robots" content="noindex, nofollow">'
+                '<title>403 Forbidden</title></head>'
+                '<body style="font-family:sans-serif;background:#0d0d0d;color:#fff;padding:48px;text-align:center;">'
+                '<h1>403 Forbidden</h1>'
+                '<p>Administrator privileges are required to access this page.</p>'
+                '<p><a href="/" style="color:#CDFF29;">Return Home</a></p>'
+                '</body></html>'
+            ).encode('utf-8')
+            self.send_response(403)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(denied_html)))
+            self.end_headers()
+            if not head_only:
+                self.wfile.write(denied_html)
+            return True
+
+        full_path = os.path.join(ADMIN_VIEWS_DIR, view_file)
+        if not os.path.isfile(full_path):
+            self.send_error(404, "Not Found")
+            return True
+
+        with open(full_path, 'rb') as f:
+            content = f.read()
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(content)))
+        self.end_headers()
+        if not head_only:
+            self.wfile.write(content)
+        return True
+
     def send_error(self, code, message=None, explain=None):
         if getattr(self, 'path', '').startswith('/api/'):
             self.send_json({"success": False, "error": message or f"Server error ({code})"}, code)
@@ -606,6 +666,8 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header('Expires', '0')
 
         # Cyber Defense & Browser Security Headers
+        if path_only.startswith('/dvg-studio-k9x2-') or path_only.startswith('/admin-'):
+            self.send_header('X-Robots-Tag', 'noindex, nofollow, noarchive')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('X-Frame-Options', 'SAMEORIGIN')
         self.send_header('X-XSS-Protection', '1; mode=block')
@@ -643,6 +705,11 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_response(302)
             self.send_header('Location', '/index.html')
             self.end_headers()
+            return
+        if self.handle_admin_view_request(path, head_only=True):
+            return
+        if path.startswith('/admin-'):
+            self.send_error(404, "Not Found")
             return
         if path in ('/500', '/error/500', '/simulate-500'):
             error_file = os.path.join(DIRECTORY, '500.html')
@@ -683,11 +750,25 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self._cache_store_key = cache_key
             self._cache_store_ttl = cache_ttl
 
+        # Protected Admin Studio HTML Views (Real Server-Side Authentication Required)
+        if self.handle_admin_view_request(path, head_only=False):
+            return
+
+        # Legacy /admin-* paths are permanently disabled (404 with no redirect leak)
+        if path.startswith('/admin-'):
+            self.send_error(404, "Not Found")
+            return
+
         # 1. Root redirect to /index.html
         if path in ('/', '/index'):
             self.send_response(302)
             self.send_header('Location', '/index.html')
             self.end_headers()
+            return
+        if self.handle_admin_view_request(path, head_only=True):
+            return
+        if path.startswith('/admin-'):
+            self.send_error(404, "Not Found")
             return
 
         # 1a. Explicit 500 error page route / test endpoint
@@ -900,11 +981,6 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         if path in ('/refer-rank', '/refer', '/rank') or re.match(r'^/r/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)?/?$', path):
             self.path = '/refer-rank.html'
-            super().do_GET()
-            return
-
-        if path in ('/admin-refer-rank',):
-            self.path = '/admin-refer-rank.html'
             super().do_GET()
             return
 
@@ -2352,7 +2428,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         db.reset_owner_connect_notification_for_user(user["id"])
         threading.Thread(target=refer_rank_service.ensure_user_enrolled_in_active_events, args=(user,), daemon=True).start()
         token = create_session(user["id"], user["role"], ip_address=client_ip)
-        redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
+        redirect_url = ADMIN_PORTAL_HOME if user["role"] == "admin" else "profile.html"
         self.send_json({
             "success": True,
             "user": user,
@@ -2417,7 +2493,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         db.reset_owner_connect_notification_for_user(user["id"])
         threading.Thread(target=refer_rank_service.ensure_user_enrolled_in_active_events, args=(user,), daemon=True).start()
         token = create_session(user["id"], user["role"], ip_address=client_ip)
-        redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
+        redirect_url = ADMIN_PORTAL_HOME if user["role"] == "admin" else "profile.html"
 
         self.send_json({
             "success": True,
@@ -2475,7 +2551,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         db.reset_owner_connect_notification_for_user(user["id"])
         threading.Thread(target=refer_rank_service.ensure_user_enrolled_in_active_events, args=(user,), daemon=True).start()
         token = create_session(user["id"], user["role"], ip_address=client_ip)
-        redirect_url = "admin-events.html" if user["role"] == "admin" else "profile.html"
+        redirect_url = ADMIN_PORTAL_HOME if user["role"] == "admin" else "profile.html"
 
         self.send_json({
             "success": True,

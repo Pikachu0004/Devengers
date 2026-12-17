@@ -498,9 +498,10 @@
                 }
                 let dest = redirectParam;
                 if (!dest) {
-                    // Regular members go straight to their profile.
-                    // Only admins go to admin dashboard!
-                    dest = (res.user && res.user.role === 'admin') ? 'admin-events.html' : 'profile.html';
+                    // Use authenticated server redirect target (regular members -> profile.html)
+                    dest = (res.redirect && typeof res.redirect === 'string' && !res.redirect.startsWith('http') && !res.redirect.startsWith('//'))
+                        ? res.redirect
+                        : 'profile.html';
                 }
                 setTimeout(() => {
                     window.location.href = dest;

@@ -83,7 +83,7 @@ def run_tests():
     assert status == 200, f"Expected 200 for admin login, got {status}: {res}"
     assert res.get("success") is True, "Expected success: True"
     assert res.get("user", {}).get("role") == "admin", "Expected role: admin"
-    assert res.get("redirect") == "admin-events.html", f"Expected redirect to admin-events.html, got {res.get('redirect')}"
+    assert res.get("redirect") == "dvg-studio-k9x2-events", f"Expected redirect to dvg-studio-k9x2-events, got {res.get('redirect')}"
     admin_token = res.get("token")
     print(f"  ✓ Admin logged in successfully with 2FA OTP! Role: admin, Redirect: {res.get('redirect')}")
 

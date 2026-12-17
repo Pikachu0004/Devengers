@@ -356,7 +356,7 @@ window.DevengersAuth = {
 
         // 3. Guard against unauthorized page visits on admin pages
         const currentPage = window.location.pathname.split('/').pop();
-        if (currentPage.startsWith('admin-')) {
+        if (currentPage.startsWith('admin-') || document.querySelector('meta[name="devengers-admin-guard"]')) {
             if (!isAdmin) {
                 console.warn('[DevengersAuth] Unauthorized access attempt to admin page. Redirecting to login.');
                 window.location.replace(`login.html?redirect=${encodeURIComponent(currentPage)}`);

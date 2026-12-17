@@ -433,7 +433,7 @@
             try {
                 const url = new URL(href, window.location.origin);
                 if (url.origin !== window.location.origin) return;
-                if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin-')) return;
+                if (document.querySelector('meta[name="devengers-admin-guard"]') || url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin-')) return;
                 if (prefetchedUrls.has(url.href)) return;
                 prefetchedUrls.add(url.href);
                 const link = document.createElement('link');

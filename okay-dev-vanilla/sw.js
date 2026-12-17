@@ -4,7 +4,7 @@
  * - Timeout-guarded Network-First (1.8s) for HTML navigations so mobile tabs never stall
  * - Zero interference with /api/, /admin-*, or Firebase auth requests
  */
-const SHELL_CACHE = 'devengers-shell-v20261216h';
+const SHELL_CACHE = 'devengers-shell-v20261216i';
 const SHELL_ASSETS = [
   '/style.css',
   '/theme.js',
@@ -60,7 +60,9 @@ self.addEventListener('fetch', (event) => {
         fetch(req)
           .then((resp) => {
             clearTimeout(timer);
-            if (resp && resp.status === 200) {
+            const cc = (resp && resp.headers && resp.headers.get('Cache-Control')) || '';
+            const xr = (resp && resp.headers && resp.headers.get('X-Robots-Tag')) || '';
+            if (resp && resp.status === 200 && !cc.includes('no-store') && !xr.includes('noindex')) {
               const copy = resp.clone();
               caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
             }

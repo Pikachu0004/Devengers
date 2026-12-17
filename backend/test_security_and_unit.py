@@ -143,6 +143,48 @@ def run_security_and_integration_tests():
     assert "HttpOnly" in set_cookie and "SameSite=Lax" in set_cookie
 
     tk = d_l["token"]
+
+    # 7b. Real Server-Side Admin Gate, Public Footer Privacy & NoIndex checks
+    import http.client
+    parsed_base = urllib.parse.urlparse(BASE_URL)
+    def raw_get(req_path, extra_headers=None):
+        conn_cls = http.client.HTTPSConnection if parsed_base.scheme == "https" else http.client.HTTPConnection
+        c = conn_cls(parsed_base.netloc, timeout=10)
+        c.request("GET", req_path, headers=extra_headers or {})
+        r = c.getresponse()
+        body_s = r.read().decode("utf-8", errors="replace")
+        hdrs = {k.lower(): v for k, v in r.getheaders()}
+        c.close()
+        return r.status, hdrs, body_s
+
+    st_pub, _, pub_html = raw_get("/index.html")
+    assert st_pub == 200 and "admin-events.html" not in pub_html and "dvg-studio-k9x2-" not in pub_html, "Public homepage exposed admin URL!"
+
+    st_old, hdr_old, _ = raw_get("/admin-events.html")
+    assert st_old == 404 and "noindex" in hdr_old.get("x-robots-tag", ""), (st_old, hdr_old)
+
+    st_anon, hdr_anon, body_anon = raw_get("/dvg-studio-k9x2-events")
+    assert st_anon == 302 and hdr_anon.get("location", "").startswith("/login?redirect="), (st_anon, hdr_anon)
+    assert "Admin Events Dashboard" not in body_anon and "noindex" in hdr_anon.get("x-robots-tag", "")
+
+    st_nonadm, hdr_nonadm, body_nonadm = raw_get("/dvg-studio-k9x2-events", {"Cookie": f"devengers_session={tk}"})
+    assert st_nonadm == 403 and "Admin Events Dashboard" not in body_nonadm, (st_nonadm, hdr_nonadm)
+    assert "noindex" in hdr_nonadm.get("x-robots-tag", "")
+
+    # Verify authenticated admin CAN load the page with noindex headers
+    conn_adm = db.get_connection()
+    adm_row = conn_adm.execute("SELECT id FROM users WHERE role = 'admin' LIMIT 1").fetchone()
+    conn_adm.close()
+    if adm_row:
+        adm_tk = auth.create_session(adm_row["id"], "admin", ip_address="127.0.0.1")
+        try:
+            st_ok, hdr_ok, body_ok = raw_get("/dvg-studio-k9x2-events", {"Cookie": f"devengers_session={adm_tk}"})
+            assert st_ok == 200 and "Admin Events Dashboard" in body_ok, st_ok
+            assert '<meta name="robots" content="noindex, nofollow">' in body_ok
+            assert "noindex" in hdr_ok.get("x-robots-tag", "")
+        finally:
+            auth.delete_session(adm_tk)
+
     st_del, _, d_del = http_req(
         "DELETE", "/api/user/account",
         body={"confirm": "DELETE"},

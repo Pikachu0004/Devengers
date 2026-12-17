@@ -34,7 +34,7 @@
     { "src": "/refer-rank",      "dest": "/okay-dev-vanilla/refer-rank.html" },
     { "src": "/refer",           "dest": "/okay-dev-vanilla/refer-rank.html" },
     { "src": "/rank",            "dest": "/okay-dev-vanilla/refer-rank.html" },
-    { "src": "/admin-refer-rank","dest": "/okay-dev-vanilla/admin-refer-rank.html" },
+    { "src": "/(dvg-studio-k9x2-[a-z-]+)(?:\\.html)?", "dest": "https://devengers-api.onrender.com/$1" },
     { "src": "/r/([^/]+)/([^/]+)/?", "dest": "/okay-dev-vanilla/refer-rank.html?ref=$1&event=$2" },
     { "src": "/r/([^/]+)/?",         "dest": "/okay-dev-vanilla/refer-rank.html?ref=$1" },
     { "src": "/campus",          "dest": "/okay-dev-vanilla/campus.html" },

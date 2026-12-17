@@ -158,6 +158,7 @@
                 try { localStorage.setItem("devengers_token", data.token); } catch (e) {}
             }
             if (data.user) {
+                if (data.redirect) data.user._redirect = data.redirect;
                 try { localStorage.setItem("devengers_user_session", JSON.stringify(data.user)); } catch (e) {}
                 if (window.DevengersAuth) {
                     window.DevengersAuth.currentUser = data.user;
@@ -219,13 +220,14 @@
                         try { localStorage.setItem("devengers_token", data.token); } catch (e) {}
                     }
                     if (data.user) {
+                        if (data.redirect) data.user._redirect = data.redirect;
                         try { localStorage.setItem("devengers_user_session", JSON.stringify(data.user)); } catch (e) {}
                         if (window.DevengersAuth) window.DevengersAuth.currentUser = data.user;
                     }
                     if (window.DevengersNotifications && window.DevengersNotifications.resetOwnerConnectOnLogin) {
                         window.DevengersNotifications.resetOwnerConnectOnLogin();
                     }
-                    return { success: true, user: data.user, redirect: data.redirect || "admin-events.html" };
+                    return { success: true, user: data.user, redirect: data.redirect || "profile.html" };
                 }
                 return { success: false, error: (data && data.error) || "Invalid Admin 2FA OTP." };
             } catch (e) {
@@ -252,7 +254,7 @@
             return null;
         },
 
-        getRedirectDestination(user) {
+        getRedirectDestination(user, explicitRedirect) {
             const urlParams = new URLSearchParams(window.location.search);
             let redirectParam = urlParams.get("redirect");
             if (!redirectParam) {
@@ -262,7 +264,11 @@
                 try { sessionStorage.removeItem("devengers_auth_redirect"); } catch (e) {}
                 return redirectParam;
             }
-            return user && user.role === "admin" ? "admin-events.html" : "profile.html";
+            const srvDest = explicitRedirect || (user && user._redirect) || "";
+            if (srvDest && !srvDest.startsWith("http") && !srvDest.startsWith("//")) {
+                return srvDest;
+            }
+            return "profile.html";
         },
 
         mountButtons(containerId, hooks = {}) {
