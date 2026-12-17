@@ -629,7 +629,12 @@ def _apply_aggregated_ref_counts(cursor, evt, counts_map: dict, now_iso: str, re
                 continue
             compact_u = u_uid.replace("-", "")
             pref_u = f"{ref_prefix.strip()}{compact_u}".lower() if ref_prefix.strip() else ""
-            if u_uid.lower() in normalized_counts or compact_u.lower() in normalized_counts or (pref_u and pref_u in normalized_counts):
+            if (
+                u_uid.lower() in normalized_counts
+                or compact_u.lower() in normalized_counts
+                or (pref_u and pref_u in normalized_counts)
+                or any(u_uid.lower() in rk or compact_u.lower() in rk for rk in normalized_counts.keys())
+            ):
                 cursor.execute("""
                     INSERT OR IGNORE INTO refer_rank_participants (
                         id, event_id, user_id, uid_code, display_name, email, avatar_url,
@@ -1426,9 +1431,73 @@ def _fetch_unstop_metabase_bi_counts(bi_url: str) -> dict:
     return counts_map
 
 
-def _parse_xlsx_dict_rows(file_bytes: bytes) -> list:
-    """Extracts list of {header: value} dicts from an .xlsx workbook using Python stdlib only."""
+def _xlsx_col_to_index(cell_ref: str) -> int | None:
+    m = re.match(r'^([A-Za-z]+)', str(cell_ref or '').strip())
+    if not m:
+        return None
+    idx = 0
+    for ch in m.group(1).upper():
+        idx = idx * 26 + (ord(ch) - ord('A') + 1)
+    return max(0, idx - 1)
+
+
+def _rows_to_dicts_smart(raw_rows: list) -> list:
+    """Finds the best header row (in case of banner rows) and returns list of {col: val} dicts."""
+    clean_rows = [r for r in raw_rows if any(str(c or "").strip() for c in r)]
+    if len(clean_rows) < 2:
+        return []
+    hdr_idx = 0
+    best_score = -1
+    for i, row in enumerate(clean_rows[:6]):
+        joined = " ".join(str(c or "").lower() for c in row)
+        score = sum(1 for kw in ("status", "ref", "email", "name", "team", "utm", "source") if kw in joined)
+        if score > best_score:
+            best_score = score
+            hdr_idx = i
+    if hdr_idx >= len(clean_rows) - 1:
+        return []
+    hdrs = [str(h or "").strip() or f"col_{i}" for i, h in enumerate(clean_rows[hdr_idx])]
     rows_out = []
+    for r in clean_rows[hdr_idx + 1:]:
+        row_dict = {}
+        for i, h in enumerate(hdrs):
+            row_dict[h] = str(r[i]).strip() if i < len(r) and r[i] is not None else ""
+        rows_out.append(row_dict)
+    return rows_out
+
+
+def _parse_csv_text_smart(raw_text: str) -> list:
+    """Parses CSV/TSV/semicolon-separated text (or HTML-table .xls) cleanly with smart header detection."""
+    clean = str(raw_text or "").lstrip("\ufeff").strip()
+    if not clean:
+        return []
+    # Handle Unstop/Excel legacy HTML-table .xls exports if encountered
+    if "<table" in clean[:4096].lower() and "<tr" in clean[:8192].lower():
+        raw_rows = []
+        for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', clean, re.S | re.I):
+            cells = re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', tr, re.S | re.I)
+            if cells:
+                raw_rows.append([re.sub(r'<[^>]+>', '', c).strip() for c in cells])
+        return _rows_to_dicts_smart(raw_rows)
+
+    sample = "\n".join(clean.splitlines()[:8])
+    delim = ","
+    try:
+        dialect = csv.Sniffer().sniff(sample, delimiters=",;\t|")
+        delim = dialect.delimiter
+    except Exception:
+        first_line = clean.splitlines()[0] if clean.splitlines() else ""
+        if first_line.count("\t") > first_line.count(","):
+            delim = "\t"
+        elif first_line.count(";") > first_line.count(","):
+            delim = ";"
+
+    raw_rows = list(csv.reader(io.StringIO(clean), delimiter=delim))
+    return _rows_to_dicts_smart(raw_rows)
+
+
+def _parse_xlsx_dict_rows(file_bytes: bytes) -> list:
+    """Extracts list of {header: value} dicts from an .xlsx workbook (handles sharedStrings, inlineStr, and sparse cells)."""
     with zipfile.ZipFile(io.BytesIO(file_bytes)) as z:
         shared_strings = []
         if 'xl/sharedStrings.xml' in z.namelist():
@@ -1446,30 +1515,32 @@ def _parse_xlsx_dict_rows(file_bytes: bytes) -> list:
         for r_node in ws_tree.findall('.//x:row', ns) or ws_tree.findall('.//{*}row'):
             cells = []
             for c in r_node.findall('.//x:c', ns) or r_node.findall('.//{*}c'):
-                c_type = c.get('t')
-                v_node = c.find('.//x:v', ns) or c.find('.//{*}v')
+                col_idx = _xlsx_col_to_index(c.get('r'))
+                c_type = (c.get('t') or '').strip()
                 val = ""
-                if v_node is not None and v_node.text:
-                    rv = v_node.text.strip()
-                    if c_type == 's':
-                        try:
-                            val = shared_strings[int(rv)]
-                        except (IndexError, ValueError):
+                if c_type == 'inlineStr':
+                    t_nodes = c.findall('.//x:is//x:t', ns) or c.findall('.//{*}is//{*}t')
+                    val = "".join(t.text or "" for t in t_nodes).strip()
+                else:
+                    v_node = c.find('.//x:v', ns) or c.find('.//{*}v')
+                    if v_node is not None and v_node.text:
+                        rv = v_node.text.strip()
+                        if c_type == 's':
+                            try:
+                                val = shared_strings[int(rv)]
+                            except (IndexError, ValueError):
+                                val = rv
+                        else:
                             val = rv
-                    else:
-                        val = rv
-                cells.append(val)
+                if col_idx is None:
+                    cells.append(val)
+                else:
+                    while len(cells) <= col_idx:
+                        cells.append("")
+                    cells[col_idx] = val
             if any(str(x).strip() for x in cells):
                 raw_rows.append(cells)
-        if len(raw_rows) < 2:
-            return []
-        hdrs = [str(h).strip() or f"col_{i}" for i, h in enumerate(raw_rows[0])]
-        for r in raw_rows[1:]:
-            row_dict = {}
-            for i, h in enumerate(hdrs):
-                row_dict[h] = str(r[i]).strip() if i < len(r) else ""
-            rows_out.append(row_dict)
-    return rows_out
+        return _rows_to_dicts_smart(raw_rows)
 
 
 def sync_event_from_sheet_or_csv(
@@ -1534,13 +1605,13 @@ def sync_event_from_sheet_or_csv(
                 parsed_rows = _parse_xlsx_dict_rows(file_bytes)
             else:
                 text_data = ""
-                for enc in ("utf-8", "utf-8-sig", "latin-1", "cp1252"):
+                for enc in ("utf-8-sig", "utf-8", "latin-1", "cp1252"):
                     try:
                         text_data = file_bytes.decode(enc)
                         break
                     except Exception:
                         continue
-                parsed_rows = list(csv.DictReader(io.StringIO(text_data)))
+                parsed_rows = _parse_csv_text_smart(text_data)
         else:
             raw_csv = csv_text
             if raw_csv is None:
@@ -1551,7 +1622,7 @@ def sync_event_from_sheet_or_csv(
                     return {"success": True, "matched": 0, "skipped": 0, "message": "Heartbeat synced (no external Sheet/BI URL linked)."}
                 req = urllib.request.Request(sheet_url, headers={"User-Agent": "DevengersReferSync/1.0"})
                 raw_csv = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
-            parsed_rows = list(csv.DictReader(io.StringIO(raw_csv)))
+            parsed_rows = _parse_csv_text_smart(raw_csv)
 
         if not parsed_rows:
             return {"success": False, "error": "Spreadsheet/CSV appears empty or lacks data rows."}
@@ -1582,6 +1653,8 @@ def sync_event_from_sheet_or_csv(
                 or norm.get("reg status")
                 or norm.get("candidate status")
                 or norm.get("team status")
+                or norm.get("participation status")
+                or norm.get("form status")
                 or "complete"
             ).lower()
             if any(bad in status_val for bad in ("cancel", "draft", "reject", "incomplete", "click only", "click_only", "not registered")):
@@ -1607,11 +1680,17 @@ def sync_event_from_sheet_or_csv(
                 or norm.get("ref id")
                 or norm.get("ref code")
                 or norm.get("referral code")
+                or norm.get("referral id")
+                or norm.get("referer code")
+                or norm.get("referrer code")
+                or norm.get("tracking id")
                 or norm.get("utm campaign")
                 or norm.get("utm source")
                 or norm.get("source")
                 or norm.get("p1")
                 or norm.get("sub1")
+                or norm.get("sub id")
+                or norm.get("lb")
                 or norm.get("referral")
                 or ""
             ).strip()
@@ -1653,6 +1732,7 @@ def sync_event_from_sheet_or_csv(
             "matched": stats["matched"],
             "skipped": incomplete_skipped,
             "complete_rows": complete_rows,
+            "ref_rows": stats["ref_rows"],
             "removed": removed,
             "last_synced_at": now_iso,
         }

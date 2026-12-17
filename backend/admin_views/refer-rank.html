@@ -108,14 +108,14 @@
 
             <!-- EXISTING CAMPAIGNS LIST -->
             <div class="lg:col-span-7 bg-[#16161b] border-2 border-black rounded-2xl p-6 shadow-brutal space-y-4">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
                     <h2 class="text-lg font-black uppercase">Configured Campaigns</h2>
-                    <button type="button" onclick="syncSheetNow()" class="px-4 py-2 rounded-xl bg-[#7B42F6] text-white font-bold text-xs uppercase cursor-pointer">↻ Sync Linked Sheet Now</button>
+                    <button type="button" id="sync-linked-sheet-btn" onclick="syncSheetNow()" class="px-4 py-2 rounded-xl bg-[#7B42F6] hover:bg-[#8d5cf7] text-white font-bold text-xs uppercase cursor-pointer transition-colors disabled:opacity-60">↻ Sync Linked Sheet Now</button>
                 </div>
                 <div id="admin-events-list" class="space-y-3"></div>
 
                 <!-- Upload Unstop All-Registrations (.csv / .xlsx) — Zero Storage -->
-                <div class="pt-4 border-t border-zinc-800 space-y-2.5">
+                <div id="unstop-dropzone" class="pt-4 border-t border-zinc-800 space-y-3">
                     <div class="flex items-center justify-between flex-wrap gap-2">
                         <label class="block text-xs font-mono font-bold uppercase text-gray-300">Daily Unstop Registrations CSV / Excel Upload</label>
                         <a href="https://unstop.com/manage/opportunity/1857389/profiles/all-registrations" id="unstop-manage-reg-link" target="_blank" rel="noopener noreferrer"
@@ -124,7 +124,7 @@
                         </a>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <label class="px-4 py-2.5 rounded-xl bg-[#CDFF29] hover:bg-white border-2 border-black text-xs font-mono font-black text-black cursor-pointer shadow-brutal-sm">
+                        <label class="px-4 py-2.5 rounded-xl bg-[#CDFF29] hover:bg-white border-2 border-black text-xs font-mono font-black text-black cursor-pointer shadow-brutal-sm transition-colors">
                             📊 Choose Unstop .csv / .xlsx File
                             <input type="file" id="unstop-export-file" accept=".csv,.xlsx,.xls" class="hidden" onchange="uploadUnstopExportFile(event)">
                         </label>
@@ -133,11 +133,30 @@
                             <span>Replace exact CSV counts (Zero Storage)</span>
                         </label>
                     </div>
+
+                    <!-- Selected / Uploaded File Preview Card -->
+                    <div id="selected-file-card" class="hidden rounded-xl border border-zinc-700 bg-black/50 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span id="selected-file-icon" class="text-lg shrink-0">📄</span>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span id="selected-file-name" class="text-xs font-mono font-bold text-white truncate"></span>
+                                    <span id="selected-file-size" class="text-[10px] font-mono text-gray-400"></span>
+                                    <span id="selected-file-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#CDFF29]/20 text-[#CDFF29] border border-[#CDFF29]/40">Loaded</span>
+                                </div>
+                                <div id="selected-file-meta" class="text-[11px] font-mono text-gray-400 mt-0.5"></div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="clearSelectedUploadFile()" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-mono text-gray-300 cursor-pointer shrink-0" title="Clear selected file">&times; Clear</button>
+                    </div>
+
+                    <div id="upload-sync-status" class="hidden rounded-xl border px-3.5 py-2.5 text-xs font-mono"></div>
+
                     <p class="text-[11px] font-mono text-emerald-300/90 bg-emerald-950/30 border border-emerald-800/50 rounded-xl px-3 py-2">
                         🛡️ Privacy &amp; Zero-Storage: CSV rows are counted in memory ONLY for <code class="text-white">Reg. Status = Complete</code> &amp; <code class="text-white">Ref Code</code>, then immediately discarded. No uploaded CSV file or candidate list is stored on the server.
                     </p>
                     <textarea id="csv-import-box" rows="2" class="form-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono" placeholder="Or paste CSV text directly (columns: Reg. Status, Ref Code)..."></textarea>
-                    <button type="button" onclick="importCsvNow()" class="px-4 py-2 rounded-xl bg-[#22C55E] text-black font-black text-xs uppercase cursor-pointer">Count &amp; Update Leaderboard</button>
+                    <button type="button" id="sync-import-btn" onclick="importCsvNow()" class="px-4 py-2.5 rounded-xl bg-[#22C55E] hover:bg-[#4ade80] text-black font-black text-xs uppercase cursor-pointer transition-colors disabled:opacity-60">⚡ Count &amp; Sync Leaderboard</button>
                 </div>
             </div>
         </section>
@@ -196,6 +215,8 @@
     <script>
         let ADMIN_EVENTS = [];
         let ADMIN_PARTS = [];
+        let PENDING_UPLOAD_FILE = null;
+        let IS_SYNCING = false;
 
         function esc(s) {
             return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -407,15 +428,110 @@
         }
 
         async function syncSheetNow() {
-            const eventId = document.getElementById('admin-event-select').value;
-            const res = await fetch('/api/admin/refer-rank/sync', { method: 'POST', headers: headers(), body: JSON.stringify({ event_id: eventId }) });
-            const d = await res.json();
-            toast(d.success ? `Synced! Matched ${d.matched}, Skipped ${d.skipped}` : (d.error || 'Sync failed'));
-            await loadAdminParticipants();
+            const eventId = document.getElementById('admin-event-select').value || (ADMIN_EVENTS[0] && ADMIN_EVENTS[0].id) || '';
+            const btn = document.getElementById('sync-linked-sheet-btn');
+            if (!eventId) {
+                setSyncStatus('Please create a Refer Rank campaign first.', 'error');
+                toast('No campaign selected');
+                return;
+            }
+            if (IS_SYNCING) return;
+            IS_SYNCING = true;
+            if (btn) { btn.disabled = true; btn.textContent = '⏳ Syncing Sheet...'; }
+            setSyncStatus('Syncing linked Google Sheet / Unstop BI...', 'info');
+            try {
+                const res = await fetch('/api/admin/refer-rank/sync', { method: 'POST', headers: headers(), body: JSON.stringify({ event_id: eventId }) });
+                const d = await res.json();
+                if (d.success) {
+                    const msg = d.message || `Synced! Matched ${d.matched || 0} referrers, skipped ${d.skipped || 0}.`;
+                    setSyncStatus(`✅ ${msg}`, 'success');
+                    toast(msg);
+                    await loadAdminParticipants();
+                } else {
+                    setSyncStatus(`❌ ${d.error || 'Sheet sync failed'}`, 'error');
+                    toast(d.error || 'Sync failed');
+                }
+            } catch (err) {
+                setSyncStatus(`❌ Network error while syncing: ${err.message || err}`, 'error');
+                toast('Sync error');
+            } finally {
+                IS_SYNCING = false;
+                if (btn) { btn.disabled = false; btn.textContent = '↻ Sync Linked Sheet Now'; }
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        }
+
+        function setSyncStatus(message, tone = 'info') {
+            const box = document.getElementById('upload-sync-status');
+            if (!box) return;
+            if (!message) {
+                box.className = 'hidden rounded-xl border px-3.5 py-2.5 text-xs font-mono';
+                box.textContent = '';
+                return;
+            }
+            const toneMap = {
+                info: 'rounded-xl border border-sky-500/40 bg-sky-950/35 text-sky-200 px-3.5 py-2.5 text-xs font-mono',
+                success: 'rounded-xl border border-emerald-500/50 bg-emerald-950/40 text-emerald-200 px-3.5 py-2.5 text-xs font-mono',
+                error: 'rounded-xl border border-rose-500/50 bg-rose-950/45 text-rose-200 px-3.5 py-2.5 text-xs font-mono',
+            };
+            box.className = toneMap[tone] || toneMap.info;
+            box.textContent = message;
+        }
+
+        function updateSelectedFileCard(opts = {}) {
+            const card = document.getElementById('selected-file-card');
+            if (!card) return;
+            if (!PENDING_UPLOAD_FILE) {
+                card.classList.add('hidden');
+                return;
+            }
+            card.classList.remove('hidden');
+            document.getElementById('selected-file-name').textContent = PENDING_UPLOAD_FILE.filename;
+            document.getElementById('selected-file-size').textContent = `(${formatFileSize(PENDING_UPLOAD_FILE.size)})`;
+            document.getElementById('selected-file-meta').textContent = opts.meta || PENDING_UPLOAD_FILE.meta || '';
+            const badge = document.getElementById('selected-file-badge');
+            const status = opts.badge || 'Loaded';
+            badge.textContent = status;
+            if (status.includes('Synced')) {
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            } else if (status.includes('Error')) {
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+            } else if (status.includes('Syncing')) {
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40 animate-pulse';
+            } else {
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#CDFF29]/20 text-[#CDFF29] border border-[#CDFF29]/40';
+            }
+        }
+
+        function clearSelectedUploadFile() {
+            PENDING_UPLOAD_FILE = null;
+            const input = document.getElementById('unstop-export-file');
+            if (input) input.value = '';
+            updateSelectedFileCard();
+            setSyncStatus('');
+        }
+
+        function detectCsvDelimiter(sampleText) {
+            const firstLines = String(sampleText || '').split(/\r?\n/).slice(0, 6).join('\n');
+            const counts = {
+                ',': (firstLines.match(/,/g) || []).length,
+                '\t': (firstLines.match(/\t/g) || []).length,
+                ';': (firstLines.match(/;/g) || []).length,
+            };
+            if (counts['\t'] > counts[','] && counts['\t'] >= counts[';']) return '\t';
+            if (counts[';'] > counts[','] && counts[';'] > counts['\t']) return ';';
+            return ',';
         }
 
         function parseUnstopCsvInBrowser(csvText) {
             const cleanText = String(csvText || '').replace(/^\uFEFF/, '');
+            if (!cleanText.trim()) throw new Error('Selected CSV file has no content.');
+            const delim = detectCsvDelimiter(cleanText);
             const rows = [];
             let row = [];
             let field = '';
@@ -430,7 +546,7 @@
                     } else { field += ch; }
                 } else if (ch === '"') {
                     inQuotes = true;
-                } else if (ch === ',') {
+                } else if (ch === delim) {
                     row.push(field); field = '';
                 } else if (ch === '\r') {
                     continue;
@@ -441,18 +557,35 @@
                 }
             }
             if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
-            if (rows.length < 2) throw new Error('CSV appears empty.');
 
-            const hdrs = rows[0].map(h => String(h || '').replace(/'s|\u2019s/gi, '').replace(/[._\s]+/g, ' ').trim().toLowerCase());
-            const statusIdx = hdrs.findIndex(h => h === 'reg status' || h === 'registration status' || h === 'status' || h === 'candidate status');
-            const refIdx = hdrs.findIndex(h => h === 'ref code' || h === 'ref id' || h === 'ref' || h === 'referral code' || h === 'utm campaign' || h === 'source');
+            const nonEmptyRows = rows.filter(r => r.some(c => String(c || '').trim() !== ''));
+            if (nonEmptyRows.length < 2) throw new Error('CSV appears empty or only has headers.');
+
+            // Smart header detection across first 6 non-empty rows
+            let hdrIdx = 0;
+            let bestScore = -1;
+            for (let idx = 0; idx < Math.min(6, nonEmptyRows.length - 1); idx++) {
+                const line = nonEmptyRows[idx].join(' ').toLowerCase();
+                let sc = 0;
+                ['status', 'ref', 'email', 'name', 'team', 'utm', 'source'].forEach(kw => { if (line.includes(kw)) sc++; });
+                if (sc > bestScore) { bestScore = sc; hdrIdx = idx; }
+            }
+
+            const hdrs = nonEmptyRows[hdrIdx].map(h => String(h || '').replace(/'s|\u2019s/gi, '').replace(/[._\s]+/g, ' ').trim().toLowerCase());
+            const statusIdx = hdrs.findIndex(h => [
+                'reg status', 'registration status', 'status', 'candidate status', 'team status', 'participation status', 'form status'
+            ].includes(h));
+            const refIdx = hdrs.findIndex(h => [
+                'ref code', 'ref id', 'ref', 'referral code', 'referral id', 'referer code', 'referrer code', 'referrer uid',
+                'utm campaign', 'utm source', 'source', 'p1', 'sub1', 'sub id', 'tracking id', 'lb', 'referral'
+            ].includes(h));
             if (refIdx === -1) return null;
 
             const counts = {};
             let completeRows = 0;
             let skippedIncomplete = 0;
-            for (let r = 1; r < rows.length; r++) {
-                const cols = rows[r];
+            for (let r = hdrIdx + 1; r < nonEmptyRows.length; r++) {
+                const cols = nonEmptyRows[r];
                 if (!cols || !cols.length) continue;
                 const st = statusIdx >= 0 ? String(cols[statusIdx] || '').trim().toLowerCase() : 'complete';
                 if (st.includes('incomplete') || st.includes('reject') || st.includes('cancel') || st.includes('draft') || st.includes('not registered')) {
@@ -464,80 +597,159 @@
                 if (!rc || rc === '-') continue;
                 counts[rc] = (counts[rc] || 0) + 1;
             }
-            return { counts, completeRows, skippedIncomplete };
+            return {
+                counts,
+                completeRows,
+                skippedIncomplete,
+                uniqueRefs: Object.keys(counts).length,
+                refHeader: nonEmptyRows[hdrIdx][refIdx] || 'Ref Code',
+            };
         }
 
-        async function uploadUnstopExportFile(ev) {
-            const file = ev.target.files[0];
-            if (!file) return;
-            const eventId = document.getElementById('admin-event-select').value;
-            const strict = document.getElementById('unstop-strict-reconcile')?.checked ?? true;
-
-            // If CSV: aggregate in-browser RAM immediately so zero raw CSV bytes ever touch the server!
-            if (file.name.toLowerCase().endsWith('.csv')) {
-                try {
-                    const text = await file.text();
-                    const parsed = parseUnstopCsvInBrowser(text);
-                    ev.target.value = '';
-                    if (parsed) {
-                        const res = await fetch('/api/admin/refer-rank/sync', {
-                            method: 'POST',
-                            headers: headers(),
-                            body: JSON.stringify({ event_id: eventId, counts: parsed.counts, reconcile_strict: strict })
-                        });
-                        const d = await res.json();
-                        toast(d.success ? `Synced! ${parsed.completeRows.toLocaleString()} Complete rows counted • Updated ${d.matched} referrers (Zero CSV stored)` : (d.error || 'Sync failed'));
-                        await loadAdminParticipants();
-                        return;
-                    }
-                    // Fallback if custom header names need server-side column matching
-                    const res = await fetch('/api/admin/refer-rank/sync', {
-                        method: 'POST',
-                        headers: headers(),
-                        body: JSON.stringify({ event_id: eventId, csv_text: text, reconcile_strict: strict })
-                    });
-                    const d = await res.json();
-                    toast(d.success ? `Synced! Updated ${d.matched} referrers (CSV discarded)` : (d.error || 'Import failed'));
-                    await loadAdminParticipants();
-                    return;
-                } catch (err) {
-                    ev.target.value = '';
-                    toast(err.message || 'CSV parse failed');
-                    return;
-                }
+        async function executeUploadSync(fileObj, pastedCsv = '') {
+            if (IS_SYNCING) return;
+            const eventId = document.getElementById('admin-event-select').value || (ADMIN_EVENTS[0] && ADMIN_EVENTS[0].id) || '';
+            if (!eventId) {
+                setSyncStatus('Please create a Refer Rank campaign first before syncing.', 'error');
+                toast('No active campaign found');
+                return;
             }
+            const strict = document.getElementById('unstop-strict-reconcile')?.checked ?? true;
+            const btn = document.getElementById('sync-import-btn');
+            IS_SYNCING = true;
+            if (btn) { btn.disabled = true; btn.textContent = '⏳ Syncing Leaderboard...'; }
+            if (fileObj) updateSelectedFileCard({ badge: 'Syncing...' });
+            setSyncStatus(fileObj ? `⏳ Syncing "${fileObj.filename}" and updating ranks...` : '⏳ Syncing pasted CSV rows...', 'info');
 
-            // Excel (.xlsx/.xls): parsed in server RAM and immediately discarded
-            const reader = new FileReader();
-            reader.onload = async (e) => {
+            try {
+                let bodyPayload = { event_id: eventId, reconcile_strict: strict };
+                if (pastedCsv && pastedCsv.trim()) {
+                    bodyPayload.csv_text = pastedCsv.trim();
+                } else if (fileObj.counts) {
+                    bodyPayload.counts = fileObj.counts;
+                } else if (fileObj.csvText) {
+                    bodyPayload.csv_text = fileObj.csvText;
+                    bodyPayload.filename = fileObj.filename;
+                } else if (fileObj.fileBase64) {
+                    bodyPayload.file_base64 = fileObj.fileBase64;
+                    bodyPayload.filename = fileObj.filename;
+                }
+
                 const res = await fetch('/api/admin/refer-rank/sync', {
                     method: 'POST',
                     headers: headers(),
-                    body: JSON.stringify({
-                        event_id: eventId,
-                        file_base64: e.target.result,
-                        filename: file.name,
-                        reconcile_strict: strict
-                    })
+                    body: JSON.stringify(bodyPayload)
                 });
                 const d = await res.json();
-                toast(d.success ? `Export synced! Verified: ${d.matched} (File discarded, not stored)` : (d.error || 'Import failed'));
-                ev.target.value = '';
+                if (!res.ok || !d.success) {
+                    const errMsg = d.error || 'Import failed';
+                    if (fileObj) updateSelectedFileCard({ badge: 'Sync Error' });
+                    setSyncStatus(`❌ ${errMsg}`, 'error');
+                    toast(errMsg);
+                    return;
+                }
+
+                const totalComplete = fileObj && typeof fileObj.completeRows === 'number' ? fileObj.completeRows : (d.complete_rows || 0);
+                const refCount = fileObj && typeof fileObj.uniqueRefs === 'number' ? fileObj.uniqueRefs : (d.ref_rows || 0);
+                const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const summaryText = fileObj
+                    ? `✅ Synced "${fileObj.filename}" at ${nowStr} • ${totalComplete.toLocaleString()} Complete rows • ${refCount} Ref Codes • Updated ${d.matched || 0} referrers (File discarded, Zero Storage)`
+                    : `✅ Synced CSV at ${nowStr} • ${totalComplete.toLocaleString()} Complete rows • Updated ${d.matched || 0} referrers`;
+
+                if (fileObj) {
+                    updateSelectedFileCard({
+                        badge: `Synced ✓ (${nowStr})`,
+                        meta: `${totalComplete.toLocaleString()} Complete rows • ${d.matched || 0} participants matched & updated`,
+                    });
+                } else {
+                    const box = document.getElementById('csv-import-box');
+                    if (box) box.value = '';
+                }
+                setSyncStatus(summaryText, 'success');
+                toast(`Synced! Updated ${d.matched || 0} referrers`);
                 await loadAdminParticipants();
+            } catch (err) {
+                if (fileObj) updateSelectedFileCard({ badge: 'Sync Error' });
+                setSyncStatus(`❌ Network/sync error: ${err.message || err}`, 'error');
+                toast(err.message || 'Sync failed');
+            } finally {
+                IS_SYNCING = false;
+                if (btn) { btn.disabled = false; btn.textContent = '⚡ Count & Sync Leaderboard'; }
+            }
+        }
+
+        async function uploadUnstopExportFile(ev) {
+            const file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            const lowerName = file.name.toLowerCase();
+
+            if (lowerName.endsWith('.csv') || lowerName.endsWith('.tsv')) {
+                try {
+                    const text = await file.text();
+                    let parsed = null;
+                    try { parsed = parseUnstopCsvInBrowser(text); } catch (pErr) {
+                        if (!text.trim()) throw pErr;
+                    }
+                    PENDING_UPLOAD_FILE = parsed
+                        ? {
+                            filename: file.name,
+                            size: file.size,
+                            counts: parsed.counts,
+                            completeRows: parsed.completeRows,
+                            skippedIncomplete: parsed.skippedIncomplete,
+                            uniqueRefs: parsed.uniqueRefs,
+                            meta: `Detected ${parsed.completeRows.toLocaleString()} Complete rows (${parsed.skippedIncomplete} Incomplete skipped) • ${parsed.uniqueRefs} unique "${parsed.refHeader}" values`,
+                        }
+                        : {
+                            filename: file.name,
+                            size: file.size,
+                            csvText: text,
+                            meta: 'CSV file loaded • using smart server column matcher',
+                        };
+                    updateSelectedFileCard({ badge: 'File Uploaded — Syncing...' });
+                    await executeUploadSync(PENDING_UPLOAD_FILE);
+                } catch (err) {
+                    PENDING_UPLOAD_FILE = null;
+                    ev.target.value = '';
+                    updateSelectedFileCard();
+                    setSyncStatus(`❌ ${err.message || 'CSV parse failed'}`, 'error');
+                    toast(err.message || 'CSV parse failed');
+                }
+                return;
+            }
+
+            // Excel (.xlsx / .xls)
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                PENDING_UPLOAD_FILE = {
+                    filename: file.name,
+                    size: file.size,
+                    fileBase64: e.target.result,
+                    meta: 'Excel spreadsheet loaded (will count in server RAM & discard)',
+                };
+                updateSelectedFileCard({ badge: 'File Uploaded — Syncing...' });
+                await executeUploadSync(PENDING_UPLOAD_FILE);
+            };
+            reader.onerror = () => {
+                setSyncStatus('❌ Could not read selected Excel file.', 'error');
+                toast('File read error');
             };
             reader.readAsDataURL(file);
         }
 
         async function importCsvNow() {
-            const eventId = document.getElementById('admin-event-select').value;
             const box = document.getElementById('csv-import-box');
-            const csv = box.value;
-            const strict = document.getElementById('unstop-strict-reconcile')?.checked ?? true;
-            const res = await fetch('/api/admin/refer-rank/sync', { method: 'POST', headers: headers(), body: JSON.stringify({ event_id: eventId, csv_text: csv, reconcile_strict: strict }) });
-            const d = await res.json();
-            if (d.success) box.value = '';
-            toast(d.success ? `CSV counted! Updated ${d.matched} referrers (Zero CSV stored)` : (d.error || 'Import failed'));
-            await loadAdminParticipants();
+            const pasted = (box && box.value || '').trim();
+            if (pasted) {
+                await executeUploadSync(null, pasted);
+                return;
+            }
+            if (PENDING_UPLOAD_FILE) {
+                await executeUploadSync(PENDING_UPLOAD_FILE, '');
+                return;
+            }
+            setSyncStatus('Please choose an Unstop .csv / .xlsx file first (or paste CSV rows above).', 'error');
+            toast('Select a file or paste CSV first');
         }
 
         document.addEventListener('DOMContentLoaded', loadAdminEvents);
