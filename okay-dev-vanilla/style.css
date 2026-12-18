@@ -605,6 +605,73 @@ html.devengers-logged-in .nav-profile-inner > svg {
     background: #CDFF29;
 }
 
+/* Crisp High-Contrast Light Mode Notification Panel (All pages incl. homepage) */
+html[data-theme="peach"] #nav-notifications-dropdown {
+    background: #FFFFFF !important;
+    border-color: #CBD5E1 !important;
+    color: #0F172A !important;
+    box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.22) !important;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-panel-header {
+    background: #F8FAFC !important;
+    border-color: #E2E8F0 !important;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-panel-title,
+html[data-theme="peach"] #nav-notifications-dropdown .notif-row-title {
+    color: #0F172A !important;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-count-pill {
+    background: #5B21B6 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-mark-read-btn {
+    color: #5B21B6 !important;
+    background: #EDE9FE !important;
+    border: 1px solid #C4B5FD !important;
+    padding: 4px 10px !important;
+    border-radius: 9999px !important;
+    font-weight: 800 !important;
+    text-decoration: none !important;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-mark-read-btn:hover {
+    background: #5B21B6 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-row {
+    border-color: #E2E8F0 !important;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-row:hover {
+    background: #F8FAFC !important;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-row-unread {
+    background: #F5F3FF !important;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-row-unread:hover {
+    background: #EDE9FE !important;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-unread-dot {
+    background: #5B21B6 !important;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-row-msg {
+    color: #334155 !important;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-row-time,
+html[data-theme="peach"] #nav-notifications-dropdown .notif-empty-state {
+    color: #64748B !important;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-row-ext {
+    color: #0369A1 !important;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-scroll-area {
+    scrollbar-color: rgba(91, 33, 182, 0.35) transparent;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-scroll-area::-webkit-scrollbar-thumb {
+    background: rgba(91, 33, 182, 0.28);
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-scroll-area::-webkit-scrollbar-thumb:hover {
+    background: #5B21B6;
+}
+
 /* ========================================================= */
 /* CENTER NAVIGATION LINKS (FORWARD, CRISP, NO LAYOUT SHIFT) */
 /* ========================================================= */

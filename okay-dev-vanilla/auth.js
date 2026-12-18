@@ -1117,7 +1117,7 @@ window.DevengersNotifications = {
         let itemsHtml = '';
         if (this.notifications.length === 0) {
             itemsHtml = `
-                <div class="py-12 px-6 text-center text-gray-500 font-mono text-xs">
+                <div class="notif-empty-state py-12 px-6 text-center text-gray-500 font-mono text-xs">
                     <span class="text-3xl block mb-2">🔔</span>
                     No notifications right now.
                 </div>
@@ -1133,17 +1133,17 @@ window.DevengersNotifications = {
                 const safeUrl = this.escape(n.link_url || '#');
                 const targetAttr = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
                 return `
-                    <a href="${safeUrl}" ${targetAttr} onclick="window.DevengersNotifications.handleItemClick('${this.escape(n.id)}', '${safeUrl}', event)" class="p-3.5 border-b border-white/5 hover:bg-white/5 transition-colors flex items-start gap-3 text-left ${isUnread ? 'bg-[#7B42F6]/20' : ''}">
+                    <a href="${safeUrl}" ${targetAttr} onclick="window.DevengersNotifications.handleItemClick('${this.escape(n.id)}', '${safeUrl}', event)" class="notif-row p-3.5 border-b border-white/5 hover:bg-white/5 transition-colors flex items-start gap-3 text-left ${isUnread ? 'notif-row-unread bg-[#7B42F6]/20' : ''}">
                         ${icon}
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2">
-                                <h4 class="text-xs font-bold text-white font-mono truncate">${this.escape(n.title)}</h4>
-                                ${isUnread ? '<span class="w-2.5 h-2.5 rounded-full bg-[#CDFF29] shrink-0 animate-pulse"></span>' : ''}
+                                <h4 class="notif-row-title text-xs font-bold text-white font-mono truncate">${this.escape(n.title)}</h4>
+                                ${isUnread ? '<span class="notif-unread-dot w-2.5 h-2.5 rounded-full bg-[#CDFF29] shrink-0 animate-pulse"></span>' : ''}
                             </div>
-                            <p class="text-[11px] text-gray-300 font-mono mt-0.5 leading-snug whitespace-normal break-words">${this.escape(n.message)}</p>
+                            <p class="notif-row-msg text-[11px] text-gray-300 font-mono mt-0.5 leading-snug whitespace-normal break-words">${this.escape(n.message)}</p>
                             <div class="flex items-center justify-between gap-2 mt-1">
-                                <span class="text-[9px] font-mono text-gray-500">${this.timeAgo(n.created_at)}</span>
-                                ${isOwner ? '<span class="text-[9px] font-mono font-bold text-[#38BDF8] uppercase tracking-wider">LinkedIn ↗</span>' : ''}
+                                <span class="notif-row-time text-[9px] font-mono text-gray-500">${this.timeAgo(n.created_at)}</span>
+                                ${isOwner ? '<span class="notif-row-ext text-[9px] font-mono font-bold text-[#38BDF8] uppercase tracking-wider">LinkedIn ↗</span>' : ''}
                             </div>
                         </div>
                     </a>
@@ -1152,14 +1152,14 @@ window.DevengersNotifications = {
         }
 
         panel.innerHTML = `
-            <div class="p-4 border-b border-white/10 flex items-center justify-between bg-black/50">
+            <div class="notif-panel-header p-4 border-b border-white/10 flex items-center justify-between bg-black/50">
                 <div class="flex items-center gap-2">
                     <span class="text-sm">🔔</span>
-                    <h3 class="text-xs font-mono font-bold text-white uppercase tracking-wider">Notifications</h3>
-                    ${this.unreadCount > 0 ? `<span class="bg-[#CDFF29] text-black text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full">${this.unreadCount}</span>` : ''}
+                    <h3 class="notif-panel-title text-xs font-mono font-bold text-white uppercase tracking-wider">Notifications</h3>
+                    ${this.unreadCount > 0 ? `<span class="notif-count-pill bg-[#CDFF29] text-black text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full">${this.unreadCount}</span>` : ''}
                 </div>
                 ${this.unreadCount > 0 ? `
-                    <button type="button" onclick="window.DevengersNotifications.markAllRead()" class="text-[10px] font-mono text-[#CDFF29] hover:underline uppercase cursor-pointer">
+                    <button type="button" onclick="window.DevengersNotifications.markAllRead()" class="notif-mark-read-btn text-[10px] font-mono font-bold text-[#CDFF29] hover:underline uppercase cursor-pointer">
                         Mark read
                     </button>
                 ` : ''}

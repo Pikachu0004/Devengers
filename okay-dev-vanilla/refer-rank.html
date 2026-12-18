@@ -291,7 +291,16 @@
         }
         .rr-rule-copy {
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-            letter-spacing: -0.005em;
+            font-weight: 400;
+            letter-spacing: 0.005em;
+        }
+        /* Keep Flip-Watch Clock & Sync Clock Icon crisp in Bright Mode */
+        html[data-theme="peach"] #rr-campaign-flip-clock svg,
+        html[data-theme="peach"] #rr-campaign-flip-clock .rr-flip-tile span {
+            color: #CDFF29 !important;
+        }
+        html[data-theme="peach"] #rr-sync-clock-bar svg {
+            color: #5B21B6 !important;
         }
         /* Mechanical Split-Flap Flip Watch Tiles */
         .rr-flip-tile {
@@ -554,7 +563,7 @@
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
                 <!-- Rank 1: Mac Headphones -->
                 <div class="rr-prize-tier-card rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-amber-400/40 flex flex-col items-center text-center">
-                    <span class="px-2.5 py-0.5 rounded-full bg-[#FCE205] text-black font-mono text-[10px] font-black uppercase border border-black mb-2">Rank #1</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#FCE205] text-black font-mono text-[10px] font-black uppercase border border-black mb-2">Rank 1</span>
                     <div class="h-24 sm:h-28 w-full flex items-center justify-center p-2 overflow-visible">
                         <img src="Assets/hub/airpods-max-cutout.png?v=2" alt="Mac Headphones Reward" loading="lazy" class="goodie-cutout max-h-full w-auto object-contain">
                     </div>
@@ -565,7 +574,7 @@
 
                 <!-- Rank 2: Apple Watch -->
                 <div class="rr-prize-tier-card rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-slate-300/35 flex flex-col items-center text-center">
-                    <span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-black font-mono text-[10px] font-black uppercase border border-black mb-2">Rank #2</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-black font-mono text-[10px] font-black uppercase border border-black mb-2">Rank 2</span>
                     <div class="h-24 sm:h-28 w-full flex items-center justify-center p-2 overflow-visible">
                         <img src="Assets/hub/apple-watch-cutout.png?v=2" alt="Apple Watch Reward" loading="lazy" class="goodie-cutout max-h-full w-auto object-contain">
                     </div>
@@ -576,7 +585,7 @@
 
                 <!-- Rank 3: AirPods -->
                 <div class="rr-prize-tier-card rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-orange-400/35 flex flex-col items-center text-center">
-                    <span class="px-2.5 py-0.5 rounded-full bg-orange-400 text-black font-mono text-[10px] font-black uppercase border border-black mb-2">Rank #3</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-orange-400 text-black font-mono text-[10px] font-black uppercase border border-black mb-2">Rank 3</span>
                     <div class="h-24 sm:h-28 w-full flex items-center justify-center p-2 overflow-visible">
                         <img src="Assets/hub/airpods-pro-cutout.png?v=3" alt="AirPods Reward" loading="lazy" class="goodie-cutout max-h-full w-auto object-contain">
                     </div>
@@ -587,7 +596,7 @@
 
                 <!-- Ranks 4 - 10 -->
                 <div class="rr-prize-tier-card rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-violet-400/35 flex flex-col items-center text-center">
-                    <span class="px-2.5 py-0.5 rounded-full bg-[#7B42F6] text-white font-mono text-[10px] font-black uppercase border border-black mb-2">Ranks #4 – #10</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#7B42F6] text-white font-mono text-[10px] font-black uppercase border border-black mb-2">Ranks 4 – 10</span>
                     <div class="h-24 sm:h-28 w-full flex items-center justify-center p-2 overflow-visible">
                         <img src="Assets/hub/unstop-goodies-cutout.png?v=2" alt="Official Unstop Goodies Kit" loading="lazy" class="goodie-cutout max-h-full w-auto object-contain">
                     </div>
@@ -597,17 +606,17 @@
                 </div>
             </div>
 
-            <div class="rr-prize-lock-banner rr-rule-copy rounded-2xl px-4 py-3.5 bg-[#7B42F6]/15 border border-[#7B42F6]/35 text-xs sm:text-[13px] text-gray-200 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="rr-prize-lock-banner rr-rule-copy rounded-2xl px-4 py-3 bg-[#7B42F6]/12 border border-[#7B42F6]/30 text-xs sm:text-[13px] text-gray-300 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div class="flex items-start sm:items-center gap-2.5">
-                    <span class="w-7 h-7 rounded-lg bg-[#CDFF29] text-black border border-black flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span class="w-6 h-6 rounded-lg bg-[#CDFF29] text-black border border-black flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                     </span>
-                    <span>
-                        <strong class="rr-accent-label text-[#CDFF29] font-extrabold tracking-tight">Hack Devengers 3.0 Campaign Rule:</strong>
-                        Live ranks update dynamically until <strong class="underline decoration-[#CDFF29]/70">22 January 2027</strong>, when standings auto-lock and the verified Top 10 win. Minimum <strong>1,000+ (1K) verified registrations</strong> apply for Ranks #1, #2 &amp; #3.
+                    <span class="font-normal">
+                        <span class="rr-accent-label text-[#CDFF29] font-semibold">Campaign Rule:</span>
+                        Live ranks lock on <span class="underline decoration-[#CDFF29]/60 font-medium">22 Jan 2027</span> for Top 10 winners (min. 1K verified regs for Ranks 1, 2 &amp; 3).
                     </span>
                 </div>
-                <span class="text-[11px] font-semibold opacity-75 shrink-0">*Illustrations only</span>
+                <span class="text-[11px] font-normal opacity-75 shrink-0">*Illustrations only</span>
             </div>
         </section>
 
@@ -1133,7 +1142,7 @@
             const evt = data.event || ALL_EVENTS.find(e => e.slug === SELECTED_EVENT || e.id === SELECTED_EVENT) || ALL_EVENTS[0];
             const eventTitle = evt?.title || 'Hack Devengers 3.0';
             const displayName = data.display_name || 'Devengers Builder';
-            const rankText = data.my_rank ? `#${data.my_rank}` : 'Ranked';
+            const rankText = data.my_rank ? String(data.my_rank) : 'Ranked';
             const regCount = Number(data.my_registrations || 0);
 
             const activeSlug = evt?.slug || SELECTED_EVENT;
@@ -1343,28 +1352,28 @@
                 if (top3.length > 0) {
                     const slotCfg = {
                         1: {
-                            label: '#1',
+                            label: '1',
                             icon: '<svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#FCE205] mx-auto" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>',
                             cardCls: 'rr-podium-slot-1 min-h-[126px] sm:min-h-[146px] pb-3.5 pt-3 sm:pt-4',
                             badgeCls: 'bg-[#FCE205] text-black border border-black',
                             scoreCls: 'rr-rank-top1 text-xl sm:text-3xl'
                         },
                         2: {
-                            label: '#2',
+                            label: '2',
                             icon: '<span class="text-xs sm:text-sm font-black rr-rank-top2">🥈</span>',
                             cardCls: 'rr-podium-slot-2 min-h-[106px] sm:min-h-[122px] py-2.5 sm:py-3',
                             badgeCls: 'bg-slate-200 text-slate-900 border border-slate-400',
                             scoreCls: 'rr-rank-top2 text-lg sm:text-2xl'
                         },
                         3: {
-                            label: '#3',
+                            label: '3',
                             icon: '<span class="text-xs sm:text-sm font-black rr-rank-top3">🥉</span>',
                             cardCls: 'rr-podium-slot-3 min-h-[100px] sm:min-h-[114px] py-2.5 sm:py-3',
                             badgeCls: 'bg-orange-400 text-black border border-black/40',
                             scoreCls: 'rr-rank-top3 text-lg sm:text-2xl'
                         }
                     };
-                    // Arrange Stepped Olympic Podium: [Rank #2 Left] [Rank #1 Center] [Rank #3 Right]
+                    // Arrange Stepped Olympic Podium: [Rank 2 Left] [Rank 1 Center] [Rank 3 Right]
                     const ordered = top3.length >= 2
                         ? [top3[1], top3[0], ...(top3[2] ? [top3[2]] : [])]
                         : [top3[0]];
@@ -1396,7 +1405,7 @@
             }
 
             if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-gray-400 text-xs font-mono">No registered builders yet. Click Refer &amp; Earn above to claim #1!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-gray-400 text-xs font-mono">No registered builders yet. Click Refer &amp; Earn above to claim Rank 1!</td></tr>`;
                 return;
             }
 
@@ -1411,7 +1420,7 @@
 
                 return `
                     <tr class="${rowCls} transition-colors">
-                        <td class="py-3 px-3 sm:px-4 font-mono font-black ${rankCls}">#${r.rank}</td>
+                        <td class="py-3 px-3 sm:px-4 font-mono font-black ${rankCls}">${r.rank}</td>
                         <td class="py-3 px-3 sm:px-4 font-bold">
                             <span class="truncate inline-block max-w-[140px] sm:max-w-none align-bottom">${esc(r.display_name)}</span>
                             ${isMe ? '<span class="ml-1.5 px-2 py-0.5 rounded-full bg-[#CDFF29] text-black border border-black/20 text-[10px] font-black uppercase">You</span>' : ''}
