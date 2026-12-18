@@ -294,10 +294,12 @@
             font-weight: 400;
             letter-spacing: 0.005em;
         }
-        /* Keep Flip-Watch Clock & Sync Clock Icon crisp in Bright Mode */
+        /* Keep Flip-Watch Clock & D/H/M crisp white; Sync Clock Icon crisp in Bright Mode */
+        #rr-campaign-flip-clock svg,
+        #rr-campaign-flip-clock .rr-flip-tile span,
         html[data-theme="peach"] #rr-campaign-flip-clock svg,
         html[data-theme="peach"] #rr-campaign-flip-clock .rr-flip-tile span {
-            color: #CDFF29 !important;
+            color: #FFFFFF !important;
         }
         html[data-theme="peach"] #rr-sync-clock-bar svg {
             color: #5B21B6 !important;
@@ -468,28 +470,28 @@
         <div id="campaign-tabs-bar" class="hidden flex flex-wrap items-center gap-2"></div>
 
         <!-- EXTENDED HORIZONTAL PURPLE CAMPAIGN HERO CARD + TRANSPARENT GOODIES & MAC GADGETS -->
-        <section class="bg-[#7B42F6] border-2 sm:border-[3px] border-black shadow-brutal rounded-3xl p-5 sm:p-8 text-white relative overflow-visible">
+        <section class="bg-[#7B42F6] border-2 sm:border-[3px] border-black shadow-brutal rounded-3xl p-4 sm:p-8 text-white relative overflow-visible">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                 <!-- Left: Campaign Title + Flip-Watch Timer + Refer & Earn CTA Button -->
-                <div class="lg:col-span-6 space-y-4 z-10">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="px-3 py-1 rounded-full bg-[#CDFF29] text-black text-[10px] sm:text-[11px] font-mono font-black uppercase tracking-wider border border-black">
+                <div class="lg:col-span-6 space-y-4 z-10 min-w-0">
+                    <div class="flex items-center justify-between gap-1.5 sm:gap-2 flex-nowrap w-full">
+                        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink">
+                            <span class="px-2 sm:px-3 py-1 rounded-full bg-[#CDFF29] text-black text-[9px] sm:text-[11px] font-mono font-black uppercase tracking-wide border border-black whitespace-nowrap">
                                 &#9679; Live Campaign
                             </span>
-                            <span id="campaign-ranked-badge" class="px-3 py-1 rounded-full bg-black/25 text-white text-[11px] font-mono font-bold">
+                            <span id="campaign-ranked-badge" class="px-2 sm:px-3 py-1 rounded-full bg-black/25 text-white text-[9.5px] sm:text-[11px] font-mono font-bold whitespace-nowrap">
                                 0 Ranked
                             </span>
                         </div>
 
-                        <!-- Compact Corner Flip-Watch Countdown to 22 Jan 2027 Lock -->
+                        <!-- Compact Corner Flip-Watch Countdown to 22 Jan 2027 Lock (Same Row, Crisp White Icon & D/H) -->
                         <div id="rr-campaign-flip-clock" title="Campaign countdown until final rank lock on 22 Jan 2027"
-                             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-black/35 border border-white/20 backdrop-blur-sm">
-                            <svg class="w-3.5 h-3.5 text-[#CDFF29] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                            <div id="rr-flip-digits" class="inline-flex items-center gap-1">
-                                <span class="rr-flip-tile text-xs sm:text-[13px] font-black text-white">00<span class="text-[9px] text-[#CDFF29] ml-0.5 font-bold">D</span></span>
-                                <span class="text-white/50 font-black text-xs">:</span>
-                                <span class="rr-flip-tile text-xs sm:text-[13px] font-black text-white">00<span class="text-[9px] text-[#CDFF29] ml-0.5 font-bold">H</span></span>
+                             class="inline-flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-xl bg-black/35 border border-white/25 backdrop-blur-sm shrink-0 ml-auto">
+                            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <div id="rr-flip-digits" class="inline-flex items-center gap-0.5 sm:gap-1">
+                                <span class="rr-flip-tile text-[11px] sm:text-[13px] font-black text-white">00<span class="text-[8.5px] sm:text-[9px] text-white ml-0.5 font-bold">D</span></span>
+                                <span class="text-white/60 font-black text-[10px] sm:text-xs">:</span>
+                                <span class="rr-flip-tile text-[11px] sm:text-[13px] font-black text-white">00<span class="text-[8.5px] sm:text-[9px] text-white ml-0.5 font-bold">H</span></span>
                             </div>
                         </div>
                     </div>
@@ -620,22 +622,19 @@
             </div>
         </section>
 
-        <!-- ULTRA-COMPACT 1-LINE PERSONAL REFERRAL LINK CAPSULE (Visible whenever signed in) -->
-        <section id="rr-my-link-section" class="hidden bento-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 border-2 border-[#CDFF29]/75 space-y-2.5 min-w-0 max-w-full overflow-hidden">
-            <div class="flex items-center justify-between gap-2 flex-wrap min-w-0">
-                <div class="flex items-center gap-2 min-w-0 flex-1">
-                    <span class="w-7 h-7 rounded-lg bg-[#CDFF29] text-black border border-black flex items-center justify-center shrink-0" title="Your Personal Refer Link">
+        <!-- ALWAYS-VISIBLE PERSONAL REFERRAL LINK CARD (Both Laptop & Mobile, Full Name Readable) -->
+        <section id="rr-my-link-section" class="bento-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border-2 border-[#CDFF29]/75 space-y-2.5 min-w-0 max-w-full overflow-hidden">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#CDFF29] text-black border border-black flex items-center justify-center shrink-0" title="Your Personal Refer & Earn Link">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                     </span>
-                    <span id="rr-inline-name" class="rr-modal-title text-sm sm:text-base font-extrabold truncate max-w-[125px] sm:max-w-[200px]">Builder</span>
-                    <span id="rr-inline-uid" class="px-2 py-0.5 rounded-md bg-[#FCE205] text-black font-mono text-[11px] font-black shrink-0">DEV-XXXXXX</span>
-                    <button type="button" onclick="copyText('rr-inline-uid', 'UID copied!')" title="Copy UID" aria-label="Copy UID"
-                            class="w-6 h-6 rounded-md bg-white/10 hover:bg-[#CDFF29] hover:text-black flex items-center justify-center transition-colors cursor-pointer shrink-0">
-                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    </button>
+                    <span class="rr-accent-label text-[10px] sm:text-xs font-mono font-extrabold uppercase tracking-wider text-[#CDFF29]">
+                        Your Personal Refer &amp; Earn Link
+                    </span>
                 </div>
 
-                <div class="flex items-center gap-2 shrink-0 text-xs font-mono">
+                <div id="rr-inline-stats" class="hidden flex items-center gap-1.5 sm:gap-2 shrink-0 text-[11px] sm:text-xs font-mono">
                     <span class="rr-sub-surface px-2.5 py-0.5 rounded-full bg-black/50 border border-white/10 font-bold">
                         Rank <strong id="rr-inline-rank" class="rr-reg-score">--</strong>
                     </span>
@@ -645,33 +644,56 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
-                <div class="flex-1 min-w-0 rr-url-box px-3 py-2 rounded-xl bg-black/60 border border-[#CDFF29]/45 flex items-center gap-2">
-                    <svg class="w-3.5 h-3.5 text-[#CDFF29] shrink-0 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                    <span id="rr-inline-share-url" class="font-mono text-xs font-bold text-[#CDFF29] select-all truncate block w-full"></span>
+            <!-- Signed-Out Prompt State (Never leaves card missing on Laptop or Mobile) -->
+            <div id="rr-my-link-signed-out" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5">
+                <p class="rr-page-sub text-xs text-gray-300 font-medium leading-snug">
+                    Sign in to unlock your personal short <span class="font-mono font-black text-black bg-[#FCE205] px-1.5 py-0.5 rounded border border-black/20">DEV-UID</span> referral link &amp; track live Unstop registrations.
+                </p>
+                <button type="button" onclick="window.handleReferEarnClick && window.handleReferEarnClick(event)"
+                        class="py-2 px-4 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-[11px] uppercase tracking-wider border border-black shadow-brutal-sm cursor-pointer transition-colors shrink-0 self-start sm:self-auto">
+                    Get My Refer Link &rarr;
+                </button>
+            </div>
+
+            <!-- Signed-In Personal Card Content (Full Name Never Truncated to "Ki...") -->
+            <div id="rr-my-link-signed-in" class="hidden space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <span id="rr-inline-name" class="rr-modal-title text-sm sm:text-base font-black leading-snug break-words">Builder</span>
+                    <span id="rr-inline-uid" class="px-2 py-0.5 rounded-md bg-[#FCE205] text-black font-mono text-[11px] font-black shrink-0">DEV-XXXXXX</span>
+                    <button type="button" onclick="copyText('rr-inline-uid', 'UID copied!')" title="Copy UID" aria-label="Copy UID"
+                            class="w-6 h-6 rounded-md bg-white/10 hover:bg-[#CDFF29] hover:text-black flex items-center justify-center transition-colors cursor-pointer shrink-0">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
                 </div>
-                <div class="flex items-center gap-1.5 w-full sm:w-auto shrink-0">
-                    <button type="button" onclick="copyInlineShareUrl()"
-                            class="flex-1 sm:flex-initial py-2 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-[11px] uppercase tracking-wider border border-black shadow-brutal-sm cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                        <span>Copy Link</span>
-                    </button>
-                    <button type="button" onclick="copyFullInviteMessage()" title="Copy Full Invite Message"
-                            class="rr-msg-btn py-2 px-2.5 rounded-xl bg-white hover:bg-gray-200 text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-colors inline-flex items-center justify-center gap-1 shrink-0">
-                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                        <span>Msg</span>
-                    </button>
-                    <a id="rr-inline-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" title="Share on WhatsApp"
-                       class="py-2 px-3 rounded-xl bg-[#22C55E] hover:bg-emerald-400 text-black font-black text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1 transition-colors shrink-0">
-                        <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM16.57 14.33C16.32 14.21 15.1 13.61 14.87 13.53C14.64 13.44 14.48 13.4 14.31 13.65C14.15 13.89 13.68 14.45 13.53 14.62C13.39 14.78 13.25 14.8 13 14.68C12.75 14.55 11.95 14.29 11 13.45C10.26 12.79 9.76 11.98 9.62 11.73C9.47 11.49 9.6 11.35 9.73 11.23C9.84 11.12 9.98 10.94 10.1 10.8C10.23 10.66 10.27 10.55 10.35 10.39C10.43 10.22 10.39 10.08 10.33 9.96C10.27 9.84 9.78 8.63 9.57 8.14C9.37 7.66 9.17 7.72 9.02 7.71C8.88 7.71 8.71 7.71 8.55 7.71C8.38 7.71 8.12 7.77 7.89 8.02C7.67 8.26 7.03 8.86 7.03 10.08C7.03 11.3 7.92 12.48 8.04 12.65C8.16 12.81 9.78 15.31 12.26 16.38C12.85 16.64 13.31 16.79 13.67 16.91C14.26 17.09 14.8 17.07 15.22 17C15.7 16.93 16.69 16.4 16.9 15.81C17.11 15.22 17.11 14.71 17.05 14.6C16.98 14.5 16.82 14.45 16.57 14.33Z"/></svg>
-                        <span class="hidden sm:inline">Share</span>
-                    </a>
+
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
+                    <div class="flex-1 min-w-0 rr-url-box px-3 py-2 rounded-xl bg-black/60 border border-[#CDFF29]/45 flex items-center gap-2">
+                        <svg class="w-3.5 h-3.5 text-[#CDFF29] shrink-0 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        <span id="rr-inline-share-url" class="font-mono text-xs font-bold text-[#CDFF29] select-all truncate block w-full"></span>
+                    </div>
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto shrink-0">
+                        <button type="button" onclick="copyInlineShareUrl()"
+                                class="flex-1 sm:flex-initial py-2 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-[11px] uppercase tracking-wider border border-black shadow-brutal-sm cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            <span>Copy Link</span>
+                        </button>
+                        <button type="button" onclick="copyFullInviteMessage()" title="Copy Full Invite Message"
+                                class="rr-msg-btn py-2 px-2.5 rounded-xl bg-white hover:bg-gray-200 text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-colors inline-flex items-center justify-center gap-1 shrink-0">
+                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            <span>Msg</span>
+                        </button>
+                        <a id="rr-inline-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" title="Share on WhatsApp"
+                           class="py-2 px-3 rounded-xl bg-[#22C55E] hover:bg-emerald-400 text-black font-black text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1 transition-colors shrink-0">
+                            <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM16.57 14.33C16.32 14.21 15.1 13.61 14.87 13.53C14.64 13.44 14.48 13.4 14.31 13.65C14.15 13.89 13.68 14.45 13.53 14.62C13.39 14.78 13.25 14.8 13 14.68C12.75 14.55 11.95 14.29 11 13.45C10.26 12.79 9.76 11.98 9.62 11.73C9.47 11.49 9.6 11.35 9.73 11.23C9.84 11.12 9.98 10.94 10.1 10.8C10.23 10.66 10.27 10.55 10.35 10.39C10.43 10.22 10.39 10.08 10.33 9.96C10.27 9.84 9.78 8.63 9.57 8.14C9.37 7.66 9.17 7.72 9.02 7.71C8.88 7.71 8.71 7.71 8.55 7.71C8.38 7.71 8.12 7.77 7.89 8.02C7.67 8.26 7.03 8.86 7.03 10.08C7.03 11.3 7.92 12.48 8.04 12.65C8.16 12.81 9.78 15.31 12.26 16.38C12.85 16.64 13.31 16.79 13.67 16.91C14.26 17.09 14.8 17.07 15.22 17C15.7 16.93 16.69 16.4 16.9 15.81C17.11 15.22 17.11 14.71 17.05 14.6C16.98 14.5 16.82 14.45 16.57 14.33Z"/></svg>
+                            <span class="hidden sm:inline">Share</span>
+                        </a>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- TOP 3 HIGHLIGHTS + FULL RANK CHART (Shows ALL registered users, even with 0 count) -->
-        <section class="bento-card rounded-3xl p-4 sm:p-7 space-y-5">
+        <!-- TOP 3 HIGHLIGHTS + FULL RANK CHART (Resized for exact side-to-side mobile & desktop fit) -->
+        <section class="bento-card rounded-3xl p-3.5 sm:p-7 space-y-4 sm:space-y-5 overflow-hidden">
             <div class="flex items-center justify-between flex-wrap gap-3 border-b border-zinc-800/70 pb-4">
                 <div>
                     <span class="rr-accent-label text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">
@@ -685,18 +707,21 @@
                 </div>
             </div>
 
-            <!-- SINGLE-ROW STEPPED TOP 3 OLYMPIC PODIUM (#2 Left • #1 Center • #3 Right on BOTH Mobile & Laptop) -->
-            <div id="top3-podium-grid" class="grid grid-cols-3 items-end gap-2 sm:gap-4 hidden"></div>
+            <!-- SINGLE-ROW STEPPED TOP 3 OLYMPIC PODIUM (Rank 2 Left • Rank 1 Center • Rank 3 Right on BOTH Mobile & Laptop) -->
+            <div id="top3-podium-grid" class="grid grid-cols-3 items-end gap-1.5 sm:gap-4 hidden"></div>
 
-            <!-- FULL RANK CHART TABLE -->
-            <div class="rr-table-wrap overflow-x-auto rounded-2xl border border-zinc-800">
-                <table class="w-full text-left border-collapse">
+            <!-- FULL RANK CHART TABLE (Zero horizontal scroll on Mobile — fits 100% side-to-side) -->
+            <div class="rr-table-wrap overflow-hidden sm:overflow-x-auto rounded-2xl border border-zinc-800">
+                <table class="w-full table-fixed sm:table-auto text-left border-collapse">
                     <thead>
                         <tr class="rr-table-head bg-black/60 text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-gray-400 border-b border-zinc-800">
-                            <th class="py-3 px-3 sm:px-4">Rank</th>
-                            <th class="py-3 px-3 sm:px-4">Participant</th>
-                            <th class="py-3 px-3 sm:px-4">UID</th>
-                            <th class="py-3 px-3 sm:px-4 text-right">Verified Regs</th>
+                            <th class="w-[42px] sm:w-auto py-2.5 sm:py-3 px-2 sm:px-4">Rank</th>
+                            <th class="w-auto py-2.5 sm:py-3 px-1.5 sm:px-4">Participant</th>
+                            <th class="w-[84px] sm:w-auto py-2.5 sm:py-3 px-1.5 sm:px-4">UID</th>
+                            <th class="w-[52px] sm:w-auto py-2.5 sm:py-3 px-2 sm:px-4 text-right whitespace-nowrap">
+                                <span class="sm:hidden">Regs</span>
+                                <span class="hidden sm:inline">Verified Regs</span>
+                            </th>
                         </tr>
                     </thead>
                     <tbody id="lb-table-body" class="divide-y divide-zinc-800/70 text-xs sm:text-sm">
@@ -828,17 +853,17 @@
                 const pad2 = n => String(Math.max(0, n)).padStart(2, '0');
                 if (days >= 1) {
                     flipEl.innerHTML = `
-                        <span class="rr-flip-tile text-xs sm:text-[13px] font-black text-white">${pad2(days)}<span class="text-[9px] text-[#CDFF29] ml-0.5 font-bold">D</span></span>
-                        <span class="text-white/50 font-black text-xs">:</span>
-                        <span class="rr-flip-tile text-xs sm:text-[13px] font-black text-white">${pad2(hours)}<span class="text-[9px] text-[#CDFF29] ml-0.5 font-bold">H</span></span>
+                        <span class="rr-flip-tile text-[11px] sm:text-[13px] font-black text-white">${pad2(days)}<span class="text-[8.5px] sm:text-[9px] text-white ml-0.5 font-bold">D</span></span>
+                        <span class="text-white/60 font-black text-[10px] sm:text-xs">:</span>
+                        <span class="rr-flip-tile text-[11px] sm:text-[13px] font-black text-white">${pad2(hours)}<span class="text-[8.5px] sm:text-[9px] text-white ml-0.5 font-bold">H</span></span>
                     `;
                 } else {
                     flipEl.innerHTML = `
-                        <span class="rr-flip-tile text-xs sm:text-[13px] font-black text-amber-300">00<span class="text-[9px] text-[#CDFF29] ml-0.5 font-bold">D</span></span>
-                        <span class="text-white/50 font-black text-xs">:</span>
-                        <span class="rr-flip-tile text-xs sm:text-[13px] font-black text-amber-300">${pad2(hours)}<span class="text-[9px] text-[#CDFF29] ml-0.5 font-bold">H</span></span>
-                        <span class="text-white/50 font-black text-xs">:</span>
-                        <span class="rr-flip-tile text-xs sm:text-[13px] font-black text-amber-300">${pad2(mins)}<span class="text-[9px] text-[#CDFF29] ml-0.5 font-bold">M</span></span>
+                        <span class="rr-flip-tile text-[11px] sm:text-[13px] font-black text-white">00<span class="text-[8.5px] sm:text-[9px] text-white ml-0.5 font-bold">D</span></span>
+                        <span class="text-white/60 font-black text-[10px] sm:text-xs">:</span>
+                        <span class="rr-flip-tile text-[11px] sm:text-[13px] font-black text-white">${pad2(hours)}<span class="text-[8.5px] sm:text-[9px] text-white ml-0.5 font-bold">H</span></span>
+                        <span class="text-white/60 font-black text-[10px] sm:text-xs">:</span>
+                        <span class="rr-flip-tile text-[11px] sm:text-[13px] font-black text-white">${pad2(mins)}<span class="text-[8.5px] sm:text-[9px] text-white ml-0.5 font-bold">M</span></span>
                     `;
                 }
             }
@@ -1042,8 +1067,9 @@
         }
 
         function hideSignedInSection() {
-            const sec = document.getElementById('rr-my-link-section');
-            if (sec) sec.classList.add('hidden');
+            document.getElementById('rr-my-link-signed-in')?.classList.add('hidden');
+            document.getElementById('rr-inline-stats')?.classList.add('hidden');
+            document.getElementById('rr-my-link-signed-out')?.classList.remove('hidden');
             const sub = document.getElementById('refer-earn-sub');
             if (sub && !REFER_BTN_BUSY) sub.textContent = 'Get My Refer Link';
         }
@@ -1164,10 +1190,13 @@
             document.getElementById('rr-share-message-preview').textContent = msg;
             document.getElementById('rr-whatsapp-share-btn').href = waHref;
 
-            // 2. Keep persistent inline referral card visible on page whenever signed in
+            // 2. Keep persistent inline referral card active in signed-in view (both Laptop & Mobile)
             const inlineSec = document.getElementById('rr-my-link-section');
             if (inlineSec) {
                 inlineSec.classList.remove('hidden');
+                document.getElementById('rr-my-link-signed-out')?.classList.add('hidden');
+                document.getElementById('rr-my-link-signed-in')?.classList.remove('hidden');
+                document.getElementById('rr-inline-stats')?.classList.remove('hidden');
                 document.getElementById('rr-inline-name').textContent = displayName;
                 document.getElementById('rr-inline-uid').textContent = data.uid_code;
                 document.getElementById('rr-inline-rank').textContent = rankText;
@@ -1420,13 +1449,15 @@
 
                 return `
                     <tr class="${rowCls} transition-colors">
-                        <td class="py-3 px-3 sm:px-4 font-mono font-black ${rankCls}">${r.rank}</td>
-                        <td class="py-3 px-3 sm:px-4 font-bold">
-                            <span class="truncate inline-block max-w-[140px] sm:max-w-none align-bottom">${esc(r.display_name)}</span>
-                            ${isMe ? '<span class="ml-1.5 px-2 py-0.5 rounded-full bg-[#CDFF29] text-black border border-black/20 text-[10px] font-black uppercase">You</span>' : ''}
+                        <td class="py-2.5 sm:py-3 px-2 sm:px-4 font-mono font-black ${rankCls}">${r.rank}</td>
+                        <td class="py-2.5 sm:py-3 px-1.5 sm:px-4 font-bold min-w-0">
+                            <div class="flex items-center gap-1 min-w-0">
+                                <span class="truncate text-xs sm:text-sm">${esc(r.display_name)}</span>
+                                ${isMe ? '<span class="shrink-0 px-1.5 py-0.5 rounded-full bg-[#CDFF29] text-black border border-black/20 text-[9px] sm:text-[10px] font-black uppercase">You</span>' : ''}
+                            </div>
                         </td>
-                        <td class="py-3 px-3 sm:px-4 font-mono text-[11px] sm:text-xs rr-uid-cell">${esc(r.uid_code)}</td>
-                        <td class="py-3 px-3 sm:px-4 text-right font-mono font-black rr-reg-score">${r.registrations}</td>
+                        <td class="py-2.5 sm:py-3 px-1.5 sm:px-4 font-mono text-[10px] sm:text-xs rr-uid-cell whitespace-nowrap">${esc(r.uid_code)}</td>
+                        <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-right font-mono font-black rr-reg-score whitespace-nowrap">${r.registrations}</td>
                     </tr>
                 `;
             }).join('');
@@ -1569,7 +1600,7 @@
             // Standard Refer Rank page: fire all public/session calls in parallel for sub-second readiness
             const [_, meData] = await Promise.all([
                 loadEvents(),
-                loadMeAndInvite({ timeoutMs: 6000 }),
+                loadMeAndInvite({ timeoutMs: 12000 }),
                 loadLeaderboard()
             ]);
 
