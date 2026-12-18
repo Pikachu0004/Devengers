@@ -5,10 +5,10 @@
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GZBD6494KT"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-GZBD6494KT');
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-GZBD6494KT');
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -107,7 +107,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;900&display=swap"
         rel="stylesheet">
-        <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
+    <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="style.css?v=20261216">
@@ -338,10 +338,12 @@
             font-family: 'Bricolage Grotesque', 'Outfit', 'Space Grotesk', system-ui, sans-serif;
             letter-spacing: -0.028em;
         }
+
         .hero-unlock-bold {
             font-weight: 900;
             letter-spacing: -0.035em;
         }
+
         .hero-devengers-highlight {
             background: #FCE205 !important;
             background-color: #FCE205 !important;
@@ -354,25 +356,31 @@
             display: inline-block;
             white-space: nowrap;
         }
+
         html:not([data-theme="peach"]) body.landing-white .hero-devengers-highlight {
             box-shadow: 0 0 18px rgba(252, 226, 5, 0.35), 0 3px 0 #000000 !important;
         }
+
         .hero-apple-img {
             filter: drop-shadow(0 16px 22px rgba(15, 23, 42, 0.24)) drop-shadow(0 5px 10px rgba(15, 23, 42, 0.14));
             transition: transform 0.5s ease, filter 0.35s ease;
         }
+
         html:not([data-theme="peach"]) body.landing-white .hero-apple-img {
             filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.20)) drop-shadow(0 18px 34px rgba(0, 0, 0, 0.78)) !important;
         }
+
         .hero-floor-shadow {
             background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.32) 0%, rgba(15, 23, 42, 0.15) 40%, rgba(15, 23, 42, 0.04) 64%, transparent 78%);
             filter: blur(11px);
             pointer-events: none;
         }
+
         html:not([data-theme="peach"]) body.landing-white .hero-floor-shadow {
             background: radial-gradient(ellipse at center, rgba(167, 139, 250, 0.26) 0%, rgba(56, 189, 248, 0.11) 44%, transparent 76%);
             filter: blur(14px);
         }
+
         html:not([data-theme="peach"]) body.landing-white .hero-apple-glow {
             background: radial-gradient(circle, rgba(123, 66, 246, 0.12) 0%, rgba(15, 23, 42, 0.08) 45%, transparent 72%) !important;
         }
@@ -510,7 +518,8 @@
             </a>
 
             <!-- Center Links -->
-            <div class="hidden md:flex gap-4 lg:gap-6 text-[11px] font-bold uppercase tracking-widest text-white/90 whitespace-nowrap">
+            <div
+                class="hidden md:flex gap-4 lg:gap-6 text-[11px] font-bold uppercase tracking-widest text-white/90 whitespace-nowrap">
                 <a href="events.html" class="nav-link hover:text-[#CDFF29] transition-colors">Events</a>
                 <a href="learn.html" class="nav-link hover:text-[#CDFF29] transition-colors">Learn</a>
                 <a href="campus.html" class="nav-link hover:text-[#CDFF29] transition-colors">Campus Resource</a>
@@ -578,7 +587,9 @@
 
                     <h1
                         class="hero-headline-display font-extrabold text-[19px] sm:text-[32px] lg:text-[33px] xl:text-[41px] uppercase leading-[1.16] text-slate-900">
-                        <span class="inline-flex flex-nowrap items-baseline gap-x-2 whitespace-nowrap"><strong class="hero-unlock-bold">Unlock</strong> <span>Your</span> <span class="hero-devengers-highlight">Tech Career</span></span><br>
+                        <span class="inline-flex flex-nowrap items-baseline gap-x-2 whitespace-nowrap"><strong
+                                class="hero-unlock-bold">Unlock</strong> <span>Your</span> <span
+                                class="hero-devengers-highlight">Tech Career</span></span><br>
                         <span class="font-extrabold">&amp; Campus Edge.</span>
                     </h1>
                     <!-- Mobile-Only Synced Hero Quick Bar + Apple Rewards Preview (Hidden on Desktop) -->
@@ -587,7 +598,8 @@
                             class="mobile-hero-pill flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 text-white shadow-md">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="w-2 h-2 rounded-full bg-[#CDFF29] animate-pulse shrink-0"></span>
-                                <span class="text-[11px] font-extrabold tracking-wide truncate">All-in-One Free Hackathons,
+                                <span class="text-[11px] font-extrabold tracking-wide truncate">All-in-One Free
+                                    Hackathons,
                                     DSA &amp; PYQs</span>
                             </div>
                             <a href="events.html"
@@ -597,13 +609,17 @@
                         <a href="refer-rank.html"
                             class="card-elevated rounded-2xl px-3 py-2 bg-white/95 flex items-center justify-between gap-3">
                             <div class="min-w-0 space-y-0.5">
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0F172A] text-[#CDFF29] text-[9px] font-black uppercase tracking-wider" style="color:#CDFF29 !important;">
+                                <span
+                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0F172A] text-[#CDFF29] text-[9px] font-black uppercase tracking-wider"
+                                    style="color:#CDFF29 !important;">
                                     🏆 Participate &amp; Win*
                                 </span>
-                                <p class="text-[11px] font-extrabold text-slate-900 truncate">Win MacBook Neo, AirPods Max &amp; Swags*</p>
-                                <p class="text-[9px] text-slate-500 font-medium truncate">*Illustration only. Fixed min. 1K regs &amp; rank rules apply.</p>
+                                <p class="text-[11px] font-extrabold text-slate-900 truncate">Win MacBook Neo, AirPods
+                                    Max &amp; Swags*</p>
+                                <p class="text-[9px] text-slate-500 font-medium truncate">*Illustration only. Fixed min.
+                                    1K regs &amp; rank rules apply.</p>
                             </div>
-                            <img src="Assets/hub/hero-apple-gadgets.png?v=6"
+                            <img src="Assets/hub/hero-apple-gadgets.png?v=7"
                                 alt="Participate and Win Apple Prizes on Devengers"
                                 class="hero-apple-img h-12 w-auto object-contain shrink-0">
                         </a>
@@ -670,15 +686,19 @@
                             class="hero-apple-glow pointer-events-none absolute -inset-4 rounded-full bg-gradient-to-tr from-violet-500/12 via-sky-400/10 to-amber-300/12 blur-3xl">
                         </div>
                         <div class="relative z-10 pb-6">
-                            <img src="Assets/hub/hero-apple-gadgets.png?v=6"
-                                alt="Participate and Win White AirPods Max, MacBook Pro, Orange Apple Watch Ultra, AirPods Pro, and Cosmic Orange iPhone 17 Pro on Devengers"
-                                width="1400" height="757" loading="eager" fetchpriority="high" decoding="sync"
+                            <img src="Assets/hub/hero-apple-gadgets.png?v=7"
+                                alt="Participate and Win White AirPods Max, Silver MacBook Pro, Citrus MacBook, Orange Apple Watch Ultra, AirPods Pro, and Cosmic Orange iPhone 17 Pro on Devengers"
+                                width="1400" height="762" loading="eager" fetchpriority="high" decoding="sync"
                                 class="hero-apple-img relative z-10 w-full h-auto object-contain group-hover:-translate-y-1">
                             <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-14 z-0">
-                                <span class="hero-floor-shadow absolute left-[2%] bottom-3 w-[25%] h-7 rounded-full"></span>
-                                <span class="hero-floor-shadow absolute left-[28%] bottom-2 w-[18%] h-6 rounded-full"></span>
-                                <span class="hero-floor-shadow absolute left-[50%] bottom-1 w-[22%] h-7 rounded-full"></span>
-                                <span class="hero-floor-shadow absolute right-[3%] bottom-4 w-[21%] h-6 rounded-full"></span>
+                                <span
+                                    class="hero-floor-shadow absolute left-[2%] bottom-3 w-[25%] h-7 rounded-full"></span>
+                                <span
+                                    class="hero-floor-shadow absolute left-[28%] bottom-2 w-[18%] h-6 rounded-full"></span>
+                                <span
+                                    class="hero-floor-shadow absolute left-[50%] bottom-1 w-[22%] h-7 rounded-full"></span>
+                                <span
+                                    class="hero-floor-shadow absolute right-[3%] bottom-4 w-[21%] h-6 rounded-full"></span>
                             </div>
                         </div>
                         <a href="refer-rank.html"
@@ -697,8 +717,10 @@
                                 class="px-2 py-0.5 rounded-full bg-[#CDFF29] text-slate-950 text-[10px] font-black uppercase tracking-wide"
                                 style="color:#0F172A !important;">Win &rarr;</span>
                         </a>
-                        <p class="mt-2 text-center text-[10.5px] font-medium text-slate-500 leading-snug max-w-xs mx-auto">
-                            *Images are for illustration purposes only. Rewards require fixed verified registration targets (min. 1K for Top 3) &amp; final rank rules.
+                        <p
+                            class="mt-2 text-center text-[10.5px] font-medium text-slate-500 leading-snug max-w-xs mx-auto">
+                            *Images are for illustration purposes only. Rewards require fixed verified registration
+                            targets (min. 1K for Top 3) &amp; final rank rules.
                         </p>
                     </div>
                 </div>
@@ -862,42 +884,66 @@
             <div id="featured-carousel-track" class="carousel-track pb-3" tabindex="0" role="group"
                 aria-label="Featured 9:16 poster slides">
                 <article class="min-w-[235px] sm:min-w-[250px] flex flex-col gap-2.5 group">
-                    <a href="refer-rank.html" class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-violet-900 via-purple-800 to-indigo-950 p-4 flex flex-col justify-between text-white">
-                        <span class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">🏆 Refer Rank Live</span>
+                    <a href="refer-rank.html"
+                        class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-violet-900 via-purple-800 to-indigo-950 p-4 flex flex-col justify-between text-white">
+                        <span
+                            class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">🏆
+                            Refer Rank Live</span>
                         <div class="space-y-2">
                             <h3 class="font-black text-xl leading-tight">Refer &amp; Rank • Apple Rewards</h3>
-                            <p class="text-xs text-white/85">Participate in official Devengers contests, generate your UID referral link, and climb the live standings.</p>
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#CDFF29] text-black text-[11px] font-black">Participate &rarr;</span>
+                            <p class="text-xs text-white/85">Participate in official Devengers contests, generate your
+                                UID referral link, and climb the live standings.</p>
+                            <span
+                                class="inline-flex items-center px-3 py-1 rounded-full bg-[#CDFF29] text-black text-[11px] font-black">Participate
+                                &rarr;</span>
                         </div>
                     </a>
                 </article>
                 <article class="min-w-[235px] sm:min-w-[250px] flex flex-col gap-2.5 group">
-                    <a href="events.html?cat=Hackathons" class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-slate-900 via-zinc-800 to-violet-950 p-4 flex flex-col justify-between text-white">
-                        <span class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">⚡ Free Contests</span>
+                    <a href="events.html?cat=Hackathons"
+                        class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-slate-900 via-zinc-800 to-violet-950 p-4 flex flex-col justify-between text-white">
+                        <span
+                            class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">⚡
+                            Free Contests</span>
                         <div class="space-y-2">
                             <h3 class="font-black text-xl leading-tight">National Coding &amp; AI Hackathons</h3>
-                            <p class="text-xs text-white/85">Explore verified zero-fee developer hackathons, prize pools, and campus innovation challenges.</p>
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-white text-slate-950 text-[11px] font-black">Browse Events &rarr;</span>
+                            <p class="text-xs text-white/85">Explore verified zero-fee developer hackathons, prize
+                                pools, and campus innovation challenges.</p>
+                            <span
+                                class="inline-flex items-center px-3 py-1 rounded-full bg-white text-slate-950 text-[11px] font-black">Browse
+                                Events &rarr;</span>
                         </div>
                     </a>
                 </article>
                 <article class="min-w-[235px] sm:min-w-[250px] flex flex-col gap-2.5 group">
-                    <a href="dsa.html" class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-orange-600 via-rose-600 to-pink-700 p-4 flex flex-col justify-between text-white">
-                        <span class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">🔥 Daily Streak</span>
+                    <a href="dsa.html"
+                        class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-orange-600 via-rose-600 to-pink-700 p-4 flex flex-col justify-between text-white">
+                        <span
+                            class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">🔥
+                            Daily Streak</span>
                         <div class="space-y-2">
                             <h3 class="font-black text-xl leading-tight">500+ DSA Sheet &amp; Daily POTD</h3>
-                            <p class="text-xs text-white/85">Master Arrays, Graphs, Trees, and Dynamic Programming with daily tracked coding streaks.</p>
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-white text-slate-950 text-[11px] font-black">Start Solving &rarr;</span>
+                            <p class="text-xs text-white/85">Master Arrays, Graphs, Trees, and Dynamic Programming with
+                                daily tracked coding streaks.</p>
+                            <span
+                                class="inline-flex items-center px-3 py-1 rounded-full bg-white text-slate-950 text-[11px] font-black">Start
+                                Solving &rarr;</span>
                         </div>
                     </a>
                 </article>
                 <article class="min-w-[235px] sm:min-w-[250px] flex flex-col gap-2.5 group">
-                    <a href="campus.html" class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-cyan-700 via-sky-700 to-blue-900 p-4 flex flex-col justify-between text-white">
-                        <span class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">🏛️ Campus PYQs</span>
+                    <a href="campus.html"
+                        class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-cyan-700 via-sky-700 to-blue-900 p-4 flex flex-col justify-between text-white">
+                        <span
+                            class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">🏛️
+                            Campus PYQs</span>
                         <div class="space-y-2">
                             <h3 class="font-black text-xl leading-tight">IIT, NIT &amp; University Exam Papers</h3>
-                            <p class="text-xs text-white/85">Download verified semester B.Tech question papers, syllabus guides, and curated notes.</p>
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-white text-slate-950 text-[11px] font-black">Explore PYQs &rarr;</span>
+                            <p class="text-xs text-white/85">Download verified semester B.Tech question papers, syllabus
+                                guides, and curated notes.</p>
+                            <span
+                                class="inline-flex items-center px-3 py-1 rounded-full bg-white text-slate-950 text-[11px] font-black">Explore
+                                PYQs &rarr;</span>
                         </div>
                     </a>
                 </article>
@@ -955,18 +1001,24 @@
             <div id="my-opportunities-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <article class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2">
                     <span class="text-[10px] font-extrabold uppercase text-violet-700">⚡ Devengers Live</span>
-                    <h3 class="text-sm font-black text-slate-900"><a href="events.html" class="hover:text-violet-700">HackDevengers &amp; Live Coding Battles</a></h3>
-                    <p class="text-xs text-slate-600">Free national hackathons, team building, and verified participation certificates.</p>
+                    <h3 class="text-sm font-black text-slate-900"><a href="events.html"
+                            class="hover:text-violet-700">HackDevengers &amp; Live Coding Battles</a></h3>
+                    <p class="text-xs text-slate-600">Free national hackathons, team building, and verified
+                        participation certificates.</p>
                 </article>
                 <article class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2">
                     <span class="text-[10px] font-extrabold uppercase text-emerald-700">🏆 Refer Rank</span>
-                    <h3 class="text-sm font-black text-slate-900"><a href="refer-rank.html" class="hover:text-violet-700">Campus Ambassador &amp; Referral Leaderboard</a></h3>
-                    <p class="text-xs text-slate-600">Refer builders to flagship contests and win Apple gadgets &amp; official goodies.</p>
+                    <h3 class="text-sm font-black text-slate-900"><a href="refer-rank.html"
+                            class="hover:text-violet-700">Campus Ambassador &amp; Referral Leaderboard</a></h3>
+                    <p class="text-xs text-slate-600">Refer builders to flagship contests and win Apple gadgets &amp;
+                        official goodies.</p>
                 </article>
                 <article class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2">
                     <span class="text-[10px] font-extrabold uppercase text-sky-700">🆕 Recently Added</span>
-                    <h3 class="text-sm font-black text-slate-900"><a href="jobs.html" class="hover:text-violet-700">Verified SWE Internships &amp; Graduate Roles</a></h3>
-                    <p class="text-xs text-slate-600">Daily updated tech internships, fresher engineering roles, and off-campus drives.</p>
+                    <h3 class="text-sm font-black text-slate-900"><a href="jobs.html"
+                            class="hover:text-violet-700">Verified SWE Internships &amp; Graduate Roles</a></h3>
+                    <p class="text-xs text-slate-600">Daily updated tech internships, fresher engineering roles, and
+                        off-campus drives.</p>
                 </article>
             </div>
         </section>
@@ -994,17 +1046,26 @@
                 </div>
             </div>
             <div id="competitions-carousel-track" class="carousel-track pb-3" tabindex="0">
-                <article class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Hackathons">AI &amp; Full-Stack Builder Hackathons</a></h3>
-                    <p class="text-xs text-slate-600">Zero-fee coding hackathons with cash prizes, swags, and verified certificates.</p>
+                <article
+                    class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
+                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Hackathons">AI &amp;
+                            Full-Stack Builder Hackathons</a></h3>
+                    <p class="text-xs text-slate-600">Zero-fee coding hackathons with cash prizes, swags, and verified
+                        certificates.</p>
                 </article>
-                <article class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Quizzes">Engineering &amp; CS Technical Quizzes</a></h3>
-                    <p class="text-xs text-slate-600">Test algorithmic thinking and core CS fundamentals in national online contests.</p>
+                <article
+                    class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
+                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Quizzes">Engineering &amp; CS
+                            Technical Quizzes</a></h3>
+                    <p class="text-xs text-slate-600">Test algorithmic thinking and core CS fundamentals in national
+                        online contests.</p>
                 </article>
-                <article class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="refer-rank.html">Devengers Flagship Referral Arena</a></h3>
-                    <p class="text-xs text-slate-600">Compete with campus leads on the verified HackDevengers referral leaderboard.</p>
+                <article
+                    class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
+                    <h3 class="text-sm font-black text-slate-900"><a href="refer-rank.html">Devengers Flagship Referral
+                            Arena</a></h3>
+                    <p class="text-xs text-slate-600">Compete with campus leads on the verified HackDevengers referral
+                        leaderboard.</p>
                 </article>
             </div>
         </section>
@@ -1031,17 +1092,26 @@
                 </div>
             </div>
             <div id="internships-carousel-track" class="carousel-track pb-3" tabindex="0">
-                <article class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Internships">Software Engineering Internships (2026)</a></h3>
-                    <p class="text-xs text-slate-600">Verified backend, frontend, and full-stack internships with direct company apply links.</p>
+                <article
+                    class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
+                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Internships">Software
+                            Engineering Internships (2026)</a></h3>
+                    <p class="text-xs text-slate-600">Verified backend, frontend, and full-stack internships with direct
+                        company apply links.</p>
                 </article>
-                <article class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Internships">AI, ML &amp; Cloud Engineering Interns</a></h3>
-                    <p class="text-xs text-slate-600">Summer and remote engineering internships curated daily for B.Tech students.</p>
+                <article
+                    class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
+                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Internships">AI, ML &amp;
+                            Cloud Engineering Interns</a></h3>
+                    <p class="text-xs text-slate-600">Summer and remote engineering internships curated daily for B.Tech
+                        students.</p>
                 </article>
-                <article class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Internships">Product &amp; DevOps Student Programs</a></h3>
-                    <p class="text-xs text-slate-600">Paid developer internships with mentorship and pre-placement interview tracks.</p>
+                <article
+                    class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
+                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Internships">Product &amp;
+                            DevOps Student Programs</a></h3>
+                    <p class="text-xs text-slate-600">Paid developer internships with mentorship and pre-placement
+                        interview tracks.</p>
                 </article>
             </div>
         </section>
@@ -1067,17 +1137,26 @@
                 </div>
             </div>
             <div id="jobs-carousel-track" class="carousel-track pb-3" tabindex="0">
-                <article class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="jobs.html">Graduate Software Developer (SDE-1)</a></h3>
-                    <p class="text-xs text-slate-600">Full-time entry-level engineering roles for 2025 &amp; 2026 graduating batches.</p>
+                <article
+                    class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
+                    <h3 class="text-sm font-black text-slate-900"><a href="jobs.html">Graduate Software Developer
+                            (SDE-1)</a></h3>
+                    <p class="text-xs text-slate-600">Full-time entry-level engineering roles for 2025 &amp; 2026
+                        graduating batches.</p>
                 </article>
-                <article class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="jobs.html">Backend &amp; Cloud Systems Engineer</a></h3>
-                    <p class="text-xs text-slate-600">Python, Node.js, Go, and Kubernetes roles from verified technology teams.</p>
+                <article
+                    class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
+                    <h3 class="text-sm font-black text-slate-900"><a href="jobs.html">Backend &amp; Cloud Systems
+                            Engineer</a></h3>
+                    <p class="text-xs text-slate-600">Python, Node.js, Go, and Kubernetes roles from verified technology
+                        teams.</p>
                 </article>
-                <article class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="jobs.html">Off-Campus &amp; Hiring Challenge Drives</a></h3>
-                    <p class="text-xs text-slate-600">Direct application portals synced every day for fresher engineering talent.</p>
+                <article
+                    class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
+                    <h3 class="text-sm font-black text-slate-900"><a href="jobs.html">Off-Campus &amp; Hiring Challenge
+                            Drives</a></h3>
+                    <p class="text-xs text-slate-600">Direct application portals synced every day for fresher
+                        engineering talent.</p>
                 </article>
             </div>
         </section>
@@ -1112,11 +1191,15 @@
                     </div>
                     <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                         <div class="space-y-1.5">
-                            <span class="inline-flex px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold">Arrays &amp; Hashing • Medium</span>
+                            <span
+                                class="inline-flex px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold">Arrays
+                                &amp; Hashing • Medium</span>
                             <h3 class="text-sm font-black text-slate-900">Daily LeetCode Problem of the Day</h3>
-                            <p class="text-xs text-slate-600">Solve today's curated interview challenge and keep your 52-week coding streak active.</p>
+                            <p class="text-xs text-slate-600">Solve today's curated interview challenge and keep your
+                                52-week coding streak active.</p>
                         </div>
-                        <a href="dsa.html" class="inline-flex items-center justify-between px-4 py-2 rounded-xl bg-slate-900 hover:bg-orange-600 text-white text-xs font-extrabold transition-colors">
+                        <a href="dsa.html"
+                            class="inline-flex items-center justify-between px-4 py-2 rounded-xl bg-slate-900 hover:bg-orange-600 text-white text-xs font-extrabold transition-colors">
                             <span>Solve Daily Problem</span>
                             <span>&rarr;</span>
                         </a>
@@ -1150,8 +1233,8 @@
                 <article
                     class="hub-card card-elevated rounded-2xl overflow-hidden flex flex-col justify-between bg-white hover:border-violet-400">
                     <div class="h-36 overflow-hidden relative bg-[#FFFBEB]">
-                        <img loading="lazy" decoding="async" src="Assets/hub/thumb-certificates-pro.jpg" alt="Developer Streak Profile and Ranks"
-                            loading="lazy" class="w-full h-full object-cover">
+                        <img loading="lazy" decoding="async" src="Assets/hub/thumb-certificates-pro.jpg"
+                            alt="Developer Streak Profile and Ranks" loading="lazy" class="w-full h-full object-cover">
                         <span
                             class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-violet-700 text-[10px] font-extrabold uppercase shadow-sm">52-Week
                             Heatmap</span>
@@ -1178,8 +1261,9 @@
                 <div class="flex flex-col sm:flex-row sm:items-center gap-5">
                     <div
                         class="w-full sm:w-44 aspect-[16/10] rounded-2xl overflow-hidden border border-cyan-200 bg-white shadow-sm shrink-0">
-                        <img loading="lazy" decoding="async" src="Assets/hub/thumb-campus-pro.jpg" alt="Real IIT NIT University Question Papers"
-                            loading="lazy" class="w-full h-full object-cover">
+                        <img loading="lazy" decoding="async" src="Assets/hub/thumb-campus-pro.jpg"
+                            alt="Real IIT NIT University Question Papers" loading="lazy"
+                            class="w-full h-full object-cover">
                     </div>
                     <div class="space-y-1.5 min-w-0">
                         <span class="sec-pill bg-cyan-100 text-cyan-800 border border-cyan-300">🏛️ Verified Official
@@ -1241,8 +1325,8 @@
                 <div class="space-y-1 min-w-0">
                     <span
                         class="sec-pill bg-sky-100 text-sky-800 border border-sky-200 inline-flex items-center gap-1.5">
-                        <img loading="lazy" decoding="async" src="Assets/webhurry-logo.png" alt="Webhurry Logo" class="w-3.5 h-3.5 object-contain"
-                            loading="lazy">
+                        <img loading="lazy" decoding="async" src="Assets/webhurry-logo.png" alt="Webhurry Logo"
+                            class="w-3.5 h-3.5 object-contain" loading="lazy">
                         <span>Our Utility Platform • webhurry.com</span>
                     </span>
                     <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
@@ -1279,8 +1363,8 @@
                         <div class="flex items-center justify-between gap-2">
                             <div
                                 class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center p-1.5 shrink-0">
-                                <img loading="lazy" decoding="async" src="Assets/webhurry-logo.png" alt="Webhurry" class="w-full h-full object-contain"
-                                    loading="lazy">
+                                <img loading="lazy" decoding="async" src="Assets/webhurry-logo.png" alt="Webhurry"
+                                    class="w-full h-full object-contain" loading="lazy">
                             </div>
                             <span
                                 class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-extrabold uppercase tracking-wide">★
@@ -1483,8 +1567,8 @@
                         <div class="flex items-center justify-between gap-2">
                             <div
                                 class="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-200 flex items-center justify-center p-1.5 shrink-0">
-                                <img loading="lazy" decoding="async" src="Assets/webhurry-logo.png" alt="Webhurry All Tools"
-                                    class="w-full h-full object-contain" loading="lazy">
+                                <img loading="lazy" decoding="async" src="Assets/webhurry-logo.png"
+                                    alt="Webhurry All Tools" class="w-full h-full object-contain" loading="lazy">
                             </div>
                             <span
                                 class="px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800 text-[10px] font-extrabold uppercase tracking-wide">53
@@ -1575,7 +1659,8 @@
 
             <!-- 3D Extruded Wordmark (DEVENGERS) -->
             <div class="w-full max-w-[620px] flex justify-center mb-8 px-4">
-                <svg role="img" aria-label="Devengers" class="w-full h-auto overflow-visible select-none drop-shadow-lg transition-transform hover:scale-[1.02] duration-300"
+                <svg role="img" aria-label="Devengers"
+                    class="w-full h-auto overflow-visible select-none drop-shadow-lg transition-transform hover:scale-[1.02] duration-300"
                     viewBox="0 0 850 140" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <style>
@@ -1592,44 +1677,44 @@
                     </defs>
                     <g aria-hidden="true" transform="translate(425, 65) skewX(-5)">
                         <use href="#dvg-3d-wordmark" x="-18" y="18" fill="#000000" stroke="#000000" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-17" y="17" fill="#000000" stroke="#000000" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-16" y="16" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-15" y="15" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-14" y="14" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-13" y="13" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-12" y="12" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-11" y="11" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-10" y="10" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-9" y="9" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-8" y="8" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-7" y="7" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-6" y="6" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-5" y="5" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-4" y="4" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-3" y="3" fill="#ffffff" stroke="#ffffff" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-2" y="2" fill="#ffffff" stroke="#ffffff" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="-1" y="1" fill="#ffffff" stroke="#ffffff" stroke-width="8"
-                            stroke-linejoin="round"/>
+                            stroke-linejoin="round" />
                         <use href="#dvg-3d-wordmark" x="0" y="0" fill="#ffffff" stroke="#ffffff" stroke-width="8"
-                            stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="0" y="0" fill="#000000"/>
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="0" y="0" fill="#000000" />
                     </g>
                 </svg>
             </div>
@@ -1728,7 +1813,8 @@
             </p>
             <p class="text-gray-400 font-mono text-[11px] tracking-wide mb-3">
                 Founded by <strong class="text-white">Kishan Nishad</strong> &bull;
-                <a href="https://www.linkedin.com/in/kishannishad" target="_blank" rel="noopener noreferrer" class="text-[#CDFF29] hover:underline">LinkedIn &#8599;</a>
+                <a href="https://www.linkedin.com/in/kishannishad" target="_blank" rel="noopener noreferrer"
+                    class="text-[#CDFF29] hover:underline">LinkedIn &#8599;</a>
             </p>
             <div
                 class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[#888888] font-mono text-[10px] uppercase tracking-wider">
@@ -1835,7 +1921,7 @@
             ta.style.opacity = '0';
             document.body.appendChild(ta);
             ta.select();
-            try { document.execCommand('copy'); } catch (e) {}
+            try { document.execCommand('copy'); } catch (e) { }
             document.body.removeChild(ta);
             showHubToast('✓ Devengers event link copied!');
         }
