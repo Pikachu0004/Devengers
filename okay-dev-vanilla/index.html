@@ -2444,6 +2444,15 @@
             const q = (document.getElementById('hub-global-search')?.value || '').trim();
             window.location.href = q ? `events.html?search=${encodeURIComponent(q)}` : 'events.html';
         }
+
+        window.addEventListener('devengers:api-revalidated', (ev) => {
+            const key = (ev && ev.detail && ev.detail.cacheKey) || '';
+            if (key.startsWith('/api/events/featured')) {
+                loadHubFeatured();
+            } else if (key.startsWith('/api/events')) {
+                loadHubEvents();
+            }
+        });
     </script>
 </body>
 

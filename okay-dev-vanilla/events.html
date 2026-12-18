@@ -668,6 +668,15 @@
             handleDeepLinkEvent();
         });
 
+        window.addEventListener('devengers:api-revalidated', (ev) => {
+            const key = (ev && ev.detail && ev.detail.cacheKey) || '';
+            if (key.startsWith('/api/events/featured')) {
+                fetchFeaturedEvents();
+            } else if (key.startsWith('/api/events')) {
+                fetchPublicEvents();
+            }
+        });
+
         async function fetchFeaturedEvents() {
             const listEl = document.getElementById('featured-events-list');
             const badgeEl = document.getElementById('featured-mode-badge');

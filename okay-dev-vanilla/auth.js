@@ -23,7 +23,13 @@
     const rawFetch = window.fetch.bind(window);
     window.__devengersRawFetch = rawFetch;
 
-    const SWR_PREFIX = 'devengers_api_swr:';
+    const SWR_PREFIX = 'devengers_api_swr_v2:';
+    try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+            const lk = localStorage.key(i);
+            if (lk && lk.startsWith('devengers_api_swr:')) localStorage.removeItem(lk);
+        }
+    } catch (_) {}
     const PUBLIC_SWR_SET = new Set([
         '/api/events',
         '/api/events/featured',
