@@ -358,11 +358,20 @@
             box-shadow: 0 0 18px rgba(252, 226, 5, 0.35), 0 3px 0 #000000 !important;
         }
         .hero-apple-img {
-            filter: drop-shadow(0 28px 34px rgba(15, 23, 42, 0.28)) drop-shadow(0 8px 14px rgba(15, 23, 42, 0.14));
+            filter: drop-shadow(0 14px 20px rgba(15, 23, 42, 0.22)) drop-shadow(0 4px 8px rgba(15, 23, 42, 0.12));
             transition: transform 0.5s ease, filter 0.35s ease;
         }
         html:not([data-theme="peach"]) body.landing-white .hero-apple-img {
-            filter: drop-shadow(0 28px 38px rgba(0, 0, 0, 0.72)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55)) !important;
+            filter: drop-shadow(0 0 26px rgba(255, 255, 255, 0.18)) drop-shadow(0 18px 32px rgba(0, 0, 0, 0.72)) !important;
+        }
+        .hero-floor-shadow {
+            background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0.14) 36%, rgba(15, 23, 42, 0.04) 60%, transparent 76%);
+            filter: blur(11px);
+            pointer-events: none;
+        }
+        html:not([data-theme="peach"]) body.landing-white .hero-floor-shadow {
+            background: radial-gradient(ellipse at center, rgba(167, 139, 250, 0.24) 0%, rgba(56, 189, 248, 0.10) 42%, transparent 74%);
+            filter: blur(14px);
         }
         html:not([data-theme="peach"]) body.landing-white .hero-apple-glow {
             background: radial-gradient(circle, rgba(123, 66, 246, 0.12) 0%, rgba(15, 23, 42, 0.08) 45%, transparent 72%) !important;
@@ -594,7 +603,7 @@
                                 <p class="text-[11px] font-extrabold text-slate-900 truncate">Win MacBook Neo, AirPods Max &amp; Swags*</p>
                                 <p class="text-[9px] text-slate-500 font-medium truncate">*Illustration only. Fixed min. 1K regs &amp; rank rules apply.</p>
                             </div>
-                            <img src="Assets/hub/hero-apple-gadgets.png"
+                            <img src="Assets/hub/hero-apple-gadgets.png?v=3"
                                 alt="Participate and Win Apple Prizes on Devengers"
                                 class="hero-apple-img h-12 w-auto object-contain shrink-0">
                         </a>
@@ -660,10 +669,17 @@
                         <div
                             class="hero-apple-glow pointer-events-none absolute -inset-4 rounded-full bg-gradient-to-tr from-violet-500/12 via-sky-400/10 to-amber-300/12 blur-3xl">
                         </div>
-                        <img src="Assets/hub/hero-apple-gadgets.png"
-                            alt="Participate and Win Apple AirPods Max, MacBook Pro, AirPods Pro, and iPhone 16 Pro on Devengers"
-                            width="1600" height="1060" loading="eager" fetchpriority="high" decoding="sync"
-                            class="hero-apple-img relative z-10 w-full h-auto object-contain group-hover:-translate-y-1">
+                        <div class="relative z-10 pb-5">
+                            <img src="Assets/hub/hero-apple-gadgets.png?v=3"
+                                alt="Participate and Win Apple AirPods Max, MacBook Pro, AirPods Pro, and iPhone 16 Pro on Devengers"
+                                width="993" height="505" loading="eager" fetchpriority="high" decoding="sync"
+                                class="hero-apple-img relative z-10 w-full h-auto object-contain group-hover:-translate-y-1">
+                            <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-14 z-0">
+                                <span class="hero-floor-shadow absolute left-[6%] bottom-3 w-[27%] h-7 rounded-full"></span>
+                                <span class="hero-floor-shadow absolute left-[43%] bottom-1 w-[24%] h-7 rounded-full"></span>
+                                <span class="hero-floor-shadow absolute right-[4%] bottom-4 w-[21%] h-6 rounded-full"></span>
+                            </div>
+                        </div>
                         <a href="refer-rank.html"
                             class="relative z-20 -mt-3 mx-auto w-fit flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/20 shadow-xl transition-transform duration-300 hover:scale-[1.03]"
                             style="background-color: #0F172A; color: #FFFFFF;">
