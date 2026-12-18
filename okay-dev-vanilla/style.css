@@ -1389,10 +1389,10 @@ html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(
     .bg-\[\#121216\]\/70, .bg-\[\#141414\], .bg-\[\#141414\]\/90,
     .bg-\[\#141418\], .bg-\[\#151515\], .bg-\[\#151519\],
     .bg-\[\#151821\], .bg-\[\#161616\], .bg-\[\#16161a\],
-    .bg-\[\#16161c\], .bg-\[\#17171c\], .bg-\[\#181818\],
+    .bg-\[\#16161c\], .bg-\[\#16161d\], .bg-\[\#17171c\], .bg-\[\#181818\],
     .bg-\[\#18181b\], .bg-\[\#18181c\], .bg-\[\#1a1a20\],
     .bg-\[\#1b1b1b\], .bg-\[\#1b1b22\], .bg-\[\#1b1f23\],
-    .bg-\[\#1c1c1c\], .bg-\[\#1c1c22\], .bg-\[\#1e1e1e\],
+    .bg-\[\#1c1c1c\], .bg-\[\#1c1c22\], .bg-\[\#1e1e1e\], .bg-\[\#1e1e26\],
     .bg-\[\#1f1f1f\], .bg-\[\#202020\], .bg-\[\#222\],
     .bg-\[\#222222\], .bg-\[\#222226\], .bg-\[\#222228\],
     .bg-\[\#242424\], .bg-\[\#27272a\], .bg-\[\#282828\],
@@ -1463,6 +1463,25 @@ body.theme-peach .dev-brand-loader-title {
 html[data-theme="peach"] .dev-brand-loader-sub,
 body.theme-peach .dev-brand-loader-sub {
     color: #475569 !important;
+}
+
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) #project-view-modal .bg-\[\#16161d\] {
+    background-color: #F8F6F2 !important;
+    border-color: #DFD8CD !important;
+}
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) #project-view-modal .bg-\[\#7B42F6\]\/15 {
+    background-color: #F3EEFF !important;
+    border-color: #C4B5FD !important;
+}
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) #project-view-modal-close {
+    background-color: #FFFFFF !important;
+    color: #0F172A !important;
+    border-color: #D6CEC2 !important;
+}
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) #project-view-modal-close:hover {
+    background-color: #CDFF29 !important;
+    color: #000000 !important;
+    border-color: #000000 !important;
 }
 
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(main, section, #edit-profile-modal, #log-practice-modal, #project-view-modal, #project-upload-modal) :is(
@@ -1572,7 +1591,15 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
     }
 
     /* Modals comfortably sized on 320px–430px screens */
-    #project-view-modal > div,
+    #project-view-modal > div {
+        max-width: calc(100vw - 1.25rem) !important;
+        max-height: 90dvh !important;
+        padding: 0 !important;
+        border-radius: 1.25rem !important;
+    }
+    #project-view-modal .pv-modal-scroll {
+        padding: 1.125rem !important;
+    }
     #project-upload-modal > div,
     #edit-profile-modal > div,
     #log-practice-modal > div,
@@ -2310,6 +2337,85 @@ body.landing-white .dev-brand-loader-title {
 @media (prefers-reduced-motion: reduce) {
     .dev-brand-loader-ring::before { animation-duration: 2.2s; }
 }
+
+/* ===================================================================== */
+/* EVENTS / JOBS / INTERNSHIPS MOBILE-ONLY APP HEADER (<= 767px)         */
+/* Desktop (>= 768px) remains 100% untouched                             */
+/* ===================================================================== */
+@keyframes eventsSubnavSlideDown {
+    from { opacity: 0.4; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 767px) {
+    body.events-mobile-app .devengers-navbar-fixed {
+        transform: translateY(-130%) !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease !important;
+    }
+
+    body.events-mobile-app #events-subnav {
+        top: 0 !important;
+        padding: 0.65rem 0.75rem 0.6rem !important;
+        animation: eventsSubnavSlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    html[data-theme="peach"] body.events-mobile-app #events-subnav,
+    body.theme-peach.events-mobile-app #events-subnav {
+        background-color: rgba(255, 255, 255, 0.96) !important;
+        border-bottom-color: #E2E8F0 !important;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+    }
+
+    body.events-mobile-app #mobile-cat-tiles {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    body.events-mobile-app #mobile-cat-tiles::-webkit-scrollbar {
+        display: none;
+    }
+
+    body.events-mobile-app .m-cat-tile {
+        background-color: #18181f;
+        border: 1.5px solid #2e2e3a;
+        color: #CBD5E1;
+        transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    body.events-mobile-app .m-cat-tile.active {
+        background-color: rgba(205, 255, 41, 0.14);
+        border-color: #CDFF29;
+        color: #FFFFFF;
+        box-shadow: 0 2px 10px rgba(205, 255, 41, 0.16);
+    }
+    html[data-theme="peach"] body.events-mobile-app .m-cat-tile,
+    body.theme-peach.events-mobile-app .m-cat-tile {
+        background-color: #F8FAFC !important;
+        border-color: #E2E8F0 !important;
+        color: #334155 !important;
+    }
+    html[data-theme="peach"] body.events-mobile-app .m-cat-tile.active,
+    body.theme-peach.events-mobile-app .m-cat-tile.active {
+        background-color: #EEF2FF !important;
+        border-color: #4F46E5 !important;
+        color: #1E1B4B !important;
+        box-shadow: 0 2px 10px rgba(79, 70, 229, 0.14) !important;
+    }
+
+    html[data-theme="peach"] body.events-mobile-app #mobile-back-home-btn,
+    body.theme-peach.events-mobile-app #mobile-back-home-btn {
+        background-color: #F1F5F9 !important;
+        border-color: #CBD5E1 !important;
+        color: #0F172A !important;
+    }
+    html[data-theme="peach"] body.events-mobile-app #mobile-inline-search-wrap,
+    body.theme-peach.events-mobile-app #mobile-inline-search-wrap {
+        background-color: #F8FAFC !important;
+        border-color: #CBD5E1 !important;
+    }
+}
+
 
 
 

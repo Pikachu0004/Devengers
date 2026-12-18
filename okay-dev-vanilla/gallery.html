@@ -481,19 +481,20 @@
     <!-- MODAL: PROJECT DETAILS & INTERACTIVE DISCUSSION / Q&A CHAT -->
     <!-- ========================================================================= -->
     <div id="project-view-modal" class="fixed inset-0 z-50 modal-glass hidden items-center justify-center p-2.5 sm:p-4">
-        <div class="bg-[#121216] border-2 sm:border-4 border-black text-white w-full max-w-4xl rounded-3xl sm:rounded-[32px] p-4 sm:p-6 md:p-8 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+        <div class="bg-[#121216] border-2 sm:border-4 border-black text-white w-full max-w-4xl rounded-3xl sm:rounded-[32px] shadow-2xl relative max-h-[92vh] flex flex-col overflow-hidden">
             
-            <!-- Close Button -->
-            <button type="button" onclick="closeProjectViewModal()" aria-label="Close modal"
-                    class="sticky sm:absolute top-0 sm:top-6 right-0 sm:right-6 ml-auto mb-2 sm:mb-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-zinc-800 hover:bg-[#CDFF29] text-white hover:text-black flex items-center justify-center font-bold text-xl transition-colors border border-zinc-700 cursor-pointer z-30">
+            <!-- Constant Pinned Close Button (Always visible while scrolling) -->
+            <button id="project-view-modal-close" type="button" onclick="closeProjectViewModal()" aria-label="Close modal"
+                    class="absolute top-3 right-3 sm:top-5 sm:right-5 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-zinc-900/95 hover:bg-[#CDFF29] text-white hover:text-black flex items-center justify-center font-bold text-xl transition-colors border-2 border-zinc-700 hover:border-black cursor-pointer z-40 shadow-xl backdrop-blur-md">
                 &times;
             </button>
 
-            <!-- Modal Content -->
+            <!-- Scrollable Modal Content -->
+            <div class="pv-modal-scroll overflow-y-auto flex-1 p-4 sm:p-6 md:p-8">
             <div class="flex flex-col gap-5 sm:gap-6">
                 
                 <!-- Category Badge & Header -->
-                <div class="sm:pr-12">
+                <div class="pr-12">
                     <div class="flex flex-wrap items-center gap-2 mb-2">
                         <span id="pv-category" class="bg-[#CDFF29] text-black text-[10px] sm:text-[11px] font-mono font-black uppercase px-3 py-1 rounded-full">
                             Category
@@ -565,7 +566,7 @@
                             <div class="min-w-0">
                                 <h4 class="text-xs sm:text-sm font-black uppercase tracking-wide text-white flex items-center gap-2">
                                     <span>Creator Q&amp;A</span>
-                                    <span id="pv-comments-count-badge" class="bg-[#CDFF29] text-black text-[10px] font-mono font-black px-2 py-0.5 rounded-full">0</span>
+                                    <span id="pv-comments-count-badge" class="bg-[#CDFF29] text-black text-[10px] font-mono font-black px-2 py-0.5 rounded-full" style="color:#000000 !important;">0</span>
                                 </h4>
                                 <p class="text-[10px] sm:text-[11px] font-mono text-gray-400">Live discussion thread</p>
                             </div>
@@ -601,6 +602,7 @@
                         </button>
                     </div>
                 </div>
+            </div>
             </div>
         </div>
     </div>
