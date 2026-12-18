@@ -405,12 +405,13 @@ def init_db():
         except Exception:
             pass
 
-    # One-time idempotent cleanup (runs on local SQLite & Turso):
-    # 1. Remove duplicate third-party/college events claiming 'Devengers' (e.g. Dr.Virendra Swarup 1869532)
-    # 2. Remove auto-featured status from Hack Devengers 3.0 & auto-synced events (never touches gallery previous_events)
-    cursor.execute("SELECT value FROM settings WHERE key = 'purged_dup_hackdevengers_2026_12_18'")
+    # One-time idempotent organizer-verified cleanup (runs on local SQLite & Turso):
+    # 1. Permanently delete any non-Devengers duplicate claiming 'Devengers' (e.g. Dr.Virendra Swarup 1869532)
+    # 2. Restore is_featured = 1 ONLY for active official Devengers-organized events (such as Hack Devengers 3.0 1857389)
+    cursor.execute("SELECT value FROM settings WHERE key = 'restore_official_devengers_featured_2026_12_18'")
     if not cursor.fetchone():
         try:
+            now_mig = datetime.now(timezone.utc).isoformat()
             cursor.execute("""
                 DELETE FROM events
                 WHERE (LOWER(COALESCE(title, '')) LIKE '%devenger%' OR LOWER(COALESCE(destination_url, '')) LIKE '%devenger%')
@@ -420,14 +421,16 @@ def init_db():
             """)
             cursor.execute("""
                 UPDATE events
-                SET is_featured = 0
-                WHERE LOWER(COALESCE(title, '')) LIKE '%hack devengers 3.0%'
-                   OR LOWER(COALESCE(title, '')) LIKE '%hackdevengers 3.0%'
-                   OR source LIKE 'auto-sync%'
-            """)
+                SET is_featured = 1, updated_at = ?
+                WHERE status = 'Published'
+                  AND (reg_deadline IS NULL OR reg_deadline = '' OR reg_deadline >= ?)
+                  AND LOWER(TRIM(COALESCE(organizer, ''))) IN (
+                      'devengers', 'devengers community', 'devengers club', 'devengers tech community & mlh'
+                  )
+            """, (now_mig, now_mig))
             cursor.execute(
-                "INSERT INTO settings (key, value, updated_at) VALUES ('purged_dup_hackdevengers_2026_12_18', '1', ?) ON CONFLICT(key) DO UPDATE SET value = '1', updated_at = excluded.updated_at",
-                (datetime.now(timezone.utc).isoformat(),)
+                "INSERT INTO settings (key, value, updated_at) VALUES ('restore_official_devengers_featured_2026_12_18', '1', ?) ON CONFLICT(key) DO UPDATE SET value = '1', updated_at = excluded.updated_at",
+                (now_mig,)
             )
         except Exception:
             pass

@@ -1191,6 +1191,20 @@ def run_job_sync(source_trigger='scheduled'):
                 except Exception as insert_err:
                     print(f"[AUTO SYNC] Insert error: {insert_err}")
 
+    # Auto-promote ONLY active live events whose official organizer is Devengers (never match title-only duplicates)
+    try:
+        cursor.execute("""
+            UPDATE events
+            SET is_featured = 1, updated_at = ?
+            WHERE status = 'Published'
+              AND (reg_deadline IS NULL OR reg_deadline = '' OR reg_deadline >= ?)
+              AND LOWER(TRIM(COALESCE(organizer, ''))) IN (
+                  'devengers', 'devengers community', 'devengers club', 'devengers tech community & mlh'
+              )
+        """, (now_iso, now_iso))
+    except Exception as feat_err:
+        print(f"[AUTO SYNC] Warning auto-featuring Devengers events: {feat_err}")
+
     conn.commit()
     conn.close()
 

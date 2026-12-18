@@ -2843,13 +2843,27 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_featured_events(self):
         """
-        Returns strictly Admin-curated Featured events (`is_featured = 1`) for Sidebar & Landing Carousel.
-        Auto-featuring of Devengers events has been removed.
+        Returns Featured events for Sidebar & Landing Carousel until their deadline:
+        - Automatically includes active live events whose OFFICIAL organizer is Devengers
+          (matches organizer strictly, NEVER title-only third-party duplicates).
+        - Merges any admin-curated (`is_featured = 1`) active Published events cleanly without duplicates.
         """
         conn = get_connection()
         cursor = conn.cursor()
         now_utc = datetime.now(timezone.utc)
         now_iso = now_utc.isoformat()
+
+        cursor.execute("""
+            SELECT * FROM events
+            WHERE status = 'Published'
+              AND (reg_deadline IS NULL OR reg_deadline = '' OR reg_deadline >= ?)
+              AND LOWER(TRIM(COALESCE(organizer, ''))) IN (
+                  'devengers', 'devengers community', 'devengers club', 'devengers tech community & mlh'
+              )
+            ORDER BY created_at DESC, reg_deadline ASC
+            LIMIT 6
+        """, (now_iso,))
+        devengers_rows = [dict(r) for r in cursor.fetchall()]
 
         cursor.execute("""
             SELECT * FROM events
@@ -2862,9 +2876,10 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         admin_rows = [dict(r) for r in cursor.fetchall()]
         conn.close()
 
+        mode = 'admin' if admin_rows else 'auto_devengers'
         merged = []
         seen_ids = set()
-        for e in admin_rows:
+        for e in (devengers_rows + admin_rows):
             if e['id'] in seen_ids:
                 continue
             ok_live, _issues, fixes, _tstat = self._validate_event_live_gate(e, now_utc)
@@ -2876,7 +2891,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         self.send_json({
             "success": True,
-            "mode": "admin",
+            "mode": mode,
             "count": len(merged),
             "featured": merged[:10]
         })
