@@ -1057,50 +1057,85 @@
         });
 
         async function checkAuthAndLoadProfile(attempt = 1) {
+            let res;
             try {
-                const res = await fetch('/api/user/profile', { headers: getProfileAuthHeaders() });
-                if (res.status === 401) {
-                    window.location.href = 'login.html?redirect=profile.html';
-                    return;
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timer = controller ? setTimeout(() => controller.abort(), 14000) : null;
+                try {
+                    res = await fetch('/api/user/profile', {
+                        headers: getProfileAuthHeaders(),
+                        signal: controller ? controller.signal : undefined
+                    });
+                } finally {
+                    if (timer) clearTimeout(timer);
                 }
-                if (res.status >= 500 && attempt < 2) {
-                    await new Promise(r => setTimeout(r, 800));
+            } catch (fetchErr) {
+                if (attempt < 3) {
+                    await new Promise(r => setTimeout(r, 650 * attempt));
                     return await checkAuthAndLoadProfile(attempt + 1);
                 }
-                const data = await parseJsonSafe(res);
-                if (res.ok && data.success && data.profile) {
-                    currentUser = data.profile;
+                console.warn('[Profile] Live fetch deferred:', fetchErr);
+                if (currentUser && currentUser.email) {
                     try {
-                        localStorage.setItem('devengers_user_session', JSON.stringify(currentUser));
-                    } catch(e) {}
-                    if (window.DevengersAuth) {
-                        window.DevengersAuth.currentUser = currentUser;
-                        window.DevengersAuth.updateNavbar(currentUser);
-                    }
-                    completedCourseIds = new Set(currentUser.completed_course_ids || []);
-                    appliedEvents = currentUser.applied_events || [];
-                    studyHeatmap = currentUser.heatmap || {};
-                    
+                        completedCourseIds = new Set(currentUser.completed_course_ids || []);
+                        appliedEvents = currentUser.applied_events || [];
+                        studyHeatmap = currentUser.heatmap || {};
+                        renderProfileHeader(currentUser);
+                        renderGitHubHeatmap(studyHeatmap);
+                        renderAppliedOpportunities(appliedEvents);
+                        renderSkillsCloud(currentUser.skills);
+                    } catch (_) {}
+                } else {
+                    showToast('Network error loading profile. Please refresh.', '❌');
+                }
+                return;
+            }
+
+            if (res.status === 401) {
+                window.location.href = 'login.html?redirect=profile.html';
+                return;
+            }
+            if (res.status >= 500 && attempt < 3) {
+                await new Promise(r => setTimeout(r, 700 * attempt));
+                return await checkAuthAndLoadProfile(attempt + 1);
+            }
+
+            const data = await parseJsonSafe(res);
+            if (res.ok && data.success && data.profile) {
+                currentUser = data.profile;
+                try {
+                    localStorage.setItem('devengers_user_session', JSON.stringify(currentUser));
+                    localStorage.setItem('devengers_avatar_cache', JSON.stringify({
+                        id: currentUser.id || '',
+                        email: currentUser.email || '',
+                        name: currentUser.name || '',
+                        avatar_url: currentUser.avatar_url || ''
+                    }));
+                } catch(e) {}
+                if (window.DevengersAuth) {
+                    window.DevengersAuth.currentUser = currentUser;
+                    window.DevengersAuth.updateNavbar(currentUser);
+                }
+                completedCourseIds = new Set(currentUser.completed_course_ids || []);
+                appliedEvents = currentUser.applied_events || [];
+                studyHeatmap = currentUser.heatmap || {};
+
+                try {
                     renderProfileHeader(currentUser);
                     renderGitHubHeatmap(studyHeatmap);
                     renderAppliedOpportunities(appliedEvents);
                     renderSkillsCloud(currentUser.skills);
-                    
-                    // Fetch real user certificates & published projects independently
-                    await Promise.allSettled([
-                        loadUserCertificates(currentUser.email),
-                        loadUserProjects()
-                    ]);
-                } else {
-                    showToast(data.error || 'Failed to load profile. Please log in again.', '❌');
+                } catch (renderErr) {
+                    console.error('[Profile] Render error:', renderErr);
                 }
-            } catch (err) {
-                if (attempt < 2) {
-                    await new Promise(r => setTimeout(r, 800));
-                    return await checkAuthAndLoadProfile(attempt + 1);
-                }
-                console.error('[Profile] Error:', err);
-                showToast('Network error loading profile. Please refresh.', '❌');
+
+                // Fetch real user certificates & published projects independently
+                await Promise.allSettled([
+                    loadUserCertificates(currentUser.email),
+                    loadUserProjects()
+                ]);
+            } else if (!currentUser || !currentUser.email) {
+                showToast(data.error || 'Failed to load profile. Please log in again.', '❌');
             }
         }
 
@@ -1211,7 +1246,9 @@
 
             // Instantly sync navbar profile button with real uploaded picture inside Instagram Story Ring
             const navBtns = document.querySelectorAll('.nav-profile-btn');
+            const navSig = avatarSrc || initials;
             navBtns.forEach(btn => {
+                btn.dataset.renderedAvatar = navSig;
                 btn.innerHTML = '<span class="sr-only">Profile</span>';
                 const inner = document.createElement('span');
                 inner.className = 'nav-profile-inner';

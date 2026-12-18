@@ -373,17 +373,17 @@
                         </div>
                     </div>
 
-                    <!-- 52-Week LeetCode Heatmap Grid -->
+                    <!-- Dynamic Streak Calendar Grid (Starts from Active Launch Month / User Start Month) -->
                     <div class="w-full overflow-x-auto pb-2 pt-1 scrollbar-none">
-                        <div class="min-w-[560px]">
+                        <div id="dsa-heatmap-inner" class="w-full min-w-fit">
                             <!-- Month Names Header -->
-                            <div id="dsa-heatmap-months" class="relative h-4 ml-6 mb-1 text-[9px] font-mono text-gray-400 select-none">
+                            <div id="dsa-heatmap-months" class="relative h-4 ml-7 mb-1 text-[10px] font-mono text-gray-300 select-none">
                                 <!-- Populated dynamically -->
                             </div>
 
-                            <div class="flex items-start gap-1">
+                            <div class="flex items-start gap-1.5">
                                 <!-- Day Labels -->
-                                <div class="flex flex-col gap-1 text-[8px] font-mono text-gray-500 justify-between select-none pt-0.5 w-5 text-right shrink-0">
+                                <div class="flex flex-col gap-1 text-[8px] font-mono text-gray-500 justify-between select-none pt-0.5 w-6 text-right shrink-0">
                                     <span class="h-[10px] leading-[10px]"></span>
                                     <span class="h-[10px] leading-[10px] text-gray-400 font-bold">Mon</span>
                                     <span class="h-[10px] leading-[10px]"></span>
@@ -393,8 +393,8 @@
                                     <span class="h-[10px] leading-[10px]"></span>
                                 </div>
 
-                                <!-- 52 Columns of 7 Days -->
-                                <div id="dsa-heatmap-grid" class="flex gap-1 flex-1">
+                                <!-- Week Columns of 7 Days -->
+                                <div id="dsa-heatmap-grid" class="flex gap-1">
                                     <!-- Populated dynamically -->
                                 </div>
                             </div>
@@ -444,25 +444,25 @@
                         </div>
 
                         <!-- POTD Title -->
-                        <h2 id="potd-title" class="font-black text-2xl sm:text-3xl text-white uppercase tracking-tight mb-2 leading-tight">
+                        <h2 id="potd-title" class="font-black text-xl sm:text-3xl text-white uppercase tracking-tight mb-2 leading-tight">
                             Loading today's problem...
                         </h2>
 
                         <!-- POTD Meta -->
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-mono text-gray-300 mb-2.5">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-mono text-gray-300 mb-3 md:mb-2.5">
                             <span id="potd-topic-tag" class="px-2.5 py-0.5 rounded-lg bg-[#7B42F6]/30 text-[#CDFF29] font-bold border border-[#7B42F6]/50">Topic</span>
                             <span id="potd-difficulty-badge" class="px-2.5 py-0.5 rounded-lg font-bold">Medium</span>
-                            <span id="potd-complexity" class="text-gray-400 font-mono">Time: O(N)</span>
-                            <span id="potd-companies" class="text-gray-400">FAANG Target</span>
+                            <span id="potd-complexity" class="hidden md:inline text-gray-400 font-mono">Time: O(N)</span>
+                            <span id="potd-companies" class="hidden md:inline text-gray-400">FAANG Target</span>
                         </div>
 
-                        <!-- POTD Takeaway -->
-                        <p id="potd-summary" class="text-xs text-gray-300 font-mono leading-relaxed mb-3">
+                        <!-- POTD Takeaway (Desktop only so mobile POTD stays clean & scannable) -->
+                        <p id="potd-summary" class="hidden md:block text-xs text-gray-300 font-mono leading-relaxed mb-3">
                             Solve today's featured challenge to advance your daily coding streak.
                         </p>
 
-                        <!-- Quote / Streak Motivation -->
-                        <div class="text-[11px] font-mono text-gray-400 italic flex items-center gap-2">
+                        <!-- Quote / Streak Motivation (Desktop only) -->
+                        <div class="hidden md:flex text-[11px] font-mono text-gray-400 italic items-center gap-2">
                             <span>💡</span>
                             <span id="potd-quote">"Consistent code over chaotic cramming."</span>
                         </div>
@@ -521,47 +521,47 @@
                     </p>
                 </div>
 
-                <!-- Search Input & Quick Filters -->
-                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                <!-- Search Input & Quick Filters (Clean 2-col Mobile Bar, Flex Bar on Laptop) -->
+                <div id="roadmap-controls-wrap" class="grid grid-cols-2 md:flex md:flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto">
                     <!-- Topic Dropdown Selector (Major Topics) -->
-                    <div class="flex items-center gap-1.5 bg-[#181818] border-2 border-black rounded-xl px-3 py-1.5 shadow-brutal-sm">
-                        <span class="text-xs font-mono text-gray-400 font-bold">Topic:</span>
-                        <select id="filter-topic" onchange="setTopicFilter(this.value)" class="bg-transparent text-white text-xs font-mono font-bold outline-none cursor-pointer max-w-[190px]">
-                            <option value="all" class="bg-[#181818] text-white">All Topics (Dropdown List)</option>
+                    <div class="col-span-2 md:col-span-1 flex items-center justify-between gap-2 bg-[#181818] border-2 border-black rounded-xl px-3 py-2 md:py-1.5 shadow-brutal-sm min-w-0">
+                        <span class="text-[11px] font-mono text-gray-400 font-bold shrink-0">Topic:</span>
+                        <select id="filter-topic" onchange="setTopicFilter(this.value)" class="flex-1 min-w-0 bg-transparent text-white text-xs font-mono font-bold outline-none cursor-pointer w-full md:max-w-[190px] truncate">
+                            <option value="all" class="bg-[#181818] text-white">All Topics</option>
                         </select>
                     </div>
 
                     <!-- Difficulty Dropdown -->
-                    <div class="flex items-center gap-1.5 bg-[#181818] border-2 border-black rounded-xl px-3 py-1.5 shadow-brutal-sm">
-                        <span class="text-xs font-mono text-gray-400 font-bold">Diff:</span>
-                        <select id="filter-difficulty" onchange="renderProblemSheet()" class="bg-transparent text-white text-xs font-mono font-bold outline-none cursor-pointer">
-                            <option value="all" class="bg-[#181818] text-white">All Difficulties</option>
-                            <option value="Easy" class="bg-[#181818] text-white">Easy Only</option>
-                            <option value="Medium" class="bg-[#181818] text-white">Medium Only</option>
-                            <option value="Hard" class="bg-[#181818] text-white">Hard Only</option>
+                    <div class="col-span-1 flex items-center gap-1.5 bg-[#181818] border-2 border-black rounded-xl px-3 py-2 md:py-1.5 shadow-brutal-sm min-w-0">
+                        <span class="text-[11px] font-mono text-gray-400 font-bold shrink-0">Diff:</span>
+                        <select id="filter-difficulty" onchange="renderProblemSheet()" class="flex-1 min-w-0 bg-transparent text-white text-xs font-mono font-bold outline-none cursor-pointer w-full truncate">
+                            <option value="all" class="bg-[#181818] text-white">All</option>
+                            <option value="Easy" class="bg-[#181818] text-white">Easy</option>
+                            <option value="Medium" class="bg-[#181818] text-white">Medium</option>
+                            <option value="Hard" class="bg-[#181818] text-white">Hard</option>
                         </select>
                     </div>
 
                     <!-- Status Filter Dropdown -->
-                    <div class="flex items-center gap-1.5 bg-[#181818] border-2 border-black rounded-xl px-3 py-1.5 shadow-brutal-sm">
-                        <span class="text-xs font-mono text-gray-400 font-bold">Status:</span>
-                        <select id="filter-status" onchange="renderProblemSheet()" class="bg-transparent text-white text-xs font-mono font-bold outline-none cursor-pointer">
-                            <option value="all" class="bg-[#181818] text-white">All Statuses</option>
-                            <option value="solved" class="bg-[#181818] text-white">✅ Solved Only</option>
-                            <option value="unsolved" class="bg-[#181818] text-white">⏳ Unsolved Only</option>
-                            <option value="revision" class="bg-[#181818] text-white">🔖 Marked for Revision</option>
+                    <div class="col-span-1 flex items-center gap-1.5 bg-[#181818] border-2 border-black rounded-xl px-3 py-2 md:py-1.5 shadow-brutal-sm min-w-0">
+                        <span class="text-[11px] font-mono text-gray-400 font-bold shrink-0">Status:</span>
+                        <select id="filter-status" onchange="renderProblemSheet()" class="flex-1 min-w-0 bg-transparent text-white text-xs font-mono font-bold outline-none cursor-pointer w-full truncate">
+                            <option value="all" class="bg-[#181818] text-white">All</option>
+                            <option value="solved" class="bg-[#181818] text-white">✅ Solved</option>
+                            <option value="unsolved" class="bg-[#181818] text-white">⏳ Pending</option>
+                            <option value="revision" class="bg-[#181818] text-white">🔖 Revision</option>
                         </select>
                     </div>
 
                     <!-- Search Input -->
-                    <div class="relative min-w-[200px]">
+                    <div class="col-span-2 md:col-span-1 relative min-w-0 md:min-w-[200px]">
                         <input type="text" id="dsa-search-input" oninput="renderProblemSheet()" placeholder="Search problem or company..." class="w-full bg-[#181818] border-2 border-black text-white text-xs font-mono rounded-xl pl-8 pr-3 py-2 outline-none focus:border-[#CDFF29] shadow-brutal-sm transition-colors">
                         <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </div>
 
                     <!-- Expand / Collapse All Topics Button -->
                     <button type="button" id="toggle-all-topics-btn" onclick="toggleAllTopics()"
-                            class="px-3 py-2 rounded-xl border-2 border-black bg-[#222] hover:bg-[#CDFF29] text-gray-200 hover:text-black font-mono text-[11px] font-bold uppercase tracking-wider shadow-brutal-sm transition-colors cursor-pointer">
+                            class="col-span-2 md:col-span-1 w-full md:w-auto px-3 py-2 rounded-xl border-2 border-black bg-[#222] hover:bg-[#CDFF29] text-gray-200 hover:text-black font-mono text-[11px] font-bold uppercase tracking-wider shadow-brutal-sm transition-colors cursor-pointer text-center">
                         Expand All ▾
                     </button>
                 </div>
@@ -1568,24 +1568,52 @@
             }
         }
 
-        // 7. LeetCode-Inspired 52-Week Submission Activity Heatmap
+        function formatLocalYmd(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        // 7. Dynamic Streak Activity Heatmap (Starts from Dec 2026 / user's active start month — no extra past year)
         function renderDsaHeatmap() {
             const gridEl = document.getElementById('dsa-heatmap-grid');
             const monthsEl = document.getElementById('dsa-heatmap-months');
+            const innerWrap = document.getElementById('dsa-heatmap-inner');
             if (!gridEl || !monthsEl) return;
 
-            // Generate trailing 52 weeks (364 days + current partial week up to Saturday)
             const today = new Date();
-            const todayStr = today.toISOString().split('T')[0];
+            today.setHours(0, 0, 0, 0);
+            const todayStr = formatLocalYmd(today);
 
-            // Align start date to Sunday 52 weeks ago
-            const currentDayOfWeek = today.getDay(); // 0 is Sun, 6 is Sat
+            // End on Saturday of the current week
             const endDate = new Date(today);
-            endDate.setDate(today.getDate() + (6 - currentDayOfWeek)); // this week's Saturday
+            endDate.setDate(today.getDate() + (6 - today.getDay()));
 
-            const startDate = new Date(endDate);
-            startDate.setDate(endDate.getDate() - (52 * 7) + 1);
-            startDate.setDate(startDate.getDate() - startDate.getDay()); // ensure Sunday start
+            // Start cleanly from the 1st of the current month (e.g. Dec 2026) or earliest logged user streak month
+            let anchorStart = new Date(today.getFullYear(), today.getMonth(), 1);
+            const minPlatformMonth = new Date(2026, 11, 1); // Dec 2026
+            if (anchorStart > minPlatformMonth) {
+                anchorStart = minPlatformMonth;
+            }
+            const activeKeys = Object.keys(userHeatmap || {}).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && (userHeatmap[k] || 0) > 0);
+            activeKeys.forEach(k => {
+                const parsed = new Date(k + 'T00:00:00');
+                if (!isNaN(parsed.getTime())) {
+                    const mFirst = new Date(parsed.getFullYear(), parsed.getMonth(), 1);
+                    if (mFirst < anchorStart) anchorStart = mFirst;
+                }
+            });
+
+            // Align to Sunday of the week containing the anchor start month's 1st day
+            const startDate = new Date(anchorStart);
+            startDate.setDate(anchorStart.getDate() - anchorStart.getDay());
+
+            const totalDaysSpan = Math.max(7, Math.round((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1);
+            const totalCols = Math.max(4, Math.min(52, Math.ceil(totalDaysSpan / 7)));
+            if (innerWrap) {
+                innerWrap.style.minWidth = totalCols > 14 ? `${Math.max(320, totalCols * 14 + 32)}px` : '0px';
+            }
 
             let gridHtml = '';
             let monthsHtml = '';
@@ -1596,19 +1624,19 @@
             let totalSubmissions = 0;
             let activeDaysCount = 0;
 
-            // Iterate 52 columns (weeks)
-            for (let c = 0; c < 52; c++) {
+            for (let c = 0; c < totalCols; c++) {
                 let colCellsHtml = '';
                 const sundayDate = new Date(startDate);
                 sundayDate.setDate(startDate.getDate() + (c * 7));
 
-                // Check month change for header label
+                // Check month change for header label (skip prior-month padding before anchorStart if overlap)
                 const midWeekDate = new Date(sundayDate);
                 midWeekDate.setDate(sundayDate.getDate() + 3);
-                const colMonth = midWeekDate.getMonth();
+                const labelDate = midWeekDate < anchorStart ? anchorStart : midWeekDate;
+                const colMonth = labelDate.getMonth();
 
-                if (colMonth !== lastMonthRendered && (c - lastMonthCol) >= 3) {
-                    monthsHtml += `<span class="absolute whitespace-nowrap text-gray-400 font-bold" style="left: ${c * 14}px">${monthNames[colMonth]}</span>`;
+                if (colMonth !== lastMonthRendered && (c === 0 || (c - lastMonthCol) >= 3)) {
+                    monthsHtml += `<span class="absolute whitespace-nowrap text-gray-300 font-bold" style="left: ${c * 14}px">${monthNames[colMonth]}</span>`;
                     lastMonthRendered = colMonth;
                     lastMonthCol = c;
                 }
@@ -1617,10 +1645,11 @@
                 for (let r = 0; r < 7; r++) {
                     const cellDate = new Date(sundayDate);
                     cellDate.setDate(sundayDate.getDate() + r);
-                    const dateStr = cellDate.toISOString().split('T')[0];
+                    const dateStr = formatLocalYmd(cellDate);
 
+                    const isBeforeStart = cellDate < anchorStart;
                     const isToday = dateStr === todayStr;
-                    const isFuture = cellDate > today;
+                    const isFuture = cellDate > today || isBeforeStart;
 
                     let count = userHeatmap[dateStr] || 0;
                     if (isToday && count === 0 && userSolved.size > 0) {
@@ -1670,8 +1699,9 @@
             const displayedSubmissions = Math.max(totalSubmissions, userSolved.size);
             const displayedActiveDays = Math.max(activeDaysCount, userSolved.size > 0 ? 1 : 0);
             const displayedMaxStreak = Math.max(maxStreak, currentStreak);
+            const startLabel = `${monthNames[anchorStart.getMonth()]} ${anchorStart.getFullYear()}`;
 
-            if (subCountEl) subCountEl.textContent = `${displayedSubmissions} submissions in the past one year`;
+            if (subCountEl) subCountEl.textContent = `${displayedSubmissions} submissions since ${startLabel}`;
             if (actDaysEl) actDaysEl.textContent = displayedActiveDays;
             if (maxStreakEl) maxStreakEl.textContent = displayedMaxStreak;
 

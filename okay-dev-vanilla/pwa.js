@@ -20,6 +20,15 @@
         );
     }
 
+    function lockPortraitInApp() {
+        if (!isStandaloneApp()) return;
+        try {
+            if (window.screen && window.screen.orientation && typeof window.screen.orientation.lock === 'function') {
+                window.screen.orientation.lock('portrait-primary').catch(() => {});
+            }
+        } catch (_) {}
+    }
+
     function isIOSDevice() {
         return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
     }
@@ -497,17 +506,128 @@
         }
     };
 
+    function setupHorizontalScrollCues() {
+        const SELECTOR = [
+            '.carousel-track',
+            '#prev-events-container',
+            '#topic-pills-bar',
+            '#my-opportunities-grid',
+            '#hub-pyqs-grid',
+            '#hub-courses-grid',
+            '#featured-events-list',
+            '#courses-grid',
+            '#papers-grid',
+            '#curriculum-cards-grid',
+            '#community-projects-grid',
+            '.mobile-chips-scroll',
+            'div:has(> #year-btn-1)'
+        ].join(',');
+
+        const cueMap = new WeakMap();
+
+        function attachCue(el) {
+            if (!el || cueMap.has(el)) return;
+            const parent = el.parentElement;
+            if (!parent) return;
+            const pStyle = window.getComputedStyle(parent);
+            if (pStyle.display === 'grid' || (pStyle.display === 'flex' && pStyle.flexDirection === 'row')) {
+                return;
+            }
+
+            const row = document.createElement('div');
+            row.className = 'dev-hscroll-cue-row is-hidden';
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'dev-hscroll-cue';
+            btn.setAttribute('aria-label', 'Scroll right for more items');
+            btn.innerHTML = `
+                <span class="dev-hscroll-label">Scroll</span>
+                <svg class="dev-hscroll-svg" width="24" height="14" viewBox="0 0 24 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path class="chev c1" d="M2 2.5L6.5 7L2 11.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path class="chev c2" d="M9 2.5L13.5 7L9 11.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path class="chev c3" d="M16 2.5L20.5 7L16 11.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            `;
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const step = Math.max(210, Math.round(el.clientWidth * 0.72));
+                el.scrollBy({ left: step, behavior: 'smooth' });
+            });
+            row.appendChild(btn);
+            el.insertAdjacentElement('afterend', row);
+
+            const updateVisibility = () => {
+                if (!el.isConnected) {
+                    row.remove();
+                    return;
+                }
+                const style = window.getComputedStyle(el);
+                if (style.display === 'none' || style.visibility === 'hidden' || el.clientWidth === 0) {
+                    row.classList.add('is-hidden');
+                    return;
+                }
+                const ox = style.overflowX;
+                const isScrollable = ox === 'auto' || ox === 'scroll';
+                const maxScroll = el.scrollWidth - el.clientWidth;
+                if (!isScrollable || maxScroll <= 18 || el.scrollLeft >= maxScroll - 14) {
+                    row.classList.add('is-hidden');
+                } else {
+                    row.classList.remove('is-hidden');
+                }
+            };
+
+            el.addEventListener('scroll', updateVisibility, { passive: true });
+            cueMap.set(el, { row, update: updateVisibility });
+        }
+
+        function refreshAllCues() {
+            let targets = [];
+            try {
+                targets = Array.from(document.querySelectorAll(SELECTOR));
+            } catch (_) {
+                targets = Array.from(document.querySelectorAll('.carousel-track, #prev-events-container, #topic-pills-bar, #my-opportunities-grid, #hub-pyqs-grid, #hub-courses-grid, #featured-events-list, #courses-grid, #papers-grid, #curriculum-cards-grid, #community-projects-grid, .mobile-chips-scroll'));
+            }
+            targets.forEach((el) => {
+                attachCue(el);
+                const meta = cueMap.get(el);
+                if (meta) meta.update();
+            });
+        }
+
+        let debounceTimer = null;
+        const scheduleRefresh = () => {
+            if (debounceTimer) clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(refreshAllCues, 140);
+        };
+
+        window.addEventListener('resize', scheduleRefresh, { passive: true });
+        if (typeof MutationObserver !== 'undefined' && document.body) {
+            const mo = new MutationObserver(scheduleRefresh);
+            mo.observe(document.body, { childList: true, subtree: true });
+        }
+        refreshAllCues();
+        setTimeout(refreshAllCues, 450);
+        setTimeout(refreshAllCues, 1400);
+    }
+
+    lockPortraitInApp();
     registerServiceWorker();
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
+            lockPortraitInApp();
             showBurstSplash();
             setupSmoothAppNavigation();
+            setupHorizontalScrollCues();
             setTimeout(renderInstallBanner, 1200);
         });
     } else {
+        lockPortraitInApp();
         showBurstSplash();
         setupSmoothAppNavigation();
+        setupHorizontalScrollCues();
         setTimeout(renderInstallBanner, 1200);
     }
 })();

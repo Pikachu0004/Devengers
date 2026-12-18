@@ -358,14 +358,14 @@
             box-shadow: 0 0 18px rgba(252, 226, 5, 0.35), 0 3px 0 #000000 !important;
         }
         .hero-apple-img {
-            filter: drop-shadow(0 22px 34px rgba(15, 23, 42, 0.22));
+            filter: drop-shadow(0 28px 34px rgba(15, 23, 42, 0.28)) drop-shadow(0 8px 14px rgba(15, 23, 42, 0.14));
             transition: transform 0.5s ease, filter 0.35s ease;
         }
         html:not([data-theme="peach"]) body.landing-white .hero-apple-img {
-            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.26)) drop-shadow(0 10px 26px rgba(255, 255, 255, 0.14)) !important;
+            filter: drop-shadow(0 28px 38px rgba(0, 0, 0, 0.72)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55)) !important;
         }
         html:not([data-theme="peach"]) body.landing-white .hero-apple-glow {
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(123, 66, 246, 0.12) 45%, transparent 72%) !important;
+            background: radial-gradient(circle, rgba(123, 66, 246, 0.12) 0%, rgba(15, 23, 42, 0.08) 45%, transparent 72%) !important;
         }
 
         /* Accessible Horizontal Scroll-Snap Carousel (with vertical/side padding so shadows never clip) */
@@ -589,9 +589,10 @@
                             class="card-elevated rounded-2xl px-3 py-2 bg-white/95 flex items-center justify-between gap-3">
                             <div class="min-w-0 space-y-0.5">
                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0F172A] text-[#CDFF29] text-[9px] font-black uppercase tracking-wider" style="color:#CDFF29 !important;">
-                                    🏆 Participate &amp; Win
+                                    🏆 Participate &amp; Win*
                                 </span>
-                                <p class="text-[11px] font-extrabold text-slate-900 truncate">Win MacBook, AirPods Max &amp; iPhone</p>
+                                <p class="text-[11px] font-extrabold text-slate-900 truncate">Win MacBook Neo, AirPods Max &amp; Swags*</p>
+                                <p class="text-[9px] text-slate-500 font-medium truncate">*Illustration only. Fixed min. 1K regs &amp; rank rules apply.</p>
                             </div>
                             <img src="Assets/hub/hero-apple-gadgets.png"
                                 alt="Participate and Win Apple Prizes on Devengers"
@@ -674,11 +675,14 @@
                                 </svg>
                             </span>
                             <span class="text-[11px] font-black uppercase tracking-wider"
-                                style="color:#FFFFFF !important;">Participate &amp; Win</span>
+                                style="color:#FFFFFF !important;">Participate &amp; Win*</span>
                             <span
                                 class="px-2 py-0.5 rounded-full bg-[#CDFF29] text-slate-950 text-[10px] font-black uppercase tracking-wide"
                                 style="color:#0F172A !important;">Win &rarr;</span>
                         </a>
+                        <p class="mt-2 text-center text-[10.5px] font-medium text-slate-500 leading-snug max-w-xs mx-auto">
+                            *Images are for illustration purposes only. Rewards require fixed verified registration targets (min. 1K for Top 3) &amp; final rank rules.
+                        </p>
                     </div>
                 </div>
             </div>

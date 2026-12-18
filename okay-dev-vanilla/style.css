@@ -750,14 +750,19 @@ body.theme-peach #log-practice-modal > div {
     /* 7. Navigation Bar on Mobile (Compact App Header) */
     .devengers-navbar-fixed {
         top: 0.5rem !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
         padding-left: 0.5rem !important;
         padding-right: 0.5rem !important;
+        box-sizing: border-box !important;
     }
     .devengers-navbar-notch {
         height: 48px !important;
         padding-left: 0.75rem !important;
         padding-right: 0.75rem !important;
         border-width: 2.5px !important;
+        overflow: visible !important;
     }
     .devengers-nav-logo {
         font-size: 1.05rem !important;
@@ -770,6 +775,8 @@ body.theme-peach #log-practice-modal > div {
     /* Compact right cluster gap */
     .devengers-navbar-notch .flex.items-center:last-child {
         gap: 0.35rem !important;
+        flex-shrink: 0 !important;
+        align-items: center !important;
     }
     /* Compact Tactile 3D Theme Toggle Slider on mobile */
     .theme-toggle-btn {
@@ -808,9 +815,16 @@ body.theme-peach #log-practice-modal > div {
         height: 30px !important;
     }
     #devengers-mobile-menu-btn {
-        width: 32px !important;
-        height: 32px !important;
+        position: relative !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 34px !important;
+        height: 34px !important;
+        flex: 0 0 34px !important;
         margin-left: 0 !important;
+        padding: 0 !important;
+        transform: none !important;
     }
     /* Hide top text buttons and extra notch buttons on mobile to avoid squeezing notch */
     .devengers-navbar-notch a[href="register.html"],
@@ -924,8 +938,12 @@ body.theme-peach #log-practice-modal > div {
     top: 0;
     left: 0;
     bottom: 0;
+    right: auto;
     width: 80vw;
     max-width: 315px;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
     background: #111116;
     color: #F8FAFC;
     border-right: 1.5px solid rgba(255, 255, 255, 0.12);
@@ -934,17 +952,19 @@ body.theme-peach #log-practice-modal > div {
     display: flex;
     flex-direction: column;
     pointer-events: auto;
+    will-change: transform;
+    overscroll-behavior: contain;
     transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
 }
 
 #devengers-mobile-drawer.drawer-closed {
-    transform: translateX(-104%);
+    transform: translate3d(-104%, 0, 0);
     visibility: hidden;
     pointer-events: none;
 }
 
 #devengers-mobile-drawer.drawer-open {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
     visibility: visible;
     pointer-events: auto;
 }
@@ -2067,6 +2087,73 @@ body.landing-white .dev-brand-loader-ring::before {
 body.landing-white .dev-brand-loader-core {
     background: #0F172A;
     color: #CDFF29;
+}
+
+/* Custom Animated SVG Horizontal Scroll Affordance */
+@keyframes devChevPulse {
+    0%, 100% { opacity: 0.32; transform: translateX(0); }
+    50% { opacity: 1; transform: translateX(2px); }
+}
+.dev-hscroll-cue-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.dev-hscroll-cue-row.is-hidden {
+    display: none !important;
+}
+.dev-hscroll-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.65rem 0.28rem 0.72rem;
+    border-radius: 9999px;
+    background: rgba(20, 20, 28, 0.9);
+    border: 1px solid rgba(205, 255, 41, 0.42);
+    color: #CDFF29;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+.dev-hscroll-cue:hover {
+    background: #CDFF29;
+    color: #09090B;
+    border-color: #000000;
+}
+.dev-hscroll-cue:active {
+    transform: scale(0.95);
+}
+.dev-hscroll-svg .chev {
+    animation: devChevPulse 1.35s ease-in-out infinite;
+}
+.dev-hscroll-svg .c2 { animation-delay: 0.16s; }
+.dev-hscroll-svg .c3 { animation-delay: 0.32s; }
+[data-theme="peach"] .dev-hscroll-cue,
+body.theme-peach .dev-hscroll-cue,
+body.landing-white[data-theme="peach"] .dev-hscroll-cue {
+    background: #FFFFFF;
+    color: #5B21B6;
+    border-color: #CBD5E1;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+}
+[data-theme="peach"] .dev-hscroll-cue:hover,
+body.theme-peach .dev-hscroll-cue:hover,
+body.landing-white[data-theme="peach"] .dev-hscroll-cue:hover {
+    background: #7B42F6;
+    color: #FFFFFF;
+    border-color: #5B21B6;
+}
+@media (prefers-reduced-motion: reduce) {
+    .dev-hscroll-svg .chev { animation: none; opacity: 1; }
 }
 .dev-brand-loader-title {
     font-size: 14px;

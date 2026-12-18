@@ -258,25 +258,25 @@
                 </span>
             </div>
 
-            <!-- Center Advertising Carousel Track (Auto Horizontal Moving Animation — Same aspect & slides on Laptop & Mobile) -->
-            <div id="ad-carousel-viewport" class="flex-1 bg-black relative overflow-hidden flex items-stretch aspect-[16/10] sm:aspect-auto select-none group">
+            <!-- Center Advertising Carousel Track (Clean poster + caption fit on Mobile, classic overlay on Laptop) -->
+            <div id="ad-carousel-viewport" class="flex-1 bg-black relative overflow-hidden flex items-stretch sm:aspect-auto select-none group">
                 <!-- Posters Track -->
                 <div id="ad-carousel-track" class="ad-carousel-track w-full h-full flex">
                     <!-- Populated dynamically via JS with active posters -->
                 </div>
 
-                <!-- Navigation Overlay Arrows (Always touch accessible on mobile) -->
+                <!-- Navigation Overlay Arrows (Centered on poster area on mobile, full container on laptop) -->
                 <button type="button" onclick="prevPoster()" aria-label="Previous Poster"
-                        class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-9 sm:w-11 h-9 sm:h-11 rounded-full bg-black/80 hover:bg-[#CDFF29] text-white hover:text-black border border-white/20 transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 flex items-center justify-center font-bold text-base sm:text-lg z-20 cursor-pointer shadow-brutal-sm">
+                        class="absolute left-2 sm:left-4 top-[28%] sm:top-1/2 -translate-y-1/2 w-8 sm:w-11 h-8 sm:h-11 rounded-full bg-black/80 hover:bg-[#CDFF29] text-white hover:text-black border border-white/25 transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 flex items-center justify-center font-bold text-sm sm:text-lg z-20 cursor-pointer shadow-brutal-sm">
                     &larr;
                 </button>
                 <button type="button" onclick="nextPoster()" aria-label="Next Poster"
-                        class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-9 sm:w-11 h-9 sm:h-11 rounded-full bg-black/80 hover:bg-[#CDFF29] text-white hover:text-black border border-white/20 transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 flex items-center justify-center font-bold text-base sm:text-lg z-20 cursor-pointer shadow-brutal-sm">
+                        class="absolute right-2 sm:right-4 top-[28%] sm:top-1/2 -translate-y-1/2 w-8 sm:w-11 h-8 sm:h-11 rounded-full bg-black/80 hover:bg-[#CDFF29] text-white hover:text-black border border-white/25 transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 flex items-center justify-center font-bold text-sm sm:text-lg z-20 cursor-pointer shadow-brutal-sm">
                     &rarr;
                 </button>
 
                 <!-- Carousel Slide Indicator Dots -->
-                <div id="carousel-dots" class="absolute bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 z-20 bg-black/60 backdrop-blur-md px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/20">
+                <div id="carousel-dots" class="absolute top-2.5 right-2.5 sm:top-auto sm:right-auto sm:bottom-5 sm:left-1/2 sm:-translate-x-1/2 flex items-center gap-1.5 sm:gap-2 z-20 bg-black/70 backdrop-blur-md px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/20">
                     <!-- Populated via JS -->
                 </div>
 
@@ -323,9 +323,6 @@
                         <span class="text-[10px] sm:text-xs font-mono bg-[#CDFF29] text-black px-2.5 sm:px-3 py-1 rounded-full font-bold uppercase tracking-wider">Archive</span>
                         <span id="prev-events-total-badge" class="text-[10px] sm:text-xs font-mono bg-[#7B42F6] text-white px-2.5 sm:px-3 py-1 rounded-full font-bold tracking-wider border border-black" style="color:#FFFFFF;"></span>
                     </h2>
-                    <p class="text-gray-400 text-xs font-mono mt-1.5">
-                        Verified completed Devengers hackathons, AI quizzes &amp; national coding challenges from Unstop — sorted most recent first or by participant turnout.
-                    </p>
                 </div>
                 <div class="flex items-center gap-2.5 flex-wrap">
                     <!-- Sort Toggle Pills -->
@@ -447,30 +444,30 @@
     <!-- ========================================================================= -->
     <!-- MODAL: PROJECT DETAILS & INTERACTIVE DISCUSSION / Q&A CHAT -->
     <!-- ========================================================================= -->
-    <div id="project-view-modal" class="fixed inset-0 z-50 modal-glass hidden items-center justify-center p-4">
-        <div class="bg-[#121212] border-4 border-black text-white w-full max-w-4xl rounded-[32px] p-6 md:p-8 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+    <div id="project-view-modal" class="fixed inset-0 z-50 modal-glass hidden items-center justify-center p-2.5 sm:p-4">
+        <div class="bg-[#121216] border-2 sm:border-4 border-black text-white w-full max-w-4xl rounded-3xl sm:rounded-[32px] p-4 sm:p-6 md:p-8 shadow-2xl relative max-h-[92vh] overflow-y-auto">
             
             <!-- Close Button -->
-            <button type="button" onclick="closeProjectViewModal()"
-                    class="absolute top-6 right-6 w-10 h-10 rounded-full bg-zinc-800 hover:bg-[#CDFF29] text-white hover:text-black flex items-center justify-center font-bold text-xl transition-colors border border-zinc-700 cursor-pointer z-30">
+            <button type="button" onclick="closeProjectViewModal()" aria-label="Close modal"
+                    class="sticky sm:absolute top-0 sm:top-6 right-0 sm:right-6 ml-auto mb-2 sm:mb-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-zinc-800 hover:bg-[#CDFF29] text-white hover:text-black flex items-center justify-center font-bold text-xl transition-colors border border-zinc-700 cursor-pointer z-30">
                 &times;
             </button>
 
             <!-- Modal Content -->
-            <div class="flex flex-col gap-6">
+            <div class="flex flex-col gap-5 sm:gap-6">
                 
                 <!-- Category Badge & Header -->
-                <div>
-                    <div class="flex items-center gap-2 mb-2">
-                        <span id="pv-category" class="bg-[#CDFF29] text-black text-[11px] font-mono font-black uppercase px-3 py-1 rounded-full">
+                <div class="sm:pr-12">
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <span id="pv-category" class="bg-[#CDFF29] text-black text-[10px] sm:text-[11px] font-mono font-black uppercase px-3 py-1 rounded-full">
                             Category
                         </span>
-                        <span id="pv-date" class="text-xs font-mono text-gray-400">Date</span>
+                        <span id="pv-date" class="text-[11px] sm:text-xs font-mono text-gray-400">Date</span>
                     </div>
-                    <h3 id="pv-title" class="text-2xl md:text-4xl font-black uppercase tracking-tight text-white mb-2">
+                    <h3 id="pv-title" class="text-xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight text-white mb-1.5 leading-tight">
                         Project Title
                     </h3>
-                    <p id="pv-tagline" class="text-sm font-mono text-gray-300"></p>
+                    <p id="pv-tagline" class="text-xs sm:text-sm font-mono text-gray-300 leading-relaxed"></p>
                 </div>
 
                 <!-- Project Thumbnail Banner -->
@@ -521,25 +518,36 @@
                 </div>
 
                 <!-- ========================================================= -->
-                <!-- DISCUSSION & Q&A CHAT SECTION -->
+                <!-- MODERN DISCUSSION & CREATOR Q&A LOUNGE -->
                 <!-- ========================================================= -->
-                <div class="border-t-2 border-zinc-800 pt-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <h4 class="text-sm font-mono text-[#CDFF29] uppercase font-black flex items-center gap-2">
-                            <span>💬 Discussion &amp; Creator Q&amp;A</span>
-                            <span id="pv-comments-count-badge" class="bg-black text-white text-[10px] px-2 py-0.5 rounded-full border border-zinc-700">0</span>
-                        </h4>
-                        <span class="text-xs font-mono text-gray-500">All chats visible to logged-in members</span>
+                <div class="rounded-2xl sm:rounded-3xl bg-[#16161d] border border-zinc-800 p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-800/80">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-8 h-8 rounded-xl bg-[#7B42F6]/20 border border-[#7B42F6]/40 text-[#CDFF29] flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            </span>
+                            <div class="min-w-0">
+                                <h4 class="text-xs sm:text-sm font-black uppercase tracking-wide text-white flex items-center gap-2">
+                                    <span>Creator Q&amp;A</span>
+                                    <span id="pv-comments-count-badge" class="bg-[#CDFF29] text-black text-[10px] font-mono font-black px-2 py-0.5 rounded-full">0</span>
+                                </h4>
+                                <p class="text-[10px] sm:text-[11px] font-mono text-gray-400">Live discussion thread</p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] font-mono font-bold shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Members Lounge
+                        </span>
                     </div>
 
                     <!-- Chat Comments Stream -->
-                    <div id="pv-comments-list" class="flex flex-col gap-3 mb-6 max-h-80 overflow-y-auto pr-2">
+                    <div id="pv-comments-list" class="flex flex-col gap-2.5 max-h-72 sm:max-h-80 overflow-y-auto pr-1">
                         <!-- Populated dynamically -->
                     </div>
 
                     <!-- Post Comment / Question Form -->
                     <div id="pv-comment-box-container">
-                        <!-- Shows comment form if logged in, or login prompt if guest -->
+                        <!-- Shows modern composer if logged in, or sleek login prompt if guest -->
                     </div>
                 </div>
 
@@ -1033,22 +1041,26 @@
                     : (isExternal ? 'View on Unstop ↗' : 'Explore Section →');
                 const imgUrl = esc(safeUrl(p.image_url, DEFAULT_PROJECT_THUMB));
                 return `
-                    <div class="w-full h-full shrink-0 relative flex items-center justify-center overflow-hidden cursor-pointer bg-[#0a0a0d]"
+                    <div class="w-full h-full shrink-0 flex flex-col sm:block relative overflow-hidden cursor-pointer bg-[#0a0a0d]"
                          onclick="openPosterTarget('${safeAttrUrl}')">
-                        <img src="${imgUrl}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-35 pointer-events-none">
-                        <img src="${imgUrl}" alt="${esc(p.title)}" class="relative z-[1] w-full h-full object-contain">
-                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent flex flex-col justify-end px-11 pt-10 pb-10 sm:px-10 sm:pt-14 sm:pb-12 z-10">
-                            <div class="max-w-2xl">
-                                <span class="inline-block bg-[#CDFF29] text-black text-[9px] sm:text-xs font-mono font-black uppercase px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full mb-1.5 sm:mb-2.5 shadow-brutal-sm">
+                        <div class="relative w-full aspect-[16/9] sm:aspect-auto sm:h-full overflow-hidden flex items-center justify-center bg-[#09090d]">
+                            <img src="${imgUrl}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-35 pointer-events-none">
+                            <img src="${imgUrl}" alt="${esc(p.title)}" class="relative z-[1] w-full h-full object-contain">
+                        </div>
+                        <div class="relative sm:absolute sm:inset-x-0 sm:bottom-0 bg-[#121218] sm:bg-transparent sm:bg-gradient-to-t sm:from-black/95 sm:via-black/75 sm:to-transparent border-t border-zinc-800 sm:border-t-0 flex flex-col justify-end px-4 py-3.5 sm:px-10 sm:pt-14 sm:pb-12 z-10 shrink-0">
+                            <div class="max-w-2xl space-y-1.5 sm:space-y-2">
+                                <span class="inline-block bg-[#CDFF29] text-black text-[9px] sm:text-xs font-mono font-black uppercase px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-brutal-sm">
                                     ${esc(p.badge_text || 'SPOTLIGHT')}
                                 </span>
-                                <h3 class="text-sm sm:text-2xl md:text-3xl font-black text-white uppercase tracking-tight leading-tight mb-1 sm:mb-1.5 drop-shadow-md line-clamp-1 sm:line-clamp-2">
+                                <h3 class="text-sm sm:text-2xl md:text-3xl font-black text-white uppercase tracking-tight leading-snug drop-shadow-md line-clamp-2">
                                     ${esc(p.title)}
                                 </h3>
-                                ${p.subtitle ? `<p class="text-[10px] sm:text-xs md:text-sm font-mono text-gray-200 mb-2.5 sm:mb-3.5 line-clamp-1 sm:line-clamp-2">${esc(p.subtitle)}</p>` : ''}
-                                <button type="button" class="bg-white hover:bg-[#CDFF29] text-black font-black uppercase text-[10px] sm:text-xs px-4 sm:px-5 py-1.5 sm:py-2.5 rounded-full border-2 border-black shadow-brutal-sm transition-transform hover:scale-105 inline-flex items-center gap-1.5 cursor-pointer">
-                                    <span>${ctaLabel}</span>
-                                </button>
+                                ${p.subtitle ? `<p class="text-[11px] sm:text-xs md:text-sm font-mono text-gray-300 line-clamp-2 leading-relaxed">${esc(p.subtitle)}</p>` : ''}
+                                <div class="pt-1">
+                                    <button type="button" class="bg-white hover:bg-[#CDFF29] text-black font-black uppercase text-[10px] sm:text-xs px-4 sm:px-5 py-1.5 sm:py-2.5 rounded-full border-2 border-black shadow-brutal-sm transition-transform hover:scale-105 inline-flex items-center gap-1.5 cursor-pointer">
+                                        <span>${ctaLabel}</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1485,8 +1497,8 @@
 
             if (!comments.length) {
                 container.innerHTML = `
-                    <div class="p-6 text-center text-gray-500 font-mono text-xs border border-dashed border-zinc-800 rounded-xl">
-                        No questions or discussions yet. Be the first to ask the creator!
+                    <div class="p-5 text-center text-gray-400 font-mono text-xs bg-[#111116] border border-dashed border-zinc-800 rounded-2xl">
+                        No messages yet. Start the conversation with the creator!
                     </div>
                 `;
                 return;
@@ -1496,18 +1508,23 @@
                 const isAuthor = activeModalProject && activeModalProject.user_id === c.user_id;
                 const isAdmin = c.author_role === 'admin';
                 const initial = esc((c.author_name || 'M').charAt(0).toUpperCase());
+                const bubbleBorder = isAuthor
+                    ? 'bg-[#7B42F6]/15 border-[#7B42F6]/45'
+                    : 'bg-[#1e1e26] border-zinc-800';
                 return `
-                    <div class="bg-zinc-900/90 border border-zinc-800 p-3.5 rounded-2xl flex flex-col gap-1.5">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="w-5 h-5 rounded-full bg-zinc-800 text-[#CDFF29] text-[10px] font-black flex items-center justify-center">${initial}</span>
-                                <span class="font-bold text-xs text-white">${esc(c.author_name || 'Member')}</span>
-                                ${isAuthor ? '<span class="bg-[#CDFF29] text-black text-[9px] font-black uppercase font-mono px-1.5 py-0.2 rounded">Creator</span>' : ''}
-                                ${isAdmin ? '<span class="bg-purple-500 text-white text-[9px] font-black uppercase font-mono px-1.5 py-0.2 rounded">Admin</span>' : ''}
+                    <div class="${bubbleBorder} border p-3 sm:p-3.5 rounded-2xl flex items-start gap-2.5 transition-colors">
+                        <span class="w-7 h-7 rounded-full ${isAuthor ? 'bg-[#CDFF29] text-black' : 'bg-[#7B42F6] text-white'} text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5 border border-black/40">${initial}</span>
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                    <span class="font-bold text-xs text-white truncate">${esc(c.author_name || 'Member')}</span>
+                                    ${isAuthor ? '<span class="bg-[#CDFF29] text-black text-[9px] font-black uppercase font-mono px-1.5 py-0.5 rounded-md">Creator</span>' : ''}
+                                    ${isAdmin ? '<span class="bg-purple-500 text-white text-[9px] font-black uppercase font-mono px-1.5 py-0.5 rounded-md">Admin</span>' : ''}
+                                </div>
+                                <span class="text-[10px] font-mono text-gray-500 shrink-0">${c.created_at ? new Date(c.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
                             </div>
-                            <span class="text-[10px] font-mono text-gray-500">${c.created_at ? new Date(c.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
+                            <p class="text-xs sm:text-[13px] text-gray-200 whitespace-pre-line break-words leading-relaxed">${esc(c.message)}</p>
                         </div>
-                        <p class="text-xs text-gray-300 font-mono pl-7 whitespace-pre-line leading-relaxed">${esc(c.message)}</p>
                     </div>
                 `;
             }).join('');
@@ -1517,27 +1534,28 @@
             const container = document.getElementById('pv-comment-box-container');
             if (currentUser) {
                 container.innerHTML = `
-                    <form onsubmit="handleSendComment(event)" class="flex flex-col gap-2">
-                        <textarea id="comment-input-msg" required rows="2" placeholder="Ask the project creator a question, leave feedback, or say hi..."
-                                  class="w-full bg-zinc-900 border-2 border-zinc-700 text-white font-mono text-xs p-3 rounded-xl focus:border-[#CDFF29] outline-none"></textarea>
-                        <div class="flex justify-between items-center">
-                            <span class="text-[11px] font-mono text-gray-500">Posting as ${esc(currentUser.name || currentUser.email)}</span>
+                    <form onsubmit="handleSendComment(event)" class="rounded-2xl bg-[#111116] border border-zinc-700/80 focus-within:border-[#CDFF29] transition-colors p-2.5 sm:p-3 space-y-2.5">
+                        <textarea id="comment-input-msg" required rows="2" placeholder="Ask the creator a question or share feedback..."
+                                  class="w-full bg-transparent text-white text-xs sm:text-sm p-1 outline-none resize-none placeholder:text-gray-500 leading-relaxed"></textarea>
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/80">
+                            <span class="text-[10px] sm:text-[11px] font-mono text-gray-400 truncate">As ${esc(currentUser.name || currentUser.email)}</span>
                             <button type="submit"
-                                    class="bg-[#CDFF29] hover:bg-white text-black font-mono font-bold text-xs px-5 py-2 rounded-xl transition-all shadow-brutal-sm cursor-pointer">
-                                Send Reply
+                                    class="inline-flex items-center gap-1.5 bg-[#CDFF29] hover:bg-white text-black font-black uppercase tracking-wider text-[11px] px-4 py-2 rounded-full border-2 border-black shadow-brutal-sm cursor-pointer transition-transform active:scale-95 shrink-0">
+                                <span>Send</span>
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
                             </button>
                         </div>
                     </form>
                 `;
             } else {
                 container.innerHTML = `
-                    <div class="bg-zinc-900 p-4 rounded-2xl border border-zinc-800 flex items-center justify-between flex-wrap gap-3">
+                    <div class="bg-[#111116] p-3.5 sm:p-4 rounded-2xl border border-zinc-800 flex items-center justify-between flex-wrap gap-3">
                         <div class="text-xs font-mono text-gray-300">
-                            Sign in to ask questions or reply to the creator.
+                            Sign in to ask questions or join the chat.
                         </div>
                         <a href="login.html?redirect=gallery.html"
-                           class="bg-[#CDFF29] hover:bg-white text-black font-black uppercase text-xs px-4 py-2 rounded-full border border-black shadow-brutal-sm transition-all">
-                            Log In &rarr;
+                           class="bg-[#CDFF29] hover:bg-white text-black font-black uppercase text-[11px] px-4 py-2 rounded-full border border-black shadow-brutal-sm transition-all shrink-0">
+                            Sign In &rarr;
                         </a>
                     </div>
                 `;
