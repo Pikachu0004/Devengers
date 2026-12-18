@@ -4,19 +4,38 @@
   "trailingSlash": false,
   "headers": [
     {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Service-Worker-Allowed", "value": "/" }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
+        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains; preload" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
         { "key": "X-XSS-Protection", "value": "1; mode=block" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" }
       ]
     }
   ],
   "rewrites": [
+    { "source": "/Assest/:path*", "destination": "/Assets/:path*" },
     { "source": "/__/auth/:path*", "destination": "https://devengersbykishan.firebaseapp.com/__/auth/:path*" },
     { "source": "/__/firebase/:path*", "destination": "https://devengersbykishan.firebaseapp.com/__/firebase/:path*" },
     { "source": "/api/:path*", "destination": "https://devengers-api.onrender.com/api/:path*" },
+    { "source": "/dvg-studio-k9x2-:slug.html", "destination": "https://devengers-api.onrender.com/dvg-studio-k9x2-:slug" },
+    { "source": "/dvg-studio-k9x2-:slug", "destination": "https://devengers-api.onrender.com/dvg-studio-k9x2-:slug" },
     { "source": "/reset-password", "destination": "/forgot-password" },
     { "source": "/r/:uid/:slug", "destination": "/refer-rank?ref=:uid&event=:slug" },
     { "source": "/r/:uid", "destination": "/refer-rank?ref=:uid" },
@@ -24,6 +43,14 @@
     { "source": "/rank", "destination": "/refer-rank" }
   ],
   "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "devengers.org" }],
+      "destination": "https://www.devengers.org/:path*",
+      "permanent": true
+    },
+    { "source": "/index", "destination": "/", "permanent": true },
+    { "source": "/index.html", "destination": "/", "permanent": true },
     { "source": "/directory", "destination": "/", "permanent": true }
   ]
 }

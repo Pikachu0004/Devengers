@@ -405,6 +405,33 @@ def init_db():
         except Exception:
             pass
 
+    # One-time idempotent cleanup (runs on local SQLite & Turso):
+    # 1. Remove duplicate third-party/college events claiming 'Devengers' (e.g. Dr.Virendra Swarup 1869532)
+    # 2. Remove auto-featured status from Hack Devengers 3.0 & auto-synced events (never touches gallery previous_events)
+    cursor.execute("SELECT value FROM settings WHERE key = 'purged_dup_hackdevengers_2026_12_18'")
+    if not cursor.fetchone():
+        try:
+            cursor.execute("""
+                DELETE FROM events
+                WHERE (LOWER(COALESCE(title, '')) LIKE '%devenger%' OR LOWER(COALESCE(destination_url, '')) LIKE '%devenger%')
+                  AND LOWER(TRIM(COALESCE(organizer, ''))) NOT IN (
+                      'devengers', 'devengers community', 'devengers club', 'devengers tech community & mlh'
+                  )
+            """)
+            cursor.execute("""
+                UPDATE events
+                SET is_featured = 0
+                WHERE LOWER(COALESCE(title, '')) LIKE '%hack devengers 3.0%'
+                   OR LOWER(COALESCE(title, '')) LIKE '%hackdevengers 3.0%'
+                   OR source LIKE 'auto-sync%'
+            """)
+            cursor.execute(
+                "INSERT INTO settings (key, value, updated_at) VALUES ('purged_dup_hackdevengers_2026_12_18', '1', ?) ON CONFLICT(key) DO UPDATE SET value = '1', updated_at = excluded.updated_at",
+                (datetime.now(timezone.utc).isoformat(),)
+            )
+        except Exception:
+            pass
+
     conn.commit()
     conn.close()
 

@@ -515,13 +515,15 @@ def fetch_unstop_hackathons_and_quizzes():
     seen_slugs = set()
 
     feeds = [
-        ('hackathons', 'Hackathons', ['Hackathon']),
-        ('quizzes', 'Quizzes', ['Quiz']),
-        ('competitions', 'Quizzes', ['Extra', 'Competition']),
+        ('hackathons', 'Hackathons', ['Hackathon'], f"https://unstop.com/api/public/opportunity/search-result?opportunity=hackathons&per_page=18&oppstatus=open"),
+        ('quizzes', 'Quizzes', ['Quiz'], f"https://unstop.com/api/public/opportunity/search-result?opportunity=quizzes&per_page=18&oppstatus=open"),
+        ('competitions', 'Quizzes', ['Extra', 'Competition'], f"https://unstop.com/api/public/opportunity/search-result?opportunity=competitions&per_page=18&oppstatus=open"),
+        ('hackathons', 'Hackathons', ['Hackathon', 'Devengers'], f"https://unstop.com/api/public/opportunity/search-result?opportunity=all&searchTerm=Devengers&oppstatus=open&per_page=20"),
     ]
 
-    for opp_type, target_cat, base_tags in feeds:
-        url = f"https://unstop.com/api/public/opportunity/search-result?opportunity={opp_type}&per_page=18&oppstatus=open"
+    official_dev_orgs = {'devengers', 'devengers community', 'devengers club'}
+
+    for opp_type, target_cat, base_tags, url in feeds:
         try:
             req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=18) as resp:
@@ -532,6 +534,21 @@ def fetch_unstop_hackathons_and_quizzes():
                 title = unicodedata.normalize('NFKC', (it.get('title') or '')).strip()
                 title = re.sub(r'\s+', ' ', title)
                 if len(title) < 5:
+                    continue
+
+                org = it.get('organisation', {})
+                org_id = str((org.get('id') if isinstance(org, dict) else None) or it.get('organization_id') or '').strip()
+                org_name_raw = (org.get('name') if isinstance(org, dict) else (it.get('organisation') or 'Unstop Partner')).strip()
+                org_name_low = org_name_raw.lower()
+                is_official_devengers_org = (org_id == '1962389') or (org_name_low in official_dev_orgs)
+
+                # Dedicated Devengers search feed: strictly require Devengers as organizer/org_id
+                if 'searchTerm=Devengers' in url and not is_official_devengers_org:
+                    continue
+
+                # Block third-party/college copycat events that put "Devengers" in title/slug without Devengers organizer
+                slug_chk = (it.get('public_url') or '').lower()
+                if ('devenger' in title.lower() or 'devenger' in slug_chk) and not is_official_devengers_org:
                     continue
 
                 # Strictly exclude paid Hackathons & Quizzes/Extra
@@ -564,7 +581,7 @@ def fetch_unstop_hackathons_and_quizzes():
                     extra_tags = list(base_tags)
 
                 org = it.get('organisation', {})
-                org_name = (org.get('name') if isinstance(org, dict) else (it.get('organisation') or 'Unstop Partner')).strip()
+                org_name = 'Devengers' if is_official_devengers_org else org_name_raw
                 logo = None
                 if isinstance(org, dict):
                     logo = org.get('logoUrl2') or org.get('logoUrl') or org.get('logo_url2') or org.get('logo_url')
@@ -932,6 +949,14 @@ def _is_high_quality_event(item, now_utc=None):
     if len(short_desc) < 10:
         return False, "Short description too brief or missing"
 
+    # Reject any third-party copycat event using 'Devengers' in title/URL when organizer is not Devengers
+    title_l = title.lower()
+    url_l = raw_dest.lower()
+    if ('devenger' in title_l or 'devenger' in url_l) and org.lower() not in (
+        'devengers', 'devengers community', 'devengers club', 'devengers tech community & mlh'
+    ):
+        return False, "Third-party copycat Devengers event rejected (organizer mismatch)"
+
     return True, "OK"
 
 
@@ -1165,22 +1190,6 @@ def run_job_sync(source_trigger='scheduled'):
                     cursor.execute(sql_stmt, params)
                 except Exception as insert_err:
                     print(f"[AUTO SYNC] Insert error: {insert_err}")
-
-    # Auto-promote any live Published Devengers events into Featured when event sync runs
-    try:
-        cursor.execute("""
-            UPDATE events
-            SET is_featured = 1, updated_at = ?
-            WHERE status = 'Published'
-              AND (reg_deadline IS NULL OR reg_deadline = '' OR reg_deadline >= ?)
-              AND (
-                  LOWER(COALESCE(organizer, '')) LIKE '%devengers%'
-                  OR LOWER(COALESCE(title, '')) LIKE '%devengers%'
-                  OR LOWER(COALESCE(tags, '')) LIKE '%devengers%'
-              )
-        """, (now_iso, now_iso))
-    except Exception as feat_err:
-        print(f"[AUTO SYNC] Warning auto-featuring Devengers events: {feat_err}")
 
     conn.commit()
     conn.close()

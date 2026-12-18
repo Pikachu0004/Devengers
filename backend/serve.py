@@ -532,25 +532,27 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         except Exception:
             return {}
 
+    def _extract_cookie_token(self, cookie_header: str | None) -> str | None:
+        if not cookie_header:
+            return None
+        c = cookies.SimpleCookie()
+        try:
+            c.load(cookie_header)
+            if 'devengers_session' in c and c['devengers_session'].value:
+                return c['devengers_session'].value.strip()
+        except Exception:
+            pass
+        m = re.search(r'(?:^|;\s*)devengers_session=([^;\s]+)', cookie_header)
+        return urllib.parse.unquote(m.group(1)).strip() if m else None
+
     def get_auth_token(self) -> str | None:
         """Extracts session token from devengers_session cookie or Authorization Bearer header."""
-        cookie_header = self.headers.get('Cookie')
-        token = None
-        if cookie_header:
-            c = cookies.SimpleCookie()
-            try:
-                c.load(cookie_header)
-                if 'devengers_session' in c:
-                    token = c['devengers_session'].value
-            except Exception:
-                pass
-
+        token = self._extract_cookie_token(self.headers.get('Cookie'))
         if not token:
             auth_header = self.headers.get('Authorization', '')
             if auth_header.startswith('Bearer '):
                 token = auth_header[7:].strip()
-
-        return token
+        return token or None
 
     def get_current_user(self, lightweight: bool = False) -> dict | None:
         """Extracts user from devengers_session cookie or Authorization header."""
@@ -827,20 +829,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         # 2. Public API: Current Session Profile
         if path == '/api/auth/me':
-            cookie_header = self.headers.get('Cookie')
-            token = None
-            if cookie_header:
-                c = cookies.SimpleCookie()
-                try:
-                    c.load(cookie_header)
-                    if 'devengers_session' in c:
-                        token = c['devengers_session'].value
-                except Exception:
-                    pass
-            if not token:
-                auth_header = self.headers.get('Authorization', '')
-                if auth_header.startswith('Bearer '):
-                    token = auth_header[7:].strip()
+            token = self.get_auth_token()
             user = get_session_user(token) if token else None
             if user:
                 self.send_json({"authenticated": True, "user": user, "token": token})
@@ -2625,23 +2614,10 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         )
 
     def handle_logout(self):
-        cookie_header = self.headers.get('Cookie')
-        if cookie_header:
-            c = cookies.SimpleCookie()
-            try:
-                c.load(cookie_header)
-                if 'devengers_session' in c:
-                    delete_session(c['devengers_session'].value)
-            except Exception:
-                pass
-
-        cookie = cookies.SimpleCookie()
-        cookie['devengers_session'] = ''
-        cookie['devengers_session']['path'] = '/'
-        cookie['devengers_session']['httponly'] = True
-        cookie['devengers_session']['max-age'] = 0
-
-        self.send_json({"success": True}, 200, extra_headers={"Set-Cookie": cookie['devengers_session'].OutputString()})
+        tok = self._extract_cookie_token(self.headers.get('Cookie'))
+        if tok:
+            delete_session(tok)
+        self.send_json({"success": True}, 200, extra_headers={"Set-Cookie": self.build_session_cookie("", 0)})
 
     def _is_valid_destination_url(self, url_str):
         val = (url_str or '').strip()
@@ -2721,6 +2697,14 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         else:
             issues.append("Missing registration deadline")
             target_status = 'Unpublished'
+
+        # Reject third-party / college copycat events claiming 'Devengers' in title when organizer is not Devengers
+        if 'devengers' in title.lower() or 'devengers' in dest_url.lower():
+            org_low = org.lower().strip()
+            allowed_dev_orgs = ('devengers', 'devengers community', 'devengers club', 'devengers tech community & mlh')
+            if org_low not in allowed_dev_orgs:
+                issues.append("Third-party duplicate title rejected (organizer is not Devengers)")
+                target_status = 'Unpublished'
 
         # Exclude paid Hackathons & Quizzes from live page
         if cat in ('Hackathons', 'Quizzes') and reg_fee > 0:
@@ -2859,28 +2843,13 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_featured_events(self):
         """
-        Returns Featured events for Sidebar & Landing Carousel:
-        - Automatically includes active live Devengers events in Featured.
-        - Merges any admin-curated (`is_featured = 1`) active Published events cleanly without duplicates.
+        Returns strictly Admin-curated Featured events (`is_featured = 1`) for Sidebar & Landing Carousel.
+        Auto-featuring of Devengers events has been removed.
         """
         conn = get_connection()
         cursor = conn.cursor()
         now_utc = datetime.now(timezone.utc)
         now_iso = now_utc.isoformat()
-
-        cursor.execute("""
-            SELECT * FROM events
-            WHERE status = 'Published'
-              AND (reg_deadline IS NULL OR reg_deadline = '' OR reg_deadline >= ?)
-              AND (
-                  LOWER(COALESCE(organizer, '')) LIKE '%devengers%'
-                  OR LOWER(COALESCE(title, '')) LIKE '%devengers%'
-                  OR LOWER(COALESCE(tags, '')) LIKE '%devengers%'
-              )
-            ORDER BY created_at DESC, reg_deadline ASC
-            LIMIT 6
-        """, (now_iso,))
-        devengers_rows = [dict(r) for r in cursor.fetchall()]
 
         cursor.execute("""
             SELECT * FROM events
@@ -2893,10 +2862,9 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         admin_rows = [dict(r) for r in cursor.fetchall()]
         conn.close()
 
-        mode = 'admin' if admin_rows else 'auto_devengers'
         merged = []
         seen_ids = set()
-        for e in (devengers_rows + admin_rows):
+        for e in admin_rows:
             if e['id'] in seen_ids:
                 continue
             ok_live, _issues, fixes, _tstat = self._validate_event_live_gate(e, now_utc)
@@ -2908,7 +2876,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         self.send_json({
             "success": True,
-            "mode": mode,
+            "mode": "admin",
             "count": len(merged),
             "featured": merged[:10]
         })

@@ -143,8 +143,21 @@
     window.fetch = async function(input, init) {
         const method = ((init && init.method) || (typeof Request !== 'undefined' && input instanceof Request ? input.method : 'GET')).toUpperCase();
         if (method !== 'GET') {
+            let finalInit = init;
+            try {
+                const rawUrl = typeof input === 'string' ? input : (input && input.url) || '';
+                const u = new URL(rawUrl, window.location.origin);
+                if (u.origin === window.location.origin && (u.pathname.startsWith('/api/admin/') || u.pathname.startsWith('/api/user/'))) {
+                    const tk = localStorage.getItem('devengers_token');
+                    if (tk) {
+                        const h = new Headers((init && init.headers) || {});
+                        if (!h.has('Authorization')) h.set('Authorization', `Bearer ${tk}`);
+                        finalInit = Object.assign({}, init || {}, { headers: h });
+                    }
+                }
+            } catch (_) {}
             // Invalidate public client SWR cache after successful write operations
-            return rawFetch(input, init).then(resp => {
+            return rawFetch(input, finalInit).then(resp => {
                 if (resp && resp.ok && typeof input === 'string' && !input.includes('/api/auth/') && !input.includes('/api/notifications/') && !input.includes('/api/user/dsa-progress')) {
                     memoryCache.clear();
                     pruneSwrStorage(50);
@@ -161,7 +174,19 @@
             return rawFetch(input, init);
         }
 
-        if (urlObj.origin !== window.location.origin || !PUBLIC_SWR_SET.has(urlObj.pathname)) {
+        if (urlObj.origin !== window.location.origin) {
+            return rawFetch(input, init);
+        }
+        if (urlObj.pathname.startsWith('/api/admin/') || urlObj.pathname.startsWith('/api/user/')) {
+            const tk = localStorage.getItem('devengers_token');
+            if (tk) {
+                const h = new Headers((init && init.headers) || {});
+                if (!h.has('Authorization')) h.set('Authorization', `Bearer ${tk}`);
+                return rawFetch(input, Object.assign({}, init || {}, { headers: h }));
+            }
+            return rawFetch(input, init);
+        }
+        if (!PUBLIC_SWR_SET.has(urlObj.pathname)) {
             return rawFetch(input, init);
         }
         if (urlObj.searchParams.has('fresh') || urlObj.searchParams.has('nocache')) {
@@ -356,7 +381,8 @@ window.DevengersAuth = {
 
         // 3. Guard against unauthorized page visits on admin pages
         const currentPage = window.location.pathname.split('/').pop();
-        if (currentPage.startsWith('admin-') || document.querySelector('meta[name="devengers-admin-guard"]')) {
+        const isProtectedAdminPage = currentPage.startsWith('admin-') || Boolean(document.querySelector('meta[name="devengers-admin-guard"]'));
+        if (isProtectedAdminPage) {
             if (!isAdmin) {
                 console.warn('[DevengersAuth] Unauthorized access attempt to admin page. Redirecting to login.');
                 window.location.replace(`login.html?redirect=${encodeURIComponent(currentPage)}`);

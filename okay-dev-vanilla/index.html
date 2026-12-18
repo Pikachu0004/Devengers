@@ -844,8 +844,8 @@
                     <a href="refer-rank.html" class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-violet-900 via-purple-800 to-indigo-950 p-4 flex flex-col justify-between text-white">
                         <span class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">🏆 Refer Rank Live</span>
                         <div class="space-y-2">
-                            <h3 class="font-black text-xl leading-tight">HackDevengers 3.0 &amp; Apple Rewards</h3>
-                            <p class="text-xs text-white/85">Join official Devengers hackathons, earn your UID link, and climb the live referral leaderboard.</p>
+                            <h3 class="font-black text-xl leading-tight">Refer &amp; Rank • Apple Rewards</h3>
+                            <p class="text-xs text-white/85">Participate in official Devengers contests, generate your UID referral link, and climb the live standings.</p>
                             <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#CDFF29] text-black text-[11px] font-black">Participate &rarr;</span>
                         </div>
                     </a>
@@ -2039,7 +2039,7 @@
                     const lower = thumb.toLowerCase();
                     const isLogoLike = !thumb || lower.includes('logo') || lower.includes('favicon') || lower.includes('organisation_image') || lower.includes('avatar') || thumb === evt.org_logo;
                     const poster = isLogoLike ? eventPosterPool[idx % eventPosterPool.length] : thumb;
-                    const isDev = (evt.organizer || '').toLowerCase().includes('devengers') || (evt.title || '').toLowerCase().includes('devengers');
+                    const isDev = ['devengers', 'devengers community', 'devengers club'].includes((evt.organizer || '').trim().toLowerCase());
                     return {
                         isLiveEvent: true,
                         id: evt.id,
@@ -2229,9 +2229,10 @@
 
             let list = [];
             if (activeMyOppTab === 'devengers') {
-                list = allHubFeatured.filter(e => (e.organizer || '').toLowerCase().includes('devengers') || (e.title || '').toLowerCase().includes('devengers'));
-                if (!list.length) list = allHubEvents.filter(e => (e.organizer || '').toLowerCase().includes('devengers') || (e.title || '').toLowerCase().includes('devengers'));
-                if (!list.length) list = allHubFeatured.slice(0, 3);
+                const isOfficialDev = e => (e.organizer || '').trim().toLowerCase().startsWith('devengers');
+                list = allHubEvents.filter(isOfficialDev);
+                if (!list.length) list = allHubFeatured.filter(isOfficialDev);
+                if (!list.length) list = allHubEvents.slice(0, 3);
             } else if (activeMyOppTab === 'tracked') {
                 list = allHubEvents.filter(e => hubAppliedIds.has(e.id));
                 if (!list.length) {

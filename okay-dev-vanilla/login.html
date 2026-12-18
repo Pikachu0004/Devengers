@@ -415,8 +415,8 @@
                 onSuccess(res) {
                     infoText.textContent = '✓ Signed in! Redirecting...';
                     infoBox.classList.remove('hidden');
-                    const dest = window.DevengersFirebaseAuth.getRedirectDestination(res.user);
-                    setTimeout(() => { window.location.href = dest; }, 350);
+                    const dest = window.DevengersFirebaseAuth.getRedirectDestination(res.user, res.redirect);
+                    setTimeout(() => { window.location.href = dest.startsWith('/') ? dest : '/' + dest; }, 350);
                 },
                 onError(msg) {
                     errorBox.textContent = msg;
@@ -504,8 +504,9 @@
                         ? res.redirect
                         : 'profile.html';
                 }
+                const navDest = dest.startsWith('/') ? dest : '/' + dest;
                 setTimeout(() => {
-                    window.location.href = dest;
+                    window.location.href = navDest;
                 }, 400);
             } else {
                 errorBox.textContent = res.error || 'Invalid email or password.';

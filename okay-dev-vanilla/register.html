@@ -531,8 +531,8 @@
                     const succText = document.getElementById('register-success-text');
                     succText.textContent = '✓ Signed in! Redirecting to your developer profile...';
                     succBox.classList.remove('hidden');
-                    const dest = window.DevengersFirebaseAuth.getRedirectDestination(res.user);
-                    setTimeout(() => { window.location.href = dest; }, 350);
+                    const dest = window.DevengersFirebaseAuth.getRedirectDestination(res.user, res.redirect);
+                    setTimeout(() => { window.location.href = dest.startsWith('/') ? dest : '/' + dest; }, 350);
                 },
                 onError(msg) {
                     const errBox = document.getElementById('register-error');
