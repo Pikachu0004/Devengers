@@ -2338,6 +2338,19 @@ body.landing-white .dev-brand-loader-title {
     .dev-brand-loader-ring::before { animation-duration: 2.2s; }
 }
 
+/* Fixed-Color Polished Prize Pill on Event Cards (No Gradient) */
+.dev-prize-pill {
+    background-color: #0E2923;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #6EE7B7;
+}
+html[data-theme="peach"] .dev-prize-pill,
+body.theme-peach .dev-prize-pill {
+    background-color: #E8F8F0 !important;
+    border-color: rgba(5, 150, 105, 0.32) !important;
+    color: #065F46 !important;
+}
+
 /* ===================================================================== */
 /* EVENTS / JOBS / INTERNSHIPS MOBILE-ONLY APP HEADER (<= 767px)         */
 /* Desktop (>= 768px) remains 100% untouched                             */
@@ -2357,16 +2370,22 @@ body.landing-white .dev-brand-loader-title {
 
     body.events-mobile-app #events-subnav {
         top: 0 !important;
-        padding: 0.65rem 0.75rem 0.6rem !important;
+        padding: 0.55rem 0.75rem 0.5rem !important;
         animation: eventsSubnavSlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+        background-color: rgba(17, 17, 21, 0.76) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow: none !important;
     }
 
     html[data-theme="peach"] body.events-mobile-app #events-subnav,
     body.theme-peach.events-mobile-app #events-subnav {
-        background-color: rgba(255, 255, 255, 0.96) !important;
-        border-bottom-color: #E2E8F0 !important;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+        background-color: rgba(250, 249, 246, 0.78) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+        box-shadow: none !important;
     }
 
     body.events-mobile-app #mobile-cat-tiles {
@@ -2378,8 +2397,8 @@ body.landing-white .dev-brand-loader-title {
     }
 
     body.events-mobile-app .m-cat-tile {
-        background-color: #18181f;
-        border: 1.5px solid #2e2e3a;
+        background-color: rgba(24, 24, 31, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         color: #CBD5E1;
         transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease;
     }
@@ -2387,12 +2406,12 @@ body.landing-white .dev-brand-loader-title {
         background-color: rgba(205, 255, 41, 0.14);
         border-color: #CDFF29;
         color: #FFFFFF;
-        box-shadow: 0 2px 10px rgba(205, 255, 41, 0.16);
+        box-shadow: 0 2px 8px rgba(205, 255, 41, 0.14);
     }
     html[data-theme="peach"] body.events-mobile-app .m-cat-tile,
     body.theme-peach.events-mobile-app .m-cat-tile {
-        background-color: #F8FAFC !important;
-        border-color: #E2E8F0 !important;
+        background-color: rgba(255, 255, 255, 0.85) !important;
+        border-color: rgba(15, 23, 42, 0.12) !important;
         color: #334155 !important;
     }
     html[data-theme="peach"] body.events-mobile-app .m-cat-tile.active,
@@ -2400,19 +2419,19 @@ body.landing-white .dev-brand-loader-title {
         background-color: #EEF2FF !important;
         border-color: #4F46E5 !important;
         color: #1E1B4B !important;
-        box-shadow: 0 2px 10px rgba(79, 70, 229, 0.14) !important;
+        box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12) !important;
     }
 
     html[data-theme="peach"] body.events-mobile-app #mobile-back-home-btn,
     body.theme-peach.events-mobile-app #mobile-back-home-btn {
-        background-color: #F1F5F9 !important;
-        border-color: #CBD5E1 !important;
+        background-color: rgba(255, 255, 255, 0.88) !important;
+        border-color: rgba(15, 23, 42, 0.14) !important;
         color: #0F172A !important;
     }
     html[data-theme="peach"] body.events-mobile-app #mobile-inline-search-wrap,
     body.theme-peach.events-mobile-app #mobile-inline-search-wrap {
-        background-color: #F8FAFC !important;
-        border-color: #CBD5E1 !important;
+        background-color: rgba(255, 255, 255, 0.90) !important;
+        border-color: rgba(15, 23, 42, 0.15) !important;
     }
 }
 

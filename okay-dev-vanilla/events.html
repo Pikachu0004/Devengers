@@ -241,7 +241,7 @@
                     <svg class="w-4 h-4 text-gray-400 shrink-0 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
-                    <input type="text" id="mobile-inline-search" placeholder="Search Hackathons, Jobs, Internships..."
+                    <input type="text" id="mobile-inline-search" placeholder="Search events..."
                            class="w-full bg-transparent text-xs font-medium text-white outline-none placeholder:text-gray-400 pr-5">
                     <button type="button" id="mobile-search-clear-btn" onclick="clearMobileEventSearch()" aria-label="Clear search"
                             class="hidden absolute right-2.5 text-gray-400 hover:text-white text-xs font-bold cursor-pointer">&times;</button>
@@ -302,7 +302,7 @@
     </div>
 
     <!-- MAIN FEED (Dynamic Database Event Listing + Right Featured Sidebar) -->
-    <main class="w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 md:px-10 pt-[140px] md:pt-48 pb-24 flex-1">
+    <main class="w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 md:px-10 pt-[122px] md:pt-48 pb-24 flex-1">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-start">
 
             <!-- LEFT MAIN FEED (Filters + Event Cards / Listings) -->
@@ -311,10 +311,10 @@
                 <div id="category-hero-container"></div>
 
                 <!-- Feed Status Bar (Shown on All Events, Hackathons, Quizzes) -->
-                <div id="feed-status-bar" class="flex items-center justify-between border-b border-gray-800 pb-3">
-                    <h1 id="feed-heading" class="text-sm font-mono font-bold uppercase tracking-widest text-gray-400">
-                        ALL PUBLISHED EVENTS (<span id="event-count-badge">...</span>)
-                    </h1>
+                <div id="feed-status-bar" class="flex items-center justify-between border-b border-gray-800 pb-2.5">
+                    <p id="feed-heading" class="text-xs font-mono font-bold uppercase tracking-widest text-gray-400">
+                        <span id="event-count-badge">...</span> Verified Opportunities
+                    </p>
                 </div>
 
                 <!-- Shared / Deep-Linked Event Spotlight -->
@@ -881,6 +881,12 @@
                 t.classList.toggle('active', isMatch);
             });
 
+            const mSearch = document.getElementById('mobile-inline-search');
+            if (mSearch) {
+                const phMap = { '': 'Search events...', 'hackathons': 'Search hackathons...', 'quizzes': 'Search quizzes...', 'internships': 'Search internships...', 'jobs': 'Search jobs...' };
+                mSearch.placeholder = phMap[norm] || 'Search events...';
+            }
+
             currentCategory = catVal || '';
             currentJobType = '';
             currentExpLevel = '';
@@ -1361,8 +1367,9 @@
             const filtered = getFilteredAndSortedEvents(events);
 
             if (heading) {
-                const headingCat = currentCategory === 'Quizzes' ? 'QUIZ / EXTRA' : (currentCategory ? currentCategory.toUpperCase() : 'ALL PUBLISHED EVENTS');
-                heading.innerHTML = `${headingCat} (<span id="event-count-badge">${filtered.length}</span>)`;
+                const labelMap = { '': 'Live Opportunities', 'Hackathons': 'Active Hackathons', 'Quizzes': 'Active Quizzes & Challenges' };
+                const subLabel = labelMap[currentCategory] || 'Verified Opportunities';
+                heading.innerHTML = `<span id="event-count-badge">${filtered.length}</span> ${subLabel}`;
             }
 
             if (filtered.length === 0) {
@@ -1411,7 +1418,7 @@
                 container.innerHTML = html;
             } else {
                 // Hackathons or Quizzes horizontal bars (logo only, no large banners)
-                container.innerHTML = `<div class="flex flex-col gap-4">${filtered.map(renderEventCard).join('')}</div>`;
+                container.innerHTML = `<div class="flex flex-col gap-3">${filtered.map(renderEventCard).join('')}</div>`;
             }
         }
 
@@ -1574,7 +1581,28 @@
             `;
         }
 
-        // Horizontal Bar Card Renderer for Hackathons & Quizzes (Logo-only compact layout)
+        // Compact Unstop-Inspired Event Card Renderer for Hackathons & Quizzes (Mobile & Desktop)
+        const EV_ICONS = {
+            team: `<svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+            pin: `<svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+            ticket: `<svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>`,
+            prize: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+            hourglass: `<svg class="w-3.5 h-3.5 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>`,
+            trackPlus: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`,
+            trackCheck: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+        };
+
+        function formatDateCompact(dateStr) {
+            if (!dateStr) return '';
+            try {
+                const d = new Date(dateStr);
+                if (isNaN(d.getTime())) return '';
+                return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            } catch (e) {
+                return '';
+            }
+        }
+
         function renderEventCard(evt) {
             const now = new Date();
             const deadline = evt.reg_deadline ? new Date(evt.reg_deadline) : null;
@@ -1586,22 +1614,18 @@
             const isClosingSoon = hasValidDeadline && !isClosed && hoursLeft > 0 && hoursLeft <= 48;
             const isApplied = userAppliedIds.has(evt.id);
 
-            // Category Badge Colors (High contrast in BOTH Dark and Light modes)
             const isExtraEvent = evt.category === 'Quizzes' && (evt.tags || '').toLowerCase().includes('extra');
-            let catLabel = evt.category;
-            let catBadge = 'border-black text-[#CDFF29] bg-[#141418]';
+            let catLabel = evt.category === 'Hackathons' ? 'Hackathon' : (isExtraEvent ? 'Extra' : (evt.category === 'Quizzes' ? 'Quiz' : evt.category));
+            let catBadge = 'border-gray-600 text-[#CDFF29] bg-[#141418]';
             if (isExtraEvent) {
-                catLabel = 'Extra';
-                catBadge = 'border-black text-slate-950 bg-[#FEF08A]';
+                catBadge = 'border-amber-500/40 text-slate-950 bg-[#FEF08A]';
             } else if (evt.category === 'Quizzes') {
-                catLabel = 'Quiz';
-                catBadge = 'border-black text-white bg-[#6D28D9]';
+                catBadge = 'border-purple-400/40 text-white bg-[#6D28D9]';
             }
 
-            // Registration Fee / Free pill
-            const feeLabel = (!evt.reg_fee || evt.reg_fee === 0) ? 'Free' : `₹${evt.reg_fee} Fee`;
+            const feeLabel = (!evt.reg_fee || evt.reg_fee === 0) ? 'Free' : `₹${evt.reg_fee}`;
 
-            // Prize Pool pill on right (deduplicate Indian vs Western formatting of same numeric amount)
+            // Deduplicated Prize Badge in Polished Fixed Color (NO Gradient)
             let prizeBadgeHtml = '';
             if (evt.prize_amount || evt.prize_description) {
                 const amtText = evt.prize_amount ? `${evt.prize_currency === 'INR' || !evt.prize_currency ? '₹' : '$'}${Number(evt.prize_amount).toLocaleString('en-IN')}` : '';
@@ -1612,129 +1636,123 @@
                 const primaryPrize = amtText || descText;
                 const secondaryPrize = (amtText && descText && !isSameNumericAmount && !descText.includes(amtText)) ? descText : '';
                 prizeBadgeHtml = `
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#FDE047] via-[#FACC15] to-[#4ADE80] border-2 border-black text-slate-950 shadow-brutal-sm text-right">
-                        <div class="leading-tight">
-                            <div class="text-xs sm:text-sm font-black font-mono text-slate-950">${escapeHtml(primaryPrize)}</div>
-                            ${secondaryPrize ? `<div class="text-[10px] font-mono font-bold text-slate-800 max-w-[150px] truncate">${escapeHtml(secondaryPrize)}</div>` : ''}
-                        </div>
-                    </div>
+                    <span class="dev-prize-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0" title="${escapeHtml(secondaryPrize || primaryPrize)}">
+                        ${EV_ICONS.prize}
+                        <span>${escapeHtml(primaryPrize)}</span>
+                    </span>
                 `;
             }
 
-            // Countdown text (matching "⏳ 16 days left")
-            let countdownHtml = `<span class="text-sky-400 font-semibold">⏳ Open</span>`;
+            // Date + Sundial/Hourglass Countdown row
+            const displayDate = formatDateCompact(evt.event_start_date) || formatDateCompact(evt.reg_deadline);
+            let countdownHtml = `<span class="text-sky-400 font-semibold inline-flex items-center gap-1">${EV_ICONS.hourglass}<span>Open</span></span>`;
             if (isClosed) {
-                countdownHtml = `<span class="text-red-400 font-semibold">⛔ Registration Closed</span>`;
+                countdownHtml = `<span class="text-red-400 font-semibold inline-flex items-center gap-1">${EV_ICONS.hourglass}<span>Closed</span></span>`;
             } else if (isClosingSoon) {
                 const hrsLabel = Math.max(1, Math.ceil(hoursLeft));
-                countdownHtml = `<span class="text-yellow-300 font-semibold animate-pulse">⏳ ${hrsLabel} hr${hrsLabel === 1 ? '' : 's'} left</span>`;
+                countdownHtml = `<span class="text-amber-300 font-semibold inline-flex items-center gap-1">${EV_ICONS.hourglass}<span>${hrsLabel} hr${hrsLabel === 1 ? '' : 's'} left</span></span>`;
             } else if (hasValidDeadline) {
-                countdownHtml = `<span class="text-sky-400 font-semibold">⏳ ${daysLeft} day${daysLeft === 1 ? '' : 's'} left</span>`;
+                countdownHtml = `<span class="text-sky-400 font-semibold inline-flex items-center gap-1">${EV_ICONS.hourglass}<span>${daysLeft} day${daysLeft === 1 ? '' : 's'} left</span></span>`;
             }
 
-            // Destination URL safeguard
             let rawDest = (evt.destination_url || '').trim();
             let destUrl = rawDest;
             if (!rawDest || rawDest.startsWith('mailto:') || !rawDest.startsWith('http')) {
                 destUrl = '#';
             }
 
-            // Button Action Label & Class
-            const btnLabel = evt.action_label || (isClosed ? 'View Details' : 'Register');
+            const btnLabel = evt.action_label || (isClosed ? 'View' : 'Register');
             const btnBg = isClosed
                 ? 'bg-gray-800 text-gray-300 border border-gray-700 hover:bg-gray-700 hover:text-white'
-                : 'bg-[#CDFF29] hover:bg-white text-black border-2 border-black shadow-brutal-sm';
+                : 'bg-[#CDFF29] hover:bg-white text-black border border-black shadow-brutal-sm';
 
-            const isJobOrIntern = evt.category === 'Jobs' || evt.category === 'Internships';
-            const logoSrc = isJobOrIntern ? '' : (evt.org_logo || evt.thumbnail || 'Assets/devengers-logo.png');
-            const tagsList = (evt.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+            const logoSrc = evt.org_logo || evt.thumbnail || 'Assets/devengers-logo.png';
+            const allTags = (evt.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+            const teamTag = allTags.find(t => /member|solo|team/i.test(t)) || '';
+            const cleanTracks = allTags.filter(t => t !== teamTag && t.toLowerCase() !== catLabel.toLowerCase() && t.toLowerCase() !== 'competition');
+            const primaryEligibility = (evt.experience_level || 'Everyone can apply').trim();
+            const extraCount = cleanTracks.length > 1 ? cleanTracks.length - 1 : 0;
 
             return `
-                <article id="evt-card-${escapeHtml(evt.id)}" data-event-id="${escapeHtml(evt.id)}" onclick="if (!event.target.closest('a, button') && '${escapeHtml(destUrl)}' !== '#') window.open('${escapeHtml(destUrl)}', '_blank')"
-                         class="w-full flex flex-col bg-[#16161a] hover:bg-[#1c1c22] rounded-2xl border-2 border-zinc-800 hover:border-[#CDFF29]/70 p-5 sm:p-6 card-hover shadow-brutal transition-all cursor-pointer group relative">
+                <article id="evt-card-${escapeHtml(evt.id)}" data-event-id="${escapeHtml(evt.id)}"
+                         onclick="if (!event.target.closest('a, button') && '${escapeHtml(destUrl)}' !== '#') window.open('${escapeHtml(destUrl)}', '_blank')"
+                         class="w-full flex flex-col bg-[#16161a] hover:bg-[#1c1c22] rounded-2xl border border-zinc-800 hover:border-[#CDFF29]/70 p-3.5 sm:p-4 card-hover transition-all cursor-pointer group relative">
                     
-                    <!-- Main Horizontal Bar Content: Left Meta + Right Square Logo & Prize -->
-                    <div class="flex items-start justify-between gap-4 sm:gap-6">
-                        <div class="min-w-0 flex-1">
-                            <!-- Title + Category Tag -->
-                            <div class="flex items-center gap-2 flex-wrap mb-1">
-                                <h3 class="font-bold text-white group-hover:text-[#CDFF29] text-base sm:text-xl tracking-tight transition-colors leading-snug">
+                    <!-- Top Header: Title + Org on Left, Compact Square Logo on Right -->
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex items-start gap-2 flex-wrap">
+                                <h3 class="font-extrabold text-white group-hover:text-[#CDFF29] text-[15px] sm:text-lg tracking-tight transition-colors leading-snug line-clamp-2">
                                     ${escapeHtml(evt.title)}
                                 </h3>
-                                <span class="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full border uppercase tracking-widest ${catBadge}">
+                                <span class="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider shrink-0 mt-0.5 ${catBadge}">
                                     ${escapeHtml(catLabel)}
                                 </span>
                             </div>
-
-                            <!-- Organizer -->
-                            <p class="text-xs sm:text-sm text-gray-300 font-medium mb-3">
+                            <p class="text-xs text-gray-400 font-medium truncate">
                                 ${escapeHtml(evt.organizer || 'Devengers Tech Community')}
                             </p>
-
-                            <!-- Mode / Location / Fee Meta -->
-                            <div class="flex items-center gap-x-4 gap-y-1.5 flex-wrap text-xs font-mono text-gray-400 mb-3.5">
-                                <span class="inline-flex items-center gap-1.5">
-                                    <span>📍</span>
-                                    <span>${escapeHtml(evt.location || 'Online')}</span>
-                                </span>
-                                <span class="inline-flex items-center gap-1.5">
-                                    <span>🎟️</span>
-                                    <span>${feeLabel}</span>
-                                </span>
-                                ${evt.event_start_date ? `<span class="inline-flex items-center gap-1.5"><span>📅</span><span>${formatDateLong(evt.event_start_date)}</span></span>` : ''}
-                            </div>
-
-                            <!-- Pills Row -->
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-gray-300">
-                                    ${escapeHtml(evt.experience_level || 'Everyone can apply')}
-                                </span>
-                                ${tagsList.slice(0, 3).map(t => `
-                                    <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-gray-300">
-                                        ${escapeHtml(t)}
-                                    </span>
-                                `).join('')}
-                                ${tagsList.length > 3 ? `<span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-gray-400">+${tagsList.length - 3}</span>` : ''}
-                            </div>
                         </div>
 
-                        <!-- Right Side: Compact Logo Only (Crisp light frame so dark-blue logos stay high-contrast) + Prize Pill -->
-                        <div class="flex flex-col items-end justify-between gap-3 shrink-0">
-                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-gray-300 p-2 flex items-center justify-center overflow-hidden shadow-brutal-sm">
-                                ${isJobOrIntern
-                                    ? renderCompanyLogo(evt)
-                                    : `<img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(evt.organizer || evt.title)}" class="w-full h-full object-contain rounded-lg" onerror="this.src='Assets/devengers-logo.png'">`}
-                            </div>
-                            ${prizeBadgeHtml}
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white border border-gray-200 p-1.5 flex items-center justify-center overflow-hidden shadow-sm shrink-0">
+                            <img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(evt.organizer || evt.title)}" class="w-full h-full object-contain rounded-lg" onerror="this.src='Assets/devengers-logo.png'">
                         </div>
                     </div>
 
-                    <!-- Bottom Bar: Countdown + Share / Track / Register -->
-                    <div class="mt-4 pt-3.5 border-t border-gray-800/80 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5 text-xs font-mono flex-wrap">
+                    <!-- Compact SVG Metadata Strip (Team Size • Location • Fee) -->
+                    <div class="mt-2 flex items-center gap-x-3 gap-y-1 flex-wrap text-[11px] font-mono text-gray-400">
+                        ${teamTag ? `<span class="inline-flex items-center gap-1">${EV_ICONS.team}<span>${escapeHtml(teamTag)}</span></span>` : ''}
+                        <span class="inline-flex items-center gap-1 min-w-0">
+                            ${EV_ICONS.pin}
+                            <span class="truncate max-w-[180px] sm:max-w-[260px]">${escapeHtml(evt.location || 'Online')}</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1">
+                            ${EV_ICONS.ticket}
+                            <span>${feeLabel}</span>
+                        </span>
+                    </div>
+
+                    <!-- Compact Chips + Polished Fixed Prize Row -->
+                    <div class="mt-2.5 flex items-center gap-1.5 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-medium text-gray-300 truncate max-w-[170px]">
+                            ${escapeHtml(primaryEligibility)}
+                        </span>
+                        ${cleanTracks.slice(0, 1).map(t => `
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-medium text-gray-300 truncate max-w-[140px]">
+                                ${escapeHtml(t)}
+                            </span>
+                        `).join('')}
+                        ${extraCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-gray-400">+${extraCount}</span>` : ''}
+                        ${prizeBadgeHtml}
+                    </div>
+
+                    <!-- Bottom Row: Compact Date + Sundial Left • Share + Track + Register Right -->
+                    <div class="mt-3 pt-2.5 border-t border-gray-800/70 flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-2 text-[11px] font-mono text-gray-400 min-w-0">
+                            ${displayDate ? `<span class="font-medium text-gray-300 whitespace-nowrap">${escapeHtml(displayDate)}</span><span class="text-gray-600">&bull;</span>` : ''}
                             ${countdownHtml}
-                            ${hasValidDeadline ? `<span class="text-gray-400 hidden sm:inline">&bull; Closes ${formatDateLong(evt.reg_deadline)}</span>` : ''}
                         </div>
 
-                        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+                        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                             <button type="button"
                                     onclick="shareEventById(event, '${escapeHtml(evt.id)}')"
-                                    class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                                    class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/5 hover:bg-white/15 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
                                     title="Share Devengers opportunity link" aria-label="Share">
                                 ${SHARE_ICON_SVG}
                             </button>
                             <button type="button"
                                     data-track-bar="1"
                                     onclick="toggleOpportunityApplied(event, '${evt.id}')"
-                                    class="track-btn-${evt.id} px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider border transition-all flex items-center gap-1 shrink-0 cursor-pointer ${isApplied ? 'bg-[#CDFF29] text-black border-[#CDFF29] shadow-sm font-black' : 'border-gray-700 bg-black/70 text-gray-300 hover:text-white hover:border-[#CDFF29]'}"
+                                    class="track-btn-${evt.id} px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider border transition-all flex items-center gap-1 shrink-0 cursor-pointer ${isApplied ? 'bg-[#CDFF29] text-black border-[#CDFF29] font-black' : 'border-gray-700 bg-black/70 text-gray-300 hover:text-white hover:border-[#CDFF29]'}"
                                     title="${isApplied ? 'Application tracked on profile (click to untrack)' : 'Track this application on your profile'}">
-                                <span>${isApplied ? '✓ Applied' : '+ Track'}</span>
+                                ${isApplied ? EV_ICONS.trackCheck : EV_ICONS.trackPlus}
+                                <span>${isApplied ? 'Tracked' : 'Track'}</span>
                             </button>
                             ${destUrl !== '#' ? `
                                 <a href="${escapeHtml(destUrl)}"
                                    target="_blank"
                                    rel="noopener noreferrer"
-                                   class="${btnBg} px-4 py-1.5 rounded-full text-[11px] font-mono font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer shrink-0">
+                                   class="${btnBg} px-3.5 py-1 rounded-full text-[11px] font-mono font-black uppercase tracking-wider transition-all flex items-center gap-1 cursor-pointer shrink-0">
                                     <span>${escapeHtml(btnLabel)}</span>
                                     <span class="text-xs font-normal leading-none">&rarr;</span>
                                 </a>
@@ -2006,12 +2024,12 @@
             buttons.forEach(btn => {
                 if (btn.dataset.trackBar === '1') {
                     if (isApplied) {
-                        btn.className = `track-btn-${eventId} px-3.5 py-1.5 rounded-full text-[11px] font-mono font-black uppercase tracking-wider border transition-all flex items-center gap-1 shrink-0 cursor-pointer bg-[#CDFF29] text-black border-[#CDFF29] shadow-sm`;
-                        btn.innerHTML = '<span>✓ Applied</span>';
+                        btn.className = `track-btn-${eventId} px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-mono font-black uppercase tracking-wider border transition-all flex items-center gap-1 shrink-0 cursor-pointer bg-[#CDFF29] text-black border-[#CDFF29]`;
+                        btn.innerHTML = `${EV_ICONS.trackCheck}<span>Tracked</span>`;
                         btn.title = 'Application tracked on profile (click to untrack)';
                     } else {
-                        btn.className = `track-btn-${eventId} px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider border transition-all flex items-center gap-1 shrink-0 cursor-pointer border-gray-700 bg-black/70 text-gray-300 hover:text-white hover:border-[#CDFF29]`;
-                        btn.innerHTML = '<span>+ Track</span>';
+                        btn.className = `track-btn-${eventId} px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider border transition-all flex items-center gap-1 shrink-0 cursor-pointer border-gray-700 bg-black/70 text-gray-300 hover:text-white hover:border-[#CDFF29]`;
+                        btn.innerHTML = `${EV_ICONS.trackPlus}<span>Track</span>`;
                         btn.title = 'Track this application on your profile';
                     }
                 } else if (btn.classList.contains('text-[10px]')) {
