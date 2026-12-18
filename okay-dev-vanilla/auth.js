@@ -6,11 +6,41 @@
 
 (function applyPrePaintAuthHint() {
     try {
-        if (localStorage.getItem('devengers_user_session')) {
+        const hasSession = Boolean(
+            localStorage.getItem('devengers_user_session') ||
+            localStorage.getItem('devengers_avatar_cache') ||
+            localStorage.getItem('devengers_nav_avatar_thumb') ||
+            localStorage.getItem('devengers_token')
+        );
+        if (hasSession) {
             document.documentElement.classList.add('devengers-logged-in');
+            let cssRules = [
+                'html.devengers-logged-in nav a[href="register.html"], html.devengers-logged-in footer a[href="register.html"], html.devengers-logged-in .devengers-navbar-notch a[href="register.html"] { display: none !important; }',
+                'html.devengers-logged-in .nav-profile-inner > svg { display: none !important; }'
+            ];
+            let thumbUrl = '';
+            try {
+                const thumbRaw = JSON.parse(localStorage.getItem('devengers_nav_avatar_thumb') || 'null');
+                if (thumbRaw && typeof thumbRaw.dataUrl === 'string' && thumbRaw.dataUrl.startsWith('data:image/')) {
+                    thumbUrl = thumbRaw.dataUrl;
+                }
+            } catch (_) {}
+            if (!thumbUrl) {
+                try {
+                    const avRaw = JSON.parse(localStorage.getItem('devengers_avatar_cache') || 'null');
+                    const sessRaw = JSON.parse(localStorage.getItem('devengers_user_session') || 'null');
+                    const cand = (avRaw && avRaw.avatar_url) || (sessRaw && sessRaw.avatar_url) || '';
+                    if (cand && (cand.startsWith('data:image/') || cand.startsWith('/') || cand.startsWith('http'))) {
+                        thumbUrl = (cand.startsWith('http') || cand.startsWith('/') || cand.startsWith('data:')) ? cand : '/' + cand;
+                    }
+                } catch (_) {}
+            }
+            if (thumbUrl && !/["\\()\n\r]/.test(thumbUrl)) {
+                cssRules.push(`html.devengers-logged-in .nav-profile-inner { background-image: url("${thumbUrl}") !important; background-size: cover !important; background-position: center !important; }`);
+            }
             const st = document.createElement('style');
             st.id = 'devengers-auth-prepaint';
-            st.textContent = 'html.devengers-logged-in nav a[href="register.html"], html.devengers-logged-in footer a[href="register.html"] { display: none !important; }';
+            st.textContent = cssRules.join('\n');
             (document.head || document.documentElement).appendChild(st);
         }
     } catch (_) {}
@@ -229,6 +259,69 @@
 window.DevengersAuth = {
     currentUser: null,
 
+    _saveThumbCache(srcUrl, dataUrl) {
+        try {
+            if (!srcUrl || !dataUrl || !dataUrl.startsWith('data:image/')) return;
+            localStorage.setItem('devengers_nav_avatar_thumb', JSON.stringify({ src: srcUrl, dataUrl }));
+            const st = document.getElementById('devengers-auth-prepaint');
+            if (st && !st.textContent.includes('background-image') && !/["\\()\n\r]/.test(dataUrl)) {
+                st.textContent += `\nhtml.devengers-logged-in .nav-profile-inner { background-image: url("${dataUrl}") !important; background-size: cover !important; background-position: center !important; }`;
+            }
+        } catch (_) {}
+    },
+
+    getCachedAvatarThumb(rawUrl) {
+        try {
+            const raw = JSON.parse(localStorage.getItem('devengers_nav_avatar_thumb') || 'null');
+            if (!raw || typeof raw.dataUrl !== 'string' || !raw.dataUrl.startsWith('data:image/')) return '';
+            if (!rawUrl || raw.src === rawUrl) return raw.dataUrl;
+            return '';
+        } catch (_) {
+            return '';
+        }
+    },
+
+    cacheNavbarAvatarThumbnail(rawUrl) {
+        const clean = (rawUrl || '').trim();
+        if (!clean) {
+            try { localStorage.removeItem('devengers_nav_avatar_thumb'); } catch (_) {}
+            return;
+        }
+        const resolved = (clean.startsWith('http') || clean.startsWith('/') || clean.startsWith('data:')) ? clean : '/' + clean;
+        if (clean.startsWith('data:image/') && clean.length < 18000) {
+            this._saveThumbCache(clean, clean);
+            return;
+        }
+        const existing = this.getCachedAvatarThumb(clean);
+        if (existing) return;
+
+        try {
+            const probe = new Image();
+            if (!resolved.startsWith('data:') && !resolved.startsWith('/')) {
+                probe.crossOrigin = 'anonymous';
+            }
+            probe.onload = () => {
+                try {
+                    const size = 96;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) return;
+                    const minSide = Math.min(probe.naturalWidth || size, probe.naturalHeight || size);
+                    const sx = ((probe.naturalWidth || size) - minSide) / 2;
+                    const sy = ((probe.naturalHeight || size) - minSide) / 2;
+                    ctx.drawImage(probe, sx, sy, minSide, minSide, 0, 0, size, size);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                    if (dataUrl && dataUrl.startsWith('data:image/')) {
+                        this._saveThumbCache(clean, dataUrl);
+                    }
+                } catch (_) {}
+            };
+            probe.src = resolved;
+        } catch (_) {}
+    },
+
     applyFastCachedState() {
         try {
             const cached = localStorage.getItem('devengers_user_session');
@@ -259,6 +352,15 @@ window.DevengersAuth = {
                     this.updateNavbar(avUser);
                     return;
                 }
+            }
+            const tok = localStorage.getItem('devengers_token');
+            if (tok) {
+                document.documentElement.classList.add('devengers-logged-in');
+                const thumbRaw = JSON.parse(localStorage.getItem('devengers_nav_avatar_thumb') || 'null');
+                const tokenHintUser = { email: 'member@devengers.org', name: 'Member', avatar_url: (thumbRaw && thumbRaw.src) || '' };
+                this.currentUser = tokenHintUser;
+                this.updateNavbar(tokenHintUser);
+                return;
             }
         } catch (e) {}
         document.documentElement.classList.remove('devengers-logged-in');
@@ -314,20 +416,25 @@ window.DevengersAuth = {
                             id: data.user.id || '',
                             email: data.user.email || '',
                             name: data.user.name || '',
-                            avatar_url: data.user.avatar_url || ''
+                            avatar_url: (data.user.avatar_url && data.user.avatar_url.length < 48000) ? data.user.avatar_url : ''
                         }));
+                        this.cacheNavbarAvatarThumbnail(data.user.avatar_url || '');
                         if (activeToken) {
                             sessionStorage.setItem('devengers_auth_verified_tok', activeToken);
                             sessionStorage.setItem('devengers_auth_verified_ts', String(Date.now()));
                         }
                     } catch(e) {
                         try {
-                            localStorage.setItem('devengers_avatar_cache', JSON.stringify({
+                            const slimUser = {
                                 id: data.user.id || '',
                                 email: data.user.email || '',
                                 name: data.user.name || '',
+                                role: data.user.role || 'member',
                                 avatar_url: (data.user.avatar_url && data.user.avatar_url.length < 48000) ? data.user.avatar_url : ''
-                            }));
+                            };
+                            localStorage.setItem('devengers_user_session', JSON.stringify(slimUser));
+                            localStorage.setItem('devengers_avatar_cache', JSON.stringify(slimUser));
+                            this.cacheNavbarAvatarThumbnail(data.user.avatar_url || '');
                         } catch(_) {}
                     }
                     this.applyRoleRestrictions(data.user);
@@ -342,6 +449,7 @@ window.DevengersAuth = {
                     try {
                         localStorage.removeItem('devengers_user_session');
                         localStorage.removeItem('devengers_avatar_cache');
+                        localStorage.removeItem('devengers_nav_avatar_thumb');
                         localStorage.removeItem('devengers_token');
                         localStorage.removeItem('devengers_rr_cache');
                         sessionStorage.removeItem('devengers_auth_verified_tok');
@@ -361,6 +469,7 @@ window.DevengersAuth = {
                 try {
                     localStorage.removeItem('devengers_user_session');
                     localStorage.removeItem('devengers_avatar_cache');
+                    localStorage.removeItem('devengers_nav_avatar_thumb');
                     localStorage.removeItem('devengers_token');
                     localStorage.removeItem('devengers_rr_cache');
                     sessionStorage.removeItem('devengers_auth_verified_tok');
@@ -458,6 +567,7 @@ window.DevengersAuth = {
         });
 
         if (user) {
+            document.documentElement.classList.add('devengers-logged-in');
             // Update Profile button with real uploaded picture inside Instagram Story Ring
             profileBtns.forEach(btn => {
                 btn.href = 'profile.html';
@@ -465,10 +575,13 @@ window.DevengersAuth = {
                 
                 const initials = (user.name || user.email || 'D').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
                 const rawUrl = (user.avatar_url || '').trim();
-                const avatarSrc = rawUrl
+                const resolvedUrl = rawUrl
                     ? ((rawUrl.startsWith('http') || rawUrl.startsWith('/') || rawUrl.startsWith('data:')) ? rawUrl : '/' + rawUrl)
                     : null;
-                const renderSig = avatarSrc || initials;
+                const cachedThumb = this.getCachedAvatarThumb(rawUrl);
+                // Prefer synchronous instant data:URI thumbnail when available so tab switches have 0 network flash!
+                const avatarSrc = cachedThumb || resolvedUrl;
+                const renderSig = rawUrl || initials;
                 const prevRendered = btn.dataset.renderedAvatar || '';
                 const existingImg = btn.querySelector('.nav-profile-inner img');
                 if (prevRendered === renderSig && btn.querySelector('.nav-profile-inner') && (!avatarSrc || existingImg)) {
@@ -491,10 +604,18 @@ window.DevengersAuth = {
                     img.alt = user.name || 'Profile';
                     img.className = 'w-full h-full object-cover rounded-full';
                     img.onerror = function() {
+                        if (cachedThumb && resolvedUrl && img.src === cachedThumb) {
+                            img.src = resolvedUrl;
+                            return;
+                        }
                         btn.dataset.renderedAvatar = '';
+                        inner.style.backgroundImage = '';
                         inner.innerHTML = `<span class="nav-avatar-initials">${initials}</span>`;
                     };
                     inner.appendChild(img);
+                    if (rawUrl && !cachedThumb) {
+                        this.cacheNavbarAvatarThumbnail(rawUrl);
+                    }
                 } else {
                     inner.innerHTML = `<span class="nav-avatar-initials">${initials}</span>`;
                 }
@@ -512,11 +633,16 @@ window.DevengersAuth = {
                 };
             });
 
-            // Hide Sign up button when logged in
+            // Force-hide Sign Up button when logged in (overrides Tailwind .flex load order)
             signupLinks.forEach(link => {
-                link.classList.add('hidden');
+                link.classList.add('hidden', 'nav-auth-hidden');
+                link.style.setProperty('display', 'none', 'important');
             });
         } else {
+            document.documentElement.classList.remove('devengers-logged-in');
+            const prePaintStyle = document.getElementById('devengers-auth-prepaint');
+            if (prePaintStyle) prePaintStyle.remove();
+
             profileBtns.forEach(btn => {
                 btn.dataset.renderedAvatar = '';
                 btn.href = 'profile.html';
@@ -538,7 +664,8 @@ window.DevengersAuth = {
             });
 
             signupLinks.forEach(link => {
-                link.classList.remove('hidden');
+                link.classList.remove('hidden', 'nav-auth-hidden');
+                link.style.removeProperty('display');
             });
         }
 
@@ -824,6 +951,8 @@ window.DevengersAuth = {
         try {
             localStorage.removeItem('devengers_token');
             localStorage.removeItem('devengers_user_session');
+            localStorage.removeItem('devengers_avatar_cache');
+            localStorage.removeItem('devengers_nav_avatar_thumb');
             localStorage.removeItem('devengers_rr_cache');
             sessionStorage.removeItem('devengers_auth_verified_tok');
             sessionStorage.removeItem('devengers_auth_verified_ts');
@@ -1093,10 +1222,14 @@ window.DevengersNotifications = {
 
     function tryEarlyNavbarPaint() {
         if (earlyApplied) return true;
-        if (document.querySelector('.devengers-navbar-notch .nav-profile-btn') && document.body) {
-            earlyApplied = true;
+        const notch = document.querySelector('.devengers-navbar-notch');
+        if (notch && document.body) {
+            const hasFullRightBar = Boolean(notch.querySelector('a[href="register.html"], #auth-nav-slot, #devengers-mobile-menu-btn'));
             window.DevengersAuth.applyFastCachedState();
-            return true;
+            if (hasFullRightBar) {
+                earlyApplied = true;
+                return true;
+            }
         }
         return false;
     }
@@ -1105,6 +1238,7 @@ window.DevengersNotifications = {
         if (initialized) return;
         initialized = true;
         window.DevengersAuth.applyFastCachedState();
+        window.DevengersAuth.updateNavbar(window.DevengersAuth.currentUser);
         window.DevengersAuth.checkSession();
         if (!window.DevengersNotifications.pollTimer) {
             window.DevengersNotifications.pollTimer = setInterval(() => {

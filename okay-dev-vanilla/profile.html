@@ -1308,9 +1308,18 @@
                 currentUser.avatar_url = cleanUrl;
                 try {
                     localStorage.setItem('devengers_user_session', JSON.stringify(currentUser));
+                    localStorage.setItem('devengers_avatar_cache', JSON.stringify({
+                        id: currentUser.id || '',
+                        email: currentUser.email || '',
+                        name: currentUser.name || '',
+                        avatar_url: (cleanUrl && cleanUrl.length < 48000) ? cleanUrl : ''
+                    }));
                 } catch(e) {}
                 if (window.DevengersAuth) {
                     window.DevengersAuth.currentUser = currentUser;
+                    if (typeof window.DevengersAuth.cacheNavbarAvatarThumbnail === 'function') {
+                        window.DevengersAuth.cacheNavbarAvatarThumbnail(cleanUrl);
+                    }
                 }
             }
         }

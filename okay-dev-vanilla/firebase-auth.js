@@ -159,9 +159,23 @@
             }
             if (data.user) {
                 if (data.redirect) data.user._redirect = data.redirect;
-                try { localStorage.setItem("devengers_user_session", JSON.stringify(data.user)); } catch (e) {}
+                try {
+                    localStorage.setItem("devengers_user_session", JSON.stringify(data.user));
+                    localStorage.setItem("devengers_avatar_cache", JSON.stringify({
+                        id: data.user.id || "",
+                        email: data.user.email || "",
+                        name: data.user.name || "",
+                        avatar_url: (data.user.avatar_url && data.user.avatar_url.length < 48000) ? data.user.avatar_url : ""
+                    }));
+                } catch (e) {}
                 if (window.DevengersAuth) {
                     window.DevengersAuth.currentUser = data.user;
+                    if (typeof window.DevengersAuth.cacheNavbarAvatarThumbnail === "function") {
+                        window.DevengersAuth.cacheNavbarAvatarThumbnail(data.user.avatar_url || "");
+                    }
+                    if (typeof window.DevengersAuth.updateNavbar === "function") {
+                        window.DevengersAuth.updateNavbar(data.user);
+                    }
                 }
             }
             if (window.DevengersNotifications && window.DevengersNotifications.resetOwnerConnectOnLogin) {
@@ -262,8 +276,24 @@
                     }
                     if (data.user) {
                         if (data.redirect) data.user._redirect = data.redirect;
-                        try { localStorage.setItem("devengers_user_session", JSON.stringify(data.user)); } catch (e) {}
-                        if (window.DevengersAuth) window.DevengersAuth.currentUser = data.user;
+                        try {
+                            localStorage.setItem("devengers_user_session", JSON.stringify(data.user));
+                            localStorage.setItem("devengers_avatar_cache", JSON.stringify({
+                                id: data.user.id || "",
+                                email: data.user.email || "",
+                                name: data.user.name || "",
+                                avatar_url: (data.user.avatar_url && data.user.avatar_url.length < 48000) ? data.user.avatar_url : ""
+                            }));
+                        } catch (e) {}
+                        if (window.DevengersAuth) {
+                            window.DevengersAuth.currentUser = data.user;
+                            if (typeof window.DevengersAuth.cacheNavbarAvatarThumbnail === "function") {
+                                window.DevengersAuth.cacheNavbarAvatarThumbnail(data.user.avatar_url || "");
+                            }
+                            if (typeof window.DevengersAuth.updateNavbar === "function") {
+                                window.DevengersAuth.updateNavbar(data.user);
+                            }
+                        }
                     }
                     if (window.DevengersNotifications && window.DevengersNotifications.resetOwnerConnectOnLogin) {
                         window.DevengersNotifications.resetOwnerConnectOnLogin();

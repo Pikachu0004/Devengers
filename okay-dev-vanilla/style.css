@@ -498,6 +498,19 @@ body.theme-peach #all-filters-modal {
     flex-shrink: 0 !important;
 }
 
+/* Guarantee SIGN UP is hidden immediately when logged in (overrides Tailwind .flex load order) */
+html.devengers-logged-in .devengers-navbar-notch a[href="register.html"],
+html.devengers-logged-in nav a[href="register.html"],
+html.devengers-logged-in footer a[href="register.html"],
+.devengers-navbar-notch a[href="register.html"].hidden,
+.devengers-navbar-notch a[href="register.html"].nav-auth-hidden {
+    display: none !important;
+}
+
+html.devengers-logged-in .nav-profile-inner > svg {
+    opacity: 0 !important;
+}
+
 /* Responsive Tablet & 1280px Laptop Fit: Prevent center links from pushing SIGN UP outside pill */
 @media (min-width: 768px) and (max-width: 1380px) {
     .devengers-navbar-notch {
