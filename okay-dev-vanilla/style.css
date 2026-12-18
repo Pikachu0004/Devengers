@@ -571,7 +571,22 @@ html.devengers-logged-in .nav-profile-inner > svg {
     }
 }
 
+.nav-notification-btn {
+    position: relative !important;
+    z-index: 60 !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+}
+
+.nav-notification-btn svg,
+.nav-notification-btn .nav-notification-dot {
+    pointer-events: none !important;
+}
+
 /* Crisp Dark Custom Scrollbar for Notification Panel */
+#nav-notifications-dropdown {
+    pointer-events: auto !important;
+}
 #nav-notifications-dropdown .notif-scroll-area {
     scrollbar-width: thin;
     scrollbar-color: rgba(123, 66, 246, 0.65) transparent;
@@ -1585,7 +1600,6 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
     #nav-notifications-dropdown {
         left: 12px !important;
         right: 12px !important;
-        top: 64px !important;
         width: auto !important;
         max-width: calc(100vw - 24px) !important;
     }

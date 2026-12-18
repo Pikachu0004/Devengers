@@ -1039,17 +1039,48 @@ window.DevengersNotifications = {
     },
 
     toggleDropdown(e) {
-        if (e) e.stopPropagation();
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
         this.isOpen = !this.isOpen;
         let panel = document.getElementById('nav-notifications-dropdown');
         if (!panel) {
             panel = this.createDropdown();
         }
+        const triggerBtn = (e && e.currentTarget) || document.querySelector('.nav-notification-btn, #nav-notification-btn, [title="Notifications"]');
         if (this.isOpen) {
             this.renderList(panel);
+            this.positionDropdown(panel, triggerBtn);
             panel.classList.remove('hidden');
+            if (!this.notifications || this.notifications.length === 0) {
+                this.fetchNotifications();
+            }
         } else {
             panel.classList.add('hidden');
+        }
+    },
+
+    positionDropdown(panel, triggerBtn) {
+        if (!panel) return;
+        const btn = triggerBtn || document.querySelector('.nav-notification-btn, #nav-notification-btn, [title="Notifications"]');
+        if (window.innerWidth <= 639) {
+            const topPx = btn ? Math.round(btn.getBoundingClientRect().bottom + 10) : 72;
+            panel.style.top = `${Math.max(58, Math.min(topPx, 120))}px`;
+            panel.style.left = '12px';
+            panel.style.right = '12px';
+            return;
+        }
+        panel.style.left = '';
+        if (btn) {
+            const rect = btn.getBoundingClientRect();
+            const topPx = Math.round(rect.bottom + 12);
+            const rightPx = Math.max(16, Math.round(window.innerWidth - rect.right - 8));
+            panel.style.top = `${topPx}px`;
+            panel.style.right = `${rightPx}px`;
+        } else {
+            panel.style.top = '88px';
+            panel.style.right = '24px';
         }
     },
 
@@ -1059,24 +1090,25 @@ window.DevengersNotifications = {
 
         panel = document.createElement('div');
         panel.id = 'nav-notifications-dropdown';
-        panel.className = 'fixed md:absolute top-20 md:top-12 right-4 md:right-0 w-[calc(100vw-32px)] md:w-96 max-h-[480px] bg-[#121216] border-2 border-white/20 rounded-3xl shadow-2xl z-[100] flex flex-col overflow-hidden text-white backdrop-blur-2xl hidden';
-        
-        // Find notification button or place in body
-        const btn = document.querySelector('.nav-notification-btn, #nav-notification-btn, [title="Notifications"]');
-        if (btn && btn.parentElement) {
-            btn.parentElement.classList.add('relative');
-            btn.parentElement.appendChild(panel);
-        } else {
-            document.body.appendChild(panel);
-        }
+        // Append to body so navbar overflow:hidden never clips the dropdown on desktop
+        panel.className = 'fixed w-[calc(100vw-24px)] sm:w-96 max-h-[480px] bg-[#121216] border-2 border-white/25 rounded-3xl shadow-2xl z-[9999] flex flex-col overflow-hidden text-white backdrop-blur-2xl hidden';
+        document.body.appendChild(panel);
 
-        // Close on click outside
-        document.addEventListener('click', (ev) => {
-            if (this.isOpen && !panel.contains(ev.target) && (!btn || !btn.contains(ev.target))) {
-                this.isOpen = false;
-                panel.classList.add('hidden');
-            }
-        });
+        // Close on click outside (ignore clicks on notification bell trigger & its SVG)
+        if (!this._outsideClickBound) {
+            this._outsideClickBound = true;
+            document.addEventListener('click', (ev) => {
+                const p = document.getElementById('nav-notifications-dropdown');
+                if (this.isOpen && p && !p.contains(ev.target) && !ev.target.closest('.nav-notification-btn, #nav-notification-btn, [title="Notifications"]')) {
+                    this.isOpen = false;
+                    p.classList.add('hidden');
+                }
+            });
+            window.addEventListener('resize', () => {
+                const p = document.getElementById('nav-notifications-dropdown');
+                if (this.isOpen && p) this.positionDropdown(p);
+            }, { passive: true });
+        }
 
         return panel;
     },

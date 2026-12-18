@@ -358,6 +358,23 @@
     </footer>
 
     <script>
+        (function initContactTopicFromQuery() {
+            try {
+                const params = new URLSearchParams(window.location.search || '');
+                const topic = (params.get('topic') || '').trim();
+                if (!topic) return;
+                const catSel = document.getElementById('c-category');
+                const subjInp = document.getElementById('c-subject');
+                if (catSel) {
+                    const match = Array.from(catSel.options).find(o => o.value.toLowerCase() === topic.toLowerCase());
+                    if (match) catSel.value = match.value;
+                }
+                if (subjInp && !subjInp.value && /sponsor|partner/i.test(topic)) {
+                    subjInp.value = 'Campus Event / Hackathon Partnership Inquiry';
+                }
+            } catch (_) {}
+        })();
+
         function handleContactSubmit(e) {
             e.preventDefault();
             const name = document.getElementById('c-name').value.trim();

@@ -284,6 +284,65 @@
             color: #0F172A !important;
             border-color: #0F172A !important;
         }
+        html[data-theme="peach"] .rr-top4-pill {
+            background: #EDE9FE !important;
+            border-color: rgba(109, 40, 217, 0.55) !important;
+            color: #3B0764 !important;
+        }
+        .rr-rule-copy {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            letter-spacing: -0.005em;
+        }
+        /* Mechanical Split-Flap Flip Watch Tiles */
+        .rr-flip-tile {
+            position: relative;
+            background: linear-gradient(180deg, #1E1F28 0%, #14151C 49%, #0D0E14 51%, #171822 100%);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 8px rgba(0, 0, 0, 0.4);
+            border-radius: 0.5rem;
+            padding: 0.22rem 0.44rem;
+            font-family: 'Space Grotesk', system-ui, sans-serif;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+        .rr-flip-tile::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 1px;
+            background: rgba(0, 0, 0, 0.65);
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+            pointer-events: none;
+        }
+        /* Single-Row Stepped Olympic Podium (Compact on Mobile & Crisp on Laptop) */
+        .rr-podium-slot-1 {
+            background: linear-gradient(180deg, rgba(252, 226, 5, 0.22) 0%, rgba(16, 16, 22, 0.92) 78%);
+            border-color: #FCE205;
+            box-shadow: 0 10px 26px -10px rgba(252, 226, 5, 0.35);
+        }
+        .rr-podium-slot-2 {
+            background: linear-gradient(180deg, rgba(203, 213, 225, 0.14) 0%, rgba(16, 16, 22, 0.92) 82%);
+            border-color: rgba(203, 213, 225, 0.6);
+        }
+        .rr-podium-slot-3 {
+            background: linear-gradient(180deg, rgba(251, 146, 60, 0.16) 0%, rgba(16, 16, 22, 0.92) 82%);
+            border-color: rgba(251, 146, 60, 0.6);
+        }
+        html[data-theme="peach"] .rr-podium-slot-1 {
+            background: linear-gradient(180deg, #FEF9C3 0%, #FFFFFF 82%) !important;
+            border-color: #D97706 !important;
+            box-shadow: 0 10px 24px -10px rgba(217, 119, 6, 0.25) !important;
+        }
+        html[data-theme="peach"] .rr-podium-slot-2 {
+            background: linear-gradient(180deg, #F1F5F9 0%, #FFFFFF 85%) !important;
+            border-color: #94A3B8 !important;
+        }
+        html[data-theme="peach"] .rr-podium-slot-3 {
+            background: linear-gradient(180deg, #FFEDD5 0%, #FFFFFF 85%) !important;
+            border-color: #EA580C !important;
+        }
     </style>
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#7B42F6">
@@ -402,15 +461,28 @@
         <!-- EXTENDED HORIZONTAL PURPLE CAMPAIGN HERO CARD + TRANSPARENT GOODIES & MAC GADGETS -->
         <section class="bg-[#7B42F6] border-2 sm:border-[3px] border-black shadow-brutal rounded-3xl p-5 sm:p-8 text-white relative overflow-visible">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <!-- Left: Campaign Title + Refer & Earn CTA Button -->
+                <!-- Left: Campaign Title + Flip-Watch Timer + Refer & Earn CTA Button -->
                 <div class="lg:col-span-6 space-y-4 z-10">
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <span class="px-3 py-1 rounded-full bg-[#CDFF29] text-black text-[10px] sm:text-[11px] font-mono font-black uppercase tracking-wider border border-black">
-                            &#9679; Live Campaign
-                        </span>
-                        <span id="campaign-ranked-badge" class="px-3 py-1 rounded-full bg-black/25 text-white text-[11px] font-mono font-bold">
-                            0 Ranked
-                        </span>
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-3 py-1 rounded-full bg-[#CDFF29] text-black text-[10px] sm:text-[11px] font-mono font-black uppercase tracking-wider border border-black">
+                                &#9679; Live Campaign
+                            </span>
+                            <span id="campaign-ranked-badge" class="px-3 py-1 rounded-full bg-black/25 text-white text-[11px] font-mono font-bold">
+                                0 Ranked
+                            </span>
+                        </div>
+
+                        <!-- Compact Corner Flip-Watch Countdown to 22 Jan 2027 Lock -->
+                        <div id="rr-campaign-flip-clock" title="Campaign countdown until final rank lock on 22 Jan 2027"
+                             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-black/35 border border-white/20 backdrop-blur-sm">
+                            <svg class="w-3.5 h-3.5 text-[#CDFF29] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <div id="rr-flip-digits" class="inline-flex items-center gap-1">
+                                <span class="rr-flip-tile text-xs sm:text-[13px] font-black text-white">00<span class="text-[9px] text-[#CDFF29] ml-0.5 font-bold">D</span></span>
+                                <span class="text-white/50 font-black text-xs">:</span>
+                                <span class="rr-flip-tile text-xs sm:text-[13px] font-black text-white">00<span class="text-[9px] text-[#CDFF29] ml-0.5 font-bold">H</span></span>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="space-y-1.5">
@@ -521,57 +593,69 @@
                     </div>
                     <div class="text-xs sm:text-sm font-black mt-2 leading-tight">Unstop Goodies Kit*</div>
                     <p class="rr-prize-sub text-[10px] sm:text-[11px] text-gray-300 mt-1 leading-snug">Official Unstop Merchandise Kit Only</p>
-                    <span class="mt-2.5 px-2.5 py-0.5 rounded-md bg-violet-500/15 border border-violet-500/35 text-violet-300 font-mono text-[9px] font-bold">Verified Top 4–10</span>
+                    <span class="rr-top4-pill mt-2.5 px-3 py-1 rounded-md bg-[#7B42F6]/35 border border-[#C4B5FD]/60 text-white text-[10px] font-bold tracking-wide" style="font-family:'Plus Jakarta Sans',system-ui,sans-serif;">Verified Top 4–10</span>
                 </div>
             </div>
 
-            <div class="rr-prize-lock-banner rounded-2xl px-4 py-3 bg-[#7B42F6]/15 border border-[#7B42F6]/35 text-[11px] sm:text-xs font-mono text-gray-200 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span>
-                    <strong class="text-[#CDFF29]">Hack Devengers 3.0 Campaign Rule:</strong> Live ranks move up &amp; down dynamically until <strong class="underline">22 January 2027</strong>, when ranks auto-lock and the verified Top 10 claim prizes. Minimum <strong>1,000+ (1K) verified registrations</strong> apply for Ranks #1, #2 &amp; #3.
-                </span>
-                <span class="text-[10px] opacity-80 shrink-0">*Illustrations only</span>
+            <div class="rr-prize-lock-banner rr-rule-copy rounded-2xl px-4 py-3.5 bg-[#7B42F6]/15 border border-[#7B42F6]/35 text-xs sm:text-[13px] text-gray-200 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="flex items-start sm:items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-[#CDFF29] text-black border border-black flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    </span>
+                    <span>
+                        <strong class="rr-accent-label text-[#CDFF29] font-extrabold tracking-tight">Hack Devengers 3.0 Campaign Rule:</strong>
+                        Live ranks update dynamically until <strong class="underline decoration-[#CDFF29]/70">22 January 2027</strong>, when standings auto-lock and the verified Top 10 win. Minimum <strong>1,000+ (1K) verified registrations</strong> apply for Ranks #1, #2 &amp; #3.
+                    </span>
+                </div>
+                <span class="text-[11px] font-semibold opacity-75 shrink-0">*Illustrations only</span>
             </div>
         </section>
 
-        <!-- ALWAYS-VISIBLE SIGNED-IN USER REFERRAL CARD (Visible whenever user is signed in so closing the popup or revisiting in Chrome still shows their link & rank) -->
-        <section id="rr-my-link-section" class="hidden bento-card rounded-3xl p-4 sm:p-6 border-2 border-[#CDFF29]/70 space-y-4 min-w-0 max-w-full overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/70 pb-3.5 min-w-0">
-                <div class="min-w-0 space-y-1 flex-1">
-                    <span class="rr-accent-label text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold block">
-                        Your Personal Refer &amp; Earn Link
+        <!-- ULTRA-COMPACT 1-LINE PERSONAL REFERRAL LINK CAPSULE (Visible whenever signed in) -->
+        <section id="rr-my-link-section" class="hidden bento-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 border-2 border-[#CDFF29]/75 space-y-2.5 min-w-0 max-w-full overflow-hidden">
+            <div class="flex items-center justify-between gap-2 flex-wrap min-w-0">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <span class="w-7 h-7 rounded-lg bg-[#CDFF29] text-black border border-black flex items-center justify-center shrink-0" title="Your Personal Refer Link">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                     </span>
-                    <div class="flex flex-wrap items-center gap-2 min-w-0">
-                        <h3 id="rr-inline-name" class="rr-modal-title text-lg sm:text-xl font-black truncate max-w-full">Builder</h3>
-                        <span id="rr-inline-uid" class="px-2.5 py-0.5 rounded-md bg-[#FCE205] text-black font-mono text-xs font-black shrink-0">DEV-XXXXXX</span>
-                        <button type="button" onclick="copyText('rr-inline-uid', 'UID copied!')" class="rr-accent-label text-[11px] font-mono text-[#CDFF29] font-bold hover:underline cursor-pointer shrink-0">Copy UID</button>
-                    </div>
+                    <span id="rr-inline-name" class="rr-modal-title text-sm sm:text-base font-extrabold truncate max-w-[125px] sm:max-w-[200px]">Builder</span>
+                    <span id="rr-inline-uid" class="px-2 py-0.5 rounded-md bg-[#FCE205] text-black font-mono text-[11px] font-black shrink-0">DEV-XXXXXX</span>
+                    <button type="button" onclick="copyText('rr-inline-uid', 'UID copied!')" title="Copy UID" aria-label="Copy UID"
+                            class="w-6 h-6 rounded-md bg-white/10 hover:bg-[#CDFF29] hover:text-black flex items-center justify-center transition-colors cursor-pointer shrink-0">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    </button>
                 </div>
-                <div class="flex items-center gap-4 shrink-0">
-                    <div class="text-right">
-                        <div class="text-[10px] font-mono uppercase text-gray-400">Your Rank</div>
-                        <div id="rr-inline-rank" class="rr-reg-score text-xl sm:text-2xl font-black leading-none">--</div>
-                    </div>
-                    <div class="text-right pl-3 border-l border-zinc-700/60">
-                        <div class="text-[10px] font-mono uppercase text-gray-400">Verified</div>
-                        <div id="rr-inline-regs" class="text-base sm:text-lg font-mono font-black leading-tight">0</div>
-                    </div>
+
+                <div class="flex items-center gap-2 shrink-0 text-xs font-mono">
+                    <span class="rr-sub-surface px-2.5 py-0.5 rounded-full bg-black/50 border border-white/10 font-bold">
+                        Rank <strong id="rr-inline-rank" class="rr-reg-score">--</strong>
+                    </span>
+                    <span class="rr-sub-surface px-2.5 py-0.5 rounded-full bg-black/50 border border-white/10 font-bold">
+                        <strong id="rr-inline-regs">0</strong> Regs
+                    </span>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center min-w-0">
-                <div id="rr-inline-share-url" class="lg:col-span-6 min-w-0 rr-url-box p-3 sm:p-3.5 rounded-xl bg-black/60 border border-[#CDFF29]/45 font-mono text-xs sm:text-sm font-bold text-[#CDFF29] select-all break-all"></div>
-                <div class="lg:col-span-6 min-w-0 grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
+                <div class="flex-1 min-w-0 rr-url-box px-3 py-2 rounded-xl bg-black/60 border border-[#CDFF29]/45 flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 text-[#CDFF29] shrink-0 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    <span id="rr-inline-share-url" class="font-mono text-xs font-bold text-[#CDFF29] select-all truncate block w-full"></span>
+                </div>
+                <div class="flex items-center gap-1.5 w-full sm:w-auto shrink-0">
                     <button type="button" onclick="copyInlineShareUrl()"
-                            class="col-span-2 sm:col-span-1 py-3 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-[11px] uppercase tracking-wider border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
-                        Copy Short Link
+                            class="flex-1 sm:flex-initial py-2 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-[11px] uppercase tracking-wider border border-black shadow-brutal-sm cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>Copy Link</span>
                     </button>
-                    <button type="button" onclick="copyFullInviteMessage()"
-                            class="rr-msg-btn py-3 px-3 rounded-xl bg-white hover:bg-gray-200 text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-colors">
-                        Copy Message
+                    <button type="button" onclick="copyFullInviteMessage()" title="Copy Full Invite Message"
+                            class="rr-msg-btn py-2 px-2.5 rounded-xl bg-white hover:bg-gray-200 text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-colors inline-flex items-center justify-center gap-1 shrink-0">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <span>Msg</span>
                     </button>
-                    <a id="rr-inline-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer"
-                       class="py-3 px-3 rounded-xl bg-[#22C55E] hover:bg-emerald-400 text-black font-black text-[11px] uppercase tracking-wider text-center transition-colors">
-                        WhatsApp &#8599;
+                    <a id="rr-inline-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" title="Share on WhatsApp"
+                       class="py-2 px-3 rounded-xl bg-[#22C55E] hover:bg-emerald-400 text-black font-black text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1 transition-colors shrink-0">
+                        <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM16.57 14.33C16.32 14.21 15.1 13.61 14.87 13.53C14.64 13.44 14.48 13.4 14.31 13.65C14.15 13.89 13.68 14.45 13.53 14.62C13.39 14.78 13.25 14.8 13 14.68C12.75 14.55 11.95 14.29 11 13.45C10.26 12.79 9.76 11.98 9.62 11.73C9.47 11.49 9.6 11.35 9.73 11.23C9.84 11.12 9.98 10.94 10.1 10.8C10.23 10.66 10.27 10.55 10.35 10.39C10.43 10.22 10.39 10.08 10.33 9.96C10.27 9.84 9.78 8.63 9.57 8.14C9.37 7.66 9.17 7.72 9.02 7.71C8.88 7.71 8.71 7.71 8.55 7.71C8.38 7.71 8.12 7.77 7.89 8.02C7.67 8.26 7.03 8.86 7.03 10.08C7.03 11.3 7.92 12.48 8.04 12.65C8.16 12.81 9.78 15.31 12.26 16.38C12.85 16.64 13.31 16.79 13.67 16.91C14.26 17.09 14.8 17.07 15.22 17C15.7 16.93 16.69 16.4 16.9 15.81C17.11 15.22 17.11 14.71 17.05 14.6C16.98 14.5 16.82 14.45 16.57 14.33Z"/></svg>
+                        <span class="hidden sm:inline">Share</span>
                     </a>
                 </div>
             </div>
@@ -586,13 +670,14 @@
                     </span>
                     <h2 id="lb-event-heading" class="text-xl sm:text-2xl font-black mt-0.5">Hack Devengers 3.0 Rank Chart</h2>
                 </div>
-                <span class="rr-update-pill px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-gray-300 text-[11px] font-mono font-bold">
-                    Updates every 24 hours
-                </span>
+                <div id="rr-sync-clock-bar" class="rr-update-pill px-3 py-1.5 rounded-2xl bg-white/5 border border-white/15 text-gray-200 text-[11px] font-mono font-bold inline-flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 text-[#CDFF29] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span id="rr-sync-clock-text">Updated recently &bull; Next sync in 24h</span>
+                </div>
             </div>
 
-            <!-- TOP 3 PODIUM HIGHLIGHTS (Visible cleanly on Desktop & Mobile) -->
-            <div id="top3-podium-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 hidden"></div>
+            <!-- SINGLE-ROW STEPPED TOP 3 OLYMPIC PODIUM (#2 Left • #1 Center • #3 Right on BOTH Mobile & Laptop) -->
+            <div id="top3-podium-grid" class="grid grid-cols-3 items-end gap-2 sm:gap-4 hidden"></div>
 
             <!-- FULL RANK CHART TABLE -->
             <div class="rr-table-wrap overflow-x-auto rounded-2xl border border-zinc-800">
@@ -693,6 +778,8 @@
                 <span>|</span>
                 <a href="details.html" class="hover:text-white transition-colors">Details</a>
                 <span>|</span>
+                <a href="contact.html?topic=Hackathon%20Sponsorship#contact-form" class="hover:text-white transition-colors">Partnerships</a>
+                <span>|</span>
                 <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
                 <span>|</span>
                 <a href="privacy.html" class="hover:text-white transition-colors">Privacy</a>
@@ -715,6 +802,71 @@
         let REDIRECT_STARTED = false;
         let AUTO_ENROLLING_SET = new Set();
         let toastTimer = null;
+
+        let LAST_SYNCED_ISO = '';
+        let CLOCK_TIMER = null;
+        const CAMPAIGN_LOCK_DEADLINE_MS = Date.parse('2027-01-22T23:59:59+05:30');
+
+        function updateCampaignAndSyncClocks() {
+            // 1. Flip-Watch Countdown to 22 Jan 2027
+            const flipEl = document.getElementById('rr-flip-digits');
+            if (flipEl) {
+                const diff = Math.max(0, CAMPAIGN_LOCK_DEADLINE_MS - Date.now());
+                const totalHours = Math.floor(diff / 3600000);
+                const days = Math.floor(totalHours / 24);
+                const hours = totalHours % 24;
+                const mins = Math.floor((diff % 3600000) / 60000);
+                const pad2 = n => String(Math.max(0, n)).padStart(2, '0');
+                if (days >= 1) {
+                    flipEl.innerHTML = `
+                        <span class="rr-flip-tile text-xs sm:text-[13px] font-black text-white">${pad2(days)}<span class="text-[9px] text-[#CDFF29] ml-0.5 font-bold">D</span></span>
+                        <span class="text-white/50 font-black text-xs">:</span>
+                        <span class="rr-flip-tile text-xs sm:text-[13px] font-black text-white">${pad2(hours)}<span class="text-[9px] text-[#CDFF29] ml-0.5 font-bold">H</span></span>
+                    `;
+                } else {
+                    flipEl.innerHTML = `
+                        <span class="rr-flip-tile text-xs sm:text-[13px] font-black text-amber-300">00<span class="text-[9px] text-[#CDFF29] ml-0.5 font-bold">D</span></span>
+                        <span class="text-white/50 font-black text-xs">:</span>
+                        <span class="rr-flip-tile text-xs sm:text-[13px] font-black text-amber-300">${pad2(hours)}<span class="text-[9px] text-[#CDFF29] ml-0.5 font-bold">H</span></span>
+                        <span class="text-white/50 font-black text-xs">:</span>
+                        <span class="rr-flip-tile text-xs sm:text-[13px] font-black text-amber-300">${pad2(mins)}<span class="text-[9px] text-[#CDFF29] ml-0.5 font-bold">M</span></span>
+                    `;
+                }
+            }
+
+            // 2. Live 24-Hour Rank Sync Clock ("Updated Xh ago • Next update in Yh Zm")
+            const syncTxt = document.getElementById('rr-sync-clock-text');
+            if (syncTxt) {
+                const DAY_MS = 24 * 60 * 60 * 1000;
+                const parsedTs = LAST_SYNCED_ISO ? Date.parse(LAST_SYNCED_ISO) : NaN;
+                if (!isNaN(parsedTs)) {
+                    const elapsedMs = Math.max(0, Date.now() - parsedTs);
+                    const elapsedMins = Math.floor(elapsedMs / 60000);
+                    const elapsedHrs = Math.floor(elapsedMins / 60);
+                    const agoStr = elapsedMins < 2
+                        ? 'Just updated'
+                        : (elapsedHrs >= 24
+                            ? `Updated ${Math.floor(elapsedHrs / 24)}d ago`
+                            : (elapsedHrs >= 1 ? `Updated ${elapsedHrs}h ago` : `Updated ${elapsedMins}m ago`));
+
+                    // 24h auto-roll cycle timer
+                    const cycleElapsed = elapsedMs % DAY_MS;
+                    const remMs = Math.max(60000, DAY_MS - cycleElapsed);
+                    const remHrs = Math.floor(remMs / 3600000);
+                    const remMins = Math.floor((remMs % 3600000) / 60000);
+                    syncTxt.textContent = `${agoStr} • Next update in ${remHrs}h ${remMins}m`;
+                } else {
+                    syncTxt.textContent = 'Auto-syncs every 24h';
+                }
+            }
+        }
+
+        function startReferRankClocks() {
+            updateCampaignAndSyncClocks();
+            if (!CLOCK_TIMER) {
+                CLOCK_TIMER = setInterval(updateCampaignAndSyncClocks, 30000);
+            }
+        }
 
         function esc(s) {
             return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -931,6 +1083,10 @@
 
             const current = ALL_EVENTS.find(e => e.slug === SELECTED_EVENT || e.id === SELECTED_EVENT) || ALL_EVENTS[0];
             if (!current) return;
+            if (current.last_synced_at) {
+                LAST_SYNCED_ISO = current.last_synced_at;
+                updateCampaignAndSyncClocks();
+            }
             document.getElementById('campaign-title').textContent = current.title;
             document.getElementById('campaign-ranked-badge').textContent = `${current.participant_count || 0} Ranked`;
             if (current.prize_label) {
@@ -1185,26 +1341,51 @@
             if (podiumGrid) {
                 const top3 = rows.slice(0, 3);
                 if (top3.length > 0) {
-                    const styles = [
-                        { badge: 'TOP #1', border: 'border-[#FCE205]', pillBg: 'bg-[#FCE205] text-black', scoreCls: 'rr-rank-top1' },
-                        { badge: 'TOP #2', border: 'border-slate-300', pillBg: 'bg-slate-200 text-slate-900', scoreCls: 'rr-rank-top2' },
-                        { badge: 'TOP #3', border: 'border-orange-400', pillBg: 'bg-orange-400 text-black', scoreCls: 'rr-rank-top3' },
-                    ];
+                    const slotCfg = {
+                        1: {
+                            label: '#1',
+                            icon: '<svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#FCE205] mx-auto" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>',
+                            cardCls: 'rr-podium-slot-1 min-h-[126px] sm:min-h-[146px] pb-3.5 pt-3 sm:pt-4',
+                            badgeCls: 'bg-[#FCE205] text-black border border-black',
+                            scoreCls: 'rr-rank-top1 text-xl sm:text-3xl'
+                        },
+                        2: {
+                            label: '#2',
+                            icon: '<span class="text-xs sm:text-sm font-black rr-rank-top2">🥈</span>',
+                            cardCls: 'rr-podium-slot-2 min-h-[106px] sm:min-h-[122px] py-2.5 sm:py-3',
+                            badgeCls: 'bg-slate-200 text-slate-900 border border-slate-400',
+                            scoreCls: 'rr-rank-top2 text-lg sm:text-2xl'
+                        },
+                        3: {
+                            label: '#3',
+                            icon: '<span class="text-xs sm:text-sm font-black rr-rank-top3">🥉</span>',
+                            cardCls: 'rr-podium-slot-3 min-h-[100px] sm:min-h-[114px] py-2.5 sm:py-3',
+                            badgeCls: 'bg-orange-400 text-black border border-black/40',
+                            scoreCls: 'rr-rank-top3 text-lg sm:text-2xl'
+                        }
+                    };
+                    // Arrange Stepped Olympic Podium: [Rank #2 Left] [Rank #1 Center] [Rank #3 Right]
+                    const ordered = top3.length >= 2
+                        ? [top3[1], top3[0], ...(top3[2] ? [top3[2]] : [])]
+                        : [top3[0]];
                     podiumGrid.classList.remove('hidden');
-                    podiumGrid.innerHTML = top3.map((r, i) => {
-                        const st = styles[i];
+                    podiumGrid.innerHTML = ordered.map(r => {
+                        const cfg = slotCfg[r.rank] || slotCfg[3];
                         return `
-                            <div class="rr-sub-surface rounded-2xl p-3.5 sm:p-4 bg-black/45 border-2 ${st.border} flex items-center justify-between gap-3">
-                                <div class="min-w-0">
-                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono font-black uppercase ${st.pillBg}">
-                                        ${st.badge}
+                            <div class="rounded-2xl border-2 px-2 sm:px-4 text-center flex flex-col items-center justify-between gap-1 ${cfg.cardCls}">
+                                <div class="space-y-0.5 w-full">
+                                    <div>${cfg.icon}</div>
+                                    <span class="inline-block px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-mono font-black uppercase ${cfg.badgeCls}">
+                                        TOP ${cfg.label}
                                     </span>
-                                    <div class="font-black text-sm sm:text-base truncate mt-1.5">${esc(r.display_name)}</div>
-                                    <div class="text-[11px] font-mono rr-uid-cell">${esc(r.uid_code)}</div>
                                 </div>
-                                <div class="text-right shrink-0">
-                                    <div class="text-2xl font-black font-mono ${st.scoreCls}">${r.registrations}</div>
-                                    <div class="text-[10px] font-mono uppercase rr-uid-cell">Regs</div>
+                                <div class="w-full min-w-0 my-0.5">
+                                    <div class="font-black text-[11px] sm:text-sm truncate leading-tight">${esc(r.display_name)}</div>
+                                    <div class="text-[9px] sm:text-[11px] font-mono rr-uid-cell truncate">${esc(r.uid_code)}</div>
+                                </div>
+                                <div class="leading-none">
+                                    <span class="font-black font-mono ${cfg.scoreCls}">${r.registrations}</span>
+                                    <span class="block text-[8px] sm:text-[10px] font-mono uppercase rr-uid-cell">Regs</span>
                                 </div>
                             </div>
                         `;
@@ -1268,6 +1449,10 @@
                     const { ok, data } = await fetchJsonWithTimeout(`/api/refer-rank/leaderboard${q}`, {}, 14000);
                     if (!ok || !data || !Array.isArray(data.leaderboard)) {
                         throw new Error('Leaderboard unavailable');
+                    }
+                    if (data.event && data.event.last_synced_at) {
+                        LAST_SYNCED_ISO = data.event.last_synced_at;
+                        updateCampaignAndSyncClocks();
                     }
                     const rows = data.leaderboard;
                     try {
@@ -1393,6 +1578,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            startReferRankClocks();
             initPage();
         });
     </script>
