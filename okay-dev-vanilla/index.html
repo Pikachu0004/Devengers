@@ -89,7 +89,7 @@
           "name": "Devengers Key Navigation Links",
           "itemListElement": [
             { "@type": "SiteNavigationElement", "position": 1, "name": "Events & Hackathons", "description": "Live free hackathons, tech quizzes & developer openings", "url": "https://www.devengers.org/events" },
-            { "@type": "SiteNavigationElement", "position": 2, "name": "Refer & Earn", "description": "Hackdevengers 3.0 Refer Rank leaderboard & prizes", "url": "https://www.devengers.org/refer-rank" },
+            { "@type": "SiteNavigationElement", "position": 2, "name": "Refer & Earn", "description": "Hack Devengers 3.0 Refer Rank leaderboard & prizes", "url": "https://www.devengers.org/refer-rank" },
             { "@type": "SiteNavigationElement", "position": 3, "name": "DSA Streak", "description": "Daily Problem of the Day & 510+ interview roadmap", "url": "https://www.devengers.org/dsa" },
             { "@type": "SiteNavigationElement", "position": 4, "name": "Campus PYQs", "description": "Official IIT, NIT & University question papers", "url": "https://www.devengers.org/campus" },
             { "@type": "SiteNavigationElement", "position": 5, "name": "Free Courses", "description": "Weekly curated computer science tracks", "url": "https://www.devengers.org/learn" },
@@ -372,7 +372,7 @@
         .carousel-track {
             display: flex;
             gap: 1.15rem;
-            padding: 0.45rem 0.5rem 1.35rem 0.5rem;
+            padding: 0.45rem 1.5rem 1.35rem 0.5rem;
             margin-left: -0.5rem;
             margin-right: -0.5rem;
             overflow-x: auto;
@@ -1654,7 +1654,7 @@
                     class="hover:text-white transition-colors">Partnerships</a>
                 <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
                 <a href="login.html" class="hover:text-white transition-colors">Login</a>
-                <a href="register.html" class="hover:text-white transition-colors">Sign up</a>
+                <a href="register.html" class="hover:text-white transition-colors">Sign Up</a>
                 <a href="about.html#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
             </div>
 
@@ -1982,7 +1982,7 @@
                 {
                     title: 'Campus PYQs (2022–2026)',
                     headline: 'REAL IIT & NIT\nEXAM PAPERS',
-                    subline: '90 Institutes • 1,200+ Official PDFs',
+                    subline: '90 Institutes • 470+ Official PDFs',
                     badge: '🏛️ VERIFIED ARCHIVE',
                     cta: 'Download PDFs →',
                     pills: ['IITs & NITs', 'Free PDF'],
@@ -2143,13 +2143,30 @@
             'from-[#FEF3C7]/80 to-[#FFE4E6]/70'
         ];
 
+        function resolveHubBrandLogo(evt) {
+            const isCareer = evt.category === 'Jobs' || evt.category === 'Internships';
+            const org = (evt.organizer || evt.title || '').toLowerCase();
+            if (org.includes('google')) return 'Assets/logos/google.svg';
+            if (org.includes('microsoft')) return 'Assets/logos/microsoft.svg';
+            if (org.includes('amazon')) return 'Assets/logos/amazon.svg';
+            if (org.includes('flipkart')) return 'Assets/logos/flipkart.svg';
+            if (org.includes('swiggy')) return 'Assets/logos/swiggy.svg';
+            if (org.includes('razorpay')) return 'Assets/logos/razorpay.svg';
+            if (org.includes('cred')) return 'Assets/logos/cred.svg';
+            if (org.includes('zomato')) return 'Assets/logos/zomato.svg';
+            if (org.includes('unstop')) return 'Assets/unstop-logo.png';
+            let logo = evt.org_logo || evt.thumbnail || (isCareer ? 'Assets/company-default-logo.svg' : 'Assets/unstop-logo.png');
+            if (isCareer && logo.includes('devengers')) logo = 'Assets/company-default-logo.svg';
+            return logo;
+        }
+
         function renderOpportunityCard(evt, idx = 0, accentColor = 'text-emerald-700') {
             const dest = evt.id ? `events.html?event=${encodeURIComponent(evt.id)}` : 'events.html';
             const isCareer = evt.category === 'Jobs' || evt.category === 'Internships';
-            let logo = evt.org_logo || evt.thumbnail || (isCareer ? 'Assets/company-default-logo.svg' : 'Assets/unstop-logo.png');
-            if (isCareer && logo.includes('devengers')) logo = 'Assets/company-default-logo.svg';
+            const logo = resolveHubBrandLogo(evt);
             const pastelGrad = SOFT_CARD_TINTS[idx % SOFT_CARD_TINTS.length];
-            const highlight = evt.prize_description || (evt.prize_amount ? `${evt.prize_currency === 'INR' ? '₹' : '$'}${Number(evt.prize_amount).toLocaleString()}` : (isCareer ? daysLeftLabel(evt.reg_deadline) : 'Free Entry'));
+            const rawHighlight = evt.prize_description || (evt.prize_amount ? `${evt.prize_currency === 'INR' ? '₹' : '$'}${Number(evt.prize_amount).toLocaleString('en-IN')}` : (isCareer ? daysLeftLabel(evt.reg_deadline) : 'Free Entry'));
+            const highlight = rawHighlight === 'Competitive Developer Compensation' ? 'Competitive Tech CTC' : rawHighlight;
 
             return `
                 <article class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] max-w-[330px] rounded-2xl bg-white p-1.5 flex flex-col justify-between gap-2">
@@ -2356,6 +2373,8 @@
 
                 grid.innerHTML = list.map(p => {
                     const dl = `/api/pyqs/proxy?url=${encodeURIComponent(p.pdf_url)}&download=1&filename=${encodeURIComponent(p.download_filename || 'PYQ.pdf')}`;
+                    const termMatch = String(p.pdf_url || p.download_filename || '').match(/(autumn|spring|summer|winter|even|odd)[_-]?(endsem|midsem|ct\d*|quiz\d*)/i);
+                    const termLabel = termMatch ? `${termMatch[1].charAt(0).toUpperCase() + termMatch[1].slice(1).toLowerCase()} ${termMatch[2].toUpperCase()}` : '';
                     return `
                         <div class="card-elevated bg-white rounded-2xl overflow-hidden flex flex-col justify-between">
                             <div class="h-2.5 bg-gradient-to-r from-[#1E3A8A] via-[#1D4ED8] to-[#3B82F6]"></div>
@@ -2363,10 +2382,10 @@
                                 <div>
                                     <div class="flex items-center justify-between gap-2 text-[10px] font-bold mb-2">
                                         <span class="px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-200">${esc(p.university_short)}</span>
-                                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${esc(p.exam_year)} Paper</span>
+                                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${esc(p.exam_year)}${termLabel ? ` • ${esc(termLabel)}` : ' Paper'}</span>
                                     </div>
                                     <h3 class="text-sm font-black text-slate-900 line-clamp-2">${esc(p.subject_title)}</h3>
-                                    <p class="text-[11px] font-medium text-slate-500 mt-1">Semester ${p.semester} &bull; ${esc(p.branch || 'Core')}</p>
+                                    <p class="text-[11px] font-medium text-slate-500 mt-1">Semester ${p.semester} &bull; ${esc(p.branch || 'Core')}${p.subject_code ? ` &bull; ${esc(p.subject_code)}` : ''}</p>
                                 </div>
                                 <div class="flex items-center gap-2 pt-2.5 border-t border-slate-100">
                                     <a href="${esc(dl)}" download="${esc(p.download_filename || 'PYQ.pdf')}" class="flex-1 py-2 px-3 rounded-xl bg-[#1E3A8A] hover:bg-[#1D4ED8] text-white text-[11px] font-extrabold text-center shadow-sm transition-colors" style="background-color:#1E3A8A !important; color:#FFFFFF !important;">Download PDF</a>

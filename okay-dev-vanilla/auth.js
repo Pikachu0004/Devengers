@@ -875,10 +875,12 @@ window.DevengersNotifications = {
                     const readSet = new Set(JSON.parse(localStorage.getItem('devengers_read_notifs') || '[]'));
                     const isLoggedIn = Boolean(window.DevengersAuth && window.DevengersAuth.currentUser);
                     
-                    this.notifications = rawList.map(n => {
-                        const isRead = isLoggedIn ? Boolean(n.is_read) : Boolean(n.is_read || readSet.has(n.id));
-                        return { ...n, is_read: isRead };
-                    });
+                    this.notifications = rawList
+                        .map(n => {
+                            const isRead = isLoggedIn ? Boolean(n.is_read) : Boolean(n.is_read || readSet.has(n.id));
+                            return { ...n, is_read: isRead };
+                        })
+                        .sort((a, b) => (Date.parse(b.created_at || 0) || 0) - (Date.parse(a.created_at || 0) || 0));
 
                     this.unreadCount = this.notifications.filter(n => !n.is_read).length;
                     this.updateUI();
@@ -977,7 +979,7 @@ window.DevengersNotifications = {
                                 <h4 class="text-xs font-bold text-white font-mono truncate">${this.escape(n.title)}</h4>
                                 ${isUnread ? '<span class="w-2.5 h-2.5 rounded-full bg-[#CDFF29] shrink-0 animate-pulse"></span>' : ''}
                             </div>
-                            <p class="text-[11px] text-gray-300 font-mono mt-0.5 leading-snug line-clamp-2">${this.escape(n.message)}</p>
+                            <p class="text-[11px] text-gray-300 font-mono mt-0.5 leading-snug whitespace-normal break-words">${this.escape(n.message)}</p>
                             <div class="flex items-center justify-between gap-2 mt-1">
                                 <span class="text-[9px] font-mono text-gray-500">${this.timeAgo(n.created_at)}</span>
                                 ${isOwner ? '<span class="text-[9px] font-mono font-bold text-[#38BDF8] uppercase tracking-wider">LinkedIn ↗</span>' : ''}
@@ -1001,7 +1003,7 @@ window.DevengersNotifications = {
                     </button>
                 ` : ''}
             </div>
-            <div class="overflow-y-auto max-h-[380px]">
+            <div class="notif-scroll-area overflow-y-auto max-h-[380px]">
                 ${itemsHtml}
             </div>
         `;

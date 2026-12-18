@@ -258,11 +258,16 @@
                 </span>
             </div>
 
-            <!-- Center Advertising Carousel Track (Clean poster + caption fit on Mobile, classic overlay on Laptop) -->
-            <div id="ad-carousel-viewport" class="flex-1 bg-black relative overflow-hidden flex items-stretch sm:aspect-auto select-none group">
+            <!-- Center Advertising Carousel Track (Clean poster + caption fit on Mobile, classic full-bleed on Laptop) -->
+            <div id="ad-carousel-viewport" class="flex-1 min-w-0 w-full h-full min-h-[210px] bg-black relative overflow-hidden flex items-stretch select-none group">
                 <!-- Posters Track -->
-                <div id="ad-carousel-track" class="ad-carousel-track w-full h-full flex">
-                    <!-- Populated dynamically via JS with active posters -->
+                <div id="ad-carousel-track" class="ad-carousel-track w-full h-full min-w-0 flex">
+                    <!-- Instant initial fallback slide while /api/gallery/posters resolves -->
+                    <div class="w-full h-full shrink-0 flex flex-col sm:block relative overflow-hidden bg-[#0a0a0d]">
+                        <div class="relative w-full aspect-[16/9] sm:aspect-auto sm:absolute sm:inset-0 overflow-hidden flex items-center justify-center bg-[#09090d]">
+                            <img src="Assets/events/hack-devengers-30.png" alt="Hack Devengers 3.0 Showcase" class="w-full h-full object-contain">
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Navigation Overlay Arrows (Centered on poster area on mobile, full container on laptop) -->
@@ -286,18 +291,49 @@
                 </div>
             </div>
 
-            <!-- Right Text: "OPPORTUNITIES" (Hidden on mobile phones to give carousel 100% width) -->
-            <div class="hidden sm:flex w-16 md:w-32 bg-[#111] flex-col justify-center items-center shrink-0 border-l border-zinc-800 select-none">
-                <span class="font-black uppercase tracking-tight text-white text-[28px] md:text-[50px] lg:text-[75px] transform rotate-90 origin-center whitespace-nowrap leading-none drop-shadow-md">
+            <!-- Right Text: "OPPORTUNITIES" (Safe height padding so vertical text never clips) -->
+            <div class="hidden sm:flex w-20 md:w-28 lg:w-32 bg-[#111] flex-col justify-center items-center shrink-0 border-l border-zinc-800 select-none overflow-hidden px-1">
+                <span class="font-black uppercase tracking-tight text-white text-[22px] md:text-[38px] lg:text-[58px] transform rotate-90 origin-center whitespace-nowrap leading-none drop-shadow-md">
                     OPPORTUNITIES
                 </span>
             </div>
         </div>
 
-        <!-- Latest Opportunity Title -->
-        <h2 class="text-2xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight mb-4 text-center text-white">
+        <!-- Latest Opportunity Title & Quick Spotlight Tracks Grid (Eliminates empty whitespace) -->
+        <h2 class="text-2xl md:text-4xl lg:text-5xl font-black uppercase tracking-tight mb-5 text-center text-white">
             FEATURED TRACKS &amp; STUDENT SHOWCASES
         </h2>
+
+        <div class="w-full max-w-[1160px] grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <a href="events.html" class="gal-card bg-[#141418] border-2 border-black rounded-2xl p-4 shadow-brutal-sm hover:-translate-y-1 transition-all flex flex-col justify-between gap-2">
+                <span class="w-fit px-2.5 py-0.5 rounded-full bg-[#CDFF29] text-black text-[10px] font-mono font-black uppercase">Live Now</span>
+                <div>
+                    <div class="text-sm sm:text-base font-black uppercase leading-tight">Hack Devengers 3.0</div>
+                    <p class="text-[11px] text-gray-400 font-mono mt-1">Flagship hackathon &amp; coding arena</p>
+                </div>
+            </a>
+            <a href="refer-rank.html" class="gal-card bg-[#141418] border-2 border-black rounded-2xl p-4 shadow-brutal-sm hover:-translate-y-1 transition-all flex flex-col justify-between gap-2">
+                <span class="w-fit px-2.5 py-0.5 rounded-full bg-[#7B42F6] text-white text-[10px] font-mono font-black uppercase" style="color:#FFFFFF !important;">Win Gadgets</span>
+                <div>
+                    <div class="text-sm sm:text-base font-black uppercase leading-tight">Refer &amp; Earn Chart</div>
+                    <p class="text-[11px] text-gray-400 font-mono mt-1">Mac Headphones, Watch &amp; AirPods*</p>
+                </div>
+            </a>
+            <a href="#community-projects-grid" class="gal-card bg-[#141418] border-2 border-black rounded-2xl p-4 shadow-brutal-sm hover:-translate-y-1 transition-all flex flex-col justify-between gap-2">
+                <span class="w-fit px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[10px] font-mono font-black uppercase">Builders</span>
+                <div>
+                    <div class="text-sm sm:text-base font-black uppercase leading-tight">Student Projects</div>
+                    <p class="text-[11px] text-gray-400 font-mono mt-1">Open-source demos &amp; creator Q&amp;A</p>
+                </div>
+            </a>
+            <a href="#prev-events-container" class="gal-card bg-[#141418] border-2 border-black rounded-2xl p-4 shadow-brutal-sm hover:-translate-y-1 transition-all flex flex-col justify-between gap-2">
+                <span class="w-fit px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-mono font-black uppercase">Archive</span>
+                <div>
+                    <div class="text-sm sm:text-base font-black uppercase leading-tight">42K+ Alumni Wins</div>
+                    <p class="text-[11px] text-gray-400 font-mono mt-1">Verified past hackathons &amp; quizzes</p>
+                </div>
+            </a>
+        </div>
         
         <!-- Devengers Community Showcase Badge -->
         <div class="gal-card flex items-center gap-3 bg-[#141418] px-5 py-2.5 rounded-full border-2 border-black shadow-brutal-sm hover:scale-105 transition-transform duration-200">
@@ -347,12 +383,12 @@
                 </div>
             </div>
 
-            <!-- Horizontal Scrollable Events Row -->
-            <div id="prev-events-container" class="flex gap-6 overflow-x-auto pb-4 scroll-smooth snap-x snap-mandatory">
+            <!-- Horizontal Scrollable Events Row (Hidden scrollbar) -->
+            <div id="prev-events-container" class="flex gap-6 overflow-x-auto pb-4 scroll-smooth snap-x snap-mandatory scrollbar-none [&::-webkit-scrollbar]:hidden" style="scrollbar-width:none;">
                 <div class="min-w-[280px] sm:min-w-[320px] h-72 rounded-3xl border-3 border-black bg-[#141418] shrink-0 dev-brand-loader">
                     <div class="dev-brand-loader-ring"><div class="dev-brand-loader-core">D</div></div>
                     <div class="dev-brand-loader-title">Loading Archive...</div>
-                    <div class="dev-brand-loader-sub">We value your time; working to make this perfect for you!</div>
+                    <div class="dev-brand-loader-sub">Please wait while we load past events.</div>
                 </div>
                 <div class="min-w-[280px] sm:min-w-[320px] h-72 rounded-3xl border-3 border-black dev-shimmer shrink-0"></div>
                 <div class="min-w-[280px] sm:min-w-[320px] h-72 rounded-3xl border-3 border-black dev-shimmer shrink-0"></div>
@@ -472,7 +508,7 @@
 
                 <!-- Project Thumbnail Banner -->
                 <div class="aspect-video bg-black rounded-2xl overflow-hidden border-2 border-zinc-700 relative">
-                    <img id="pv-thumbnail" src="" alt="Thumbnail" class="w-full h-full object-cover">
+                    <img id="pv-thumbnail" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Thumbnail" class="w-full h-full object-cover">
                 </div>
 
                 <!-- Author & Actions Bar -->
@@ -783,7 +819,7 @@
                 <a href="mailto:event@devengers.org?subject=Campus%20Event%20or%20Hackathon%20Inquiry" class="hover:text-white transition-colors">Partnerships</a>
                 <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
                 <a href="login.html" class="hover:text-white transition-colors">Login</a>
-                <a href="register.html" class="hover:text-white transition-colors">Sign up</a>
+                <a href="register.html" class="hover:text-white transition-colors">Sign Up</a>
                 <a href="about.html#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
             </div>
 
@@ -1043,7 +1079,7 @@
                 return `
                     <div class="w-full h-full shrink-0 flex flex-col sm:block relative overflow-hidden cursor-pointer bg-[#0a0a0d]"
                          onclick="openPosterTarget('${safeAttrUrl}')">
-                        <div class="relative w-full aspect-[16/9] sm:aspect-auto sm:h-full overflow-hidden flex items-center justify-center bg-[#09090d]">
+                        <div class="relative w-full aspect-[16/9] sm:aspect-auto sm:absolute sm:inset-0 overflow-hidden flex items-center justify-center bg-[#09090d]">
                             <img src="${imgUrl}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-35 pointer-events-none">
                             <img src="${imgUrl}" alt="${esc(p.title)}" class="relative z-[1] w-full h-full object-contain">
                         </div>
@@ -1122,6 +1158,21 @@
         let prevEventsPaused = false;
         let prevEventsSortMode = 'recent';
 
+        function parseEventStartMs(evt) {
+            const label = String(evt.event_date || '');
+            // Match e.g. "Aug 19 – Aug 24, 2026" -> extract start month/day and year
+            const m = label.match(/^([A-Za-z]{3,9}\s+\d{1,2}).*?(\d{4})/);
+            if (m) {
+                const ts = Date.parse(`${m[1]}, ${m[2]}`);
+                if (!isNaN(ts)) return ts;
+            }
+            if (evt.event_end_iso) {
+                const ts = Date.parse(evt.event_end_iso);
+                if (!isNaN(ts)) return ts;
+            }
+            return 0;
+        }
+
         function getSortedPreviousEvents() {
             const list = [...previousEvents];
             if (prevEventsSortMode === 'registrations') {
@@ -1132,6 +1183,8 @@
                 });
             } else {
                 list.sort((a, b) => {
+                    const sd = parseEventStartMs(b) - parseEventStartMs(a);
+                    if (sd !== 0) return sd;
                     const ordDiff = (Number(a.order_index) || 999) - (Number(b.order_index) || 999);
                     if (ordDiff !== 0) return ordDiff;
                     return (Number(b.registrations_count) || 0) - (Number(a.registrations_count) || 0);
@@ -1268,11 +1321,9 @@
                             <span class="text-gray-400 tracking-wider uppercase truncate">
                                 BY ${esc(e.organization || 'Devengers')}
                             </span>
-                            ${regBadge ? `
-                                <span class="shrink-0 font-bold text-[#CDFF29] bg-black px-2 py-0.5 rounded-full border border-zinc-700" style="color:#CDFF29;">
-                                    ${regCount.toLocaleString()}+ Regs
-                                </span>
-                            ` : ''}
+                            <span class="shrink-0 text-[11px] font-bold text-gray-400 group-hover:text-[#CDFF29] transition-colors">
+                                View &rarr;
+                            </span>
                         </div>
                     </div>
                 `;

@@ -205,47 +205,56 @@
                 pointer-events: none;
             }
 
-            /* Floating Install Devengers App Card */
+            /* Floating Compact Install Devengers App Pill (Non-intrusive, hides near footer) */
             #devengers-install-banner {
                 position: fixed;
                 bottom: 16px;
                 right: 16px;
-                z-index: 70;
-                max-width: 365px;
-                width: calc(100vw - 24px);
-                background: #13131a;
+                z-index: 65;
+                max-width: 280px;
+                width: auto;
+                background: rgba(19, 19, 26, 0.96);
+                backdrop-filter: blur(10px);
                 color: #ffffff;
-                border: 2px solid #000000;
-                box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 4px 4px 0px #CDFF29;
-                border-radius: 20px;
-                padding: 12px 14px;
+                border: 1.5px solid #CDFF29;
+                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+                border-radius: 9999px;
+                padding: 7px 10px 7px 8px;
                 display: flex;
                 align-items: center;
-                gap: 12px;
+                gap: 9px;
                 font-family: 'Space Grotesk', system-ui, sans-serif;
                 animation: devFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+                transition: opacity 0.24s ease, transform 0.24s ease;
+            }
+            #devengers-install-banner.dev-inst-tucked {
+                opacity: 0;
+                transform: translateY(16px);
+                pointer-events: none;
             }
             @media (max-width: 639px) {
                 #devengers-install-banner {
-                    left: 12px;
                     right: 12px;
                     bottom: 12px;
-                    width: auto;
-                    max-width: none;
+                    max-width: calc(100vw - 24px);
                 }
             }
-            html[data-theme="peach"] #devengers-install-banner {
-                background: #ffffff;
+            html[data-theme="peach"] #devengers-install-banner,
+            body.theme-peach #devengers-install-banner {
+                background: rgba(255, 255, 255, 0.96);
                 color: #0f172a;
-                border: 2px solid #0f172a;
-                box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16), 4px 4px 0px #7B42F6;
+                border: 1.5px solid #0f172a;
+                box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16), 3px 3px 0px #7B42F6;
             }
-            html[data-theme="peach"] #devengers-install-banner .dev-inst-sub {
-                color: #475569;
+            html[data-theme="peach"] #devengers-install-banner .dev-inst-sub,
+            body.theme-peach #devengers-install-banner .dev-inst-sub {
+                color: #475569 !important;
             }
-            html[data-theme="peach"] #devengers-install-banner .dev-inst-close {
-                background: #f1f5f9;
-                color: #334155;
+            html[data-theme="peach"] #devengers-install-banner .dev-inst-close,
+            body.theme-peach #devengers-install-banner .dev-inst-close {
+                background: #e2e8f0 !important;
+                color: #0f172a !important;
+                border: 1px solid #cbd5e1 !important;
             }
 
             #devengers-install-modal {
@@ -402,6 +411,10 @@
 
     function renderInstallBanner() {
         if (!shouldShowInstallBanner()) return;
+        // Only show floating prompt on primary hub/app entry pages so legal/contact/content pages never get covered
+        const p = (window.location.pathname || '/').replace(/\.html$/i, '').toLowerCase();
+        const allowedFloatingPages = new Set(['', '/', '/index', '/events', '/dsa']);
+        if (!allowedFloatingPages.has(p)) return;
         if (document.getElementById('devengers-install-banner')) return;
         injectStyles();
 
@@ -409,17 +422,17 @@
         banner.id = 'devengers-install-banner';
         banner.innerHTML = `
             <img src="/Assets/app/icon-192.png?v=2" alt="Devengers App" onerror="this.src='/favicon.png'"
-                 style="width:42px;height:42px;border-radius:12px;border:1.5px solid #7B42F6;flex-shrink:0;object-fit:cover;">
+                 style="width:34px;height:34px;border-radius:9999px;border:1.5px solid #7B42F6;flex-shrink:0;object-fit:cover;">
             <div style="min-width:0;flex:1;">
-                <div style="font-size:13px;font-weight:900;line-height:1.2;">Install Devengers App</div>
-                <div class="dev-inst-sub" style="font-size:11px;color:#94a3b8;line-height:1.3;margin-top:2px;">Smooth app for phone &amp; laptop</div>
+                <div style="font-size:12px;font-weight:900;line-height:1.15;white-space:nowrap;">Devengers App</div>
+                <div class="dev-inst-sub" style="font-size:10px;color:#94a3b8;line-height:1.2;white-space:nowrap;">Fast access &amp; offline</div>
             </div>
             <button type="button" id="dev-install-cta"
-                    style="padding:8px 13px;border-radius:999px;background:#CDFF29;color:#000;border:2px solid #000;font-weight:900;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;cursor:pointer;white-space:nowrap;flex-shrink:0;">
+                    style="padding:6px 11px;border-radius:999px;background:#CDFF29;color:#000;border:1.5px solid #000;font-weight:900;font-size:10px;text-transform:uppercase;letter-spacing:0.04em;cursor:pointer;white-space:nowrap;flex-shrink:0;">
                 Install
             </button>
-            <button type="button" id="dev-install-close" class="dev-inst-close" aria-label="Dismiss"
-                    style="width:26px;height:26px;border-radius:999px;background:rgba(255,255,255,0.1);color:#cbd5e1;border:none;font-weight:900;font-size:14px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+            <button type="button" id="dev-install-close" class="dev-inst-close" aria-label="Dismiss install prompt"
+                    style="width:24px;height:24px;border-radius:999px;background:rgba(255,255,255,0.14);color:#f8fafc;border:none;font-weight:900;font-size:14px;line-height:1;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
                 &times;
             </button>
         `;
@@ -427,6 +440,18 @@
 
         document.getElementById('dev-install-cta').onclick = promptInstallApp;
         document.getElementById('dev-install-close').onclick = dismissInstallBanner;
+
+        // Auto-tuck whenever scrolled near footer or cards at page bottom so content/legal links are never obscured
+        const updateOverlapTuck = () => {
+            const b = document.getElementById('devengers-install-banner');
+            if (!b) return;
+            const footer = document.getElementById('site-footer') || document.querySelector('footer');
+            const nearFooter = footer ? (footer.getBoundingClientRect().top < window.innerHeight - 16) : false;
+            const nearBottom = (window.scrollY + window.innerHeight) >= (document.documentElement.scrollHeight - 260);
+            b.classList.toggle('dev-inst-tucked', nearFooter || nearBottom);
+        };
+        window.addEventListener('scroll', updateOverlapTuck, { passive: true });
+        updateOverlapTuck();
     }
 
     function setupSmoothAppNavigation() {

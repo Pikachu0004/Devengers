@@ -342,18 +342,24 @@ body.theme-peach #ad-carousel-track button.bg-white {
         inset 0 1.5px 2px #FFFFFF;
 }
 
-/* Modals & Popups in Peach Theme */
+/* Modals & Popups in Peach Theme (Never turn full-screen backdrops solid beige) */
 [data-theme="peach"] #edit-profile-modal > div,
 [data-theme="peach"] #log-practice-modal > div,
+[data-theme="peach"] #all-filters-modal > div,
 body.theme-peach #edit-profile-modal > div,
-body.theme-peach #log-practice-modal > div {
+body.theme-peach #log-practice-modal > div,
+body.theme-peach #all-filters-modal > div {
     background-color: #FFFBF7 !important;
-    border-color: #24160F !important;
-    color: #24160F !important;
+    border-color: #D6CEC2 !important;
+    color: #18181B !important;
+}
+[data-theme="peach"] #all-filters-modal,
+body.theme-peach #all-filters-modal {
+    background-color: rgba(15, 23, 42, 0.58) !important;
 }
 
-/* Translucent Containers & Pills in Bright Theme (excluded on About & Landing) */
-[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.bg-black\/60, .bg-black\/70, .bg-black\/80, .bg-black\/95):not(#ad-carousel-track *):not(.cert-canvas-frame *) {
+/* Translucent Containers & Pills in Bright Theme (excluded on modals, About & Landing) */
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.bg-black\/60, .bg-black\/70, .bg-black\/80, .bg-black\/95):not(#ad-carousel-track *):not(.cert-canvas-frame *):not(#all-filters-modal):not(#all-filters-modal *):not(#project-view-modal):not(#project-upload-modal) {
     background-color: #F4EFE6 !important;
     border-color: #DFD8CD !important;
     color: #18181B !important;
@@ -459,18 +465,116 @@ body.theme-peach #log-practice-modal > div {
     box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 1) !important;
     border: 4px solid #000000 !important;
     border-radius: 9999px !important;
-    padding-left: 1.5rem !important;
-    padding-right: 1.5rem !important;
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
     width: 100% !important;
     max-width: 1400px !important;
     height: 64px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 0.75rem !important;
+    gap: 0.55rem !important;
     pointer-events: auto !important;
     box-sizing: border-box !important;
+    overflow: hidden;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.devengers-navbar-notch > div.hidden.md\:flex {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+}
+
+.devengers-navbar-notch > div:last-child {
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.devengers-navbar-notch a[href="register.html"],
+.devengers-navbar-notch a[href="login.html"] {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+
+/* Responsive Tablet & 1280px Laptop Fit: Prevent center links from pushing SIGN UP outside pill */
+@media (min-width: 768px) and (max-width: 1380px) {
+    .devengers-navbar-notch {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+        gap: 0.5rem !important;
+    }
+    .devengers-nav-logo {
+        font-size: clamp(19px, 1.85vw, 26px) !important;
+    }
+    .devengers-navbar-notch > div.hidden.md\:flex {
+        gap: clamp(0.45rem, 1vw, 1rem) !important;
+    }
+    .devengers-navbar-notch .nav-link {
+        font-size: clamp(9.5px, 0.82vw, 10.75px) !important;
+        letter-spacing: 0.04em !important;
+        padding: 5px 1px !important;
+    }
+    .devengers-navbar-notch > div:last-child {
+        gap: 0.5rem !important;
+    }
+    .devengers-navbar-notch .theme-toggle-btn {
+        width: 54px !important;
+        height: 28px !important;
+    }
+    .devengers-navbar-notch .theme-toggle-btn .toggle-thumb {
+        width: 20px !important;
+        height: 20px !important;
+    }
+    [data-theme="peach"] .devengers-navbar-notch .theme-toggle-btn .toggle-thumb,
+    .devengers-navbar-notch .theme-toggle-btn.is-warm .toggle-thumb {
+        transform: translateX(24px) !important;
+    }
+    .devengers-navbar-notch .nav-profile-btn {
+        width: 34px !important;
+        height: 34px !important;
+    }
+    .devengers-navbar-notch a[href="register.html"] {
+        padding: 0.45rem 0.9rem !important;
+        font-size: 10px !important;
+        letter-spacing: 0.06em !important;
+    }
+    .devengers-navbar-notch a[href="login.html"] {
+        font-size: 10px !important;
+        letter-spacing: 0.06em !important;
+    }
+}
+@media (min-width: 768px) and (max-width: 1080px) {
+    .devengers-navbar-notch > div.hidden.md\:flex {
+        gap: 0.4rem !important;
+    }
+    .devengers-navbar-notch .nav-link {
+        font-size: 8.75px !important;
+        letter-spacing: 0.01em !important;
+    }
+    .devengers-navbar-notch a[href="login.html"] {
+        display: none !important;
+    }
+}
+
+/* Crisp Dark Custom Scrollbar for Notification Panel */
+#nav-notifications-dropdown .notif-scroll-area {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(123, 66, 246, 0.65) transparent;
+}
+#nav-notifications-dropdown .notif-scroll-area::-webkit-scrollbar {
+    width: 5px;
+}
+#nav-notifications-dropdown .notif-scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+}
+#nav-notifications-dropdown .notif-scroll-area::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.32);
+    border-radius: 9999px;
+}
+#nav-notifications-dropdown .notif-scroll-area::-webkit-scrollbar-thumb:hover {
+    background: #CDFF29;
 }
 
 /* ========================================================= */
@@ -1323,8 +1427,42 @@ html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(m
     color: #52525B !important;
 }
 
-html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(main, section) .text-\[\#CDFF29\]:not(.bg-black):not(.bg-black *):not(.bg-zinc-900):not(#ad-carousel-track *):not(.cert-canvas-frame *) {
-    color: #4D7C0F !important;
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(main, section) .text-\[\#CDFF29\]:not(.bg-black):not(.bg-black *):not(.bg-zinc-900):not(.bg-\[\#141418\]):not(.bg-\[\#141418\] *):not(#ad-carousel-track *):not(.cert-canvas-frame *) {
+    color: #3F6212 !important;
+}
+
+/* High-contrast Light Mode text shades for badges, stats, PDF tags, and email links */
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.text-emerald-300, .text-emerald-400):not(.bg-black *):not(#ad-carousel-track *):not(#site-footer *) {
+    color: #047857 !important;
+}
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.text-sky-300, .text-sky-400):not(.bg-black *):not(#ad-carousel-track *):not(#site-footer *) {
+    color: #0369A1 !important;
+}
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.text-amber-300, .text-amber-400, .text-yellow-300, .text-\[\#F7D070\]):not(.bg-black *):not(#ad-carousel-track *):not(#site-footer *) {
+    color: #92400E !important;
+}
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.text-purple-300, .text-purple-400, .text-\[\#c4a7ff\], .text-\[\#7B42F6\]):not(.bg-\[\#7B42F6\]):not(.bg-\[\#7B42F6\] *):not(#ad-carousel-track *):not(#site-footer *) {
+    color: #5B21B6 !important;
+}
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .text-orange-400:not(.bg-black *):not(#site-footer *) {
+    color: #C2410C !important;
+}
+html[data-theme="peach"] #all-filters-modal .rr-clear-filters-btn,
+body.theme-peach #all-filters-modal .rr-clear-filters-btn {
+    color: #5B21B6 !important;
+}
+html[data-theme="peach"] .dev-brand-loader,
+body.theme-peach .dev-brand-loader {
+    background-color: #FFFFFF !important;
+    border-color: #DFD8CD !important;
+}
+html[data-theme="peach"] .dev-brand-loader-title,
+body.theme-peach .dev-brand-loader-title {
+    color: #0F172A !important;
+}
+html[data-theme="peach"] .dev-brand-loader-sub,
+body.theme-peach .dev-brand-loader-sub {
+    color: #475569 !important;
 }
 
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(main, section, #edit-profile-modal, #log-practice-modal, #project-view-modal, #project-upload-modal) :is(

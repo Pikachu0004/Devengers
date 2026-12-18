@@ -294,7 +294,7 @@
                     <div class="dev-brand-loader rounded-2xl bg-[#16161b]/70 border border-gray-800/80">
                         <div class="dev-brand-loader-ring"><div class="dev-brand-loader-core">D</div></div>
                         <div class="dev-brand-loader-title">Loading Live Events...</div>
-                        <div class="dev-brand-loader-sub">We value your time; working to make this perfect for you!</div>
+                        <div class="dev-brand-loader-sub">Please wait while we load verified opportunities.</div>
                     </div>
                     <!-- Loading Skeletons (Horizontal Bars) -->
                     <div class="w-full p-5 sm:p-6 rounded-2xl bg-[#181818] border border-gray-800 animate-pulse flex items-start justify-between gap-4">
@@ -503,7 +503,7 @@
                 <a href="mailto:event@devengers.org?subject=Campus%20Event%20or%20Hackathon%20Inquiry" class="hover:text-white transition-colors">Partnerships</a>
                 <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
                 <a href="login.html" class="hover:text-white transition-colors">Login</a>
-                <a href="register.html" class="hover:text-white transition-colors">Sign up</a>
+                <a href="register.html" class="hover:text-white transition-colors">Sign Up</a>
                 <a href="index.html#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
             </div>
 
@@ -609,7 +609,7 @@
 
             <!-- Footer Actions -->
             <div class="px-6 py-4 border-t border-gray-800 bg-[#16161c] flex items-center justify-between gap-4">
-                <button type="button" onclick="clearAllEventFilters()" class="text-xs sm:text-sm font-mono font-bold text-[#CDFF29] hover:text-white transition-colors cursor-pointer uppercase tracking-wider">
+                <button type="button" onclick="clearAllEventFilters()" class="rr-clear-filters-btn text-xs sm:text-sm font-mono font-bold text-[#CDFF29] hover:underline transition-colors cursor-pointer uppercase tracking-wider">
                     Clear All
                 </button>
                 <button type="button" id="btn-apply-modal-filters" onclick="applyAndCloseFiltersModal()" class="bg-[#CDFF29] hover:bg-white text-black font-mono font-black text-xs sm:text-sm uppercase tracking-wider px-6 py-2.5 rounded-full border-2 border-black shadow-brutal-sm transition-all cursor-pointer">
@@ -1066,7 +1066,7 @@
             const bar = document.getElementById('events-filter-bar');
             if (!bar) return;
             const activeCount = countActiveEventFilters();
-            const pillBase = "rounded-full px-3.5 py-2 text-xs font-mono font-bold transition-all cursor-pointer border shrink-0 outline-none";
+            const pillBase = "rounded-full px-3 py-1.5 text-[11px] font-mono font-bold transition-all cursor-pointer border shrink-0 outline-none";
             const selectClass = (isActive) => `${pillBase} ${isActive ? 'bg-[#7B42F6]/25 border-[#7B42F6] text-white' : 'bg-[#141418] border-gray-700 text-gray-200 hover:border-[#CDFF29]'}`;
 
             bar.innerHTML = `
@@ -1363,8 +1363,29 @@
         // Helper: Render Company Logo for Jobs & Internships (NEVER use Devengers logo for employers)
         function renderCompanyLogo(evt) {
             const org = (evt.organizer || 'Company').trim();
+            const orgLow = org.toLowerCase();
             const initial = org ? org[0].toUpperCase() : 'C';
-            let logoSrc = evt.org_logo;
+            const localMap = {
+                'google': 'Assets/logos/google.svg',
+                'microsoft': 'Assets/logos/microsoft.svg',
+                'amazon': 'Assets/logos/amazon.svg',
+                'flipkart': 'Assets/logos/flipkart.svg',
+                'swiggy': 'Assets/logos/swiggy.svg',
+                'razorpay': 'Assets/logos/razorpay.svg',
+                'cred': 'Assets/logos/cred.svg',
+                'zomato': 'Assets/logos/zomato.svg',
+                'unstop': 'Assets/unstop-logo.png'
+            };
+            let logoSrc = '';
+            for (const [brand, path] of Object.entries(localMap)) {
+                if (orgLow.includes(brand)) {
+                    logoSrc = path;
+                    break;
+                }
+            }
+            if (!logoSrc) {
+                logoSrc = evt.org_logo || '';
+            }
 
             // Strict rule: NEVER use Devengers logo for Jobs or Internships
             if (!logoSrc || logoSrc.includes('devengers')) {
@@ -1449,7 +1470,7 @@
                     
                     <!-- 1. JOB / LOGO & TITLE (Col 4) -->
                     <div class="col-span-1 md:col-span-4 flex items-center gap-4 min-w-0 pr-2">
-                        <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-black border border-gray-800 shrink-0 flex items-center justify-center p-2.5 overflow-hidden shadow-inner">
+                        <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-white border border-gray-700/60 shrink-0 flex items-center justify-center p-2 overflow-hidden shadow-inner">
                             ${renderCompanyLogo(evt)}
                         </div>
                         <div class="min-w-0 flex-1">
@@ -1510,28 +1531,31 @@
             const isClosingSoon = hasValidDeadline && !isClosed && hoursLeft > 0 && hoursLeft <= 48;
             const isApplied = userAppliedIds.has(evt.id);
 
-            // Category Badge Colors (Distinguish Quiz vs Extra inside Quizzes category)
+            // Category Badge Colors (High contrast in BOTH Dark and Light modes)
             const isExtraEvent = evt.category === 'Quizzes' && (evt.tags || '').toLowerCase().includes('extra');
             let catLabel = evt.category;
-            let catBadge = 'border-[#CDFF29]/60 text-[#CDFF29] bg-[#CDFF29]/10';
+            let catBadge = 'border-black text-[#CDFF29] bg-[#141418]';
             if (isExtraEvent) {
                 catLabel = 'Extra';
-                catBadge = 'border-amber-400/60 text-amber-300 bg-amber-950/40';
+                catBadge = 'border-black text-slate-950 bg-[#FEF08A]';
             } else if (evt.category === 'Quizzes') {
                 catLabel = 'Quiz';
-                catBadge = 'border-[#7B42F6] text-[#c4a7ff] bg-[#7B42F6]/15';
+                catBadge = 'border-black text-white bg-[#6D28D9]';
             }
 
             // Registration Fee / Free pill
             const feeLabel = (!evt.reg_fee || evt.reg_fee === 0) ? 'Free' : `₹${evt.reg_fee} Fee`;
 
-            // Prize Pool pill on right (matching reference layout)
+            // Prize Pool pill on right (deduplicate Indian vs Western formatting of same numeric amount)
             let prizeBadgeHtml = '';
             if (evt.prize_amount || evt.prize_description) {
                 const amtText = evt.prize_amount ? `${evt.prize_currency === 'INR' || !evt.prize_currency ? '₹' : '$'}${Number(evt.prize_amount).toLocaleString('en-IN')}` : '';
-                const descText = evt.prize_description || '';
+                const descText = (evt.prize_description || '').trim();
+                const amtDigits = amtText.replace(/[^\d]/g, '');
+                const descDigits = descText.replace(/[^\d]/g, '');
+                const isSameNumericAmount = Boolean(amtDigits && descDigits && amtDigits === descDigits);
                 const primaryPrize = amtText || descText;
-                const secondaryPrize = (amtText && descText && !descText.includes(amtText)) ? descText : '';
+                const secondaryPrize = (amtText && descText && !isSameNumericAmount && !descText.includes(amtText)) ? descText : '';
                 prizeBadgeHtml = `
                     <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#FDE047] via-[#FACC15] to-[#4ADE80] border-2 border-black text-slate-950 shadow-brutal-sm text-right">
                         <div class="leading-tight">
@@ -1619,9 +1643,9 @@
                             </div>
                         </div>
 
-                        <!-- Right Side: Compact Logo Only (No Big Cover) + Prize Pill -->
+                        <!-- Right Side: Compact Logo Only (Crisp light frame so dark-blue logos stay high-contrast) + Prize Pill -->
                         <div class="flex flex-col items-end justify-between gap-3 shrink-0">
-                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-black/80 border border-gray-700/80 p-2 flex items-center justify-center overflow-hidden shadow-brutal-sm">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white border border-gray-300 p-2 flex items-center justify-center overflow-hidden shadow-brutal-sm">
                                 ${isJobOrIntern
                                     ? renderCompanyLogo(evt)
                                     : `<img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(evt.organizer || evt.title)}" class="w-full h-full object-contain rounded-lg" onerror="this.src='Assets/devengers-logo.png'">`}
@@ -1632,10 +1656,9 @@
 
                     <!-- Bottom Bar: Countdown + Share / Track / Register -->
                     <div class="mt-4 pt-3.5 border-t border-gray-800/80 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 text-xs font-mono flex-wrap">
-                            <span class="text-gray-400">Posted</span>
+                        <div class="flex items-center gap-2.5 text-xs font-mono flex-wrap">
                             ${countdownHtml}
-                            ${hasValidDeadline ? `<span class="text-gray-500 hidden sm:inline">&bull; Due ${formatDateLong(evt.reg_deadline)}</span>` : ''}
+                            ${hasValidDeadline ? `<span class="text-gray-400 hidden sm:inline">&bull; Closes ${formatDateLong(evt.reg_deadline)}</span>` : ''}
                         </div>
 
                         <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">

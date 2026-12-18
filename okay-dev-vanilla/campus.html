@@ -538,7 +538,7 @@
                 <div class="col-span-full dev-brand-loader rounded-3xl bg-[#141418] border-2 border-black">
                     <div class="dev-brand-loader-ring"><div class="dev-brand-loader-core">D</div></div>
                     <div class="dev-brand-loader-title">Loading Question Papers...</div>
-                    <div class="dev-brand-loader-sub">We value your time; working to make this perfect for you!</div>
+                    <div class="dev-brand-loader-sub">Please wait while we load verified university papers.</div>
                 </div>
                 <div class="h-52 rounded-2xl border-2 border-black dev-shimmer"></div>
                 <div class="h-52 rounded-2xl border-2 border-black dev-shimmer"></div>
@@ -752,7 +752,7 @@
                 <a href="mailto:event@devengers.org?subject=Campus%20Event%20or%20Hackathon%20Inquiry" class="hover:text-white transition-colors">Partnerships</a>
                 <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
                 <a href="login.html" class="hover:text-white transition-colors">Login</a>
-                <a href="register.html" class="hover:text-white transition-colors">Sign up</a>
+                <a href="register.html" class="hover:text-white transition-colors">Sign Up</a>
                 <a href="index.html#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
             </div>
 
@@ -934,7 +934,8 @@
             if (subjEl && totalSubj) subjEl.textContent = `${totalSubj}+`;
             if (statusEl && CATALOG.last_synced_at) {
                 const d = new Date(CATALOG.last_synced_at);
-                statusEl.textContent = `Real 5-Yr PDFs (${CATALOG.year_window || '2022-2026'}) • Weekly Check: ${d.toLocaleDateString()}`;
+                const formatted = isNaN(d.getTime()) ? CATALOG.last_synced_at : d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+                statusEl.textContent = `Real 5-Yr PDFs (${CATALOG.year_window || '2022-2026'}) • Weekly Check: ${formatted}`;
             }
         }
 
@@ -1279,6 +1280,8 @@
                 const isLatest = String(paper.exam_year) === '2026' || String(paper.exam_year) === '2025';
                 const sessionBadgeClass = isLatest ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' : 'bg-gray-800 text-gray-300 border-gray-700';
 
+                const termMatch = String(paper.pdf_url || paper.download_filename || '').match(/(autumn|spring|summer|winter|even|odd)[_-]?(endsem|midsem|ct\d*|quiz\d*)/i);
+                const termLabel = termMatch ? `${termMatch[1].charAt(0).toUpperCase() + termMatch[1].slice(1).toLowerCase()} ${termMatch[2].toUpperCase()}` : '';
                 const previewHref = getPdfStreamUrl(paper.pdf_url, false, paper.download_filename);
                 const downloadHref = getPdfStreamUrl(paper.pdf_url, true, paper.download_filename);
 
@@ -1286,7 +1289,7 @@
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-3">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#7B42F6]/20 border border-[#7B42F6]/40 text-[#CDFF29] font-mono text-xs font-bold truncate max-w-[160px]">
-                                <span>📄</span> ${escapeHtml(paper.subject_code)}
+                                <span>📄</span> ${escapeHtml(paper.subject_code)}${termLabel ? ` • ${escapeHtml(termLabel)}` : ''}
                             </span>
                             <span class="px-2.5 py-1 rounded-lg border font-mono text-xs font-bold shrink-0 ${sessionBadgeClass}">
                                 ${escapeHtml(paper.exam_year)}

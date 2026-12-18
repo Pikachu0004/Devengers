@@ -266,7 +266,7 @@
                 <!-- Stats Badges & Streak Shortcut -->
                 <div class="grid grid-cols-3 gap-2 sm:gap-4 w-full lg:w-auto mt-4 lg:mt-0">
                     <div class="bg-zinc-900 border-2 border-black rounded-xl p-2.5 sm:p-4 shadow-brutal-sm text-center min-w-0">
-                        <div id="stat-total-courses" class="text-xl sm:text-3xl font-black text-[#CDFF29]">12</div>
+                        <div id="stat-total-courses" class="text-xl sm:text-3xl font-black text-[#CDFF29]">—</div>
                         <div class="text-[9px] sm:text-[10px] font-mono uppercase text-gray-400 font-bold tracking-wider truncate">Curated Tracks</div>
                     </div>
                     <div class="bg-zinc-900 border-2 border-black rounded-xl p-2.5 sm:p-4 shadow-brutal-sm text-center min-w-0">
@@ -274,7 +274,7 @@
                         <div class="text-[9px] sm:text-[10px] font-mono uppercase text-gray-400 font-bold tracking-wider truncate">Completed</div>
                     </div>
                     <a href="profile.html" class="bg-zinc-900 hover:bg-zinc-800 border-2 border-black rounded-xl p-2.5 sm:p-4 shadow-brutal-sm text-center min-w-0 transition-colors group">
-                        <div id="stat-user-streak" class="text-xl sm:text-3xl font-black text-orange-400 group-hover:scale-105 transition-transform">🔥 1d</div>
+                        <div id="stat-user-streak" class="text-xl sm:text-3xl font-black text-orange-400 group-hover:scale-105 transition-transform">🔥 0d</div>
                         <div class="text-[9px] sm:text-[10px] font-mono uppercase text-gray-400 font-bold tracking-wider truncate">Streak &#8599;</div>
                     </a>
                 </div>
@@ -287,7 +287,7 @@
                 <button id="view-tab-free" onclick="switchView('free')" class="flex-1 sm:flex-initial px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-mono text-[11px] sm:text-xs md:text-sm font-black uppercase tracking-wider transition-all duration-200 bg-[#CDFF29] text-black shadow-brutal-sm flex items-center justify-center gap-1.5 sm:gap-2">
                     <span class="w-2 h-2 rounded-full bg-black"></span>
                     <span>Free Courses</span>
-                    <span id="badge-free-count" class="ml-1 px-1.5 py-0.5 rounded bg-black text-[#CDFF29] text-[9px] sm:text-[10px] font-bold">12</span>
+                    <span id="badge-free-count" class="ml-1 px-1.5 py-0.5 rounded bg-black text-[#CDFF29] text-[9px] sm:text-[10px] font-bold">—</span>
                 </button>
                 <button id="view-tab-paid" onclick="switchView('paid')" class="flex-1 sm:flex-initial px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-mono text-[11px] sm:text-xs md:text-sm font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2">
                     <span class="w-2 h-2 rounded-full bg-purple-500"></span>
@@ -324,7 +324,7 @@
                         <svg class="w-5 h-5 text-gray-400 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
-                        <input type="text" id="course-search-input" oninput="applyFilters()" placeholder="Search by skill, topic, or provider (e.g. 'HTML', 'DSA', 'Harvard', 'Python')..." class="outline-none w-full text-sm font-medium bg-transparent text-white placeholder-gray-500">
+                        <input type="text" id="course-search-input" oninput="applyFilters()" placeholder="Search courses, DSA, MIT, Harvard..." class="outline-none w-full text-sm font-medium bg-transparent text-white placeholder-gray-500">
                         <button id="search-clear-btn" onclick="clearSearch()" class="hidden text-xs text-gray-400 hover:text-white uppercase font-mono px-2 py-1">Clear</button>
                     </div>
 
@@ -351,7 +351,7 @@
                         <span>SELECT ENGINEERING TRACK:</span>
                         <span id="active-filter-label" class="text-[#CDFF29]">Viewing: All Tracks</span>
                     </div>
-                    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin">
+                    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none [&::-webkit-scrollbar]:hidden" style="scrollbar-width:none;">
                         <button onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill whitespace-nowrap px-4 py-2 rounded-full font-mono text-xs font-black uppercase tracking-wider border-2 border-black bg-[#CDFF29] text-black shadow-brutal-sm">
                             ⚡ All Tracks
                         </button>
@@ -379,7 +379,7 @@
                 <div class="col-span-full dev-brand-loader rounded-3xl bg-[#141418] border-2 border-black">
                     <div class="dev-brand-loader-ring"><div class="dev-brand-loader-core">D</div></div>
                     <div class="dev-brand-loader-title">Loading Courses &amp; Docs...</div>
-                    <div class="dev-brand-loader-sub">We value your time; working to make this perfect for you!</div>
+                    <div class="dev-brand-loader-sub">Please wait while we load verified free resources.</div>
                 </div>
                 <div class="h-80 rounded-3xl border-3 border-black dev-shimmer"></div>
                 <div class="h-80 rounded-3xl border-3 border-black dev-shimmer"></div>
@@ -652,7 +652,7 @@
                 <a href="mailto:event@devengers.org?subject=Campus%20Event%20or%20Hackathon%20Inquiry" class="hover:text-white transition-colors">Partnerships</a>
                 <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
                 <a href="login.html" class="hover:text-white transition-colors">Login</a>
-                <a href="register.html" class="hover:text-white transition-colors">Sign up</a>
+                <a href="register.html" class="hover:text-white transition-colors">Sign Up</a>
                 <a href="index.html#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
             </div>
 

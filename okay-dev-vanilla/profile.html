@@ -50,6 +50,28 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="style.css?v=20261216">
     <script src="theme.js"></script>
+    <script>
+        (function profilePreAuthGuard() {
+            try {
+                const hasTok = Boolean(localStorage.getItem('devengers_token'));
+                const hasSess = Boolean(localStorage.getItem('devengers_user_session'));
+                if (!hasTok && !hasSess) {
+                    window.location.replace('login.html?redirect=profile.html');
+                    return;
+                }
+            } catch (_) {
+                window.location.replace('login.html?redirect=profile.html');
+                return;
+            }
+            document.documentElement.classList.add('devengers-profile-loading');
+        })();
+    </script>
+    <style>
+        html.devengers-profile-loading main#profile-dashboard-main {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+    </style>
     <script src="auth.js"></script>
     <style>
         body {
@@ -275,7 +297,7 @@
                     </span>
                 </a>
                 
-                <div id="auth-nav-slot" class="flex items-center gap-2">
+                <div id="auth-nav-slot" class="hidden flex items-center gap-2">
                     <button onclick="handleLogout()" class="border border-white/30 text-white hover:bg-white/10 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer">
                         Logout
                     </button>
@@ -285,7 +307,7 @@
     </nav>
 
     <!-- MAIN PROFILE DASHBOARD (100% BANNER-FREE - LUXURY BENTO GRID) -->
-    <main class="flex-grow w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-28 md:pt-32 pb-24 relative z-10">
+    <main id="profile-dashboard-main" class="flex-grow w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-28 md:pt-32 pb-24 relative z-10 transition-opacity duration-200">
 
         <!-- ========================================================= -->
         <!-- 1. TOP HERO IDENTITY CARD (CLEAN BENTO - NO BANNER) -->
@@ -937,7 +959,7 @@
                 <a href="mailto:event@devengers.org?subject=Campus%20Event%20or%20Hackathon%20Inquiry" class="hover:text-white transition-colors">Partnerships</a>
                 <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
                 <a href="login.html" class="hover:text-white transition-colors">Login</a>
-                <a href="register.html" class="hover:text-white transition-colors">Sign up</a>
+                <a href="register.html" class="hover:text-white transition-colors">Sign Up</a>
                 <a href="index.html#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
             </div>
 
@@ -1091,8 +1113,13 @@
                 return;
             }
 
-            if (res.status === 401) {
-                window.location.href = 'login.html?redirect=profile.html';
+            if (res.status === 401 || res.status === 403) {
+                try {
+                    localStorage.removeItem('devengers_user_session');
+                    localStorage.removeItem('devengers_avatar_cache');
+                    localStorage.removeItem('devengers_token');
+                } catch (_) {}
+                window.location.replace('login.html?redirect=profile.html');
                 return;
             }
             if (res.status >= 500 && attempt < 3) {
@@ -1102,6 +1129,9 @@
 
             const data = await parseJsonSafe(res);
             if (res.ok && data.success && data.profile) {
+                document.documentElement.classList.remove('devengers-profile-loading');
+                const authSlot = document.getElementById('auth-nav-slot');
+                if (authSlot) authSlot.classList.remove('hidden');
                 currentUser = data.profile;
                 try {
                     localStorage.setItem('devengers_user_session', JSON.stringify(currentUser));
@@ -1135,7 +1165,10 @@
                     loadUserProjects()
                 ]);
             } else if (!currentUser || !currentUser.email) {
-                showToast(data.error || 'Failed to load profile. Please log in again.', '❌');
+                window.location.replace('login.html?redirect=profile.html');
+                return;
+            } else {
+                document.documentElement.classList.remove('devengers-profile-loading');
             }
         }
 

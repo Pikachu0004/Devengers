@@ -171,7 +171,7 @@
                 <div class="text-xs sm:text-sm font-mono text-gray-400 uppercase tracking-wider">Curated DSA Problems</div>
             </div>
             <div class="bento-card bg-[#141414] border-3 border-black rounded-2xl p-6 text-center shadow-brutal-md">
-                <div class="text-3xl sm:text-5xl font-black text-[#7B42F6] mb-1">1,200+</div>
+                <div id="details-pyq-count" class="text-3xl sm:text-5xl font-black text-[#7B42F6] mb-1">1,238+</div>
                 <div class="text-xs sm:text-sm font-mono text-gray-400 uppercase tracking-wider">Real IIT / NIT / Uni PYQs</div>
             </div>
             <div class="bento-card bg-[#141414] border-3 border-black rounded-2xl p-6 text-center shadow-brutal-md">
@@ -179,7 +179,7 @@
                 <div class="text-xs sm:text-sm font-mono text-gray-400 uppercase tracking-wider">Event Registrations</div>
             </div>
             <div class="bento-card bg-[#141414] border-3 border-black rounded-2xl p-6 text-center shadow-brutal-md">
-                <div class="text-3xl sm:text-5xl font-black text-[#CDFF29] mb-1">$0</div>
+                <div class="text-3xl sm:text-5xl font-black text-[#CDFF29] mb-1">&#8377;0</div>
                 <div class="text-xs sm:text-sm font-mono text-gray-400 uppercase tracking-wider">100% Free Forever</div>
             </div>
         </div>
@@ -199,7 +199,8 @@
                 <div class="lg:col-span-4 flex flex-col items-center text-center">
                     <div class="relative group mb-5">
                         <img src="Assets/founder-kishan.png"
-                            class="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl border-4 border-black object-cover shadow-brutal transition-transform duration-300 group-hover:scale-105 bg-[#1e1e1e]"
+                            width="192" height="192" loading="eager" decoding="sync"
+                            class="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl border-4 border-black object-cover object-top shadow-brutal transition-transform duration-300 group-hover:scale-105 bg-zinc-900 opacity-100"
                             alt="Kishan Nishad - Founder, Developer, CEO &amp; Owner of Devengers">
                         <div
                             class="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-[#7B42F6] text-white text-[10px] sm:text-[11px] font-black uppercase px-4 py-1 rounded-full border-2 border-black tracking-wider shadow-md whitespace-nowrap"
@@ -434,7 +435,7 @@
                 <a href="mailto:event@devengers.org?subject=Campus%20Event%20or%20Hackathon%20Inquiry" class="hover:text-white transition-colors">Partnerships</a>
                 <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
                 <a href="login.html" class="hover:text-white transition-colors">Login</a>
-                <a href="register.html" class="hover:text-white transition-colors">Sign up</a>
+                <a href="register.html" class="hover:text-white transition-colors">Sign Up</a>
             </div>
 
             <p class="text-[#888888] font-mono text-[11px] uppercase tracking-wider mb-6">
@@ -455,5 +456,16 @@
         </div>
     </footer>
 
+    <script>
+        (async function syncDetailsLiveMetrics() {
+            try {
+                const res = await fetch('/api/pyqs');
+                const data = await res.json();
+                const el = document.getElementById('details-pyq-count');
+                const cnt = (data && data.success) ? (data.total || (data.papers || []).length) : 0;
+                if (el && cnt > 0) el.textContent = `${cnt.toLocaleString()}+`;
+            } catch (_) {}
+        })();
+    </script>
 </body>
 </html>

@@ -1601,7 +1601,7 @@ def ensure_daily_engagement_notifications():
     day_idx = today_ist.timetuple().tm_yday
     daily_pool = [
         ("🔥 Keep Your DSA Streak Alive!", "Solve today's Problem of the Day and climb the Devengers DSA leaderboard.", "announcement", "dsa.html"),
-        ("🏛️ Try Campus PYQs (All IITs & NITs)", "Explore 1,200+ real last-5-year university papers and complete B.Tech subjects.", "event", "campus.html"),
+        ("🏛️ Try Campus PYQs (All IITs & NITs)", "Explore 470+ verified last-5-year university papers and complete B.Tech subjects.", "event", "campus.html"),
         ("🎓 New Free Courses on Learn", "Browse verified authentic courses from MIT, Microsoft Learn & freeCodeCamp.", "announcement", "learn.html"),
         ("⚡ New Hackathons & Internships Live", "Apply to free national hackathons, quizzes & tech internships before deadlines close.", "event", "events.html"),
         ("📜 Certificates & Project Showcase", "Verify event credentials or share your latest engineering project in Gallery.", "system", "certificates.html"),
@@ -1662,17 +1662,17 @@ def get_notifications_for_user(user_id=None, limit=25):
             FROM notifications n
             LEFT JOIN notification_reads r ON n.id = r.notification_id AND r.user_id = ?
             WHERE n.user_id IS NULL OR n.user_id = ?
-            ORDER BY CASE WHEN n.id = ? AND r.read_at IS NULL THEN 1 ELSE 0 END DESC, n.created_at DESC
+            ORDER BY n.created_at DESC
             LIMIT ?
-        """, (user_id, user_id, OWNER_CONNECT_NOTIF_ID, limit))
+        """, (user_id, user_id, limit))
     else:
         cursor.execute("""
             SELECT id, user_id, title, message, type, link_url, created_at, 0 as is_read
             FROM notifications
             WHERE user_id IS NULL
-            ORDER BY CASE WHEN id = ? THEN 1 ELSE 0 END DESC, created_at DESC
+            ORDER BY created_at DESC
             LIMIT ?
-        """, (OWNER_CONNECT_NOTIF_ID, limit))
+        """, (limit,))
 
     rows = cursor.fetchall()
     notifications = []

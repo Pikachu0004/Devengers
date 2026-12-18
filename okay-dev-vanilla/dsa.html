@@ -344,7 +344,7 @@
                     <div class="flex items-center justify-between pt-3 mt-3 border-t border-zinc-800 text-[11px] font-mono text-gray-400">
                         <span>Bookmarked: <strong id="stat-revision-count" class="text-amber-400 font-bold">0</strong></span>
                         <span class="text-gray-600">•</span>
-                        <span>Level: <strong class="text-purple-400 font-bold">Knight</strong></span>
+                        <span>Level: <strong id="stat-rank-level" class="text-purple-400 font-bold">Beginner</strong></span>
                         <span class="text-gray-600">•</span>
                         <span>Status: <strong id="stat-solved-pct" class="text-[#CDFF29] font-bold">0% Complete</strong></span>
                     </div>
@@ -363,12 +363,12 @@
                             </h3>
                         </div>
                         <div class="flex items-center gap-2.5 text-xs font-mono text-gray-400 flex-wrap">
-                            <span>Total active days: <strong id="dsa-active-days" class="text-[#CDFF29]">1</strong></span>
+                            <span>Total active days: <strong id="dsa-active-days" class="text-[#CDFF29]">0</strong></span>
                             <span>•</span>
-                            <span>Max streak: <strong id="dsa-max-streak" class="text-orange-400">1</strong></span>
+                            <span>Max streak: <strong id="dsa-max-streak" class="text-orange-400">0</strong></span>
                             <span>•</span>
                             <span class="px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 font-bold border border-orange-500/40">
-                                🔥 <span id="stat-streak">1 Day</span>
+                                🔥 <span id="stat-streak">0 Days</span>
                             </span>
                         </div>
                     </div>
@@ -490,8 +490,8 @@
                             </a>
 
                             <!-- Solution Editorial Link -->
-                            <a id="potd-solution-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 px-4 py-2.5 bg-[#2FD2A3] hover:bg-[#25b58c] text-black font-mono text-xs font-black uppercase tracking-wider rounded-xl border-2 border-black shadow-brutal-sm transition-all flex items-center justify-center gap-1.5 text-center" title="Universal Solution">
-                                <span>📖 Sol</span>
+                            <a id="potd-solution-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 px-4 py-2.5 bg-[#2FD2A3] hover:bg-[#25b58c] text-black font-mono text-xs font-black uppercase tracking-wider rounded-xl border-2 border-black shadow-brutal-sm transition-all flex items-center justify-center gap-1.5 text-center" title="Official Editorial Solution">
+                                <span>📖 Solution</span>
                             </a>
                         </div>
                     </div>
@@ -610,7 +610,7 @@
                 <div class="dev-brand-loader rounded-3xl bg-[#141418] border-2 border-black">
                     <div class="dev-brand-loader-ring"><div class="dev-brand-loader-core">D</div></div>
                     <div class="dev-brand-loader-title">Loading DSA Sheet...</div>
-                    <div class="dev-brand-loader-sub">We value your time; working to make this perfect for you!</div>
+                    <div class="dev-brand-loader-sub">Please wait while we load curated interview problems.</div>
                 </div>
                 <div class="h-20 rounded-2xl border-2 border-black dev-shimmer"></div>
                 <div class="h-20 rounded-2xl border-2 border-black dev-shimmer"></div>
@@ -759,7 +759,7 @@
                 <a href="mailto:event@devengers.org?subject=Campus%20Event%20or%20Hackathon%20Inquiry" class="hover:text-white transition-colors">Partnerships</a>
                 <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
                 <a href="login.html" class="hover:text-white transition-colors">Login</a>
-                <a href="register.html" class="hover:text-white transition-colors">Sign up</a>
+                <a href="register.html" class="hover:text-white transition-colors">Sign Up</a>
                 <a href="index.html#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
             </div>
 
@@ -847,8 +847,8 @@
         let isDsaAuthenticated = false;
         let userSolved = new Set();
         let userRevision = new Set();
-        let currentStreak = 1;
-        let maxStreak = 1;
+        let currentStreak = 0;
+        let maxStreak = 0;
         let userHeatmap = {};
 
         // Local Storage Keys for authenticated cache
@@ -1430,8 +1430,8 @@
                     if (authBar) authBar.classList.add('hidden');
                     userSolved = new Set(data.solved || []);
                     userRevision = new Set(data.revision || []);
-                    currentStreak = data.streak || 1;
-                    maxStreak = data.max_streak || Math.max(currentStreak, 1);
+                    currentStreak = Number(data.streak) || 0;
+                    maxStreak = Number(data.max_streak) || currentStreak;
                     userHeatmap = data.heatmap || {};
                     saveLocalProgress();
                     updateCounters();
@@ -1439,6 +1439,9 @@
                     isDsaAuthenticated = false;
                     userSolved = new Set();
                     userRevision = new Set();
+                    currentStreak = 0;
+                    maxStreak = 0;
+                    userHeatmap = {};
                     if (authBar) authBar.classList.remove('hidden');
                     updateCounters();
                 }
@@ -1469,20 +1472,30 @@
             } catch (e) {}
         }
 
+        function computeDsaRankLabel(solved) {
+            if (solved >= 200) return 'Grandmaster';
+            if (solved >= 75) return 'Knight';
+            if (solved >= 25) return 'Specialist';
+            if (solved >= 1) return 'Explorer';
+            return 'Beginner';
+        }
+
         function updateCounters() {
             const streakEl = document.getElementById('stat-streak');
             const solvedCountEl = document.getElementById('stat-solved-count');
             const solvedPctEl = document.getElementById('stat-solved-pct');
             const revEl = document.getElementById('stat-revision-count');
+            const rankEl = document.getElementById('stat-rank-level');
 
             const total = (DSA_DATA && DSA_DATA.total_problems) ? DSA_DATA.total_problems : 510;
             const solved = userSolved.size;
             const pct = Math.round((solved / total) * 100);
 
-            if (streakEl) streakEl.textContent = `${currentStreak} Day${currentStreak > 1 ? 's' : ''}`;
+            if (streakEl) streakEl.textContent = `${currentStreak} Day${currentStreak === 1 ? '' : 's'}`;
             if (solvedCountEl) solvedCountEl.textContent = `${solved} / ${total}`;
             if (solvedPctEl) solvedPctEl.textContent = `${pct}% Complete`;
             if (revEl) revEl.textContent = userRevision.size;
+            if (rankEl) rankEl.textContent = computeDsaRankLabel(solved);
 
             renderDsaCircle();
             renderDsaHeatmap();
@@ -1704,6 +1717,10 @@
             if (subCountEl) subCountEl.textContent = `${displayedSubmissions} submissions since ${startLabel}`;
             if (actDaysEl) actDaysEl.textContent = displayedActiveDays;
             if (maxStreakEl) maxStreakEl.textContent = displayedMaxStreak;
+            const scroller = innerWrap ? innerWrap.parentElement : null;
+            if (scroller && scroller.scrollWidth > scroller.clientWidth) {
+                scroller.scrollLeft = scroller.scrollWidth;
+            }
 
             // Attach interactive tooltip listeners to every cell
             const tooltip = document.getElementById('dsa-heatmap-tooltip');

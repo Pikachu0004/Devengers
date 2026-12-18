@@ -159,6 +159,10 @@
         .goodie-cutout {
             filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.45));
             transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
+            overflow: visible;
+        }
+        .rr-prize-tier-card {
+            overflow: visible !important;
         }
         .goodie-cutout:hover {
             transform: translateY(-4px) scale(1.03);
@@ -396,7 +400,7 @@
         <div id="campaign-tabs-bar" class="hidden flex flex-wrap items-center gap-2"></div>
 
         <!-- EXTENDED HORIZONTAL PURPLE CAMPAIGN HERO CARD + TRANSPARENT GOODIES & MAC GADGETS -->
-        <section class="bg-[#7B42F6] border-2 sm:border-[3px] border-black shadow-brutal rounded-3xl p-5 sm:p-8 text-white relative overflow-hidden">
+        <section class="bg-[#7B42F6] border-2 sm:border-[3px] border-black shadow-brutal rounded-3xl p-5 sm:p-8 text-white relative overflow-visible">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                 <!-- Left: Campaign Title + Refer & Earn CTA Button -->
                 <div class="lg:col-span-6 space-y-4 z-10">
@@ -411,10 +415,10 @@
 
                     <div class="space-y-1.5">
                         <h2 id="campaign-title" class="text-2xl sm:text-4xl font-black tracking-tight text-white">
-                            Hackdevengers 3.0
+                            Hack Devengers 3.0
                         </h2>
                         <p id="campaign-prize-line" class="text-xs sm:text-sm text-white/90 font-medium leading-relaxed">
-                            Top 3 win MacBook Neo, AirPods Max &amp; AirPods + Exclusive Swags; Ranks 4–10 win Unstop Goodies Kits.*
+                            Top 3 win Mac Headphones, Apple Watch &amp; AirPods + Exclusive Swags; Ranks 4–10 win Unstop Goodies Kits.*
                         </p>
                     </div>
 
@@ -437,21 +441,21 @@
                 </div>
 
                 <!-- Right: Isolated Transparent Mac Gadgets & Real Official Unstop Goodies (Shown on BOTH Mobile & Laptop) -->
-                <div class="lg:col-span-6 pt-1 space-y-2">
-                    <div class="grid grid-cols-2 gap-3 sm:gap-5 items-center justify-items-center bg-black/15 rounded-2xl p-3 sm:p-4 border border-white/15">
-                        <div class="flex flex-col items-center text-center w-full">
-                            <img src="Assets/hub/unstop-goodies-cutout.png"
+                <div class="lg:col-span-6 pt-1 space-y-2.5 overflow-visible">
+                    <div class="grid grid-cols-2 gap-3 sm:gap-5 items-center justify-items-center bg-black/15 rounded-2xl p-4 sm:p-5 border border-white/15 overflow-visible">
+                        <div class="flex flex-col items-center text-center w-full p-1 overflow-visible">
+                            <img src="Assets/hub/unstop-goodies-cutout.png?v=2"
                                  alt="Official Unstop Goodies Kit — Hoodie, Backpack, Sipper Bottle, Diary &amp; Stickers"
                                  loading="eager" decoding="async" class="goodie-cutout h-24 sm:h-40 md:h-44 w-auto max-w-full object-contain select-none">
-                            <span class="mt-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-white" style="color:#FFFFFF !important;">
+                            <span class="mt-2 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-white" style="color:#FFFFFF !important;">
                                 Unstop Goodies Kit*
                             </span>
                         </div>
-                        <div class="flex flex-col items-center text-center w-full">
-                            <img src="Assets/hub/hero-apple-gadgets.png"
-                                 alt="MacBook Neo, AirPods Max &amp; AirPods Rewards"
+                        <div class="flex flex-col items-center text-center w-full p-1 overflow-visible">
+                            <img src="Assets/hub/hero-apple-gadgets.png?v=2"
+                                 alt="Mac Headphones, Apple Watch &amp; AirPods Rewards"
                                  loading="eager" decoding="async" class="goodie-cutout h-24 sm:h-40 md:h-44 w-auto max-w-full object-contain select-none">
-                            <span class="mt-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-white" style="color:#FFFFFF !important;">
+                            <span class="mt-2 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-white" style="color:#FFFFFF !important;">
                                 Mac &amp; Apple Gadgets*
                             </span>
                         </div>
@@ -464,10 +468,10 @@
         </section>
 
         <!-- REWARDS TIER SUBGROUP & CAMPAIGN LOCK RULES (Laptop & Mobile) -->
-        <section id="rr-rewards-rules" class="bento-card rounded-3xl p-4 sm:p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/70 pb-3">
+        <section id="rr-rewards-rules" class="bento-card rounded-3xl p-4 sm:p-6 space-y-5 overflow-visible">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/70 pb-3.5">
                 <div>
-                    <span class="rr-accent-label text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">Hack Devengers Official Rewards</span>
+                    <span class="rr-accent-label text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">Hack Devengers 3.0 Official Rewards</span>
                     <h3 class="rr-modal-title text-lg sm:text-xl font-black tracking-tight text-white">Top 10 Prize Tiers &amp; Eligibility Rules</h3>
                 </div>
                 <span class="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] sm:text-[11px] font-mono font-bold">
@@ -475,47 +479,55 @@
                 </span>
             </div>
 
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <!-- Rank 1 -->
-                <div class="rr-prize-tier-card rounded-2xl p-3 sm:p-4 bg-zinc-900/80 border border-amber-400/40 flex flex-col items-center text-center">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+                <!-- Rank 1: Mac Headphones -->
+                <div class="rr-prize-tier-card rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-amber-400/40 flex flex-col items-center text-center">
                     <span class="px-2.5 py-0.5 rounded-full bg-[#FCE205] text-black font-mono text-[10px] font-black uppercase border border-black mb-2">Rank #1</span>
-                    <img src="Assets/hub/macbook-neo-cutout.png" alt="MacBook Neo Reward" loading="lazy" class="goodie-cutout h-20 sm:h-24 w-auto object-contain my-1">
-                    <div class="text-xs sm:text-sm font-black mt-2 leading-tight">MacBook Neo*</div>
+                    <div class="h-24 sm:h-28 w-full flex items-center justify-center p-2 overflow-visible">
+                        <img src="Assets/hub/airpods-max-cutout.png?v=2" alt="Mac Headphones Reward" loading="lazy" class="goodie-cutout max-h-full w-auto object-contain">
+                    </div>
+                    <div class="text-xs sm:text-sm font-black mt-2 leading-tight">Mac Headphones*</div>
                     <p class="rr-prize-sub text-[10px] sm:text-[11px] text-gray-300 mt-1 leading-snug">+ Exclusive Devengers &amp; Unstop Swags</p>
-                    <span class="mt-2 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono text-[9px] font-bold">Min. 1K Regs Required</span>
+                    <span class="mt-2.5 px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono text-[9px] font-bold">Min. 1K Regs Required</span>
                 </div>
 
-                <!-- Rank 2 -->
-                <div class="rr-prize-tier-card rounded-2xl p-3 sm:p-4 bg-zinc-900/80 border border-slate-300/35 flex flex-col items-center text-center">
+                <!-- Rank 2: Apple Watch -->
+                <div class="rr-prize-tier-card rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-slate-300/35 flex flex-col items-center text-center">
                     <span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-black font-mono text-[10px] font-black uppercase border border-black mb-2">Rank #2</span>
-                    <img src="Assets/hub/airpods-max-cutout.png" alt="AirPods Max Headphones Reward" loading="lazy" class="goodie-cutout h-20 sm:h-24 w-auto object-contain my-1">
-                    <div class="text-xs sm:text-sm font-black mt-2 leading-tight">AirPods Max*</div>
-                    <p class="rr-prize-sub text-[10px] sm:text-[11px] text-gray-300 mt-1 leading-snug">Mac Headphones + Exclusive Devengers &amp; Unstop Swags</p>
-                    <span class="mt-2 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono text-[9px] font-bold">Min. 1K Regs Required</span>
+                    <div class="h-24 sm:h-28 w-full flex items-center justify-center p-2 overflow-visible">
+                        <img src="Assets/hub/apple-watch-cutout.png?v=2" alt="Apple Watch Reward" loading="lazy" class="goodie-cutout max-h-full w-auto object-contain">
+                    </div>
+                    <div class="text-xs sm:text-sm font-black mt-2 leading-tight">Apple Watch*</div>
+                    <p class="rr-prize-sub text-[10px] sm:text-[11px] text-gray-300 mt-1 leading-snug">+ Exclusive Devengers &amp; Unstop Swags</p>
+                    <span class="mt-2.5 px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono text-[9px] font-bold">Min. 1K Regs Required</span>
                 </div>
 
-                <!-- Rank 3 -->
-                <div class="rr-prize-tier-card rounded-2xl p-3 sm:p-4 bg-zinc-900/80 border border-orange-400/35 flex flex-col items-center text-center">
+                <!-- Rank 3: AirPods -->
+                <div class="rr-prize-tier-card rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-orange-400/35 flex flex-col items-center text-center">
                     <span class="px-2.5 py-0.5 rounded-full bg-orange-400 text-black font-mono text-[10px] font-black uppercase border border-black mb-2">Rank #3</span>
-                    <img src="Assets/hub/airpods-pro-cutout.png" alt="AirPods Reward" loading="lazy" class="goodie-cutout h-20 sm:h-24 w-auto object-contain my-1">
+                    <div class="h-24 sm:h-28 w-full flex items-center justify-center p-2 overflow-visible">
+                        <img src="Assets/hub/airpods-pro-cutout.png?v=2" alt="AirPods Reward" loading="lazy" class="goodie-cutout max-h-full w-auto object-contain">
+                    </div>
                     <div class="text-xs sm:text-sm font-black mt-2 leading-tight">AirPods*</div>
                     <p class="rr-prize-sub text-[10px] sm:text-[11px] text-gray-300 mt-1 leading-snug">+ Exclusive Devengers &amp; Unstop Swags</p>
-                    <span class="mt-2 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono text-[9px] font-bold">Min. 1K Regs Required</span>
+                    <span class="mt-2.5 px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono text-[9px] font-bold">Min. 1K Regs Required</span>
                 </div>
 
                 <!-- Ranks 4 - 10 -->
-                <div class="rr-prize-tier-card rounded-2xl p-3 sm:p-4 bg-zinc-900/80 border border-violet-400/35 flex flex-col items-center text-center">
+                <div class="rr-prize-tier-card rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-violet-400/35 flex flex-col items-center text-center">
                     <span class="px-2.5 py-0.5 rounded-full bg-[#7B42F6] text-white font-mono text-[10px] font-black uppercase border border-black mb-2">Ranks #4 – #10</span>
-                    <img src="Assets/hub/unstop-goodies-cutout.png" alt="Official Unstop Goodies Kit" loading="lazy" class="goodie-cutout h-20 sm:h-24 w-auto object-contain my-1">
+                    <div class="h-24 sm:h-28 w-full flex items-center justify-center p-2 overflow-visible">
+                        <img src="Assets/hub/unstop-goodies-cutout.png?v=2" alt="Official Unstop Goodies Kit" loading="lazy" class="goodie-cutout max-h-full w-auto object-contain">
+                    </div>
                     <div class="text-xs sm:text-sm font-black mt-2 leading-tight">Unstop Goodies Kit*</div>
                     <p class="rr-prize-sub text-[10px] sm:text-[11px] text-gray-300 mt-1 leading-snug">Official Unstop Merchandise Kit Only</p>
-                    <span class="mt-2 px-2 py-0.5 rounded-md bg-violet-500/15 border border-violet-500/35 text-violet-300 font-mono text-[9px] font-bold">Verified Top 4–10</span>
+                    <span class="mt-2.5 px-2.5 py-0.5 rounded-md bg-violet-500/15 border border-violet-500/35 text-violet-300 font-mono text-[9px] font-bold">Verified Top 4–10</span>
                 </div>
             </div>
 
             <div class="rr-prize-lock-banner rounded-2xl px-4 py-3 bg-[#7B42F6]/15 border border-[#7B42F6]/35 text-[11px] sm:text-xs font-mono text-gray-200 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span>
-                    <strong class="text-[#CDFF29]">Hack Devengers Campaign Rule:</strong> Live ranks move up &amp; down dynamically until <strong class="underline">22 January 2027</strong>, when ranks auto-lock and the verified Top 10 claim prizes. Minimum <strong>1,000+ (1K) verified registrations</strong> apply for Ranks #1, #2 &amp; #3.
+                    <strong class="text-[#CDFF29]">Hack Devengers 3.0 Campaign Rule:</strong> Live ranks move up &amp; down dynamically until <strong class="underline">22 January 2027</strong>, when ranks auto-lock and the verified Top 10 claim prizes. Minimum <strong>1,000+ (1K) verified registrations</strong> apply for Ranks #1, #2 &amp; #3.
                 </span>
                 <span class="text-[10px] opacity-80 shrink-0">*Illustrations only</span>
             </div>
@@ -572,7 +584,7 @@
                     <span class="rr-accent-label text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">
                         Live Standings
                     </span>
-                    <h2 id="lb-event-heading" class="text-xl sm:text-2xl font-black mt-0.5">Hackdevengers 3.0 Rank Chart</h2>
+                    <h2 id="lb-event-heading" class="text-xl sm:text-2xl font-black mt-0.5">Hack Devengers 3.0 Rank Chart</h2>
                 </div>
                 <span class="rr-update-pill px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-gray-300 text-[11px] font-mono font-bold">
                     Updates every 24 hours
@@ -614,7 +626,7 @@
                 <span class="rr-accent-label text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">
                     Your Refer &amp; Earn Link
                 </span>
-                <h3 id="rr-modal-event-title" class="rr-modal-title text-xl sm:text-2xl font-black">Hackdevengers 3.0</h3>
+                <h3 id="rr-modal-event-title" class="rr-modal-title text-xl sm:text-2xl font-black">Hack Devengers 3.0</h3>
             </div>
 
             <!-- Profile & UID Row -->
@@ -963,7 +975,7 @@
         function applyAuthenticatedModalData(data, opts = {}) {
             if (!data || !data.authenticated || !data.uid_code) return;
             const evt = data.event || ALL_EVENTS.find(e => e.slug === SELECTED_EVENT || e.id === SELECTED_EVENT) || ALL_EVENTS[0];
-            const eventTitle = evt?.title || 'Hackdevengers 3.0';
+            const eventTitle = evt?.title || 'Hack Devengers 3.0';
             const displayName = data.display_name || 'Devengers Builder';
             const rankText = data.my_rank ? `#${data.my_rank}` : 'Ranked';
             const regCount = Number(data.my_registrations || 0);
@@ -1344,7 +1356,7 @@
                 const unstopOpen = document.getElementById('invite-unstop-open-btn');
                 const headline = document.getElementById('invite-headline');
                 if (invBanner) invBanner.classList.remove('hidden');
-                if (headline) headline.textContent = 'Opening Hackdevengers 3.0 on Unstop...';
+                if (headline) headline.textContent = 'Opening Hack Devengers 3.0 on Unstop...';
                 if (unstopOpen) unstopOpen.href = fallbackTarget;
 
                 // Race fast backend resolve (tracks click + gets custom tag/event URL) against a 2.2s hard fail-safe
@@ -1355,7 +1367,7 @@
                 const meResult = await loadMeAndInvite({ timeoutMs: 2200 });
                 clearTimeout(failSafeTimer);
                 const exactTarget = meResult?.referrer?.outbound_unstop_url || meResult?.referrer?.unstop_url || buildFallbackOutboundUrl(meResult?.event?.unstop_url, refCode);
-                const exactTitle = meResult?.referrer ? `Invited by ${meResult.referrer.display_name} -> ${meResult.event?.title || 'Unstop'}` : 'Opening Hackdevengers 3.0 on Unstop...';
+                const exactTitle = meResult?.referrer ? `Invited by ${meResult.referrer.display_name} -> ${meResult.event?.title || 'Unstop'}` : 'Opening Hack Devengers 3.0 on Unstop...';
                 triggerInviteRedirect(exactTarget, exactTitle);
                 return;
             }

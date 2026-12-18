@@ -4446,6 +4446,12 @@ def ensure_initial_setup():
     except Exception as e:
         print(f"[Refer Rank Init] Error: {e}")
 
+    try:
+        from job_sync_service import purge_expired_events
+        purge_expired_events()
+    except Exception as e:
+        print(f"[Startup Event Cleanup] Warning: {e}")
+
 
 if __name__ == '__main__':
     ensure_initial_setup()

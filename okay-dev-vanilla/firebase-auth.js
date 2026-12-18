@@ -183,27 +183,68 @@
 
     window.DevengersFirebaseAuth = {
         async signIn(providerKey, otp) {
+            let authModeNotice = "";
+            const isStandaloneOrMobile = (
+                window.matchMedia && window.matchMedia("(display-mode: standalone)").matches
+            ) || window.navigator.standalone === true;
+
             try {
                 await ensureFirebaseInitialized();
                 const provider = createProvider(providerKey);
-                const result = await firebase.auth().signInWithPopup(provider);
-                const extraInfo = result.additionalUserInfo || {};
-                if (!result.user) {
-                    return { success: false, error: "No user account returned by provider." };
+
+                // Standalone PWAs frequently kill external OAuth popups before postMessage completes; use redirect directly.
+                if (isStandaloneOrMobile) {
+                    sessionStorage.setItem("devengers_pending_fb_provider", providerKey);
+                    await firebase.auth().signInWithRedirect(provider);
+                    return { redirected: true };
                 }
-                return await exchangeFirebaseUser(result.user, extraInfo, providerKey, otp);
-            } catch (err) {
-                if (err && err.code === "auth/popup-blocked") {
-                    try {
-                        sessionStorage.setItem("devengers_pending_fb_provider", providerKey);
-                        const provider = createProvider(providerKey);
-                        await firebase.auth().signInWithRedirect(provider);
-                        return { redirected: true };
-                    } catch (redirErr) {
-                        return { success: false, error: formatFirebaseError(redirErr, providerKey) };
+
+                const popupOpenedAt = Date.now();
+                try {
+                    const result = await firebase.auth().signInWithPopup(provider);
+                    const extraInfo = result.additionalUserInfo || {};
+                    if (!result.user) {
+                        return { success: false, error: "No user account returned by provider." };
                     }
+                    return await exchangeFirebaseUser(result.user, extraInfo, providerKey, otp);
+                } catch (err) {
+                    const elapsedMs = Date.now() - popupOpenedAt;
+                    const code = (err && err.code) || "";
+                    const autoClosedQuickly = (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") && elapsedMs < 4500;
+                    const shouldRedirectFallback =
+                        code === "auth/popup-blocked" ||
+                        code === "auth/operation-not-supported-in-this-environment" ||
+                        code === "auth/web-storage-unsupported" ||
+                        autoClosedQuickly;
+
+                    if (shouldRedirectFallback) {
+                        try {
+                            sessionStorage.setItem("devengers_pending_fb_provider", providerKey);
+                            await firebase.auth().signInWithRedirect(provider);
+                            return { redirected: true };
+                        } catch (redirErr) {
+                            return { success: false, error: formatFirebaseError(redirErr, providerKey) };
+                        }
+                    }
+
+                    // If popup closed later because Chrome third-party / COOP dropped opener, retry automatically via redirect once per click flow
+                    if (code === "auth/popup-closed-by-user") {
+                        const alreadyRetried = sessionStorage.getItem("devengers_fb_redir_retry") === "1";
+                        if (!alreadyRetried) {
+                            try {
+                                sessionStorage.setItem("devengers_fb_redir_retry", "1");
+                                sessionStorage.setItem("devengers_pending_fb_provider", providerKey);
+                                await firebase.auth().signInWithRedirect(provider);
+                                return { redirected: true };
+                            } catch (_) {}
+                        }
+                        sessionStorage.removeItem("devengers_fb_redir_retry");
+                        authModeNotice = "Popup closed before sign-in finished. Please allow popups or try again.";
+                    }
+                    return { success: false, error: authModeNotice || formatFirebaseError(err, providerKey) };
                 }
-                return { success: false, error: formatFirebaseError(err, providerKey) };
+            } catch (outerErr) {
+                return { success: false, error: formatFirebaseError(outerErr, providerKey) };
             }
         },
 
@@ -242,11 +283,13 @@
                 if (result && result.user) {
                     const providerKey = sessionStorage.getItem("devengers_pending_fb_provider") || "firebase";
                     sessionStorage.removeItem("devengers_pending_fb_provider");
+                    sessionStorage.removeItem("devengers_fb_redir_retry");
                     return await exchangeFirebaseUser(result.user, result.additionalUserInfo || {}, providerKey);
                 }
             } catch (err) {
                 const providerKey = sessionStorage.getItem("devengers_pending_fb_provider") || "firebase";
                 sessionStorage.removeItem("devengers_pending_fb_provider");
+                sessionStorage.removeItem("devengers_fb_redir_retry");
                 if (err && err.code) {
                     return { success: false, error: formatFirebaseError(err, providerKey) };
                 }

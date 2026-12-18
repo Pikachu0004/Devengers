@@ -59,30 +59,58 @@ TECH_COMPANY_DOMAINS = {
     'yuno': 'yuno.com'
 }
 
+LOCAL_BRAND_LOGOS = {
+    'google': 'Assets/logos/google.svg',
+    'microsoft': 'Assets/logos/microsoft.svg',
+    'amazon': 'Assets/logos/amazon.svg',
+    'flipkart': 'Assets/logos/flipkart.svg',
+    'swiggy': 'Assets/logos/swiggy.svg',
+    'razorpay': 'Assets/logos/razorpay.svg',
+    'cred': 'Assets/logos/cred.svg',
+    'zomato': 'Assets/logos/zomato.svg',
+    'unstop': 'Assets/unstop-logo.png',
+}
+
+NON_TECH_ROLE_KEYWORDS = (
+    'telesales', 'sales executive', 'sales manager', 'field sales', 'field marketing',
+    'business development', 'social media marketing', 'digital marketing', 'purchase executive',
+    'admissions counselor', 'hplc', 'quality control', 'site civil', 'civil engineer',
+    'video editor', 'visual designer', 'hr internship', 'hr management',
+    'academic coordinator', 'campus ambassador', 'seo internship', 'content creator',
+    'research execution executive', 'pre sales', 'telecaller'
+)
+
+def is_relevant_tech_opportunity(title, org_name=''):
+    text = f"{title or ''} {org_name or ''}".lower()
+    return not any(kw in text for kw in NON_TECH_ROLE_KEYWORDS)
+
 def get_best_logo_for_company(company_name, fallback_url=None):
     """
     Returns high-resolution company branding URL or neutral company SVG.
     Strictly never returns Devengers community logo for third-party employers.
     """
+    if company_name:
+        clean_name = company_name.lower().strip()
+        for brand, local_path in LOCAL_BRAND_LOGOS.items():
+            if brand in clean_name:
+                return local_path
+
     if fallback_url and fallback_url.startswith('http') and 'devengers' not in fallback_url.lower():
         return fallback_url
-        
+
     if not company_name:
         return 'Assets/company-default-logo.svg'
-    
+
     clean_name = company_name.lower().strip()
-    if 'unstop' in clean_name:
-        return 'Assets/unstop-logo.png'
-        
     for brand, domain in TECH_COMPANY_DOMAINS.items():
         if brand in clean_name:
             return f"https://www.google.com/s2/favicons?domain={domain}&sz=128"
-            
+
     # Try guessing domain from first word or fallback to neutral company badge
     first_word = re.sub(r'[^a-zA-Z0-9]', '', clean_name.split()[0])
     if first_word and len(first_word) >= 2:
         return f"https://www.google.com/s2/favicons?domain={first_word}.com&sz=128"
-        
+
     return 'Assets/company-default-logo.svg'
 
 def fetch_unstop_opportunities(opp_type='jobs', search_keyword='developer'):
@@ -104,9 +132,11 @@ def fetch_unstop_opportunities(opp_type='jobs', search_keyword='developer'):
                 title = it.get('title')
                 if not title:
                     continue
-                    
+
                 org = it.get('organisation', {})
                 org_name = org.get('name') if isinstance(org, dict) else (it.get('organisation') or 'Tech Partner')
+                if not is_relevant_tech_opportunity(title, org_name):
+                    continue
                 
                 slug = it.get('public_url') or it.get('seo_url') or ''
                 dest_url = f"https://unstop.com/{slug.lstrip('/')}" if slug else "https://unstop.com"
@@ -127,7 +157,7 @@ def fetch_unstop_opportunities(opp_type='jobs', search_keyword='developer'):
                     except Exception:
                         salary_str = f"₹{salary_val}"
                 else:
-                    salary_str = "₹25,000 - ₹50,000 / month" if opp_type == 'internships' else "₹6,00,000 - ₹14,00,000 LPA"
+                    salary_str = "Stipend Listed on Portal" if opp_type == 'internships' else "CTC Disclosed on Portal"
 
                 # Deadline calculation: Strictly skip any opportunity whose deadline has passed!
                 now_utc = datetime.now(timezone.utc)
@@ -247,7 +277,7 @@ def get_curated_tech_opportunities():
             'organizer': 'Google',
             'category': 'Internships',
             'destination_url': 'https://www.google.com/about/careers/applications/jobs/results/?q=software%20intern&location=India',
-            'org_logo': 'https://www.google.com/s2/favicons?domain=google.com&sz=128',
+            'org_logo': 'Assets/logos/google.svg',
             'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Bengaluru / Hyderabad (Hybrid)',
@@ -264,7 +294,7 @@ def get_curated_tech_opportunities():
             'organizer': 'Microsoft',
             'category': 'Jobs',
             'destination_url': 'https://careers.microsoft.com/v2/global/en/home.html',
-            'org_logo': 'https://www.google.com/s2/favicons?domain=microsoft.com&sz=128',
+            'org_logo': 'Assets/logos/microsoft.svg',
             'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Noida / Bengaluru / Hyderabad',
@@ -298,7 +328,7 @@ def get_curated_tech_opportunities():
             'organizer': 'Swiggy',
             'category': 'Jobs',
             'destination_url': 'https://careers.swiggy.com',
-            'org_logo': 'https://www.google.com/s2/favicons?domain=swiggy.com&sz=128',
+            'org_logo': 'Assets/logos/swiggy.svg',
             'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Bengaluru, India (Remote-Friendly)',
@@ -315,7 +345,7 @@ def get_curated_tech_opportunities():
             'organizer': 'Razorpay',
             'category': 'Internships',
             'destination_url': 'https://razorpay.com/jobs',
-            'org_logo': 'https://www.google.com/s2/favicons?domain=razorpay.com&sz=128',
+            'org_logo': 'Assets/logos/razorpay.svg',
             'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Bengaluru, Karnataka',
@@ -332,7 +362,7 @@ def get_curated_tech_opportunities():
             'organizer': 'Amazon',
             'category': 'Internships',
             'destination_url': 'https://amazon.jobs/en/job_categories/software-development',
-            'org_logo': 'https://www.google.com/s2/favicons?domain=amazon.com&sz=128',
+            'org_logo': 'Assets/logos/amazon.svg',
             'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Bengaluru / Hyderabad / Chennai',
@@ -349,7 +379,7 @@ def get_curated_tech_opportunities():
             'organizer': 'Flipkart',
             'category': 'Internships',
             'destination_url': 'https://www.flipkartcareers.com',
-            'org_logo': 'https://www.google.com/s2/favicons?domain=flipkart.com&sz=128',
+            'org_logo': 'Assets/logos/flipkart.svg',
             'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Bengaluru, Karnataka',
@@ -366,7 +396,7 @@ def get_curated_tech_opportunities():
             'organizer': 'Cred',
             'category': 'Jobs',
             'destination_url': 'https://cred.club/careers',
-            'org_logo': 'https://www.google.com/s2/favicons?domain=cred.club&sz=128',
+            'org_logo': 'Assets/logos/cred.svg',
             'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Bengaluru (On-site)',
@@ -383,7 +413,7 @@ def get_curated_tech_opportunities():
             'organizer': 'Zomato',
             'category': 'Jobs',
             'destination_url': 'https://www.zomato.com/careers',
-            'org_logo': 'https://www.google.com/s2/favicons?domain=zomato.com&sz=128',
+            'org_logo': 'Assets/logos/zomato.svg',
             'thumbnail': 'Assets/company-default-logo.svg',
             'banner_fit': 'cover',
             'location': 'Gurugram, NCR (Hybrid)',
@@ -1004,6 +1034,57 @@ def _build_sync_item_row(item, new_id, admin_id, now_iso):
     )
 
 
+def cleanup_off_topic_and_branding(conn):
+    """Idempotently removes non-tech auto-synced jobs/internships and normalizes brand logos & fallback salaries."""
+    cursor = conn.cursor()
+    rows = cursor.execute("""
+        SELECT id, title, org_name, category, source, logo_url, salary_or_prize
+        FROM events
+        WHERE category IN ('Jobs', 'Internships') OR source LIKE 'auto-sync%'
+    """).fetchall()
+
+    ids_to_delete = []
+    updates = []
+    for row in rows:
+        ev_id = row['id']
+        title = row['title'] or ''
+        org = row['org_name'] or ''
+        cat = row['category'] or ''
+        src = row['source'] or ''
+        logo = row['logo_url'] or ''
+        sal = row['salary_or_prize'] or ''
+
+        if (cat in ('Jobs', 'Internships') or src.startswith('auto-sync')) and not is_relevant_tech_opportunity(title, org):
+            ids_to_delete.append(ev_id)
+            continue
+
+        new_logo = logo
+        clean_org = org.lower()
+        for brand, local_path in LOCAL_BRAND_LOGOS.items():
+            if brand in clean_org and not logo.startswith('Assets/logos/') and logo != 'Assets/unstop-logo.png':
+                new_logo = local_path
+                break
+
+        new_sal = sal
+        if cat in ('Jobs', 'Internships'):
+            if sal.strip() in ('₹6,00,000 - ₹14,00,000 LPA', 'Competitive Compensation', 'As per industry standards'):
+                new_sal = 'Competitive Tech CTC'
+            elif sal.strip() in ('₹25,000 - ₹50,000 / month', 'Competitive Stipend', 'Stipend Provided'):
+                new_sal = 'Paid Internship (Official Portal)'
+
+        if new_logo != logo or new_sal != sal:
+            updates.append((new_logo, new_sal, ev_id))
+
+    if ids_to_delete:
+        placeholders = ','.join(['?'] * len(ids_to_delete))
+        cursor.execute(f"DELETE FROM events WHERE id IN ({placeholders})", tuple(ids_to_delete))
+
+    for new_logo, new_sal, ev_id in updates:
+        cursor.execute("UPDATE events SET logo_url = ?, salary_or_prize = ? WHERE id = ?", (new_logo, new_sal, ev_id))
+
+    return len(ids_to_delete)
+
+
 def purge_expired_events(conn=None):
     """Deletes expired auto-synced events and archives expired manual events across all categories."""
     owns_conn = conn is None
@@ -1032,6 +1113,8 @@ def purge_expired_events(conn=None):
         """)
         if cursor.rowcount and cursor.rowcount > 0:
             deleted_cnt += cursor.rowcount
+
+        deleted_cnt += cleanup_off_topic_and_branding(conn)
 
         cursor.execute("""
             UPDATE events
