@@ -602,12 +602,27 @@ def _recount_participant_verified(cursor, event_id: str, uid_code: str):
     """, (best_cnt, datetime.now(timezone.utc).isoformat(), event_id, uid_code))
 
 
-def _apply_aggregated_ref_counts(cursor, evt, counts_map: dict, now_iso: str, replace_counts: bool = False) -> dict:
-    """Matches aggregated {ref_code: count} totals against event participants cleanly without storing CSV rows."""
+def _exec_write_batch(conn, cursor, queries: list, chunk_size: int = 100):
+    """Executes write SQL statements in batched Turso pipeline requests (or cursor on SQLite)."""
+    if not queries:
+        return
+    if hasattr(conn, "execute_batch"):
+        for idx in range(0, len(queries), chunk_size):
+            conn.execute_batch(queries[idx:idx + chunk_size])
+    else:
+        for sql_stmt, params in queries:
+            cursor.execute(sql_stmt, params)
+
+
+def _apply_aggregated_ref_counts(conn, cursor, evt, counts_map: dict, now_iso: str, replace_counts: bool = False) -> dict:
+    """
+    Matches aggregated {ref_code: count} totals against event participants using batched queries
+    (1-3 Turso pipeline requests total instead of N+1 per participant) without storing CSV rows.
+    """
     normalized_counts = {}
     for k, v in (counts_map or {}).items():
         key = str(k or "").strip().lower()
-        if not key:
+        if not key or key in ("-", "null", "none", "n/a", "na", "undefined"):
             continue
         try:
             cnt_val = max(0, int(v or 0))
@@ -615,55 +630,72 @@ def _apply_aggregated_ref_counts(cursor, evt, counts_map: dict, now_iso: str, re
             continue
         normalized_counts[key] = normalized_counts.get(key, 0) + cnt_val
 
-    cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
-    parts = cursor.fetchall()
-    existing_uids = {(p["uid_code"] or "").upper() for p in parts}
     ref_prefix = (evt["ref_prefix"] if "ref_prefix" in evt.keys() else "") or ""
 
+    # Upfront reads (3 queries total regardless of 10 or 5,000 participants)
+    cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
+    parts = [dict(r) for r in cursor.fetchall()]
+
+    cursor.execute("""
+        SELECT UPPER(referrer_uid) AS uid, COUNT(*) AS cnt
+        FROM refer_rank_conversions
+        WHERE event_id = ? AND source != 'sheet_sync' AND status IN ('Registered', 'Verified')
+        GROUP BY UPPER(referrer_uid)
+    """, (evt["id"],))
+    conv_cnt_by_uid = {str(r["uid"] or "").upper(): int(r["cnt"] or 0) for r in cursor.fetchall()}
+
+    write_queries = [
+        ("DELETE FROM refer_rank_conversions WHERE event_id = ? AND source = 'sheet_sync'", (evt["id"],))
+    ]
+
     # Auto-materialize any registered Devengers user whose referral_uid appears in Unstop Ref Code
+    existing_uids = {(p.get("uid_code") or "").upper() for p in parts}
     if normalized_counts:
         cursor.execute("SELECT id, name, email, avatar_url, referral_uid FROM users WHERE COALESCE(referral_uid, '') != ''")
+        ref_keys = list(normalized_counts.keys())
         for u in cursor.fetchall():
             u_uid = (u["referral_uid"] or "").upper().strip()
             if not u_uid or u_uid in existing_uids:
                 continue
-            compact_u = u_uid.replace("-", "")
+            compact_u = u_uid.replace("-", "").lower()
+            u_low = u_uid.lower()
             pref_u = f"{ref_prefix.strip()}{compact_u}".lower() if ref_prefix.strip() else ""
             if (
-                u_uid.lower() in normalized_counts
-                or compact_u.lower() in normalized_counts
+                u_low in normalized_counts
+                or compact_u in normalized_counts
                 or (pref_u and pref_u in normalized_counts)
-                or any(u_uid.lower() in rk or compact_u.lower() in rk for rk in normalized_counts.keys())
+                or any(u_low in rk or compact_u in rk for rk in ref_keys)
             ):
-                cursor.execute("""
+                new_pid = f"rrp_{uuid.uuid4().hex[:10]}"
+                disp_name = u["name"] or "Devengers Member"
+                u_email = (u["email"] or "").lower()
+                u_avatar = u["avatar_url"] or ""
+                write_queries.append((
+                    """
                     INSERT OR IGNORE INTO refer_rank_participants (
                         id, event_id, user_id, uid_code, display_name, email, avatar_url,
                         user_unstop_link, verified_registrations, raw_clicks,
                         admin_bonus, admin_rank_override, is_admin_managed, created_at, updated_at
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, '', 0, 0, 0, NULL, 0, ?, ?)
-                """, (
-                    f"rrp_{uuid.uuid4().hex[:10]}",
-                    evt["id"],
-                    u["id"],
-                    u_uid,
-                    u["name"] or "Devengers Member",
-                    (u["email"] or "").lower(),
-                    u["avatar_url"] or "",
-                    now_iso,
-                    now_iso,
+                    """,
+                    (new_pid, evt["id"], u["id"], u_uid, disp_name, u_email, u_avatar, now_iso, now_iso),
                 ))
+                parts.append({
+                    "id": new_pid,
+                    "event_id": evt["id"],
+                    "user_id": u["id"],
+                    "uid_code": u_uid,
+                    "custom_ref_tag": "",
+                    "external_bi_count": 0,
+                    "verified_registrations": 0,
+                })
                 existing_uids.add(u_uid)
 
-    # Clear legacy bloated CSV candidate rows so DB size never grows from CSV uploads
-    cursor.execute("DELETE FROM refer_rank_conversions WHERE event_id = ? AND source = 'sheet_sync'", (evt["id"],))
-
-    cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
-    parts = cursor.fetchall()
     matched = 0
     for p in parts:
-        uid_code = (p["uid_code"] or "").upper()
+        uid_code = (p.get("uid_code") or "").upper()
         compact_uid = uid_code.replace("-", "")
-        c_tag = ((p["custom_ref_tag"] if "custom_ref_tag" in p.keys() else "") or "").strip().lower()
+        c_tag = (p.get("custom_ref_tag") or "").strip().lower()
         candidates = []
         if c_tag:
             candidates.append(c_tag)
@@ -684,19 +716,29 @@ def _apply_aggregated_ref_counts(cursor, evt, counts_map: dict, now_iso: str, re
                 if uid_code.lower() in ref_k or compact_uid.lower() in ref_k:
                     synced_total += ref_val
                     matched_here = True
+
+        conv_cnt = conv_cnt_by_uid.get(uid_code, 0)
+        old_bi = int(p.get("external_bi_count") or 0)
+        old_ver = int(p.get("verified_registrations") or 0)
+
         if matched_here:
-            cursor.execute(
-                "UPDATE refer_rank_participants SET external_bi_count = ?, updated_at = ? WHERE id = ?",
-                (synced_total, now_iso, p["id"])
-            )
-            _recount_participant_verified(cursor, evt["id"], uid_code)
+            new_ver = max(conv_cnt, synced_total)
             matched += 1
+            if old_bi != synced_total or old_ver != new_ver:
+                write_queries.append((
+                    "UPDATE refer_rank_participants SET external_bi_count = ?, verified_registrations = ?, updated_at = ? WHERE id = ?",
+                    (synced_total, new_ver, now_iso, p["id"]),
+                ))
         elif replace_counts:
-            cursor.execute(
-                "UPDATE refer_rank_participants SET external_bi_count = 0, updated_at = ? WHERE id = ?",
-                (now_iso, p["id"])
-            )
-            _recount_participant_verified(cursor, evt["id"], uid_code)
+            new_ver = conv_cnt
+            if old_bi != 0 or old_ver != new_ver:
+                write_queries.append((
+                    "UPDATE refer_rank_participants SET external_bi_count = 0, verified_registrations = ?, updated_at = ? WHERE id = ?",
+                    (new_ver, now_iso, p["id"]),
+                ))
+
+    write_queries.append(("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"])))
+    _exec_write_batch(conn, cursor, write_queries, chunk_size=100)
 
     return {
         "matched": matched,
@@ -1570,8 +1612,7 @@ def sync_event_from_sheet_or_csv(
 
         # Path 0: Zero-storage pre-aggregated {ref_code: complete_count} payload
         if isinstance(counts_map, dict):
-            stats = _apply_aggregated_ref_counts(cursor, evt, counts_map, now_iso, replace_counts=bool(reconcile_strict))
-            cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
+            stats = _apply_aggregated_ref_counts(conn, cursor, evt, counts_map, now_iso, replace_counts=bool(reconcile_strict))
             conn.commit()
             invalidate_refer_rank_cache()
             return {
@@ -1589,8 +1630,7 @@ def sync_event_from_sheet_or_csv(
             "metabase" in raw_source.lower() or "unstop.works/public/" in raw_source.lower() or "/public/question/" in raw_source.lower()
         ):
             bi_counts = _fetch_unstop_metabase_bi_counts(raw_source)
-            stats = _apply_aggregated_ref_counts(cursor, evt, bi_counts, now_iso)
-            cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
+            stats = _apply_aggregated_ref_counts(conn, cursor, evt, bi_counts, now_iso)
             conn.commit()
             invalidate_refer_rank_cache()
             return {"success": True, "matched": stats["matched"], "skipped": stats["skipped"], "bi_rows": stats["ref_rows"], "last_synced_at": now_iso}
@@ -1712,19 +1752,24 @@ def sync_event_from_sheet_or_csv(
         # Immediately discard parsed CSV/Excel rows from RAM (zero disk/DB storage)
         del parsed_rows
 
-        stats = _apply_aggregated_ref_counts(cursor, evt, aggregated_counts, now_iso, replace_counts=True)
+        stats = _apply_aggregated_ref_counts(conn, cursor, evt, aggregated_counts, now_iso, replace_counts=True)
 
         removed = 0
         if reconcile_strict and confirmed_emails:
             cursor.execute("SELECT id, referred_email, referrer_uid, source FROM refer_rank_conversions WHERE event_id = ?", (evt["id"],))
+            del_queries = []
+            recount_uids = set()
             for c in cursor.fetchall():
                 em = (c["referred_email"] or "").strip().lower()
                 if em and em not in confirmed_emails and c["source"] == "referral_flow":
-                    cursor.execute("DELETE FROM refer_rank_conversions WHERE id = ?", (c["id"],))
-                    _recount_participant_verified(cursor, evt["id"], c["referrer_uid"])
+                    del_queries.append(("DELETE FROM refer_rank_conversions WHERE id = ?", (c["id"],)))
+                    recount_uids.add(c["referrer_uid"])
                     removed += 1
+            if del_queries:
+                _exec_write_batch(conn, cursor, del_queries, chunk_size=100)
+                for r_uid in recount_uids:
+                    _recount_participant_verified(cursor, evt["id"], r_uid)
 
-        cursor.execute("UPDATE refer_rank_events SET last_synced_at = ? WHERE id = ?", (now_iso, evt["id"]))
         conn.commit()
         invalidate_refer_rank_cache()
         return {

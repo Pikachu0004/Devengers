@@ -441,8 +441,10 @@
             setSyncStatus('Syncing linked Google Sheet / Unstop BI...', 'info');
             try {
                 const res = await fetch('/api/admin/refer-rank/sync', { method: 'POST', headers: headers(), body: JSON.stringify({ event_id: eventId }) });
-                const d = await res.json();
-                if (d.success) {
+                const rawTxt = await res.text();
+                let d = {};
+                try { d = JSON.parse(rawTxt); } catch (_) { d = { success: false, error: `Server HTTP ${res.status}: ${rawTxt.slice(0, 120)}` }; }
+                if (res.ok && d.success) {
                     const msg = d.message || `Synced! Matched ${d.matched || 0} referrers, skipped ${d.skipped || 0}.`;
                     setSyncStatus(`✅ ${msg}`, 'success');
                     toast(msg);
@@ -640,7 +642,13 @@
                     headers: headers(),
                     body: JSON.stringify(bodyPayload)
                 });
-                const d = await res.json();
+                const rawTxt = await res.text();
+                let d = {};
+                try {
+                    d = JSON.parse(rawTxt);
+                } catch (_) {
+                    d = { success: false, error: `Server HTTP ${res.status}: ${rawTxt.slice(0, 140) || 'Invalid server response'}` };
+                }
                 if (!res.ok || !d.success) {
                     const errMsg = d.error || 'Import failed';
                     if (fileObj) updateSelectedFileCard({ badge: 'Sync Error' });
@@ -686,6 +694,7 @@
             if (lowerName.endsWith('.csv') || lowerName.endsWith('.tsv')) {
                 try {
                     const text = await file.text();
+                    ev.target.value = '';
                     let parsed = null;
                     try { parsed = parseUnstopCsvInBrowser(text); } catch (pErr) {
                         if (!text.trim()) throw pErr;
