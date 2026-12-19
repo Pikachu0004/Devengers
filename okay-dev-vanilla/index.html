@@ -1585,6 +1585,33 @@
             </div>
         </section>
 
+        <!-- 11c. COMPACT PROJECT OF THE DAY SPOTLIGHT STRIP (Zero-bloat single row) -->
+        <section id="hub-project-of-day-sec" class="hidden">
+            <a id="hub-potd-proj-link" href="/gallery"
+               class="group flex items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200/90 hover:border-violet-400 px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-sm hover:shadow-md transition-all">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <div class="w-11 h-10 sm:w-14 sm:h-10 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                        <img id="hub-potd-proj-thumb" src="Assets/hub/hero-showcase.jpg" alt="Project of the Day" loading="lazy" class="w-full h-full object-cover">
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2 py-0.5 rounded-full bg-[#CDFF29] text-slate-950 border border-slate-900/15 text-[9.5px] font-black uppercase tracking-wider shrink-0">
+                                ★ Project of the Day
+                            </span>
+                            <span id="hub-potd-proj-author" class="text-[11px] font-semibold text-slate-500 truncate"></span>
+                        </div>
+                        <div class="flex items-baseline gap-2 min-w-0 mt-0.5">
+                            <h3 id="hub-potd-proj-title" class="text-xs sm:text-sm font-black text-slate-900 group-hover:text-violet-700 truncate transition-colors"></h3>
+                            <span id="hub-potd-proj-tag" class="hidden sm:inline text-xs text-slate-500 truncate"></span>
+                        </div>
+                    </div>
+                </div>
+                <span class="px-3 sm:px-4 py-1.5 rounded-full bg-slate-900 group-hover:bg-violet-600 text-white text-[10px] sm:text-xs font-extrabold uppercase tracking-wider shrink-0 transition-colors">
+                    View &rarr;
+                </span>
+            </a>
+        </section>
+
         <!-- 12. CERTIFICATES, COMMUNITY GALLERY & ABOUT DEVENGERS SHOWCASE BANNER -->
         <section id="hub-showcase-banner"
             class="rounded-3xl bg-gradient-to-r from-[#7B42F6] via-[#5B21B6] to-[#2563EB] p-6 sm:p-10 shadow-[0_24px_55px_-15px_rgba(91,33,182,0.45)] grid grid-cols-1 lg:grid-cols-12 items-center gap-8 text-white">
@@ -1854,6 +1881,7 @@
                 loadHubFeatured(),
                 loadHubEvents(),
                 loadHubPotd(),
+                loadHubProjectOfTheDay(),
                 loadHubPyqs('all'),
                 loadHubCourses()
             ]);
@@ -2415,6 +2443,23 @@
                     loadHubEvents();
                 }
             } catch (err) { }
+        }
+
+        async function loadHubProjectOfTheDay() {
+            const sec = document.getElementById('hub-project-of-day-sec');
+            if (!sec) return;
+            try {
+                const res = await fetch('/api/community/project-of-the-day');
+                const data = await res.json();
+                const proj = data && data.success ? data.project : null;
+                if (!proj || !proj.id) return;
+                document.getElementById('hub-potd-proj-link').href = `/gallery?project=${encodeURIComponent(proj.id)}`;
+                document.getElementById('hub-potd-proj-thumb').src = proj.thumbnail || 'Assets/hub/hero-showcase.jpg';
+                document.getElementById('hub-potd-proj-title').textContent = proj.title || 'Project of the Day';
+                document.getElementById('hub-potd-proj-tag').textContent = proj.tagline ? `• ${proj.tagline}` : '';
+                document.getElementById('hub-potd-proj-author').textContent = proj.author_name ? `by ${proj.author_name}` : '';
+                sec.classList.remove('hidden');
+            } catch (_) {}
         }
 
         async function loadHubPotd() {

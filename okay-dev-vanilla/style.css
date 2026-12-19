@@ -2158,7 +2158,6 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
     #section-paid-courses .grid.grid-cols-1.md\:grid-cols-3,
     #curriculum-cards-grid,
     #papers-grid:not(:has(.col-span-full)),
-    #community-projects-grid:not(:has(.col-span-full)),
     #cert-showcase > .grid.grid-cols-1.md\:grid-cols-3,
     #user-projects-container > div.grid,
     body.about-static-theme .grid.grid-cols-1.md\:grid-cols-2.lg\:grid-cols-4,
@@ -2187,7 +2186,6 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
     #section-paid-courses .grid.grid-cols-1.md\:grid-cols-3::-webkit-scrollbar,
     #curriculum-cards-grid::-webkit-scrollbar,
     #papers-grid::-webkit-scrollbar,
-    #community-projects-grid::-webkit-scrollbar,
     #cert-showcase > .grid.grid-cols-1.md\:grid-cols-3::-webkit-scrollbar,
     #user-projects-container > div.grid::-webkit-scrollbar,
     body.about-static-theme .grid.grid-cols-1.md\:grid-cols-2.lg\:grid-cols-4::-webkit-scrollbar,
@@ -2205,7 +2203,6 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
     #section-paid-courses .grid.grid-cols-1.md\:grid-cols-3 > *,
     #curriculum-cards-grid > *,
     #papers-grid:not(:has(.col-span-full)) > *,
-    #community-projects-grid:not(:has(.col-span-full)) > *,
     #cert-showcase > .grid.grid-cols-1.md\:grid-cols-3 > *,
     #user-projects-container > div.grid > *,
     body.about-static-theme .grid.grid-cols-1.md\:grid-cols-2.lg\:grid-cols-4 > *,
@@ -2249,6 +2246,27 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
         flex: 0 0 auto !important;
         min-width: 146px !important;
         padding: 0.7rem 0.85rem !important;
+    }
+
+    /* Community Projects: vertical one-by-one compact cards on mobile */
+    #community-projects-grid {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 0.75rem !important;
+        overflow: visible !important;
+    }
+    #community-projects-grid > .gal-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding: 0.85rem !important;
+        border-radius: 1.15rem !important;
+    }
+    #community-projects-grid .cp-thumb-box {
+        aspect-ratio: 16 / 9 !important;
+        max-height: 156px !important;
+        margin-bottom: 0.65rem !important;
+        border-radius: 0.85rem !important;
     }
 
     /* Gallery Previous Events clean 1.4-card peek on phones */

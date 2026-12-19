@@ -9,11 +9,24 @@ Zero external dependencies.
 
 import sqlite3
 import os
+import re
+import json
+import time
+import threading
+import urllib.request
+import urllib.parse
+import urllib.error
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 from db import get_connection, DB_PATH
+from cloudinary_service import save_media_file, is_cloudinary_configured
 SERVICE_DIR = os.path.dirname(os.path.abspath(__file__))
+IST = timezone(timedelta(hours=5, minutes=30))
+DEFAULT_PROJECT_THUMB = "Assets/hub/hero-showcase.jpg"
+_SPOTLIGHT_CACHE_LOCK = threading.Lock()
+_SPOTLIGHT_MEMO = {"slot": "", "data": None}
+_SCHEDULER_STARTED = False
 
 def init_gallery_tables():
     conn = get_connection()
@@ -85,6 +98,16 @@ def init_gallery_tables():
             created_at TEXT NOT NULL,
             FOREIGN KEY (project_id) REFERENCES community_projects(id) ON DELETE CASCADE,
             FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+    """)
+
+    # 5. Daily Spotlight History (Rolled at 17:00 IST)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS gallery_potd_daily (
+            slot_date TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL,
+            score REAL DEFAULT 0,
+            updated_at TEXT NOT NULL
         )
     """)
 
@@ -597,19 +620,455 @@ def delete_previous_event(event_id):
     return True
 
 # =========================================================================
-# 3. Community Projects CRUD
+# 3. Community Projects CRUD, Auto-Thumbnail Capture & Daily Spotlight
 # =========================================================================
 
-def get_community_projects(search=None, category=None):
-    conn = get_connection()
-    cursor = conn.cursor()
-    sql = """
-        SELECT cp.*,
+_USER_PROFILE_SELECT = """
                u.name AS author_name,
                u.email AS author_email,
                u.avatar_emoji AS author_emoji,
                u.avatar_url AS author_avatar,
                u.role AS author_role,
+               COALESCE(NULLIF(TRIM(u.bio), ''), NULLIF(TRIM(u.target_role), ''), '') AS author_tagline,
+               COALESCE(u.bio, '') AS author_bio,
+               COALESCE(u.college_name, '') AS author_college
+"""
+
+
+def _is_default_or_empty_thumb(url: str) -> bool:
+    clean = (url or "").strip()
+    if not clean:
+        return True
+    low = clean.lower()
+    return (
+        low == DEFAULT_PROJECT_THUMB.lower()
+        or low.endswith("/hero-showcase.jpg")
+        or low.endswith("/devengers-logo.png")
+        or low.startswith("data:image/gif")
+    )
+
+
+def _detect_image_ext(raw_bytes: bytes, content_type: str = "", url: str = "") -> str:
+    if raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if raw_bytes.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    if len(raw_bytes) >= 12 and raw_bytes[:4] == b"RIFF" and raw_bytes[8:12] == b"WEBP":
+        return "webp"
+    if raw_bytes.startswith((b"GIF87a", b"GIF89a")):
+        return "gif"
+    ct = (content_type or "").lower()
+    if "png" in ct:
+        return "png"
+    if "webp" in ct:
+        return "webp"
+    if "jpeg" in ct or "jpg" in ct:
+        return "jpg"
+    path_low = urllib.parse.urlparse(url or "").path.lower()
+    for ext in ("png", "jpg", "jpeg", "webp"):
+        if path_low.endswith("." + ext):
+            return "jpg" if ext == "jpeg" else ext
+    return "png"
+
+
+def _persist_captured_image(img_url: str, timeout_s: float = 8.0) -> str:
+    """Downloads an image candidate, validates size/signature, and stores on Cloudinary or local uploads."""
+    clean_url = (img_url or "").strip()
+    if not clean_url or not clean_url.lower().startswith(("http://", "https://")):
+        return ""
+    try:
+        req = urllib.request.Request(
+            clean_url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (compatible; DevengersBot/1.0)",
+                "Accept": "image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+            ct = (resp.headers.get("Content-Type") or "").lower()
+            raw = resp.read(6 * 1024 * 1024)
+        if len(raw) < 3500:
+            return ""
+        is_magic_img = (
+            raw.startswith(b"\x89PNG\r\n\x1a\n")
+            or raw.startswith(b"\xff\xd8\xff")
+            or (len(raw) >= 12 and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP")
+        )
+        if not is_magic_img and not ct.startswith("image/"):
+            return ""
+        if "svg" in ct or b"<svg" in raw[:200].lower():
+            return ""
+        ext = _detect_image_ext(raw, ct, clean_url)
+        if is_cloudinary_configured():
+            saved = save_media_file(raw, detected_ext=ext, prefix="proj_auto", folder="devengers/projects")
+            if saved.get("success") and saved.get("url"):
+                return saved["url"]
+        saved = save_media_file(raw, detected_ext=ext, prefix="proj_auto", folder="devengers/projects")
+        if saved.get("success") and saved.get("url"):
+            return saved["url"]
+        return clean_url
+    except Exception:
+        return ""
+
+
+def _capture_webpage_screenshot(target_url: str, timeout_s: float = 9.0) -> str:
+    """Captures a live webpage homepage screenshot via Microlink, then persists or falls back to OG image."""
+    clean = (target_url or "").strip()
+    if not clean or not clean.lower().startswith(("http://", "https://")):
+        return ""
+    try:
+        api_q = urllib.parse.urlencode({
+            "url": clean,
+            "screenshot": "true",
+            "meta": "false",
+            "viewport.width": "1280",
+            "viewport.height": "720",
+        })
+        req = urllib.request.Request(
+            f"https://api.microlink.io/?{api_q}",
+            headers={"User-Agent": "DevengersPlatform/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="ignore") or "{}")
+        shot_url = ((data.get("data") or {}).get("screenshot") or {}).get("url") or ""
+        if shot_url:
+            persisted = _persist_captured_image(shot_url, timeout_s=7.0)
+            if persisted:
+                return persisted
+            return shot_url
+    except Exception:
+        pass
+
+    # Fallback: try page og:image / twitter:image meta tag directly
+    try:
+        req = urllib.request.Request(clean, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=5.0) as resp:
+            html_head = resp.read(80_000).decode("utf-8", errors="ignore")
+        m = re.search(
+            r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\'][^>]+content=["\']([^"\']+)["\']',
+            html_head,
+            re.IGNORECASE,
+        )
+        if not m:
+            m = re.search(
+                r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\']',
+                html_head,
+                re.IGNORECASE,
+            )
+        if m:
+            abs_img = urllib.parse.urljoin(clean, m.group(1).strip())
+            persisted = _persist_captured_image(abs_img, timeout_s=6.0)
+            if persisted:
+                return persisted
+    except Exception:
+        pass
+    return ""
+
+
+def _extract_github_readme_image(github_url: str) -> str:
+    """Finds the first non-badge screenshot/image inside a GitHub repo README, or falls back to README capture."""
+    clean = (github_url or "").strip()
+    m = re.match(r"^https?://(?:www\.)?github\.com/([^/\s]+)/([^/\s#?]+)", clean, re.IGNORECASE)
+    if not m:
+        return ""
+    owner = m.group(1)
+    repo = re.sub(r"\.git$", "", m.group(2), flags=re.IGNORECASE)
+    repo_root = f"https://github.com/{owner}/{repo}"
+
+    badge_skip = (
+        "shields.io", "badgen.net", "travis-ci.", "codecov.io", "coveralls.io",
+        "david-dm.org", "visitor-badge", "komarev.com", "github-readme-stats",
+        "streak-stats", "badge", "/actions/workflows/", "circleci.com", ".svg"
+    )
+
+    readme_text = ""
+    raw_base = f"https://raw.githubusercontent.com/{owner}/{repo}/HEAD/"
+    # 1) Try GitHub API first so default branch is exact
+    try:
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{owner}/{repo}/readme",
+            headers={"User-Agent": "DevengersPlatform/1.0", "Accept": "application/vnd.github.raw+json"},
+        )
+        with urllib.request.urlopen(req, timeout=5.0) as resp:
+            readme_text = resp.read(120_000).decode("utf-8", errors="ignore")
+    except Exception:
+        for branch in ("main", "master"):
+            for fname in ("README.md", "readme.md", "README.rst"):
+                try:
+                    req = urllib.request.Request(
+                        f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{fname}",
+                        headers={"User-Agent": "DevengersPlatform/1.0"},
+                    )
+                    with urllib.request.urlopen(req, timeout=4.0) as resp:
+                        readme_text = resp.read(120_000).decode("utf-8", errors="ignore")
+                        raw_base = f"https://raw.githubusercontent.com/{owner}/{repo}/{branch}/"
+                        break
+                except Exception:
+                    continue
+            if readme_text:
+                break
+
+    if readme_text:
+        candidates = []
+        for match in re.findall(r"!\[[^\]]*\]\(([^)\s]+)(?:\s+[\"'][^\"']*[\"'])?\)", readme_text):
+            candidates.append(match.strip())
+        for match in re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', readme_text, re.IGNORECASE):
+            candidates.append(match.strip())
+
+        for cand in candidates:
+            low = cand.lower()
+            if not cand or low.startswith("data:") or any(b in low for b in badge_skip):
+                continue
+            if low.startswith(("http://", "https://")):
+                resolved = cand
+                if "github.com/" in low and "/blob/" in low:
+                    resolved = cand.replace("github.com/", "raw.githubusercontent.com/").replace("/blob/", "/")
+            else:
+                resolved = urllib.parse.urljoin(raw_base, cand.lstrip("./"))
+            persisted = _persist_captured_image(resolved, timeout_s=6.0)
+            if persisted:
+                return persisted
+
+    # Fallback: screenshot the GitHub README section or use GitHub repo card
+    readme_shot = _capture_webpage_screenshot(f"{repo_root}#readme", timeout_s=7.0)
+    if readme_shot:
+        return readme_shot
+    og_card = _persist_captured_image(f"https://opengraph.githubassets.com/1/{owner}/{repo}", timeout_s=5.0)
+    return og_card or ""
+
+
+def resolve_auto_project_thumbnail(demo_url: str, github_url: str, provided_thumb: str = "") -> str:
+    """Uses uploaded/custom thumbnail when supplied; otherwise auto-captures Demo screenshot or GitHub README image."""
+    clean_thumb = (provided_thumb or "").strip()
+    if not _is_default_or_empty_thumb(clean_thumb):
+        return clean_thumb
+
+    clean_demo = (demo_url or "").strip()
+    clean_gh = (github_url or "").strip()
+
+    if clean_demo:
+        shot = _capture_webpage_screenshot(clean_demo, timeout_s=9.0)
+        if shot:
+            return shot
+
+    if clean_gh:
+        gh_img = _extract_github_readme_image(clean_gh)
+        if gh_img:
+            return gh_img
+
+    return DEFAULT_PROJECT_THUMB
+
+
+def _current_spotlight_slot_ist(now_utc: datetime = None) -> str:
+    now_ist = (now_utc or datetime.now(timezone.utc)).astimezone(IST)
+    if now_ist.hour < 17:
+        now_ist = now_ist - timedelta(days=1)
+    return now_ist.strftime("%Y-%m-%d")
+
+
+def _is_eligible_spotlight_candidate(proj: dict) -> bool:
+    author_name = (proj.get("author_name") or "").strip().lower()
+    author_role = (proj.get("author_role") or "").strip().lower()
+    if author_name == "devengers" or author_role == "admin":
+        return False
+
+    title = (proj.get("title") or "").strip().lower()
+    tagline = (proj.get("tagline") or "").strip().lower()
+    desc = (proj.get("description") or "").strip().lower()
+    combined = f"{title} {tagline} {desc}"
+
+    if not title or len(desc) < 40:
+        return False
+
+    if re.search(r"\b(my\s+)?(personal\s+)?portfolio\b", f"{title} {tagline}") or re.search(
+        r"\bportfolio\s+(builder|website|site|template)\b", combined
+    ):
+        return False
+
+    if re.search(
+        r"\b(own\s+community|student[- ]led\s+developer\s+and\s+builder\s+community|tech\s+enthusiasts?\s+community|community\s+(hub|platform|landing\s+page))\b",
+        combined,
+    ):
+        return False
+
+    if (
+        re.search(r"\b(devengers|unstop)\b", combined)
+        or re.search(r"\b(meetups?,?\s*tech\s*events?,?\s*(and\s+)?hackathons|discover(?:ing)?\s+.*\bhackathons\b.*\bevents\b)\b", combined)
+    ):
+        return False
+
+    return True
+
+
+def _score_spotlight_candidate(proj: dict) -> float:
+    score = 0.0
+    demo_url = (proj.get("demo_url") or "").strip()
+    gh_url = (proj.get("github_url") or "").strip()
+    video_url = (proj.get("video_url") or "").strip()
+    thumb = (proj.get("thumbnail") or "").strip()
+    desc = (proj.get("description") or "").strip()
+    tagline = (proj.get("tagline") or "").strip()
+    tech_items = [t.strip() for t in (proj.get("tech_stack") or "").split(",") if t.strip()]
+
+    if demo_url.lower().startswith(("http://", "https://")):
+        score += 24.0
+    if "github.com/" in gh_url.lower():
+        score += 18.0
+    if video_url.lower().startswith(("http://", "https://")):
+        score += 8.0
+    if thumb and not _is_default_or_empty_thumb(thumb):
+        score += 10.0
+
+    score += min(14.0, len(tech_items) * 2.2)
+    score += min(14.0, len(desc) / 90.0)
+    if len(tagline) >= 24:
+        score += 4.0
+
+    engagement = (int(proj.get("comments_count") or 0) * 2.0) + int(proj.get("likes_count") or 0)
+    score += min(8.0, engagement)
+    return round(score, 2)
+
+
+def select_project_of_the_day(force_reselect: bool = False) -> dict:
+    """Resolves or rotates the daily judged Project of the Day (rolls at 17:00 IST)."""
+    slot_date = _current_spotlight_slot_ist()
+
+    if not force_reselect:
+        with _SPOTLIGHT_CACHE_LOCK:
+            if _SPOTLIGHT_MEMO["slot"] == slot_date and _SPOTLIGHT_MEMO["data"]:
+                return _SPOTLIGHT_MEMO["data"]
+
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        if not force_reselect:
+            cursor.execute("SELECT project_id FROM gallery_potd_daily WHERE slot_date = ? LIMIT 1", (slot_date,))
+            existing_slot = cursor.fetchone()
+            if existing_slot and existing_slot["project_id"]:
+                proj = get_community_project(existing_slot["project_id"])
+                if proj and _is_eligible_spotlight_candidate(proj):
+                    with _SPOTLIGHT_CACHE_LOCK:
+                        _SPOTLIGHT_MEMO["slot"] = slot_date
+                        _SPOTLIGHT_MEMO["data"] = proj
+                    return proj
+
+        all_projects = get_community_projects()
+        scored = [
+            (_score_spotlight_candidate(p), p)
+            for p in all_projects
+            if _is_eligible_spotlight_candidate(p)
+        ]
+        if not scored:
+            return None
+
+        scored.sort(key=lambda item: (-item[0], item[1].get("created_at") or "", item[1].get("id") or ""))
+
+        cursor.execute("SELECT project_id FROM gallery_potd_daily ORDER BY slot_date DESC LIMIT 10")
+        recent_ids = [r["project_id"] for r in cursor.fetchall()]
+
+        chosen_score, chosen_proj = scored[0]
+        non_recent = [(sc, pr) for sc, pr in scored if pr["id"] not in recent_ids[:7]]
+        if non_recent:
+            chosen_score, chosen_proj = non_recent[0]
+        elif recent_ids:
+            # All top candidates appeared recently: pick least recently featured eligible project
+            least_recent_map = {pid: idx for idx, pid in enumerate(recent_ids)}
+            scored_rot = sorted(
+                scored,
+                key=lambda item: (-least_recent_map.get(item[1]["id"], 999), -item[0]),
+            )
+            chosen_score, chosen_proj = scored_rot[0]
+
+        now_iso = datetime.now(timezone.utc).isoformat()
+        cursor.execute("""
+            INSERT INTO gallery_potd_daily (slot_date, project_id, score, updated_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(slot_date) DO UPDATE SET
+                project_id = excluded.project_id,
+                score = excluded.score,
+                updated_at = excluded.updated_at
+        """, (slot_date, chosen_proj["id"], float(chosen_score), now_iso))
+        conn.commit()
+
+        with _SPOTLIGHT_CACHE_LOCK:
+            _SPOTLIGHT_MEMO["slot"] = slot_date
+            _SPOTLIGHT_MEMO["data"] = chosen_proj
+        return chosen_proj
+    finally:
+        conn.close()
+
+
+def backfill_missing_project_thumbnails(max_projects: int = 5):
+    """Best-effort upgrade for existing projects that still have a default placeholder thumbnail."""
+    try:
+        projects = get_community_projects()
+        updated = 0
+        for p in projects:
+            if updated >= max_projects:
+                break
+            if not _is_default_or_empty_thumb(p.get("thumbnail") or ""):
+                continue
+            if not ((p.get("demo_url") or "").strip() or (p.get("github_url") or "").strip()):
+                continue
+            new_thumb = resolve_auto_project_thumbnail(
+                p.get("demo_url") or "",
+                p.get("github_url") or "",
+                "",
+            )
+            if new_thumb and not _is_default_or_empty_thumb(new_thumb):
+                conn = get_connection()
+                conn.execute(
+                    "UPDATE community_projects SET thumbnail = ?, updated_at = ? WHERE id = ?",
+                    (new_thumb, datetime.now(timezone.utc).isoformat(), p["id"]),
+                )
+                conn.commit()
+                conn.close()
+                updated += 1
+        with _SPOTLIGHT_CACHE_LOCK:
+            _SPOTLIGHT_MEMO["slot"] = ""
+            _SPOTLIGHT_MEMO["data"] = None
+    except Exception as e:
+        print(f"[Gallery Backfill] Warning: {e}")
+
+
+def start_gallery_potd_scheduler():
+    """Runs daily at 17:00 IST (5:00 PM IST) to automatically rotate Project of the Day."""
+    global _SCHEDULER_STARTED
+    if _SCHEDULER_STARTED:
+        return False
+    _SCHEDULER_STARTED = True
+
+    def _worker():
+        # Warm today's selection and upgrade any placeholder thumbnails without blocking startup
+        try:
+            backfill_missing_project_thumbnails(max_projects=4)
+            select_project_of_the_day()
+        except Exception as exc:
+            print(f"[ProjectOfDay Scheduler] Initial warmup note: {exc}")
+
+        while True:
+            now_ist = datetime.now(IST)
+            target_ist = now_ist.replace(hour=17, minute=0, second=5, microsecond=0)
+            if now_ist >= target_ist:
+                target_ist = target_ist + timedelta(days=1)
+            wait_seconds = max(30.0, (target_ist - now_ist).total_seconds())
+            time.sleep(wait_seconds)
+            try:
+                backfill_missing_project_thumbnails(max_projects=3)
+                select_project_of_the_day(force_reselect=True)
+            except Exception as exc:
+                print(f"[ProjectOfDay Scheduler] Daily 5PM IST rotation note: {exc}")
+
+    threading.Thread(target=_worker, daemon=True, name="GalleryPotd5PmIstScheduler").start()
+    return True
+
+
+def get_community_projects(search=None, category=None):
+    conn = get_connection()
+    cursor = conn.cursor()
+    sql = f"""
+        SELECT cp.*,
+               {_USER_PROFILE_SELECT},
                (SELECT COUNT(*) FROM project_comments pc WHERE pc.project_id = cp.id) AS comments_count
         FROM community_projects cp
         LEFT JOIN users u ON cp.user_id = u.id
@@ -633,13 +1092,9 @@ def get_community_projects(search=None, category=None):
 def get_community_project(project_id):
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("""
+    cursor.execute(f"""
         SELECT cp.*,
-               u.name AS author_name,
-               u.email AS author_email,
-               u.avatar_emoji AS author_emoji,
-               u.avatar_url AS author_avatar,
-               u.role AS author_role,
+               {_USER_PROFILE_SELECT},
                (SELECT COUNT(*) FROM project_comments pc WHERE pc.project_id = cp.id) AS comments_count
         FROM community_projects cp
         LEFT JOIN users u ON cp.user_id = u.id
@@ -652,6 +1107,9 @@ def get_community_project(project_id):
 def create_community_project(user_id, data):
     project_id = f"proj_{uuid.uuid4().hex[:8]}"
     now = datetime.now(timezone.utc).isoformat()
+    demo_url = data.get("demo_url", "").strip()
+    github_url = data.get("github_url", "").strip()
+    resolved_thumb = resolve_auto_project_thumbnail(demo_url, github_url, data.get("thumbnail", ""))
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute("""
@@ -667,16 +1125,18 @@ def create_community_project(user_id, data):
         data.get("tagline", "").strip() or "",
         data.get("description", "").strip(),
         data.get("tech_stack", "").strip(),
-        data.get("thumbnail", "").strip(),
-        data.get("demo_url", "").strip(),
+        resolved_thumb,
+        demo_url,
         data.get("video_url", "").strip(),
-        data.get("github_url", "").strip(),
+        github_url,
         data.get("category", "Web & App").strip(),
         now,
         now
     ))
     conn.commit()
     conn.close()
+    with _SPOTLIGHT_CACHE_LOCK:
+        _SPOTLIGHT_MEMO["slot"] = ""
     return get_community_project(project_id)
 
 def update_community_project(project_id, user_id, is_admin, data):
@@ -685,6 +1145,11 @@ def update_community_project(project_id, user_id, is_admin, data):
         return None, "Project not found"
     if proj["user_id"] != user_id and not is_admin:
         return None, "Unauthorized to edit this project"
+
+    demo_url = data.get("demo_url", proj["demo_url"]).strip()
+    github_url = data.get("github_url", proj["github_url"]).strip()
+    raw_thumb = data["thumbnail"] if "thumbnail" in data else proj["thumbnail"]
+    resolved_thumb = resolve_auto_project_thumbnail(demo_url, github_url, raw_thumb)
 
     now = datetime.now(timezone.utc).isoformat()
     conn = get_connection()
@@ -700,16 +1165,18 @@ def update_community_project(project_id, user_id, is_admin, data):
         data.get("tagline", proj["tagline"]).strip(),
         data.get("description", proj["description"]).strip(),
         data.get("tech_stack", proj["tech_stack"]).strip(),
-        data.get("thumbnail", proj["thumbnail"]).strip(),
-        data.get("demo_url", proj["demo_url"]).strip(),
+        resolved_thumb,
+        demo_url,
         data.get("video_url", proj["video_url"]).strip(),
-        data.get("github_url", proj["github_url"]).strip(),
+        github_url,
         data.get("category", proj["category"]).strip(),
         now,
         project_id
     ))
     conn.commit()
     conn.close()
+    with _SPOTLIGHT_CACHE_LOCK:
+        _SPOTLIGHT_MEMO["slot"] = ""
     return get_community_project(project_id), None
 
 def delete_community_project(project_id, user_id, is_admin):
@@ -749,13 +1216,9 @@ def get_user_projects(user_id):
 def get_project_comments(project_id):
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("""
+    cursor.execute(f"""
         SELECT pc.*,
-               u.name AS author_name,
-               u.email AS author_email,
-               u.avatar_emoji AS author_emoji,
-               u.avatar_url AS author_avatar,
-               u.role AS author_role
+               {_USER_PROFILE_SELECT}
         FROM project_comments pc
         LEFT JOIN users u ON pc.user_id = u.id
         WHERE pc.project_id = ?
@@ -789,13 +1252,9 @@ def add_project_comment(project_id, user_id, parent_id, message):
     # Fetch new comment with author info
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("""
+    cursor.execute(f"""
         SELECT pc.*,
-               u.name AS author_name,
-               u.email AS author_email,
-               u.avatar_emoji AS author_emoji,
-               u.avatar_url AS author_avatar,
-               u.role AS author_role
+               {_USER_PROFILE_SELECT}
         FROM project_comments pc
         LEFT JOIN users u ON pc.user_id = u.id
         WHERE pc.id = ?

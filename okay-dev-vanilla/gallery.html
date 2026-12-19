@@ -398,6 +398,46 @@
     </section>
 
     <!-- ========================================================================= -->
+    <!-- 2b. COMPACT PROJECT OF THE DAY SPOTLIGHT BAR (Updated 5:00 PM IST Daily)   -->
+    <!-- ========================================================================= -->
+    <section id="project-of-the-day-section" class="hidden w-full pt-8 sm:pt-10 px-4 sm:px-6 md:px-12 lg:px-16 text-white">
+        <div class="max-w-[1400px] mx-auto">
+            <div id="potd-banner-card"
+                 class="gal-card group cursor-pointer bg-[#141418] border-2 border-[#CDFF29]/80 hover:border-[#CDFF29] rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-brutal-sm transition-all flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <div class="w-11 h-11 sm:w-14 sm:h-10 rounded-xl overflow-hidden bg-black border border-zinc-700 shrink-0">
+                        <img id="potd-card-thumb" src="Assets/hub/hero-showcase.jpg" alt="Project of the Day" class="w-full h-full object-cover">
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#CDFF29] text-black text-[9px] sm:text-[10px] font-mono font-black uppercase tracking-wider shrink-0">
+                                ★ Project of the Day
+                            </span>
+                            <span id="potd-card-author" class="text-[10px] sm:text-[11px] font-mono text-gray-400 truncate"></span>
+                        </div>
+                        <div class="flex items-baseline gap-2 min-w-0 mt-0.5">
+                            <h3 id="potd-card-title" class="text-sm sm:text-base font-black text-white group-hover:text-[#CDFF29] transition-colors truncate">
+                                Featured Build
+                            </h3>
+                            <span id="potd-card-tagline" class="hidden md:inline text-xs font-mono text-gray-400 truncate"></span>
+                        </div>
+                        <p id="potd-card-tagline-mob" class="md:hidden text-[11px] font-mono text-gray-400 truncate mt-0.5"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button type="button" id="potd-share-btn" aria-label="Share Project of the Day" title="Share project link"
+                            class="w-8 h-8 rounded-full bg-white/5 hover:bg-[#CDFF29] text-gray-300 hover:text-black border border-zinc-700 hover:border-black flex items-center justify-center transition-colors cursor-pointer">
+                        <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    </button>
+                    <span class="px-3 sm:px-4 py-1.5 rounded-full bg-[#CDFF29] group-hover:bg-white text-black font-black text-[10px] sm:text-xs uppercase tracking-wider border border-black shrink-0 transition-colors">
+                        Open &rarr;
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================================= -->
     <!-- 3. COMMUNITY PROJECTS SECTION (USER-SUBMITTED AFTER SIGN-IN) -->
     <!-- ========================================================================= -->
     <section class="w-full py-12 sm:py-20 px-4 sm:px-6 md:px-12 lg:px-16 text-white" id="community-section">
@@ -513,29 +553,37 @@
                 </div>
 
                 <!-- Author & Actions Bar -->
-                <div class="flex flex-wrap items-center justify-between gap-4 bg-zinc-900/80 p-4 rounded-2xl border border-zinc-800">
-                    <div class="flex items-center gap-3">
-                        <div id="pv-author-avatar" class="w-10 h-10 rounded-full bg-zinc-800 border-2 border-[#CDFF29] flex items-center justify-center text-lg shrink-0">
+                <div class="flex flex-wrap items-center justify-between gap-3 sm:gap-4 bg-zinc-900/80 p-3.5 sm:p-4 rounded-2xl border border-zinc-800 relative">
+                    <button type="button" id="pv-author-trigger"
+                            class="flex items-center gap-3 text-left group cursor-pointer rounded-xl p-1 -m-1 hover:bg-white/5 transition-colors"
+                            title="View creator profile (name, email &amp; tagline)">
+                        <div id="pv-author-avatar" class="w-10 h-10 rounded-full bg-zinc-800 border-2 border-[#CDFF29] group-hover:scale-105 flex items-center justify-center text-lg shrink-0 transition-transform overflow-hidden">
                             ⚡
                         </div>
-                        <div>
-                            <span id="pv-author-name" class="font-bold text-white text-sm block">Author Name</span>
-                            <span class="text-[11px] font-mono text-gray-400">Project Creator</span>
+                        <div class="min-w-0">
+                            <span id="pv-author-name" class="font-bold text-white group-hover:text-[#CDFF29] text-sm block truncate transition-colors">Author Name</span>
+                            <span class="text-[11px] font-mono text-gray-400">Project Creator &bull; <span class="text-[#CDFF29]/90 underline">View Profile</span></span>
                         </div>
-                    </div>
+                    </button>
 
                     <!-- Action Link Buttons -->
-                    <div class="flex items-center gap-2.5 flex-wrap">
-                        <a id="pv-demo-btn" href="#" target="_blank"
-                           class="bg-[#CDFF29] hover:bg-white text-black font-black uppercase text-xs px-5 py-2.5 rounded-full border-2 border-black shadow-brutal-sm transition-all inline-flex items-center gap-1.5">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" id="pv-share-btn"
+                                class="bg-zinc-800 hover:bg-[#CDFF29] text-white hover:text-black font-mono font-bold text-xs px-3.5 py-2.5 rounded-full border border-zinc-700 hover:border-black transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                                title="Share direct project link">
+                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                            <span>Share</span>
+                        </button>
+                        <a id="pv-demo-btn" href="#" target="_blank" rel="noopener noreferrer"
+                           class="bg-[#CDFF29] hover:bg-white text-black font-black uppercase text-xs px-4 sm:px-5 py-2.5 rounded-full border-2 border-black shadow-brutal-sm transition-all inline-flex items-center gap-1.5">
                             <span>🚀 Live Demo</span>
                             <span>&#8599;</span>
                         </a>
-                        <a id="pv-video-btn" href="#" target="_blank"
+                        <a id="pv-video-btn" href="#" target="_blank" rel="noopener noreferrer"
                            class="bg-zinc-800 hover:bg-zinc-700 text-white font-mono font-bold text-xs px-4 py-2.5 rounded-full border border-zinc-700 transition-all inline-flex items-center gap-1.5">
                             <span>📺 Demo Video</span>
                         </a>
-                        <a id="pv-github-btn" href="#" target="_blank"
+                        <a id="pv-github-btn" href="#" target="_blank" rel="noopener noreferrer"
                            class="bg-zinc-800 hover:bg-zinc-700 text-white font-mono font-bold text-xs px-4 py-2.5 rounded-full border border-zinc-700 transition-all inline-flex items-center gap-1.5">
                             <span>💻 Code</span>
                         </a>
@@ -608,6 +656,45 @@
     </div>
 
     <!-- ========================================================================= -->
+    <!-- POPOVER MODAL: MEMBER MINI PROFILE CARD (Name, Email & Tagline on Click)  -->
+    <!-- ========================================================================= -->
+    <div id="member-profile-popover" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm items-center justify-center p-4"
+         onclick="if (event.target.id === 'member-profile-popover') closeMemberMiniProfile()">
+        <div class="bg-[#141418] border-2 border-[#CDFF29] text-white w-full max-w-sm rounded-3xl p-5 shadow-2xl relative space-y-4">
+            <button type="button" onclick="closeMemberMiniProfile()" aria-label="Close profile card"
+                    class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-zinc-900 hover:bg-[#CDFF29] text-white hover:text-black border border-zinc-700 flex items-center justify-center font-bold text-base cursor-pointer transition-colors">
+                &times;
+            </button>
+            <div class="flex items-center gap-3.5 pr-8">
+                <div id="mp-avatar" class="w-12 h-12 rounded-full bg-[#7B42F6] border-2 border-[#CDFF29] text-white font-black text-lg flex items-center justify-center shrink-0 overflow-hidden">
+                    D
+                </div>
+                <div class="min-w-0">
+                    <h4 id="mp-name" class="font-black text-base text-white truncate">Member</h4>
+                    <span id="mp-badge" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-[#CDFF29] text-black font-mono text-[9px] font-black uppercase">Member</span>
+                </div>
+            </div>
+
+            <div class="space-y-2.5 bg-zinc-900/80 border border-zinc-800 rounded-2xl p-3.5 text-xs">
+                <div class="flex items-center justify-between gap-2 min-w-0">
+                    <div class="min-w-0">
+                        <span class="block text-[10px] font-mono uppercase text-gray-400">Email</span>
+                        <a id="mp-email" href="mailto:" class="font-mono font-bold text-[#CDFF29] hover:underline truncate block">member@devengers.org</a>
+                    </div>
+                    <button type="button" onclick="copyMemberEmail()" title="Copy Email"
+                            class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-[#CDFF29] hover:text-black text-[10px] font-mono font-bold border border-zinc-700 shrink-0 cursor-pointer transition-colors">
+                        Copy
+                    </button>
+                </div>
+                <div id="mp-tagline-wrap" class="pt-2 border-t border-zinc-800 hidden">
+                    <span class="block text-[10px] font-mono uppercase text-gray-400 mb-0.5">Tagline / Bio</span>
+                    <p id="mp-tagline" class="text-xs text-gray-200 leading-relaxed whitespace-pre-line"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
     <!-- MODAL: UPLOAD / SUBMIT COMMUNITY PROJECT -->
     <!-- ========================================================================= -->
     <div id="project-upload-modal" class="fixed inset-0 z-50 modal-glass hidden items-center justify-center p-4">
@@ -674,9 +761,12 @@
                         </label>
                         <span class="text-xs text-gray-500 font-mono">or paste an image URL:</span>
                     </div>
-                    <input type="url" id="up-thumb-url" placeholder="https://... or uploaded URL (defaults to showcase cover)"
+                    <input type="url" id="up-thumb-url" placeholder="Optional — leave blank to auto-capture Live Demo or GitHub README preview"
                            oninput="document.getElementById('up-thumb-preview').src = this.value || 'Assets/hub/hero-showcase.jpg'"
                            class="form-input w-full px-3.5 py-2 rounded-xl text-xs font-mono bg-zinc-900 border-2 border-zinc-700 text-white focus:border-[#CDFF29] outline-none">
+                    <p class="text-[11px] font-mono text-gray-400 mt-1.5">
+                        Leave blank to automatically snapshot your Live Demo homepage (or GitHub README image) when publishing.
+                    </p>
                     
                     <div class="mt-2 aspect-video bg-black rounded-xl overflow-hidden border border-zinc-800 max-w-sm">
                         <img id="up-thumb-preview" src="Assets/hub/hero-showcase.jpg"
@@ -913,6 +1003,9 @@
         let editingProjectId = null;
         let currentUser = null;
         const DEFAULT_PROJECT_THUMB = 'Assets/hub/hero-showcase.jpg';
+        const GALLERY_SHARE_SVG = '<svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
+        let memberProfileIndex = {};
+        let deepLinkHandled = false;
 
         function esc(value) {
             return String(value == null ? '' : value)
@@ -1338,14 +1431,100 @@
         }
 
         // -------------------------------------------------------------
-        // 3. COMMUNITY PROJECTS SECTION (USER-SUBMITTED ONLY)
+        // 3. PROJECT OF THE DAY BANNER + COMMUNITY PROJECTS SECTION
         // -------------------------------------------------------------
+        async function loadProjectOfTheDay() {
+            try {
+                const res = await fetch('/api/community/project-of-the-day');
+                const data = await res.json();
+                const potd = data && data.success ? data.project : null;
+                const sec = document.getElementById('project-of-the-day-section');
+                if (!sec) return;
+                if (!potd || !potd.id) {
+                    sec.classList.add('hidden');
+                    return;
+                }
+                document.getElementById('potd-card-thumb').src = safeUrl(potd.thumbnail, DEFAULT_PROJECT_THUMB);
+                document.getElementById('potd-card-title').textContent = potd.title || 'Project of the Day';
+                const tag = potd.tagline || '';
+                document.getElementById('potd-card-tagline').textContent = tag ? `• ${tag}` : '';
+                document.getElementById('potd-card-tagline-mob').textContent = tag;
+                document.getElementById('potd-card-author').textContent = potd.author_name ? `by ${potd.author_name}` : '';
+                const card = document.getElementById('potd-banner-card');
+                card.onclick = () => openProjectViewModal(potd.id);
+                const shareBtn = document.getElementById('potd-share-btn');
+                shareBtn.onclick = (e) => shareProjectById(e, potd.id, potd.title);
+                sec.classList.remove('hidden');
+            } catch (err) {
+                console.warn('Could not load Project of the Day:', err);
+            }
+        }
+
+        function buildProjectShareUrl(projectId) {
+            return `${window.location.origin}/gallery?project=${encodeURIComponent(projectId)}`;
+        }
+
+        function shareProjectById(e, projectId, projectTitle) {
+            if (e) {
+                e.stopPropagation();
+                e.preventDefault();
+            }
+            const shareUrl = buildProjectShareUrl(projectId);
+            const title = projectTitle ? `${projectTitle} • Devengers Showcase` : 'Devengers Community Project';
+            if (navigator.share) {
+                navigator.share({ title, url: shareUrl }).catch((err) => {
+                    if (err && err.name === 'AbortError') return;
+                    copyProjectShareUrl(shareUrl);
+                });
+                return;
+            }
+            copyProjectShareUrl(shareUrl);
+        }
+
+        function copyProjectShareUrl(url) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url)
+                    .then(() => showToast('Project share link copied!'))
+                    .catch(() => legacyCopyUrl(url));
+            } else {
+                legacyCopyUrl(url);
+            }
+        }
+
+        function legacyCopyUrl(url) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = url;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                showToast('Project share link copied!');
+            } catch (_) {
+                showToast('Copy link: ' + url);
+            }
+        }
+
         async function loadCommunityProjects() {
             try {
                 const res = await fetch('/api/community/projects');
                 const data = await res.json();
                 if (data.success) {
                     allProjects = data.projects || [];
+                    allProjects.forEach(p => {
+                        if (p && p.user_id) {
+                            memberProfileIndex[p.user_id] = {
+                                user_id: p.user_id,
+                                name: p.author_name || 'Member',
+                                email: p.author_email || '',
+                                avatar: p.author_avatar || '',
+                                role: p.author_role || 'member',
+                                tagline: p.author_tagline || p.author_bio || ''
+                            };
+                        }
+                    });
                     renderCommunityProjects();
                 }
             } catch (err) {
@@ -1404,43 +1583,58 @@
                 const authorName = esc(p.author_name || 'Member');
                 const authorInitial = esc((p.author_name || 'D').charAt(0).toUpperCase());
                 const authorBadge = p.author_avatar
-                    ? `<img src="${esc(safeUrl(p.author_avatar))}" alt="${authorName}" class="w-6 h-6 rounded-full object-cover border border-zinc-700">`
-                    : `<span class="w-6 h-6 rounded-full bg-[#7B42F6] text-white text-[10px] font-black flex items-center justify-center">${authorInitial}</span>`;
+                    ? `<img src="${esc(safeUrl(p.author_avatar))}" alt="${authorName}" class="w-6 h-6 rounded-full object-cover border border-zinc-700 shrink-0">`
+                    : `<span class="w-6 h-6 rounded-full bg-[#7B42F6] text-white text-[10px] font-black flex items-center justify-center shrink-0">${authorInitial}</span>`;
 
                 return `
-                    <div class="gal-card flex flex-col bg-[#141418] border-2 border-zinc-800 rounded-[24px] p-5 shadow-lg hover:border-[#CDFF29] transition-all group cursor-pointer"
+                    <div class="gal-card flex flex-col bg-[#141418] border-2 border-zinc-800 rounded-2xl sm:rounded-[24px] p-3.5 sm:p-5 shadow-lg hover:border-[#CDFF29] transition-all group cursor-pointer"
                          onclick="openProjectViewModal('${esc(p.id)}')">
-                        <div class="aspect-[4/3] bg-zinc-900 rounded-2xl mb-4 overflow-hidden relative border border-zinc-800">
-                            <img src="${thumb}" alt="${esc(p.title)}"
+                        <div class="cp-thumb-box aspect-[16/10] sm:aspect-[4/3] bg-zinc-900 rounded-xl sm:rounded-2xl mb-3 sm:mb-4 overflow-hidden relative border border-zinc-800">
+                            <img src="${thumb}" alt="${esc(p.title)}" loading="lazy"
+                                 onerror="this.src='${DEFAULT_PROJECT_THUMB}'"
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            <span class="absolute top-2.5 right-2.5 bg-black/90 text-[#CDFF29] text-[10px] font-mono font-black uppercase px-2.5 py-0.5 rounded-full border border-[#CDFF29]/30">
+                            <span class="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 bg-black/90 text-[#CDFF29] text-[9px] sm:text-[10px] font-mono font-black uppercase px-2 sm:px-2.5 py-0.5 rounded-full border border-[#CDFF29]/30">
                                 ${esc(p.category || 'Project')}
                             </span>
+                            <button type="button"
+                                    onclick="shareProjectById(event, '${esc(p.id)}', '${esc(p.title)}')"
+                                    title="Share project link" aria-label="Share ${esc(p.title)}"
+                                    class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/85 hover:bg-[#CDFF29] text-white hover:text-black border border-white/25 hover:border-black flex items-center justify-center transition-colors cursor-pointer">
+                                ${GALLERY_SHARE_SVG}
+                            </button>
                         </div>
 
-                        <h3 class="font-black text-lg text-white mb-1 leading-snug group-hover:text-[#CDFF29] transition-colors line-clamp-1">
+                        <h3 class="font-black text-base sm:text-lg text-white mb-1 leading-snug group-hover:text-[#CDFF29] transition-colors line-clamp-1">
                             ${esc(p.title)}
                         </h3>
-                        <p class="text-xs text-gray-400 font-mono mb-4 line-clamp-2 leading-relaxed">
+                        <p class="text-[11px] sm:text-xs text-gray-400 font-mono mb-2.5 sm:mb-4 line-clamp-2 leading-relaxed">
                             ${esc(p.tagline || p.description)}
                         </p>
 
-                        <div class="flex flex-wrap gap-1.5 mb-4">
+                        <div class="flex flex-wrap gap-1 sm:gap-1.5 mb-3 sm:mb-4">
                             ${(p.tech_stack || '').split(',').filter(Boolean).slice(0, 3).map(t => `
-                                <span class="bg-zinc-900 text-gray-200 border border-zinc-700 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold">
+                                <span class="bg-zinc-900 text-gray-200 border border-zinc-700 px-2 py-0.5 rounded-md text-[9.5px] sm:text-[10px] font-mono font-bold">
                                     ${esc(t.trim())}
                                 </span>
                             `).join('')}
                         </div>
 
-                        <div class="flex items-center justify-between pt-3 border-t border-zinc-800 mt-auto">
+                        <div class="flex items-center justify-between pt-2.5 sm:pt-3 border-t border-zinc-800 mt-auto gap-2">
                             <div class="flex items-center gap-2 min-w-0">
                                 ${authorBadge}
-                                <span class="text-xs font-bold text-gray-200 truncate">${authorName}</span>
+                                <span class="text-[11px] sm:text-xs font-bold text-gray-200 truncate">${authorName}</span>
                             </div>
-                            <span class="text-xs font-mono font-bold text-[#CDFF29] bg-zinc-900 px-2.5 py-1 rounded-full border border-zinc-700 shrink-0">
-                                ${Number(p.comments_count || 0)} Replies
-                            </span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button"
+                                        onclick="shareProjectById(event, '${esc(p.id)}', '${esc(p.title)}')"
+                                        title="Share project URL" aria-label="Share project"
+                                        class="w-7 h-7 rounded-full bg-zinc-900 hover:bg-[#CDFF29] text-gray-200 hover:text-black border border-zinc-700 hover:border-black flex items-center justify-center transition-colors cursor-pointer">
+                                    ${GALLERY_SHARE_SVG}
+                                </button>
+                                <span class="text-[10px] sm:text-xs font-mono font-bold text-[#CDFF29] bg-zinc-900 px-2 sm:px-2.5 py-1 rounded-full border border-zinc-700 shrink-0">
+                                    ${Number(p.comments_count || 0)} Replies
+                                </span>
+                            </div>
                         </div>
                     </div>
                 `;
@@ -1476,6 +1670,17 @@
                 const comments = data.comments || [];
                 activeModalProject = p;
 
+                if (p && p.user_id) {
+                    memberProfileIndex[p.user_id] = {
+                        user_id: p.user_id,
+                        name: p.author_name || 'Community Member',
+                        email: p.author_email || '',
+                        avatar: p.author_avatar || '',
+                        role: p.author_role || 'Creator',
+                        tagline: p.author_tagline || p.author_bio || ''
+                    };
+                }
+
                 document.getElementById('pv-title').textContent = p.title || '';
                 document.getElementById('pv-tagline').textContent = p.tagline || '';
                 document.getElementById('pv-category').textContent = p.category || 'Web & App';
@@ -1489,6 +1694,15 @@
                     avatarEl.innerHTML = `<img src="${esc(safeUrl(p.author_avatar))}" alt="${esc(p.author_name || 'Creator')}" class="w-full h-full object-cover rounded-full">`;
                 } else {
                     avatarEl.textContent = (p.author_name || 'D').charAt(0).toUpperCase();
+                }
+
+                const authorTrigger = document.getElementById('pv-author-trigger');
+                if (authorTrigger) {
+                    authorTrigger.onclick = () => openMemberMiniProfile(p.user_id, { isCreator: true });
+                }
+                const modalShareBtn = document.getElementById('pv-share-btn');
+                if (modalShareBtn) {
+                    modalShareBtn.onclick = (e) => shareProjectById(e, p.id, p.title);
                 }
 
                 const stackContainer = document.getElementById('pv-tech-stack');
@@ -1544,6 +1758,56 @@
             document.getElementById('project-view-modal').classList.remove('flex');
         }
 
+        function openMemberMiniProfile(userId, opts = {}) {
+            const info = memberProfileIndex[userId];
+            if (!info) return;
+            const pop = document.getElementById('member-profile-popover');
+            if (!pop) return;
+            const avEl = document.getElementById('mp-avatar');
+            if (info.avatar) {
+                avEl.innerHTML = `<img src="${esc(safeUrl(info.avatar))}" alt="${esc(info.name)}" class="w-full h-full object-cover rounded-full">`;
+            } else {
+                avEl.textContent = (info.name || 'D').charAt(0).toUpperCase();
+            }
+            document.getElementById('mp-name').textContent = info.name || 'Member';
+            const badgeText = opts.isCreator ? 'Project Creator' : (info.role === 'admin' ? 'Admin' : 'Builder');
+            document.getElementById('mp-badge').textContent = badgeText;
+
+            const emailEl = document.getElementById('mp-email');
+            const emailVal = info.email || 'Not listed';
+            emailEl.textContent = emailVal;
+            emailEl.href = info.email ? `mailto:${info.email}` : '#';
+
+            const tagWrap = document.getElementById('mp-tagline-wrap');
+            const tagEl = document.getElementById('mp-tagline');
+            const tagVal = (info.tagline || '').trim();
+            if (tagVal) {
+                tagEl.textContent = tagVal;
+                tagWrap.classList.remove('hidden');
+            } else {
+                tagWrap.classList.add('hidden');
+            }
+            pop.classList.remove('hidden');
+            pop.classList.add('flex');
+        }
+
+        function closeMemberMiniProfile() {
+            const pop = document.getElementById('member-profile-popover');
+            if (!pop) return;
+            pop.classList.add('hidden');
+            pop.classList.remove('flex');
+        }
+
+        function copyMemberEmail() {
+            const email = (document.getElementById('mp-email')?.textContent || '').trim();
+            if (!email || email === 'Not listed') return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(email).then(() => showToast('Email copied: ' + email)).catch(() => legacyCopyUrl(email));
+            } else {
+                legacyCopyUrl(email);
+            }
+        }
+
         function renderDiscussionComments(comments) {
             document.getElementById('pv-comments-count-badge').textContent = comments.length;
             const container = document.getElementById('pv-comments-list');
@@ -1557,20 +1821,40 @@
                 return;
             }
 
+            comments.forEach(c => {
+                if (c && c.user_id) {
+                    memberProfileIndex[c.user_id] = {
+                        user_id: c.user_id,
+                        name: c.author_name || 'Member',
+                        email: c.author_email || '',
+                        avatar: c.author_avatar || '',
+                        role: c.author_role || 'member',
+                        tagline: c.author_tagline || c.author_bio || ''
+                    };
+                }
+            });
+
             container.innerHTML = comments.map(c => {
                 const isAuthor = activeModalProject && activeModalProject.user_id === c.user_id;
                 const isAdmin = c.author_role === 'admin';
                 const initial = esc((c.author_name || 'M').charAt(0).toUpperCase());
+                const avHtml = c.author_avatar
+                    ? `<img src="${esc(safeUrl(c.author_avatar))}" alt="${esc(c.author_name || 'Member')}" class="w-full h-full object-cover rounded-full">`
+                    : initial;
+                const safeUid = esc(c.user_id || '');
                 const bubbleBorder = isAuthor
                     ? 'bg-[#7B42F6]/15 border-[#7B42F6]/45'
                     : 'bg-[#1e1e26] border-zinc-800';
                 return `
                     <div class="${bubbleBorder} border p-3 sm:p-3.5 rounded-2xl flex items-start gap-2.5 transition-colors">
-                        <span class="w-7 h-7 rounded-full ${isAuthor ? 'bg-[#CDFF29] text-black' : 'bg-[#7B42F6] text-white'} text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5 border border-black/40">${initial}</span>
+                        <button type="button" onclick="openMemberMiniProfile('${safeUid}', { isCreator: ${isAuthor ? 'true' : 'false'} })"
+                                title="View ${esc(c.author_name || 'Member')} profile"
+                                class="w-7 h-7 rounded-full ${isAuthor ? 'bg-[#CDFF29] text-black' : 'bg-[#7B42F6] text-white'} text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5 border border-black/40 hover:ring-2 hover:ring-[#CDFF29] cursor-pointer overflow-hidden transition-all">${avHtml}</button>
                         <div class="min-w-0 flex-1 space-y-1">
                             <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
-                                    <span class="font-bold text-xs text-white truncate">${esc(c.author_name || 'Member')}</span>
+                                    <button type="button" onclick="openMemberMiniProfile('${safeUid}', { isCreator: ${isAuthor ? 'true' : 'false'} })"
+                                            class="font-bold text-xs text-white hover:text-[#CDFF29] truncate cursor-pointer transition-colors">${esc(c.author_name || 'Member')}</button>
                                     ${isAuthor ? '<span class="bg-[#CDFF29] text-black text-[9px] font-black uppercase font-mono px-1.5 py-0.5 rounded-md">Creator</span>' : ''}
                                     ${isAdmin ? '<span class="bg-purple-500 text-white text-[9px] font-black uppercase font-mono px-1.5 py-0.5 rounded-md">Admin</span>' : ''}
                                 </div>
@@ -1752,13 +2036,16 @@
                 return;
             }
 
+            const rawThumbVal = document.getElementById('up-thumb-url').value.trim();
+            const submitBtn = document.getElementById('up-submit-btn');
+            const origBtnText = submitBtn ? submitBtn.textContent : 'Publish Project';
             const payload = {
                 title: document.getElementById('up-title').value.trim(),
                 tagline: document.getElementById('up-tagline').value.trim(),
                 category: document.getElementById('up-category').value,
                 tech_stack: document.getElementById('up-tech').value.trim(),
                 description: document.getElementById('up-desc').value.trim(),
-                thumbnail: document.getElementById('up-thumb-url').value.trim() || DEFAULT_PROJECT_THUMB,
+                thumbnail: (rawThumbVal && rawThumbVal !== DEFAULT_PROJECT_THUMB) ? rawThumbVal : '',
                 demo_url: document.getElementById('up-demo').value.trim(),
                 video_url: document.getElementById('up-video').value.trim(),
                 github_url: document.getElementById('up-github').value.trim()
@@ -1767,6 +2054,13 @@
             const isEditing = Boolean(editingProjectId);
             const url = isEditing ? `/api/community/projects/${encodeURIComponent(editingProjectId)}` : '/api/community/projects';
             const method = isEditing ? 'PUT' : 'POST';
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = (!payload.thumbnail && (payload.demo_url || payload.github_url))
+                    ? 'Capturing preview & publishing...'
+                    : 'Publishing...';
+            }
 
             try {
                 const res = await fetch(url, {
@@ -1779,11 +2073,17 @@
                     showToast(isEditing ? 'Project updated!' : 'Project published to Community Showcase!');
                     closeProjectUploadModal();
                     loadCommunityProjects();
+                    loadProjectOfTheDay();
                 } else {
                     showToast(data.error || 'Failed to save project', true);
                 }
             } catch (err) {
                 showToast('Failed to save project', true);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = origBtnText;
+                }
             }
         }
 
@@ -1795,9 +2095,21 @@
                 currentUser = await window.DevengersAuth.checkSession();
             }
             renderCreatorAuthStrip();
+            loadProjectOfTheDay();
             loadPosters();
             loadPreviousEvents();
             loadCommunityProjects();
+            if (!deepLinkHandled) {
+                deepLinkHandled = true;
+                try {
+                    const qProj = new URLSearchParams(window.location.search).get('project');
+                    const hMatch = (window.location.hash || '').match(/^#project-(.+)$/);
+                    const targetProjId = (qProj || (hMatch ? hMatch[1] : '') || '').trim();
+                    if (targetProjId) {
+                        openProjectViewModal(targetProjId);
+                    }
+                } catch (_) {}
+            }
             if (window.location.hash === '#submit' && currentUser) {
                 handleOpenUploadModal();
             }

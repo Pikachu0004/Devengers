@@ -262,6 +262,7 @@ _PUBLIC_CACHE_TTL_MAP = {
     '/api/gallery/previous-events': 300.0,
     '/api/gallery/sync-info': 300.0,
     '/api/community/projects': 180.0,
+    '/api/community/project-of-the-day': 180.0,
     '/api/certificates/competitions': 300.0,
     '/api/refer-rank/events': 180.0,
     '/api/refer-rank/leaderboard': 120.0,
@@ -288,6 +289,7 @@ def prewarm_public_api_cache(port: int):
         '/api/gallery/previous-events',
         '/api/gallery/sync-info',
         '/api/community/projects',
+        '/api/community/project-of-the-day',
         '/api/certificates/competitions',
         '/api/refer-rank/events',
         '/api/refer-rank/leaderboard',
@@ -1353,6 +1355,16 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         # 15. Community Projects API (Publicly browseable, managed by logged-in users & admin)
+        if path == '/api/community/project-of-the-day':
+            spot = gallery_service.select_project_of_the_day()
+            self.send_json({
+                "success": True,
+                "slot_date": gallery_service._current_spotlight_slot_ist(),
+                "refresh_time_ist": "17:00 IST",
+                "project": spot
+            })
+            return
+
         if path == '/api/community/projects':
             search = query.get("search", [None])[0]
             category = query.get("category", [None])[0]
@@ -4148,6 +4160,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"error": "Title and description are required"}, 400)
             return
         proj = gallery_service.create_community_project(user["id"], body)
+        invalidate_public_api_cache()
         self.send_json({"success": True, "project": proj})
 
     def handle_community_project_update(self, project_id, user):
@@ -4157,6 +4170,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         if err:
             self.send_json({"error": err}, 400)
             return
+        invalidate_public_api_cache()
         self.send_json({"success": True, "project": proj})
 
     def handle_community_project_delete(self, project_id, user):
@@ -4165,6 +4179,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         if not ok:
             self.send_json({"error": err or "Failed to delete project"}, 403)
             return
+        invalidate_public_api_cache()
         self.send_json({"success": True})
 
     def handle_community_project_comment_create(self, project_id, user):
@@ -4188,7 +4203,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 db.create_notification(
                     title=f"💬 New comment on {proj.get('title', 'your project')}",
                     message=f"{author_name}: \"{snippet}\"",
-                    link_url=f"gallery.html#project-{project_id}",
+                    link_url=f"/gallery?project={project_id}",
                     n_type="comment",
                     user_id=proj["user_id"]
                 )
@@ -4468,6 +4483,12 @@ if __name__ == '__main__':
         refer_rank_service.start_refer_rank_scheduler()
     except Exception as e:
         print(f"[REFER RANK] Could not start scheduler: {e}")
+
+    # Start daily 5:00 PM IST Project of the Day judged rotation & thumbnail backfill
+    try:
+        gallery_service.start_gallery_potd_scheduler()
+    except Exception as e:
+        print(f"[GALLERY POTD] Could not start scheduler: {e}")
 
     socketserver.ThreadingTCPServer.allow_reuse_address = True
     socketserver.ThreadingTCPServer.request_queue_size = 256
