@@ -68,12 +68,7 @@
           "name": "Devengers",
           "alternateName": ["Devengers Community", "Devengers.org", "Devengers Engineering Platform"],
           "description": "Devengers is the ultimate engineering student platform for mastering Data Structures & Algorithms, solving daily coding streaks, joining hackathons, downloading university PYQs, and earning verified certificates.",
-          "publisher": { "@id": "https://www.devengers.org/#organization" },
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": { "@type": "EntryPoint", "urlTemplate": "https://www.devengers.org/events?search={search_term_string}" },
-            "query-input": "required name=search_term_string"
-          }
+          "publisher": { "@id": "https://www.devengers.org/#organization" }
         },
         {
           "@type": "EducationalOrganization",
@@ -507,7 +502,7 @@
     <nav class="devengers-navbar-fixed fixed top-5 left-0 w-full z-50 flex justify-center px-4">
         <div
             class="devengers-navbar-notch bg-[#7B42F6] shadow-pop-nav border-[3px] border-[#0F172A] rounded-full px-5 md:px-8 py-2.5 w-full max-w-[1400px] flex items-center justify-between">
-            <a href="index.html" class="flex items-center group select-none" title="Devengers Home">
+            <a href="/" class="flex items-center group select-none" title="Devengers Home">
                 <div class="devengers-nav-logo font-black text-2xl md:text-[27px] uppercase rounded-full transition-transform duration-300"
                     style="paint-order: stroke fill; -webkit-text-stroke: 4px #000000; color: #CDFF29; letter-spacing: -0.015em; text-shadow: 0 3px 0 #000000; line-height: 1;">
                     <span class="logo-char">D</span><span class="logo-char">E</span><span
@@ -520,14 +515,14 @@
             <!-- Center Links -->
             <div
                 class="hidden md:flex gap-4 lg:gap-6 text-[11px] font-bold uppercase tracking-widest text-white/90 whitespace-nowrap">
-                <a href="events.html" class="nav-link hover:text-[#CDFF29] transition-colors">Events</a>
-                <a href="learn.html" class="nav-link hover:text-[#CDFF29] transition-colors">Learn</a>
-                <a href="campus.html" class="nav-link hover:text-[#CDFF29] transition-colors">Campus Resource</a>
-                <a href="dsa.html" class="nav-link hover:text-[#CDFF29] transition-colors">DSA Streak</a>
-                <a href="gallery.html" class="nav-link hover:text-[#CDFF29] transition-colors">Gallery</a>
-                <a href="certificates.html" class="nav-link hover:text-[#CDFF29] transition-colors">Certificates</a>
-                <a href="refer-rank.html" class="nav-link hover:text-[#CDFF29] transition-colors">Refer Rank</a>
-                <a href="about.html" class="nav-link hover:text-[#CDFF29] transition-colors">About</a>
+                <a href="/events" class="nav-link hover:text-[#CDFF29] transition-colors">Events</a>
+                <a href="/learn" class="nav-link hover:text-[#CDFF29] transition-colors">Learn</a>
+                <a href="/campus" class="nav-link hover:text-[#CDFF29] transition-colors">Campus Resource</a>
+                <a href="/dsa" class="nav-link hover:text-[#CDFF29] transition-colors">DSA Streak</a>
+                <a href="/gallery" class="nav-link hover:text-[#CDFF29] transition-colors">Gallery</a>
+                <a href="/certificates" class="nav-link hover:text-[#CDFF29] transition-colors">Certificates</a>
+                <a href="/refer-rank" class="nav-link hover:text-[#CDFF29] transition-colors">Refer Rank</a>
+                <a href="/about" class="nav-link hover:text-[#CDFF29] transition-colors">About</a>
             </div>
 
             <!-- Right Links & Action Buttons -->
@@ -549,7 +544,7 @@
                         <span id="nav-notification-dot" class="nav-notification-dot hidden"></span>
                     </button>
                 </div>
-                <a href="profile.html" class="nav-profile-btn group" title="My Profile" aria-label="My Profile">
+                <a href="/profile" class="nav-profile-btn group" title="My Profile" aria-label="My Profile">
                     <span class="sr-only">Profile</span>
                     <span class="nav-profile-inner">
                         <svg xmlns="http://www.w3.org/2000/svg"
@@ -560,9 +555,9 @@
                         </svg>
                     </span>
                 </a>
-                <a href="login.html"
+                <a href="/login"
                     class="hidden md:block text-[11px] font-bold uppercase tracking-widest text-white/90 hover:text-white transition-colors">LOGIN</a>
-                <a href="register.html"
+                <a href="/register"
                     class="bg-white text-slate-950 px-5 py-2 rounded-full text-[11px] font-extrabold uppercase tracking-widest hover:bg-[#CDFF29] transition-colors flex items-center gap-1.5 shadow-sm">
                     SIGN UP <span class="font-normal text-sm leading-none">&rarr;</span>
                 </a>
@@ -602,11 +597,11 @@
                                     Hackathons,
                                     DSA &amp; PYQs</span>
                             </div>
-                            <a href="events.html"
+                            <a href="/events"
                                 class="px-2.5 py-1 rounded-full bg-[#CDFF29] text-slate-950 text-[10px] font-black uppercase tracking-wider shrink-0">Explore
                                 &rarr;</a>
                         </div>
-                        <a href="refer-rank.html"
+                        <a href="/refer-rank"
                             class="card-elevated rounded-2xl px-3 py-2 bg-white/95 flex items-center justify-between gap-3">
                             <div class="min-w-0 space-y-0.5">
                                 <span
@@ -656,11 +651,11 @@
 
                     <!-- Focused Dual Actions -->
                     <div class="flex flex-wrap items-center gap-3 pt-0.5">
-                        <a href="events.html"
+                        <a href="/events"
                             class="px-6 py-3 rounded-full bg-gradient-to-r from-[#7B42F6] to-[#2563EB] hover:opacity-95 text-white text-xs sm:text-sm font-bold tracking-wide shadow-md transition-all flex items-center gap-2">
                             Explore Opportunities <span>&rarr;</span>
                         </a>
-                        <a href="campus.html"
+                        <a href="/campus"
                             class="px-5 py-3 rounded-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-300/90 text-xs sm:text-sm font-bold transition-colors">
                             Browse Real PYQs
                         </a>
@@ -701,7 +696,7 @@
                                     class="hero-floor-shadow absolute right-[3%] bottom-4 w-[21%] h-6 rounded-full"></span>
                             </div>
                         </div>
-                        <a href="refer-rank.html"
+                        <a href="/refer-rank"
                             class="relative z-20 -mt-3 mx-auto w-fit flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/20 shadow-xl transition-transform duration-300 hover:scale-[1.03]"
                             style="background-color: #0F172A; color: #FFFFFF;">
                             <span
@@ -739,7 +734,7 @@
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5">
-                <a href="events.html?cat=Internships"
+                <a href="/events?cat=Internships"
                     class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-sky-50/80 to-white hover:border-sky-400 flex flex-col group">
                     <div class="aspect-[4/3] w-full overflow-hidden bg-sky-50 border-b border-sky-100 relative">
                         <img src="Assets/hub/thumb-internships-pro.jpg" alt="Engineering Internships" loading="eager"
@@ -751,7 +746,7 @@
                     </div>
                 </a>
 
-                <a href="events.html?cat=Jobs"
+                <a href="/events?cat=Jobs"
                     class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-emerald-50/80 to-white hover:border-emerald-400 flex flex-col group">
                     <div class="aspect-[4/3] w-full overflow-hidden bg-emerald-50 border-b border-emerald-100 relative">
                         <img src="Assets/hub/thumb-jobs-pro.jpg" alt="Developer Jobs" loading="eager"
@@ -764,7 +759,7 @@
                     </div>
                 </a>
 
-                <a href="events.html?cat=Hackathons"
+                <a href="/events?cat=Hackathons"
                     class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-violet-50/80 to-white hover:border-violet-400 flex flex-col group">
                     <div
                         class="aspect-[4/3] w-full overflow-hidden bg-[#1B1035] border-b border-violet-200/80 relative">
@@ -777,7 +772,7 @@
                     </div>
                 </a>
 
-                <a href="events.html?cat=Quizzes"
+                <a href="/events?cat=Quizzes"
                     class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-purple-50/80 to-white hover:border-purple-400 flex flex-col group">
                     <div class="aspect-[4/3] w-full overflow-hidden bg-purple-50 border-b border-purple-100 relative">
                         <img src="Assets/hub/thumb-quizzes-pro.jpg" alt="Quiz and Contests" loading="eager"
@@ -789,7 +784,7 @@
                     </div>
                 </a>
 
-                <a href="dsa.html"
+                <a href="/dsa"
                     class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-orange-50/80 to-white hover:border-orange-400 flex flex-col group">
                     <div class="aspect-[4/3] w-full overflow-hidden bg-orange-50 border-b border-orange-100 relative">
                         <img src="Assets/hub/thumb-dsa-pro.jpg" alt="DSA Daily Streak" loading="eager"
@@ -801,7 +796,7 @@
                     </div>
                 </a>
 
-                <a href="campus.html"
+                <a href="/campus"
                     class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-cyan-50/80 to-white hover:border-cyan-400 flex flex-col group">
                     <div class="aspect-[4/3] w-full overflow-hidden bg-cyan-50 border-b border-cyan-100 relative">
                         <img src="Assets/hub/thumb-campus-pro.jpg" alt="Campus PYQs" loading="eager"
@@ -813,7 +808,7 @@
                     </div>
                 </a>
 
-                <a href="learn.html"
+                <a href="/learn"
                     class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-pink-50/80 to-white hover:border-pink-400 flex flex-col group">
                     <div class="aspect-[4/3] w-full overflow-hidden bg-pink-50 border-b border-pink-100 relative">
                         <img src="Assets/hub/thumb-courses-pro.jpg" alt="Free Courses" loading="eager"
@@ -825,7 +820,7 @@
                     </div>
                 </a>
 
-                <a href="certificates.html"
+                <a href="/certificates"
                     class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-amber-50/80 to-white hover:border-amber-400 flex flex-col group">
                     <div class="aspect-[4/3] w-full overflow-hidden bg-[#FFFBEB] border-b border-amber-100 relative">
                         <img src="Assets/hub/thumb-certificates-pro.jpg" alt="Verified Certificates" loading="eager"
@@ -838,7 +833,7 @@
                 </a>
 
                 <!-- 9th Tile ONLY on Mobile (fills 3x3 phone grid cleanly; hidden on md/lg desktop) -->
-                <a href="gallery.html"
+                <a href="/gallery"
                     class="md:hidden card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-indigo-50/80 to-white hover:border-indigo-400 flex flex-col group">
                     <div class="aspect-[4/3] w-full overflow-hidden bg-indigo-50 border-b border-indigo-100 relative">
                         <img src="Assets/hub/thumb-gallery.jpg" alt="Gallery and Community Projects" loading="eager"
@@ -864,7 +859,7 @@
                         Quizzes, Internships, Jobs, DSA, Campus PYQs &amp; Free Courses</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <a href="events.html"
+                    <a href="/events"
                         class="sm:hidden px-3 py-1 rounded-full bg-white border border-slate-200 text-violet-700 text-[11px] font-bold shadow-xs whitespace-nowrap">
                         View All &rarr;
                     </a>
@@ -884,7 +879,7 @@
             <div id="featured-carousel-track" class="carousel-track pb-3" tabindex="0" role="group"
                 aria-label="Featured 9:16 poster slides">
                 <article class="min-w-[235px] sm:min-w-[250px] flex flex-col gap-2.5 group">
-                    <a href="refer-rank.html"
+                    <a href="/refer-rank"
                         class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-violet-900 via-purple-800 to-indigo-950 p-4 flex flex-col justify-between text-white">
                         <span
                             class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">🏆
@@ -900,7 +895,7 @@
                     </a>
                 </article>
                 <article class="min-w-[235px] sm:min-w-[250px] flex flex-col gap-2.5 group">
-                    <a href="events.html?cat=Hackathons"
+                    <a href="/events?cat=Hackathons"
                         class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-slate-900 via-zinc-800 to-violet-950 p-4 flex flex-col justify-between text-white">
                         <span
                             class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">⚡
@@ -916,7 +911,7 @@
                     </a>
                 </article>
                 <article class="min-w-[235px] sm:min-w-[250px] flex flex-col gap-2.5 group">
-                    <a href="dsa.html"
+                    <a href="/dsa"
                         class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-orange-600 via-rose-600 to-pink-700 p-4 flex flex-col justify-between text-white">
                         <span
                             class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">🔥
@@ -932,7 +927,7 @@
                     </a>
                 </article>
                 <article class="min-w-[235px] sm:min-w-[250px] flex flex-col gap-2.5 group">
-                    <a href="campus.html"
+                    <a href="/campus"
                         class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-cyan-700 via-sky-700 to-blue-900 p-4 flex flex-col justify-between text-white">
                         <span
                             class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">🏛️
@@ -977,7 +972,7 @@
                     <p class="text-xs sm:text-sm text-slate-500">Switch between live Devengers hostings, saved
                         bookmarks, and newest verified additions.</p>
                 </div>
-                <a href="events.html"
+                <a href="/events"
                     class="self-start sm:self-auto px-4 py-2 rounded-full bg-white hover:bg-slate-900 text-slate-800 hover:text-white text-xs font-bold border border-slate-200 shadow-sm transition-colors shrink-0 whitespace-nowrap">
                     View All &rarr;
                 </a>
@@ -1001,21 +996,21 @@
             <div id="my-opportunities-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <article class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2">
                     <span class="text-[10px] font-extrabold uppercase text-violet-700">⚡ Devengers Live</span>
-                    <h3 class="text-sm font-black text-slate-900"><a href="events.html"
+                    <h3 class="text-sm font-black text-slate-900"><a href="/events"
                             class="hover:text-violet-700">HackDevengers &amp; Live Coding Battles</a></h3>
                     <p class="text-xs text-slate-600">Free national hackathons, team building, and verified
                         participation certificates.</p>
                 </article>
                 <article class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2">
                     <span class="text-[10px] font-extrabold uppercase text-emerald-700">🏆 Refer Rank</span>
-                    <h3 class="text-sm font-black text-slate-900"><a href="refer-rank.html"
+                    <h3 class="text-sm font-black text-slate-900"><a href="/refer-rank"
                             class="hover:text-violet-700">Campus Ambassador &amp; Referral Leaderboard</a></h3>
                     <p class="text-xs text-slate-600">Refer builders to flagship contests and win Apple gadgets &amp;
                         official goodies.</p>
                 </article>
                 <article class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2">
                     <span class="text-[10px] font-extrabold uppercase text-sky-700">🆕 Recently Added</span>
-                    <h3 class="text-sm font-black text-slate-900"><a href="jobs.html"
+                    <h3 class="text-sm font-black text-slate-900"><a href="/jobs"
                             class="hover:text-violet-700">Verified SWE Internships &amp; Graduate Roles</a></h3>
                     <p class="text-xs text-slate-600">Daily updated tech internships, fresher engineering roles, and
                         off-campus drives.</p>
@@ -1040,7 +1035,7 @@
                     <button type="button" onclick="scrollCarousel('competitions-carousel-track', 1)"
                         aria-label="Next competition"
                         class="w-9 h-9 rounded-full bg-white hover:bg-purple-600 text-slate-700 hover:text-white border border-slate-200 shadow-sm flex items-center justify-center font-bold cursor-pointer transition-colors">&rsaquo;</button>
-                    <a href="events.html?cat=Hackathons"
+                    <a href="/events?cat=Hackathons"
                         class="hidden sm:inline-flex px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-600 text-purple-700 hover:text-white text-xs font-bold border border-purple-200 transition-colors">View
                         All &rarr;</a>
                 </div>
@@ -1048,21 +1043,21 @@
             <div id="competitions-carousel-track" class="carousel-track pb-3" tabindex="0">
                 <article
                     class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Hackathons">AI &amp;
+                    <h3 class="text-sm font-black text-slate-900"><a href="/events?cat=Hackathons">AI &amp;
                             Full-Stack Builder Hackathons</a></h3>
                     <p class="text-xs text-slate-600">Zero-fee coding hackathons with cash prizes, swags, and verified
                         certificates.</p>
                 </article>
                 <article
                     class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Quizzes">Engineering &amp; CS
+                    <h3 class="text-sm font-black text-slate-900"><a href="/events?cat=Quizzes">Engineering &amp; CS
                             Technical Quizzes</a></h3>
                     <p class="text-xs text-slate-600">Test algorithmic thinking and core CS fundamentals in national
                         online contests.</p>
                 </article>
                 <article
                     class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="refer-rank.html">Devengers Flagship Referral
+                    <h3 class="text-sm font-black text-slate-900"><a href="/refer-rank">Devengers Flagship Referral
                             Arena</a></h3>
                     <p class="text-xs text-slate-600">Compete with campus leads on the verified HackDevengers referral
                         leaderboard.</p>
@@ -1086,7 +1081,7 @@
                     <button type="button" onclick="scrollCarousel('internships-carousel-track', 1)"
                         aria-label="Next internship"
                         class="w-9 h-9 rounded-full bg-white hover:bg-sky-600 text-slate-700 hover:text-white border border-slate-200 shadow-sm flex items-center justify-center font-bold cursor-pointer transition-colors">&rsaquo;</button>
-                    <a href="events.html?cat=Internships"
+                    <a href="/events?cat=Internships"
                         class="hidden sm:inline-flex px-4 py-2 rounded-full bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white text-xs font-bold border border-sky-200 transition-colors">View
                         All &rarr;</a>
                 </div>
@@ -1094,21 +1089,21 @@
             <div id="internships-carousel-track" class="carousel-track pb-3" tabindex="0">
                 <article
                     class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Internships">Software
+                    <h3 class="text-sm font-black text-slate-900"><a href="/events?cat=Internships">Software
                             Engineering Internships (2026)</a></h3>
                     <p class="text-xs text-slate-600">Verified backend, frontend, and full-stack internships with direct
                         company apply links.</p>
                 </article>
                 <article
                     class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Internships">AI, ML &amp;
+                    <h3 class="text-sm font-black text-slate-900"><a href="/events?cat=Internships">AI, ML &amp;
                             Cloud Engineering Interns</a></h3>
                     <p class="text-xs text-slate-600">Summer and remote engineering internships curated daily for B.Tech
                         students.</p>
                 </article>
                 <article
                     class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="events.html?cat=Internships">Product &amp;
+                    <h3 class="text-sm font-black text-slate-900"><a href="/events?cat=Internships">Product &amp;
                             DevOps Student Programs</a></h3>
                     <p class="text-xs text-slate-600">Paid developer internships with mentorship and pre-placement
                         interview tracks.</p>
@@ -1131,7 +1126,7 @@
                         class="w-9 h-9 rounded-full bg-white hover:bg-emerald-600 text-slate-700 hover:text-white border border-slate-200 shadow-sm flex items-center justify-center font-bold cursor-pointer transition-colors">&lsaquo;</button>
                     <button type="button" onclick="scrollCarousel('jobs-carousel-track', 1)" aria-label="Next job"
                         class="w-9 h-9 rounded-full bg-white hover:bg-emerald-600 text-slate-700 hover:text-white border border-slate-200 shadow-sm flex items-center justify-center font-bold cursor-pointer transition-colors">&rsaquo;</button>
-                    <a href="events.html?cat=Jobs"
+                    <a href="/events?cat=Jobs"
                         class="hidden sm:inline-flex px-4 py-2 rounded-full bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs font-bold border border-emerald-200 transition-colors">View
                         All &rarr;</a>
                 </div>
@@ -1139,21 +1134,21 @@
             <div id="jobs-carousel-track" class="carousel-track pb-3" tabindex="0">
                 <article
                     class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="jobs.html">Graduate Software Developer
+                    <h3 class="text-sm font-black text-slate-900"><a href="/jobs">Graduate Software Developer
                             (SDE-1)</a></h3>
                     <p class="text-xs text-slate-600">Full-time entry-level engineering roles for 2025 &amp; 2026
                         graduating batches.</p>
                 </article>
                 <article
                     class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="jobs.html">Backend &amp; Cloud Systems
+                    <h3 class="text-sm font-black text-slate-900"><a href="/jobs">Backend &amp; Cloud Systems
                             Engineer</a></h3>
                     <p class="text-xs text-slate-600">Python, Node.js, Go, and Kubernetes roles from verified technology
                         teams.</p>
                 </article>
                 <article
                     class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] rounded-2xl bg-white p-4 space-y-2">
-                    <h3 class="text-sm font-black text-slate-900"><a href="jobs.html">Off-Campus &amp; Hiring Challenge
+                    <h3 class="text-sm font-black text-slate-900"><a href="/jobs">Off-Campus &amp; Hiring Challenge
                             Drives</a></h3>
                     <p class="text-xs text-slate-600">Direct application portals synced every day for fresher
                         engineering talent.</p>
@@ -1172,7 +1167,7 @@
                     <p class="text-xs sm:text-sm text-slate-600">Solve today's Problem of the Day, grow your 52-week
                         streak heatmap &amp; master our 500+ Coding Sheet.</p>
                 </div>
-                <a href="dsa.html"
+                <a href="/dsa"
                     class="self-start sm:self-auto px-5 py-2.5 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white text-xs font-extrabold uppercase tracking-wider shadow-md transition-all">
                     Open DSA Arena &rarr;
                 </a>
@@ -1198,7 +1193,7 @@
                             <p class="text-xs text-slate-600">Solve today's curated interview challenge and keep your
                                 52-week coding streak active.</p>
                         </div>
-                        <a href="dsa.html"
+                        <a href="/dsa"
                             class="inline-flex items-center justify-between px-4 py-2 rounded-xl bg-slate-900 hover:bg-orange-600 text-white text-xs font-extrabold transition-colors">
                             <span>Solve Daily Problem</span>
                             <span>&rarr;</span>
@@ -1219,7 +1214,7 @@
                     <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                         <div>
                             <h3 class="text-base font-black text-slate-900">
-                                <a href="dsa.html" class="card-link hover:text-emerald-700">Arrays to Dynamic
+                                <a href="/dsa" class="card-link hover:text-emerald-700">Arrays to Dynamic
                                     Programming</a>
                             </h3>
                             <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Topic-wise structured coding sheet
@@ -1242,7 +1237,7 @@
                     <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                         <div>
                             <h3 class="text-base font-black text-slate-900">
-                                <a href="profile.html" class="card-link hover:text-violet-700">Developer Streak Profile
+                                <a href="/profile" class="card-link hover:text-violet-700">Developer Streak Profile
                                     &amp; Badges</a>
                             </h3>
                             <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Track daily check-ins, completed
@@ -1279,7 +1274,7 @@
                         </p>
                     </div>
                 </div>
-                <a href="campus.html"
+                <a href="/campus"
                     class="self-start lg:self-center px-5 py-2.5 rounded-full bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm transition-colors shrink-0 whitespace-nowrap">
                     Explore All Papers &rarr;
                 </a>
@@ -1312,7 +1307,7 @@
                     <p class="text-xs sm:text-sm text-slate-500">MIT OCW, Harvard CS50, Microsoft Learn, freeCodeCamp
                         &amp; Official Tech Roadmaps</p>
                 </div>
-                <a href="learn.html"
+                <a href="/learn"
                     class="px-4 py-2 rounded-full bg-pink-50 hover:bg-pink-600 text-pink-700 hover:text-white text-xs font-bold border border-pink-200 transition-colors shrink-0">View
                     All &rarr;</a>
             </div>
@@ -1606,15 +1601,15 @@
                     Devengers' mission and interactive roadmap on our About page.
                 </p>
                 <div class="hub-banner-actions flex flex-wrap items-center gap-3 pt-1">
-                    <a href="about.html"
+                    <a href="/about"
                         class="px-6 py-3 rounded-full bg-[#CDFF29] hover:bg-white text-slate-950 text-xs font-black uppercase tracking-wider shadow-md transition-colors">
                         Explore About Devengers &rarr;
                     </a>
-                    <a href="certificates.html"
+                    <a href="/certificates"
                         class="px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold uppercase tracking-wider transition-colors">
                         Verify Certificates
                     </a>
-                    <a href="gallery.html"
+                    <a href="/gallery"
                         class="px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold uppercase tracking-wider transition-colors">
                         Community Gallery
                     </a>
@@ -1736,28 +1731,28 @@
             <!-- Navigation Links Row 1 -->
             <div
                 class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-white font-medium text-[15px] md:text-[16px] tracking-normal mb-4">
-                <a href="index.html" class="hover:text-[#CDFF29] transition-colors">Home</a>
-                <a href="events.html" class="hover:text-[#CDFF29] transition-colors">Events</a>
-                <a href="refer-rank.html" class="hover:text-[#CDFF29] transition-colors">Refer Rank</a>
-                <a href="learn.html" class="hover:text-[#CDFF29] transition-colors">Learn</a>
-                <a href="campus.html" class="hover:text-[#CDFF29] transition-colors">Campus Resource</a>
-                <a href="gallery.html" class="hover:text-[#CDFF29] transition-colors">Gallery</a>
-                <a href="dsa.html" class="hover:text-[#CDFF29] transition-colors">DSA Streak</a>
-                <a href="certificates.html" class="hover:text-[#CDFF29] transition-colors">Certificates</a>
+                <a href="/" class="hover:text-[#CDFF29] transition-colors">Home</a>
+                <a href="/events" class="hover:text-[#CDFF29] transition-colors">Events</a>
+                <a href="/refer-rank" class="hover:text-[#CDFF29] transition-colors">Refer Rank</a>
+                <a href="/learn" class="hover:text-[#CDFF29] transition-colors">Learn</a>
+                <a href="/campus" class="hover:text-[#CDFF29] transition-colors">Campus Resource</a>
+                <a href="/gallery" class="hover:text-[#CDFF29] transition-colors">Gallery</a>
+                <a href="/dsa" class="hover:text-[#CDFF29] transition-colors">DSA Streak</a>
+                <a href="/certificates" class="hover:text-[#CDFF29] transition-colors">Certificates</a>
             </div>
 
             <!-- Navigation Links Row 2 -->
             <div
                 class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-gray-400 font-normal text-[13px] md:text-[14px] tracking-normal mb-8">
-                <a href="about.html" class="hover:text-white transition-colors">About</a>
-                <a href="details.html" class="hover:text-white transition-colors">Details</a>
-                <a href="about.html#faq-section" class="hover:text-white transition-colors">FAQs</a>
-                <a href="contact.html?topic=Hackathon%20Sponsorship#contact-form"
+                <a href="/about" class="hover:text-white transition-colors">About</a>
+                <a href="/details" class="hover:text-white transition-colors">Details</a>
+                <a href="/about#faq-section" class="hover:text-white transition-colors">FAQs</a>
+                <a href="/contact?topic=Hackathon%20Sponsorship#contact-form"
                     class="hover:text-white transition-colors">Partnerships</a>
-                <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
-                <a href="login.html" class="hover:text-white transition-colors">Login</a>
-                <a href="register.html" class="hover:text-white transition-colors">Sign Up</a>
-                <a href="about.html#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
+                <a href="/contact" class="hover:text-white transition-colors">Contact</a>
+                <a href="/login" class="hover:text-white transition-colors">Login</a>
+                <a href="/register" class="hover:text-white transition-colors">Sign Up</a>
+                <a href="/about#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
             </div>
 
             <!-- Social Media Icons Row -->
@@ -1796,7 +1791,7 @@
                             d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                     </svg>
                 </a>
-                <a href="index.html" class="hover:text-[#FCE205] transition-colors" title="Devengers Community"
+                <a href="/" class="hover:text-[#FCE205] transition-colors" title="Devengers Community"
                     aria-label="Devengers Community">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <circle cx="12" cy="12" r="9" />
@@ -1818,23 +1813,23 @@
             </p>
             <div
                 class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[#888888] font-mono text-[10px] uppercase tracking-wider">
-                <a href="terms.html" class="hover:text-white transition-colors">Terms</a>
+                <a href="/terms" class="hover:text-white transition-colors">Terms</a>
                 <span>|</span>
-                <a href="privacy.html" class="hover:text-white transition-colors">Privacy</a>
+                <a href="/privacy" class="hover:text-white transition-colors">Privacy</a>
                 <span>|</span>
-                <a href="about.html" class="hover:text-white transition-colors">About</a>
+                <a href="/about" class="hover:text-white transition-colors">About</a>
                 <span>|</span>
-                <a href="details.html" class="hover:text-white transition-colors">Details</a>
+                <a href="/details" class="hover:text-white transition-colors">Details</a>
                 <span>|</span>
-                <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
+                <a href="/contact" class="hover:text-white transition-colors">Contact</a>
                 <span>|</span>
-                <a href="terms.html#acceptable-use" class="hover:text-white transition-colors">Acceptable Use</a>
+                <a href="/terms#acceptable-use" class="hover:text-white transition-colors">Acceptable Use</a>
                 <span>|</span>
-                <a href="privacy.html#cookies" class="hover:text-white transition-colors">Cookie Policy</a>
+                <a href="/privacy#cookies" class="hover:text-white transition-colors">Cookie Policy</a>
                 <span>|</span>
-                <a href="contact.html?topic=General%20Support#contact-form" class="hover:text-white transition-colors">Campus Support</a>
+                <a href="/contact?topic=General%20Support#contact-form" class="hover:text-white transition-colors">Campus Support</a>
                 <span>|</span>
-                <a href="contact.html?topic=Hackathon%20Sponsorship#contact-form" class="hover:text-white transition-colors">Partnerships</a>
+                <a href="/contact?topic=Hackathon%20Sponsorship#contact-form" class="hover:text-white transition-colors">Partnerships</a>
             </div>
         </div>
     </footer>
@@ -2030,7 +2025,7 @@
                     cta: 'Join Hackathons →',
                     pills: ['Online', '100% Free'],
                     poster: 'Assets/hub/poster-hackathons.jpg',
-                    href: 'events.html?cat=Hackathons',
+                    href: '/events?cat=Hackathons',
                     scrim: 'from-[#090D16]/95 via-[#090D16]/55 to-transparent',
                     ctaClass: 'bg-[#CDFF29] text-slate-950'
                 },
@@ -2042,7 +2037,7 @@
                     cta: 'Enter Contest →',
                     pills: ['Online', 'Zero Fee'],
                     poster: 'Assets/hub/poster-quizzes.jpg',
-                    href: 'events.html?cat=Quizzes',
+                    href: '/events?cat=Quizzes',
                     scrim: 'from-[#0B041A]/95 via-[#0B041A]/50 to-transparent',
                     ctaClass: 'bg-amber-300 text-slate-950'
                 },
@@ -2054,7 +2049,7 @@
                     cta: 'Apply Internships →',
                     pills: ['Remote & Onsite', 'Live Roles'],
                     poster: 'Assets/hub/poster-internships.jpg',
-                    href: 'events.html?cat=Internships',
+                    href: '/events?cat=Internships',
                     scrim: 'from-[#041029]/95 via-[#041029]/50 to-transparent',
                     ctaClass: 'bg-sky-300 text-slate-950'
                 },
@@ -2066,7 +2061,7 @@
                     cta: 'Explore Jobs →',
                     pills: ['Full-Time', 'Fresher'],
                     poster: 'Assets/hub/poster-jobs.jpg',
-                    href: 'events.html?cat=Jobs',
+                    href: '/events?cat=Jobs',
                     scrim: 'from-[#021712]/95 via-[#021712]/50 to-transparent',
                     ctaClass: 'bg-emerald-300 text-slate-950'
                 },
@@ -2078,7 +2073,7 @@
                     cta: 'Solve Today →',
                     pills: ['Online', 'Daily POTD'],
                     poster: 'Assets/hub/poster-dsa.jpg',
-                    href: 'dsa.html',
+                    href: '/dsa',
                     scrim: 'from-[#0B0712]/95 via-[#0B0712]/55 to-transparent',
                     ctaClass: 'bg-[#FF6B2C] text-white'
                 },
@@ -2090,7 +2085,7 @@
                     cta: 'Download PDFs →',
                     pills: ['IITs & NITs', 'Free PDF'],
                     poster: 'Assets/hub/poster-campus.jpg',
-                    href: 'campus.html',
+                    href: '/campus',
                     scrim: 'from-[#061324]/95 via-[#061324]/55 to-transparent',
                     ctaClass: 'bg-cyan-400 text-slate-950'
                 },
@@ -2102,7 +2097,7 @@
                     cta: 'Start Learning →',
                     pills: ['Self-Paced', 'Free'],
                     poster: 'Assets/hub/poster-learn.jpg',
-                    href: 'learn.html',
+                    href: '/learn',
                     scrim: 'from-[#14071F]/95 via-[#14071F]/55 to-transparent',
                     ctaClass: 'bg-pink-400 text-slate-950'
                 },
@@ -2114,7 +2109,7 @@
                     cta: 'Verify Now →',
                     pills: ['Certificates', 'Gallery'],
                     poster: 'Assets/hub/poster-certificates.jpg',
-                    href: 'certificates.html',
+                    href: '/certificates',
                     scrim: 'from-[#06121A]/95 via-[#06121A]/50 to-transparent',
                     ctaClass: 'bg-amber-300 text-slate-950'
                 }
@@ -2140,7 +2135,7 @@
                 ];
 
                 liveSlides = allHubFeatured.map((evt, idx) => {
-                    const dest = evt.id ? `events.html?event=${encodeURIComponent(evt.id)}` : 'events.html';
+                    const dest = evt.id ? `/events?event=${encodeURIComponent(evt.id)}` : '/events';
                     const logo = evt.org_logo || 'Assets/devengers-logo.png';
                     const thumb = (evt.thumbnail || '').trim();
                     const lower = thumb.toLowerCase();
@@ -2264,7 +2259,7 @@
         }
 
         function renderOpportunityCard(evt, idx = 0, accentColor = 'text-emerald-700') {
-            const dest = evt.id ? `events.html?event=${encodeURIComponent(evt.id)}` : 'events.html';
+            const dest = evt.id ? `/events?event=${encodeURIComponent(evt.id)}` : '/events';
             const isCareer = evt.category === 'Jobs' || evt.category === 'Internships';
             const logo = resolveHubBrandLogo(evt);
             const pastelGrad = SOFT_CARD_TINTS[idx % SOFT_CARD_TINTS.length];
@@ -2363,7 +2358,7 @@
                     grid.innerHTML = `
                         <div class="col-span-full p-5 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
                             <span class="text-xs font-medium text-slate-600">No tracked opportunities yet. Click "+ Track" on any event or job to pin it here &amp; on your profile!</span>
-                            <a href="events.html" class="px-4 py-2 rounded-full bg-violet-600 text-white text-xs font-bold shrink-0">Browse Events &rarr;</a>
+                            <a href="/events" class="px-4 py-2 rounded-full bg-violet-600 text-white text-xs font-bold shrink-0">Browse Events &rarr;</a>
                         </div>`;
                     return;
                 }
@@ -2374,7 +2369,7 @@
             grid.innerHTML = list.slice(0, 6).map((e, idx) => {
                 const logo = e.org_logo || 'Assets/devengers-logo.png';
                 const pastel = SOFT_CARD_TINTS[idx % SOFT_CARD_TINTS.length];
-                const dest = e.id ? `events.html?event=${encodeURIComponent(e.id)}` : 'events.html';
+                const dest = e.id ? `/events?event=${encodeURIComponent(e.id)}` : '/events';
                 return `
                     <div class="hub-card card-elevated p-2 rounded-2xl bg-white flex items-center gap-3.5 group hover:border-violet-400">
                         <div class="w-16 h-16 rounded-xl bg-gradient-to-br ${pastel} p-2 flex items-center justify-center shrink-0">
@@ -2407,7 +2402,7 @@
                     body: JSON.stringify({ event_id: eventId })
                 });
                 if (res.status === 401) {
-                    window.location.href = 'login.html?redirect=index.html';
+                    window.location.href = '/login?redirect=/';
                     return;
                 }
                 const data = await res.json();
@@ -2440,15 +2435,15 @@
                     <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                         <div>
                             <h3 class="text-base font-black text-slate-900">
-                                <a href="dsa.html" class="hover:text-orange-600 transition-colors">${esc(p.title || "Daily DSA Coding Challenge")}</a>
+                                <a href="/dsa" class="hover:text-orange-600 transition-colors">${esc(p.title || "Daily DSA Coding Challenge")}</a>
                             </h3>
                             <p class="text-xs font-medium text-slate-500 mt-1">Topic: <strong class="text-slate-700">${esc(p.topic || 'Algorithms')}</strong></p>
                         </div>
-                        <a href="dsa.html" class="text-xs font-extrabold text-orange-600 hover:underline">Solve Today's Challenge &rarr;</a>
+                        <a href="/dsa" class="text-xs font-extrabold text-orange-600 hover:underline">Solve Today's Challenge &rarr;</a>
                     </div>
                 `;
             } catch (e) {
-                box.innerHTML = `<div class="p-5"><a href="dsa.html" class="text-xs font-bold text-orange-600">Open Daily DSA Streak &rarr;</a></div>`;
+                box.innerHTML = `<div class="p-5"><a href="/dsa" class="text-xs font-bold text-orange-600">Open Daily DSA Streak &rarr;</a></div>`;
             }
         }
 
@@ -2492,7 +2487,7 @@
                                 </div>
                                 <div class="flex items-center gap-2 pt-2.5 border-t border-slate-100">
                                     <a href="${esc(dl)}" download="${esc(p.download_filename || 'PYQ.pdf')}" class="flex-1 py-2 px-3 rounded-xl bg-[#1E3A8A] hover:bg-[#1D4ED8] text-white text-[11px] font-extrabold text-center shadow-sm transition-colors" style="background-color:#1E3A8A !important; color:#FFFFFF !important;">Download PDF</a>
-                                    <a href="campus.html" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-colors">More &rarr;</a>
+                                    <a href="/campus" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-colors">More &rarr;</a>
                                 </div>
                             </div>
                         </div>
@@ -2552,13 +2547,13 @@
             const courseMatches = allHubCourses.filter(c => (c.title + ' ' + c.provider + ' ' + c.category).toLowerCase().includes(q)).slice(0, 3);
 
             const rows = [
-                ...evMatches.map(e => `<a href="events.html?event=${encodeURIComponent(e.id)}" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-xs"><span class="truncate font-bold text-slate-900">${esc(e.title)}</span><span class="text-[10px] font-extrabold text-violet-700 bg-violet-50 px-2 py-0.5 rounded-full shrink-0 ml-2">${esc(e.category)}</span></a>`),
-                ...pyqMatches.map(p => `<a href="campus.html" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-xs"><span class="truncate font-bold text-slate-900">${esc(p.subject_title)} (${esc(p.exam_year)})</span><span class="text-[10px] font-extrabold text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded-full shrink-0 ml-2">${esc(p.university_short)} PYQ</span></a>`),
+                ...evMatches.map(e => `<a href="/events?event=${encodeURIComponent(e.id)}" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-xs"><span class="truncate font-bold text-slate-900">${esc(e.title)}</span><span class="text-[10px] font-extrabold text-violet-700 bg-violet-50 px-2 py-0.5 rounded-full shrink-0 ml-2">${esc(e.category)}</span></a>`),
+                ...pyqMatches.map(p => `<a href="/campus" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-xs"><span class="truncate font-bold text-slate-900">${esc(p.subject_title)} (${esc(p.exam_year)})</span><span class="text-[10px] font-extrabold text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded-full shrink-0 ml-2">${esc(p.university_short)} PYQ</span></a>`),
                 ...courseMatches.map(c => `<a href="${esc(c.destination_url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-xs"><span class="truncate font-bold text-slate-900">${esc(c.title)}</span><span class="text-[10px] font-extrabold text-pink-700 bg-pink-50 px-2 py-0.5 rounded-full shrink-0 ml-2">Course</span></a>`)
             ];
 
             if (!rows.length) {
-                dd.innerHTML = `<a href="events.html?search=${encodeURIComponent(q)}" class="block px-3 py-2.5 text-xs font-bold text-violet-700 hover:bg-violet-50 rounded-xl">Search "${esc(q)}" across all events &rarr;</a>`;
+                dd.innerHTML = `<a href="/events?search=${encodeURIComponent(q)}" class="block px-3 py-2.5 text-xs font-bold text-violet-700 hover:bg-violet-50 rounded-xl">Search "${esc(q)}" across all events &rarr;</a>`;
             } else {
                 dd.innerHTML = rows.join('');
             }
@@ -2568,7 +2563,7 @@
         function handleHubSearch(e) {
             e.preventDefault();
             const q = (document.getElementById('hub-global-search')?.value || '').trim();
-            window.location.href = q ? `events.html?search=${encodeURIComponent(q)}` : 'events.html';
+            window.location.href = q ? `/events?search=${encodeURIComponent(q)}` : '/events';
         }
 
         window.addEventListener('devengers:api-revalidated', (ev) => {

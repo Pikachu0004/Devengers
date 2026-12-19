@@ -190,7 +190,7 @@
                 success: true,
                 user: data.user,
                 token: data.token,
-                redirect: data.redirect || "profile.html"
+                redirect: data.redirect || "/profile"
             };
         }
 
@@ -303,7 +303,7 @@
                     if (window.DevengersNotifications && window.DevengersNotifications.resetOwnerConnectOnLogin) {
                         window.DevengersNotifications.resetOwnerConnectOnLogin();
                     }
-                    return { success: true, user: data.user, redirect: data.redirect || "profile.html" };
+                    return { success: true, user: data.user, redirect: data.redirect || "/profile" };
                 }
                 return { success: false, error: (data && data.error) || "Invalid Admin 2FA OTP." };
             } catch (e) {
@@ -346,7 +346,7 @@
             if (srvDest && !srvDest.startsWith("http") && !srvDest.startsWith("//")) {
                 return srvDest;
             }
-            return "profile.html";
+            return "/profile";
         },
 
         mountButtons(containerId, hooks = {}) {

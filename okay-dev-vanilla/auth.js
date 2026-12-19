@@ -30,7 +30,7 @@ window.DevengersTrack = function trackDevengersEvent(eventName, params = {}) {
         if (hasSession) {
             document.documentElement.classList.add('devengers-logged-in');
             let cssRules = [
-                'html.devengers-logged-in nav a[href="register.html"], html.devengers-logged-in footer a[href="register.html"], html.devengers-logged-in .devengers-navbar-notch a[href="register.html"] { display: none !important; }',
+                'html.devengers-logged-in nav a[href="register.html"], html.devengers-logged-in nav a[href="/register"], html.devengers-logged-in footer a[href="register.html"], html.devengers-logged-in footer a[href="/register"], html.devengers-logged-in .devengers-navbar-notch a[href="register.html"], html.devengers-logged-in .devengers-navbar-notch a[href="/register"] { display: none !important; }',
                 'html.devengers-logged-in .nav-profile-inner > svg { display: none !important; }'
             ];
             let thumbUrl = '';
@@ -554,27 +554,30 @@ window.DevengersAuth = {
         if (isProtectedAdminPage) {
             if (!isAdmin) {
                 console.warn('[DevengersAuth] Unauthorized access attempt to admin page. Redirecting to login.');
-                window.location.replace(`login.html?redirect=${encodeURIComponent(currentPage)}`);
+                window.location.replace(`/login?redirect=${encodeURIComponent(currentPage)}`);
             }
         }
     },
 
     updateNavbar(user) {
         const profileBtns = document.querySelectorAll('.nav-profile-btn');
-        const loginLinks = Array.from(document.querySelectorAll('a[href="login.html"]')).filter(
+        const loginLinks = Array.from(document.querySelectorAll('a[href="login.html"], a[href="/login"]')).filter(
             el => el.closest('nav') || el.closest('footer') || el.classList.contains('nav-auth-link')
         );
-        const signupLinks = Array.from(document.querySelectorAll('a[href="register.html"]')).filter(
+        const signupLinks = Array.from(document.querySelectorAll('a[href="register.html"], a[href="/register"]')).filter(
             el => el.closest('nav') || el.closest('footer') || el.classList.contains('nav-auth-link')
         );
 
-        // Set active state on current page link consistently
-        let currentPage = window.location.pathname.split('/').pop() || 'index.html';
-        if (!currentPage || currentPage === '') currentPage = 'index.html';
+        // Set active state on current page link consistently (handles clean URLs and .html)
+        const normalizeNavKey = (raw) => {
+            const base = String(raw || '').split(/[?#]/)[0].replace(/^\//, '').replace(/\.html$/i, '').toLowerCase();
+            return (!base || base === 'index') ? 'index' : base;
+        };
+        const currentPageKey = normalizeNavKey(window.location.pathname);
         const navLinks = document.querySelectorAll('.nav-link');
         navLinks.forEach(link => {
-            const href = link.getAttribute('href');
-            if (href === currentPage) {
+            const hrefKey = normalizeNavKey(link.getAttribute('href'));
+            if (hrefKey === currentPageKey) {
                 link.classList.add('active');
             } else {
                 link.classList.remove('active');
@@ -585,7 +588,7 @@ window.DevengersAuth = {
             document.documentElement.classList.add('devengers-logged-in');
             // Update Profile button with real uploaded picture inside Instagram Story Ring
             profileBtns.forEach(btn => {
-                btn.href = 'profile.html';
+                btn.href = '/profile';
                 btn.setAttribute('title', `My Profile (${user.name || user.email})`);
                 
                 const initials = (user.name || user.email || 'D').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
@@ -660,7 +663,7 @@ window.DevengersAuth = {
 
             profileBtns.forEach(btn => {
                 btn.dataset.renderedAvatar = '';
-                btn.href = 'profile.html';
+                btn.href = '/profile';
                 btn.setAttribute('title', 'My Profile (Sign In)');
                 btn.innerHTML = `
                     <span class="sr-only">Profile</span>
@@ -674,7 +677,7 @@ window.DevengersAuth = {
 
             loginLinks.forEach(link => {
                 link.innerHTML = 'LOGIN';
-                link.href = 'login.html';
+                link.href = '/login';
                 link.onclick = null;
             });
 
@@ -752,21 +755,22 @@ window.DevengersAuth = {
 
         const svgIcon = (paths) => `<svg class="w-[18px] h-[18px] shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
         const links = [
-            { label: 'Home', href: 'index.html', icon: svgIcon('<path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/>') },
-            { label: 'Events', href: 'events.html', icon: svgIcon('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>') },
-            { label: 'Jobs', href: 'events.html?cat=Jobs', cat: 'jobs', icon: svgIcon('<rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>') },
-            { label: 'Internships', href: 'events.html?cat=Internships', cat: 'internships', icon: svgIcon('<path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>') },
-            { label: 'Learn', href: 'learn.html', icon: svgIcon('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>') },
-            { label: 'Campus Resource', href: 'campus.html', icon: svgIcon('<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>') },
-            { label: 'DSA Streak', href: 'dsa.html', icon: svgIcon('<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>') },
-            { label: 'Gallery', href: 'gallery.html', icon: svgIcon('<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>') },
-            { label: 'Certificates', href: 'certificates.html', icon: svgIcon('<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>') },
-            { label: 'Refer Rank', href: 'refer-rank.html', icon: svgIcon('<path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>') },
-            { label: 'About', href: 'about.html', icon: svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>') },
+            { label: 'Home', href: '/', icon: svgIcon('<path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/>') },
+            { label: 'Events', href: '/events', icon: svgIcon('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>') },
+            { label: 'Jobs', href: '/events?cat=Jobs', cat: 'jobs', icon: svgIcon('<rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>') },
+            { label: 'Internships', href: '/events?cat=Internships', cat: 'internships', icon: svgIcon('<path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>') },
+            { label: 'Learn', href: '/learn', icon: svgIcon('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>') },
+            { label: 'Campus Resource', href: '/campus', icon: svgIcon('<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>') },
+            { label: 'DSA Streak', href: '/dsa', icon: svgIcon('<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>') },
+            { label: 'Gallery', href: '/gallery', icon: svgIcon('<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>') },
+            { label: 'Certificates', href: '/certificates', icon: svgIcon('<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>') },
+            { label: 'Refer Rank', href: '/refer-rank', icon: svgIcon('<path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>') },
+            { label: 'About', href: '/about', icon: svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>') },
         ];
 
         let linksHtml = links.map(l => {
-            const slug = l.href.split('?')[0].replace(/\.html$/i, '');
+            const slugBase = l.href.split('?')[0].replace(/^\//, '').replace(/\.html$/i, '');
+            const slug = slugBase || 'index';
             let isActive = '';
             if (l.cat) {
                 isActive = (currentPage === 'events' && currentCatParam === l.cat) ? 'active' : '';
@@ -788,7 +792,7 @@ window.DevengersAuth = {
 
             authSectionHtml = `
                 <div class="mobile-sidebar-footer">
-                    <a href="profile.html" class="mobile-sidebar-profile-card" onclick="window.DevengersAuth.closeMobileDrawer()">
+                    <a href="/profile" class="mobile-sidebar-profile-card" onclick="window.DevengersAuth.closeMobileDrawer()">
                         <div class="flex items-center gap-2.5 truncate">
                             ${drawerAvatarHtml}
                             <div class="min-w-0">
@@ -806,10 +810,10 @@ window.DevengersAuth = {
             authSectionHtml = `
                 <div class="mobile-sidebar-footer">
                     <div class="grid grid-cols-2 gap-2.5">
-                        <a href="login.html" class="mobile-sidebar-login-btn text-center py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors">
+                        <a href="/login" class="mobile-sidebar-login-btn text-center py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors">
                             Login
                         </a>
-                        <a href="register.html" class="text-center py-2.5 rounded-xl bg-[#CDFF29] text-black border border-black text-xs font-black uppercase tracking-wider hover:bg-white transition-colors shadow-sm">
+                        <a href="/register" class="text-center py-2.5 rounded-xl bg-[#CDFF29] text-black border border-black text-xs font-black uppercase tracking-wider hover:bg-white transition-colors shadow-sm">
                             Sign Up
                         </a>
                     </div>
@@ -819,7 +823,7 @@ window.DevengersAuth = {
 
         drawer.innerHTML = `
             <div class="mobile-sidebar-header">
-                <a href="index.html" class="flex items-center gap-2 select-none" onclick="window.DevengersAuth.closeMobileDrawer()">
+                <a href="/" class="flex items-center gap-2 select-none" onclick="window.DevengersAuth.closeMobileDrawer()">
                     <span class="font-black text-xl tracking-tight uppercase" style="-webkit-text-stroke: 1.5px black; color: #CDFF29; text-shadow: 2px 2px 0px #000;">DEVENGERS</span>
                 </a>
                 <button type="button" onclick="window.DevengersAuth.closeMobileDrawer()" class="mobile-sidebar-close-btn" aria-label="Collapse sidebar">
@@ -828,7 +832,7 @@ window.DevengersAuth = {
             </div>
             <div class="mobile-sidebar-scroll">
                 <div class="mobile-sidebar-cta-wrap flex flex-col gap-2">
-                    <a href="refer-rank.html" class="mobile-sidebar-refer-pill" onclick="window.DevengersAuth.closeMobileDrawer()">
+                    <a href="/refer-rank" class="mobile-sidebar-refer-pill" onclick="window.DevengersAuth.closeMobileDrawer()">
                         <span>Refer &amp; Earn</span>
                         <span class="text-[10px] font-black uppercase bg-[#CDFF29] text-black px-2 py-0.5 rounded-full">Win Prizes</span>
                     </a>
@@ -977,14 +981,14 @@ window.DevengersAuth = {
         } catch(e) {}
         document.documentElement.classList.remove('devengers-logged-in');
         this.currentUser = null;
-        window.location.href = 'login.html';
+        window.location.href = '/login';
     },
 
     async requireAdmin() {
         const user = await this.checkSession();
         if (!user || user.role !== 'admin') {
             const currentPage = window.location.pathname.split('/').pop();
-            window.location.replace(`login.html?redirect=${encodeURIComponent(currentPage)}`);
+            window.location.replace(`/login?redirect=${encodeURIComponent(currentPage)}`);
             return null;
         }
         return user;
@@ -1274,7 +1278,7 @@ window.DevengersNotifications = {
         if (earlyApplied) return true;
         const notch = document.querySelector('.devengers-navbar-notch');
         if (notch && document.body) {
-            const hasFullRightBar = Boolean(notch.querySelector('a[href="register.html"], #auth-nav-slot, #devengers-mobile-menu-btn'));
+            const hasFullRightBar = Boolean(notch.querySelector('a[href="register.html"], a[href="/register"], #auth-nav-slot, #devengers-mobile-menu-btn'));
             window.DevengersAuth.applyFastCachedState();
             if (hasFullRightBar) {
                 earlyApplied = true;

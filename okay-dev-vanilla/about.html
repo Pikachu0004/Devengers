@@ -67,14 +67,6 @@
           "description": "Devengers is the ultimate engineering student platform for mastering Data Structures & Algorithms, solving daily coding streaks, joining hackathons, downloading university PYQs, and earning verified certificates.",
           "publisher": {
             "@id": "https://www.devengers.org/#organization"
-          },
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": {
-              "@type": "EntryPoint",
-              "urlTemplate": "https://www.devengers.org/dsa?search={search_term_string}"
-            },
-            "query-input": "required name=search_term_string"
           }
         },
         {
@@ -231,7 +223,7 @@
         <!-- Purple Navbar Background (#7B42F6) -->
         <div class="devengers-navbar-notch bg-[#7B42F6] shadow-brutal border-4 border-black rounded-full px-6 md:px-8 py-3 w-full max-w-[1400px] flex items-center justify-between">
             <!-- Avengers Animated Logo -->
-            <a href="index.html" class="flex items-center group select-none" title="Devengers Home">
+            <a href="/" class="flex items-center group select-none" title="Devengers Home">
                 <div class="devengers-nav-logo font-black text-2xl md:text-[30px] tracking-tighter uppercase rounded-full transition-transform duration-300"
                     style="-webkit-text-stroke: 2px black; color: #CDFF29; text-shadow: 3px 3px 0px black; line-height: 1;">
                     <span class="logo-char">D</span><span class="logo-char">E</span><span class="logo-char">V</span><span class="logo-char">E</span><span class="logo-char">N</span><span class="logo-char">G</span><span class="logo-char">E</span><span class="logo-char">R</span><span class="logo-char">S</span>
@@ -240,14 +232,14 @@
 
             <!-- Center Links -->
             <div class="hidden md:flex gap-4 lg:gap-6 text-[11px] font-bold uppercase tracking-widest text-white/80 whitespace-nowrap">
-                <a href="events.html" class="nav-link">Events</a>
-                <a href="learn.html" class="nav-link">Learn</a>
-                <a href="campus.html" class="nav-link">Campus Resource</a>
-                <a href="dsa.html" class="nav-link">DSA Streak</a>
-                <a href="gallery.html" class="nav-link">Gallery</a>
-                <a href="certificates.html" class="nav-link">Certificates</a>
-                <a href="refer-rank.html" class="nav-link">Refer Rank</a>
-                <a href="about.html" class="nav-link">About</a>
+                <a href="/events" class="nav-link">Events</a>
+                <a href="/learn" class="nav-link">Learn</a>
+                <a href="/campus" class="nav-link">Campus Resource</a>
+                <a href="/dsa" class="nav-link">DSA Streak</a>
+                <a href="/gallery" class="nav-link">Gallery</a>
+                <a href="/certificates" class="nav-link">Certificates</a>
+                <a href="/refer-rank" class="nav-link">Refer Rank</a>
+                <a href="/about" class="nav-link">About</a>
             </div>
 
             <!-- Right Links & Action Buttons -->
@@ -270,7 +262,7 @@
                 </div>
 
                 <!-- Profile Symbol Button with Instagram Ring -->
-                <a href="profile.html" class="nav-profile-btn group" title="My Profile" aria-label="My Profile">
+                <a href="/profile" class="nav-profile-btn group" title="My Profile" aria-label="My Profile">
                     <span class="sr-only">Profile</span>
                     <span class="nav-profile-inner">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -279,8 +271,8 @@
                     </span>
                 </a>
 
-                <a href="login.html" class="hidden md:block text-[11px] font-bold uppercase tracking-widest text-white/80 hover:text-white transition-colors">LOGIN</a>
-                <a href="register.html" class="bg-white text-black px-5 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest hover:bg-[#CDFF29] transition-colors flex items-center gap-1.5 shadow-sm">
+                <a href="/login" class="hidden md:block text-[11px] font-bold uppercase tracking-widest text-white/80 hover:text-white transition-colors">LOGIN</a>
+                <a href="/register" class="bg-white text-black px-5 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest hover:bg-[#CDFF29] transition-colors flex items-center gap-1.5 shadow-sm">
                     SIGN UP <span class="font-normal text-sm leading-none">&rarr;</span>
                 </a>
             </div>
@@ -818,7 +810,7 @@
             <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                 <!-- Card 1: Events -->
-                <a href="events.html"
+                <a href="/events"
                     class="nav-feature-card group relative block bg-[#FF5722] rounded-2xl p-5 shadow-brutal border-2 border-black hover:-translate-y-1.5 transition-all duration-300">
                     <div class="flex items-center justify-between mb-3">
                         <span
@@ -848,7 +840,7 @@
                 </a>
 
                 <!-- Card 2: Learn -->
-                <a href="learn.html"
+                <a href="/learn"
                     class="nav-feature-card group relative block bg-[#00D2FF] rounded-2xl p-5 shadow-brutal border-2 border-black hover:-translate-y-1.5 transition-all duration-300">
                     <div class="flex items-center justify-between mb-3">
                         <span
@@ -877,7 +869,7 @@
                 </a>
 
                 <!-- Card 3: Campus Resource -->
-                <a href="campus.html"
+                <a href="/campus"
                     class="nav-feature-card group relative block bg-[#FCE205] rounded-2xl p-5 shadow-brutal border-2 border-black hover:-translate-y-1.5 transition-all duration-300">
                     <div class="flex items-center justify-between mb-3">
                         <span
@@ -907,7 +899,7 @@
                 </a>
 
                 <!-- Card 4: Gallery -->
-                <a href="gallery.html"
+                <a href="/gallery"
                     class="nav-feature-card group relative block bg-[#7C3AED] rounded-2xl p-5 shadow-brutal border-2 border-black hover:-translate-y-1.5 transition-all duration-300">
                     <div class="flex items-center justify-between mb-3">
                         <span
@@ -938,7 +930,7 @@
                 </a>
 
                 <!-- Card 5: DSA Streak (Spans 2 columns) -->
-                <a href="dsa.html"
+                <a href="/dsa"
                     class="nav-feature-card col-span-1 sm:col-span-2 group relative block bg-[#10B981] rounded-2xl p-5 sm:p-6 shadow-brutal border-2 border-black hover:-translate-y-1.5 transition-all duration-300">
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2">
@@ -985,7 +977,7 @@
                 </a>
 
                 <!-- Card 6: Certificates (Spans 2 columns) -->
-                <a href="certificates.html"
+                <a href="/certificates"
                     class="nav-feature-card col-span-1 sm:col-span-2 group relative block bg-gradient-to-r from-[#F7D070] to-[#E5B842] rounded-2xl p-5 sm:p-6 shadow-brutal border-2 border-black hover:-translate-y-1.5 transition-all duration-300">
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2">
@@ -1051,21 +1043,21 @@
                     <span class="text-[11px] font-mono uppercase tracking-widest text-gray-500">Connected to your top
                         navigation bar:</span>
                     <div class="flex flex-wrap gap-2 text-xs font-mono">
-                        <a href="events.html"
+                        <a href="/events"
                             class="text-white hover:text-[#FF5722] transition-colors underline decoration-[#FF5722]">Events</a>
                         <span class="text-gray-600">·</span>
-                        <a href="learn.html"
+                        <a href="/learn"
                             class="text-white hover:text-[#00D2FF] transition-colors underline decoration-[#00D2FF]">Learn</a>
                         <span class="text-gray-600">·</span>
-                        <a href="campus.html"
+                        <a href="/campus"
                             class="text-white hover:text-[#FCE205] transition-colors underline decoration-[#FCE205]">Campus
                             Resource</a>
                         <span class="text-gray-600">·</span>
-                        <a href="gallery.html"
+                        <a href="/gallery"
                             class="text-white hover:text-[#7C3AED] transition-colors underline decoration-[#7C3AED]">Hall
                             of Fame</a>
                         <span class="text-gray-600">·</span>
-                        <a href="dsa.html"
+                        <a href="/dsa"
                             class="text-white hover:text-[#10B981] transition-colors underline decoration-[#10B981]">DSA
                             Streak</a>
                     </div>
@@ -1409,7 +1401,7 @@
             </div>
 
             <!-- Button to About Page -->
-            <a href="about.html"
+            <a href="/about"
                 class="inline-flex bg-black text-white rounded-full px-8 py-4 font-bold uppercase tracking-widest items-center gap-3 hover:bg-gray-800 transition-all text-[13px] shadow-brutal border-2 border-black group">
                 <span>LEARN ABOUT DEVENGERS</span>
                 <span class="font-normal text-lg group-hover:translate-x-1 transition-transform">&rarr;</span>
@@ -1983,25 +1975,25 @@
             <!-- Navigation Links Row 1 -->
             <div
                 class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-white font-medium text-[15px] md:text-[16px] tracking-normal mb-4">
-                <a href="index.html" class="hover:text-gray-300 transition-colors">Home</a>
-                <a href="events.html" class="hover:text-gray-300 transition-colors">Events</a>
-                <a href="learn.html" class="hover:text-gray-300 transition-colors">Learn</a>
-                <a href="campus.html" class="hover:text-gray-300 transition-colors">Campus Resource</a>
-                <a href="gallery.html" class="hover:text-gray-300 transition-colors">Gallery</a>
-                <a href="dsa.html" class="hover:text-gray-300 transition-colors">DSA Streak</a>
+                <a href="/" class="hover:text-gray-300 transition-colors">Home</a>
+                <a href="/events" class="hover:text-gray-300 transition-colors">Events</a>
+                <a href="/learn" class="hover:text-gray-300 transition-colors">Learn</a>
+                <a href="/campus" class="hover:text-gray-300 transition-colors">Campus Resource</a>
+                <a href="/gallery" class="hover:text-gray-300 transition-colors">Gallery</a>
+                <a href="/dsa" class="hover:text-gray-300 transition-colors">DSA Streak</a>
             </div>
 
             <!-- Navigation Links Row 2 -->
             <div
                 class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-gray-400 font-normal text-[13px] md:text-[14px] tracking-normal mb-8">
-                <a href="about.html" class="hover:text-white transition-colors">About</a>
-                <a href="details.html" class="hover:text-white transition-colors">Details</a>
-                <a href="about.html#faq-section" class="hover:text-white transition-colors">FAQs</a>
-                <a href="contact.html?topic=Hackathon%20Sponsorship#contact-form" class="hover:text-white transition-colors">Partnerships</a>
-                <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
-                <a href="login.html" class="hover:text-white transition-colors">Login</a>
-                <a href="register.html" class="hover:text-white transition-colors">Sign Up</a>
-                <a href="about.html#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
+                <a href="/about" class="hover:text-white transition-colors">About</a>
+                <a href="/details" class="hover:text-white transition-colors">Details</a>
+                <a href="/about#faq-section" class="hover:text-white transition-colors">FAQs</a>
+                <a href="/contact?topic=Hackathon%20Sponsorship#contact-form" class="hover:text-white transition-colors">Partnerships</a>
+                <a href="/contact" class="hover:text-white transition-colors">Contact</a>
+                <a href="/login" class="hover:text-white transition-colors">Login</a>
+                <a href="/register" class="hover:text-white transition-colors">Sign Up</a>
+                <a href="/about#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
             </div>
 
             <!-- Social Media Icons Row (Devengers Active Socials - No Twitter, No GitHub) -->
@@ -2044,7 +2036,7 @@
                     </svg>
                 </a>
                 <!-- Devengers Community Smiley -->
-                <a href="index.html" class="hover:text-[#FCE205] transition-colors" title="Devengers Community"
+                <a href="/" class="hover:text-[#FCE205] transition-colors" title="Devengers Community"
                     aria-label="Devengers Community">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <circle cx="12" cy="12" r="9" />
@@ -2062,23 +2054,23 @@
             </p>
             <div
                 class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[#888888] font-mono text-[10px] uppercase tracking-wider">
-                <a href="terms.html" class="hover:text-white transition-colors">Terms</a>
+                <a href="/terms" class="hover:text-white transition-colors">Terms</a>
                 <span>|</span>
-                <a href="privacy.html" class="hover:text-white transition-colors">Privacy</a>
+                <a href="/privacy" class="hover:text-white transition-colors">Privacy</a>
                 <span>|</span>
-                <a href="about.html" class="hover:text-white transition-colors">About</a>
+                <a href="/about" class="hover:text-white transition-colors">About</a>
                 <span>|</span>
-                <a href="details.html" class="hover:text-white transition-colors">Details</a>
+                <a href="/details" class="hover:text-white transition-colors">Details</a>
                 <span>|</span>
-                <a href="contact.html" class="hover:text-white transition-colors">Contact</a>
+                <a href="/contact" class="hover:text-white transition-colors">Contact</a>
                 <span>|</span>
-                <a href="terms.html#acceptable-use" class="hover:text-white transition-colors">Acceptable Use</a>
+                <a href="/terms#acceptable-use" class="hover:text-white transition-colors">Acceptable Use</a>
                 <span>|</span>
-                <a href="privacy.html#cookies" class="hover:text-white transition-colors">Cookie Policy</a>
+                <a href="/privacy#cookies" class="hover:text-white transition-colors">Cookie Policy</a>
                 <span>|</span>
-                <a href="contact.html?topic=General%20Support#contact-form" class="hover:text-white transition-colors">Campus Support</a>
+                <a href="/contact?topic=General%20Support#contact-form" class="hover:text-white transition-colors">Campus Support</a>
                 <span>|</span>
-                <a href="contact.html?topic=Hackathon%20Sponsorship#contact-form" class="hover:text-white transition-colors">Partnerships</a>
+                <a href="/contact?topic=Hackathon%20Sponsorship#contact-form" class="hover:text-white transition-colors">Partnerships</a>
             </div>
 
         </div>

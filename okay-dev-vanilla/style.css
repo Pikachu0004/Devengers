@@ -493,17 +493,24 @@ body.theme-peach #all-filters-modal {
 }
 
 .devengers-navbar-notch a[href="register.html"],
-.devengers-navbar-notch a[href="login.html"] {
+.devengers-navbar-notch a[href="/register"],
+.devengers-navbar-notch a[href="login.html"],
+.devengers-navbar-notch a[href="/login"] {
     white-space: nowrap !important;
     flex-shrink: 0 !important;
 }
 
 /* Guarantee SIGN UP is hidden immediately when logged in (overrides Tailwind .flex load order) */
 html.devengers-logged-in .devengers-navbar-notch a[href="register.html"],
+html.devengers-logged-in .devengers-navbar-notch a[href="/register"],
 html.devengers-logged-in nav a[href="register.html"],
+html.devengers-logged-in nav a[href="/register"],
 html.devengers-logged-in footer a[href="register.html"],
+html.devengers-logged-in footer a[href="/register"],
 .devengers-navbar-notch a[href="register.html"].hidden,
-.devengers-navbar-notch a[href="register.html"].nav-auth-hidden {
+.devengers-navbar-notch a[href="/register"].hidden,
+.devengers-navbar-notch a[href="register.html"].nav-auth-hidden,
+.devengers-navbar-notch a[href="/register"].nav-auth-hidden {
     display: none !important;
 }
 
@@ -548,12 +555,14 @@ html.devengers-logged-in .nav-profile-inner > svg {
         width: 34px !important;
         height: 34px !important;
     }
-    .devengers-navbar-notch a[href="register.html"] {
+    .devengers-navbar-notch a[href="register.html"],
+    .devengers-navbar-notch a[href="/register"] {
         padding: 0.45rem 0.9rem !important;
         font-size: 10px !important;
         letter-spacing: 0.06em !important;
     }
-    .devengers-navbar-notch a[href="login.html"] {
+    .devengers-navbar-notch a[href="login.html"],
+    .devengers-navbar-notch a[href="/login"] {
         font-size: 10px !important;
         letter-spacing: 0.06em !important;
     }
@@ -566,7 +575,8 @@ html.devengers-logged-in .nav-profile-inner > svg {
         font-size: 8.75px !important;
         letter-spacing: 0.01em !important;
     }
-    .devengers-navbar-notch a[href="login.html"] {
+    .devengers-navbar-notch a[href="login.html"],
+    .devengers-navbar-notch a[href="/login"] {
         display: none !important;
     }
 }
@@ -1027,7 +1037,9 @@ html[data-theme="peach"] #nav-notifications-dropdown .notif-scroll-area::-webkit
     }
     /* Hide top text buttons and extra notch buttons on mobile to avoid squeezing notch */
     .devengers-navbar-notch a[href="register.html"],
+    .devengers-navbar-notch a[href="/register"],
     .devengers-navbar-notch a[href="login.html"],
+    .devengers-navbar-notch a[href="/login"],
     #auth-nav-slot {
         display: none !important;
     }
@@ -2122,7 +2134,8 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
         height: 30px !important;
         font-size: 0.9rem !important;
     }
-    body.landing-white section a[href*="events.html?cat="].hidden.sm\:inline-flex {
+    body.landing-white section a[href*="events.html?cat="].hidden.sm\:inline-flex,
+    body.landing-white section a[href*="/events?cat="].hidden.sm\:inline-flex {
         display: inline-flex !important;
         padding: 0.32rem 0.65rem !important;
         font-size: 0.65rem !important;
