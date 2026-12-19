@@ -1522,7 +1522,9 @@
                             title="${isApplied ? 'Application tracked on profile (click to untrack)' : 'Track this application on your profile'}">
                         <span>${isApplied ? '✓ Applied' : '+ Track'}</span>
                     </button>
-                    <a href="${escapeHtml(destUrl)}" target="_blank" rel="noopener noreferrer" class="text-white hover:text-[#CDFF29] font-sans font-black text-xs md:text-sm uppercase tracking-wider block transition-colors shrink-0">&gt; APPLY NOW</a>
+                    <a href="${escapeHtml(destUrl)}" target="_blank" rel="noopener noreferrer"
+                       onclick="window.DevengersTrack && window.DevengersTrack('event_register_click', { event_id: '${escapeHtml(evt.id)}', category: '${escapeHtml(evt.category || '')}' })"
+                       class="text-white hover:text-[#CDFF29] font-sans font-black text-xs md:text-sm uppercase tracking-wider block transition-colors shrink-0">&gt; APPLY NOW</a>
                 </div>
             `;
 
@@ -1752,6 +1754,7 @@
                                 <a href="${escapeHtml(destUrl)}"
                                    target="_blank"
                                    rel="noopener noreferrer"
+                                   onclick="window.DevengersTrack && window.DevengersTrack('event_register_click', { event_id: '${escapeHtml(evt.id)}', category: '${escapeHtml(evt.category || '')}' })"
                                    class="${btnBg} px-3.5 py-1 rounded-full text-[11px] font-mono font-black uppercase tracking-wider transition-all flex items-center gap-1 cursor-pointer shrink-0">
                                     <span>${escapeHtml(btnLabel)}</span>
                                     <span class="text-xs font-normal leading-none">&rarr;</span>

@@ -181,6 +181,11 @@
             if (window.DevengersNotifications && window.DevengersNotifications.resetOwnerConnectOnLogin) {
                 window.DevengersNotifications.resetOwnerConnectOnLogin();
             }
+            if (typeof window.DevengersTrack === "function") {
+                window.DevengersTrack(data.is_new_user ? "sign_up" : "login", {
+                    method: providerKey || "google"
+                });
+            }
             return {
                 success: true,
                 user: data.user,

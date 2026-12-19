@@ -4,6 +4,21 @@
  * role-based security lockdown, and real-time community notifications across all pages.
  */
 
+window.DevengersTrack = function trackDevengersEvent(eventName, params = {}) {
+    try {
+        if (!eventName) return;
+        const cleanParams = Object.assign({
+            page_path: window.location.pathname,
+            transport_type: 'beacon'
+        }, params || {});
+        if (typeof window.gtag === 'function') {
+            window.gtag('event', eventName, cleanParams);
+        } else if (Array.isArray(window.dataLayer)) {
+            window.dataLayer.push(Object.assign({ event: eventName }, cleanParams));
+        }
+    } catch (_) {}
+};
+
 (function applyPrePaintAuthHint() {
     try {
         const hasSession = Boolean(
@@ -902,6 +917,9 @@ window.DevengersAuth = {
                 this.currentUser = data.user;
                 if (window.DevengersNotifications && window.DevengersNotifications.resetOwnerConnectOnLogin) {
                     window.DevengersNotifications.resetOwnerConnectOnLogin();
+                }
+                if (typeof window.DevengersTrack === 'function') {
+                    window.DevengersTrack('login', { method: otp ? 'email_otp' : 'email' });
                 }
                 return { success: true, user: data.user, redirect: data.redirect };
             }

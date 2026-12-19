@@ -832,6 +832,12 @@
                     if (data.user) {
                         try { localStorage.setItem('devengers_user_session', JSON.stringify(data.user)); } catch (_) {}
                     }
+                    if (typeof window.DevengersTrack === 'function') {
+                        window.DevengersTrack('sign_up', {
+                            method: 'email',
+                            user_type: payload.user_type || 'student'
+                        });
+                    }
                     succText.textContent = '✓ Account created! Redirecting...';
                     succBox.classList.remove('hidden');
                     setTimeout(() => {

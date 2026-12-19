@@ -34,6 +34,13 @@
 
             window.__RR_FAST_REDIRECT_ACTIVE__ = true;
             window.__RR_FAST_REDIRECT_TARGET__ = fallbackUrl;
+            if (typeof gtag === 'function') {
+                gtag('event', 'referral_redirect', {
+                    ref_code: cleanRef,
+                    destination: 'unstop',
+                    transport_type: 'beacon'
+                });
+            }
 
             // Hide Refer & Rank UI immediately so /r/DEV-XXXXXX never shows Refer Rank page
             var st = document.createElement('style');
@@ -683,6 +690,7 @@
                             <span>Msg</span>
                         </button>
                         <a id="rr-inline-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" title="Share on WhatsApp"
+                           onclick="window.DevengersTrack && window.DevengersTrack('refer_whatsapp_share', { surface: 'inline' })"
                            class="py-2 px-3 rounded-xl bg-[#22C55E] hover:bg-emerald-400 text-black font-black text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1 transition-colors shrink-0">
                             <svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM16.57 14.33C16.32 14.21 15.1 13.61 14.87 13.53C14.64 13.44 14.48 13.4 14.31 13.65C14.15 13.89 13.68 14.45 13.53 14.62C13.39 14.78 13.25 14.8 13 14.68C12.75 14.55 11.95 14.29 11 13.45C10.26 12.79 9.76 11.98 9.62 11.73C9.47 11.49 9.6 11.35 9.73 11.23C9.84 11.12 9.98 10.94 10.1 10.8C10.23 10.66 10.27 10.55 10.35 10.39C10.43 10.22 10.39 10.08 10.33 9.96C10.27 9.84 9.78 8.63 9.57 8.14C9.37 7.66 9.17 7.72 9.02 7.71C8.88 7.71 8.71 7.71 8.55 7.71C8.38 7.71 8.12 7.77 7.89 8.02C7.67 8.26 7.03 8.86 7.03 10.08C7.03 11.3 7.92 12.48 8.04 12.65C8.16 12.81 9.78 15.31 12.26 16.38C12.85 16.64 13.31 16.79 13.67 16.91C14.26 17.09 14.8 17.07 15.22 17C15.7 16.93 16.69 16.4 16.9 15.81C17.11 15.22 17.11 14.71 17.05 14.6C16.98 14.5 16.82 14.45 16.57 14.33Z"/></svg>
                             <span class="hidden sm:inline">Share</span>
@@ -785,6 +793,7 @@
                         Copy Message
                     </button>
                     <a id="rr-whatsapp-share-btn" href="#" target="_blank" rel="noopener noreferrer"
+                       onclick="window.DevengersTrack && window.DevengersTrack('refer_whatsapp_share', { surface: 'modal' })"
                        class="py-3 px-3 rounded-xl bg-[#22C55E] hover:bg-emerald-400 text-black font-black text-[11px] uppercase tracking-wider text-center transition-colors">
                         WhatsApp &#8599;
                     </a>
@@ -1220,6 +1229,9 @@
 
             // Instant modal open when authenticated user data is already ready
             if (ME_DATA && ME_DATA.authenticated && ME_DATA.uid_code) {
+                if (typeof window.DevengersTrack === 'function') {
+                    window.DevengersTrack('refer_earn_click', { authenticated: true });
+                }
                 applyAuthenticatedModalData(ME_DATA);
                 openShareModal();
                 ensureAutoEnrolled().then(() => loadLeaderboard());
@@ -1247,6 +1259,9 @@
             // Instant redirect to login if clearly signed out
             if (!token && !(window.DevengersAuth && window.DevengersAuth.currentUser)) {
                 if (ME_DATA && ME_DATA.authenticated === false) {
+                    if (typeof window.DevengersTrack === 'function') {
+                        window.DevengersTrack('refer_earn_click', { authenticated: false });
+                    }
                     redirectToLoginForRefer();
                     return;
                 }
@@ -1307,6 +1322,9 @@
             if (unstopOpen && targetUrl) unstopOpen.href = targetUrl;
             if (targetUrl && !REDIRECT_STARTED) {
                 REDIRECT_STARTED = true;
+                if (typeof window.DevengersTrack === 'function') {
+                    window.DevengersTrack('referral_redirect', { destination: 'unstop' });
+                }
                 setTimeout(() => {
                     try {
                         window.location.replace(targetUrl);
@@ -1550,14 +1568,23 @@
         function copyShareUrl() {
             const text = document.getElementById('rr-share-url-display')?.textContent || '';
             copyWithFallback(text, 'Referral URL copied!');
+            if (text && typeof window.DevengersTrack === 'function') {
+                window.DevengersTrack('refer_link_copied', { surface: 'modal' });
+            }
         }
         function copyInlineShareUrl() {
             const text = document.getElementById('rr-inline-share-url')?.textContent || document.getElementById('rr-share-url-display')?.textContent || '';
             copyWithFallback(text, 'Referral URL copied!');
+            if (text && typeof window.DevengersTrack === 'function') {
+                window.DevengersTrack('refer_link_copied', { surface: 'inline' });
+            }
         }
         function copyFullInviteMessage() {
             const text = document.getElementById('rr-share-message-preview')?.textContent || '';
             copyWithFallback(text, 'Invite message copied!');
+            if (text && typeof window.DevengersTrack === 'function') {
+                window.DevengersTrack('refer_link_copied', { surface: 'invite_message' });
+            }
         }
 
         document.getElementById('rr-share-modal')?.addEventListener('click', (e) => {

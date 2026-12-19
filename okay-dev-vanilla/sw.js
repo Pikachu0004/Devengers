@@ -4,7 +4,7 @@
  * - Timeout-guarded Network-First (1.8s) for HTML navigations so mobile tabs never stall
  * - Zero interference with /api/, /admin-*, or Firebase auth requests
  */
-const SHELL_CACHE = 'devengers-shell-v20261218n';
+const SHELL_CACHE = 'devengers-shell-v20261218o';
 const SHELL_ASSETS = [
   '/style.css',
   '/theme.js',
@@ -19,7 +19,7 @@ const SHELL_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_ASSETS).catch(() => {}))
+    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_ASSETS).catch(() => { }))
   );
   self.skipWaiting();
 });
@@ -64,7 +64,7 @@ self.addEventListener('fetch', (event) => {
             const xr = (resp && resp.headers && resp.headers.get('X-Robots-Tag')) || '';
             if (resp && resp.status === 200 && !cc.includes('no-store') && !xr.includes('noindex')) {
               const copy = resp.clone();
-              caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+              caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => { });
             }
             if (!settled) {
               settled = true;
@@ -92,7 +92,7 @@ self.addEventListener('fetch', (event) => {
         .then((resp) => {
           if (resp && resp.status === 200) {
             const copy = resp.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+            caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => { });
           }
           return resp;
         })

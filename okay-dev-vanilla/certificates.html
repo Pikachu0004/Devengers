@@ -1032,6 +1032,9 @@
             link.download = `DEVENGERS_Certificate_${safeName}.jpg`;
             link.href = canvas.toDataURL('image/jpeg', 0.95);
             link.click();
+            if (typeof window.DevengersTrack === 'function') {
+                window.DevengersTrack('certificate_download', { format: 'jpg', competition: verifiedRecord.competition?.title || '' });
+            }
         }
 
         function downloadPDF() {
@@ -1050,6 +1053,9 @@
             pdf.addImage(imgData, 'JPEG', 0, 0, 297, 210);
             const safeName = (verifiedRecord.participant.name || 'Participant').replace(/[\s/\\:]/g, '_');
             pdf.save(`DEVENGERS_Certificate_${safeName}.pdf`);
+            if (typeof window.DevengersTrack === 'function') {
+                window.DevengersTrack('certificate_download', { format: 'pdf', competition: verifiedRecord.competition?.title || '' });
+            }
         }
 
         async function downloadZIP() {
@@ -1123,6 +1129,9 @@ For inquiries or discrepancy resolutions: support@devengers.org
                 link.href = URL.createObjectURL(blob);
                 link.download = `DEVENGERS_Certificate_Bundle_${safeName}.zip`;
                 link.click();
+                if (typeof window.DevengersTrack === 'function') {
+                    window.DevengersTrack('certificate_download', { format: 'zip', competition: verifiedRecord.competition?.title || '' });
+                }
 
             } catch (err) {
                 alert("ZIP export error: " + err.message);
