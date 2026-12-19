@@ -200,6 +200,71 @@
             background-color: #CDFF29 !important;
             border-color: #000000 !important;
         }
+        /* Crisp High-Contrast Heart Like Button Across Dark & Light Themes */
+        .gal-like-btn {
+            background-color: rgba(24, 24, 27, 0.9);
+            color: #F4F4F5;
+            border-color: #3F3F46;
+        }
+        .gal-like-btn svg {
+            color: #F4F4F5;
+            stroke: #F4F4F5;
+            fill: none;
+            transition: transform 0.18s ease, fill 0.18s ease, stroke 0.18s ease;
+        }
+        .gal-like-btn:hover {
+            border-color: #F43F5E;
+            color: #FDA4AF;
+        }
+        .gal-like-btn:hover svg {
+            color: #F43F5E;
+            stroke: #F43F5E;
+            transform: scale(1.12);
+        }
+        .gal-like-btn.is-liked {
+            background-color: rgba(244, 63, 94, 0.18) !important;
+            border-color: #F43F5E !important;
+            color: #FDA4AF !important;
+        }
+        .gal-like-btn.is-liked svg {
+            color: #F43F5E !important;
+            stroke: #F43F5E !important;
+            fill: #F43F5E !important;
+        }
+        [data-theme="peach"] .gal-like-btn,
+        body.theme-peach .gal-like-btn {
+            background-color: #F1F5F9 !important;
+            border-color: #CBD5E1 !important;
+            color: #1E293B !important;
+        }
+        [data-theme="peach"] .gal-like-btn svg,
+        body.theme-peach .gal-like-btn svg {
+            color: #475569 !important;
+            stroke: #475569 !important;
+        }
+        [data-theme="peach"] .gal-like-btn:hover,
+        body.theme-peach .gal-like-btn:hover {
+            background-color: #FFF1F2 !important;
+            border-color: #F43F5E !important;
+            color: #BE123C !important;
+        }
+        [data-theme="peach"] .gal-like-btn:hover svg,
+        body.theme-peach .gal-like-btn:hover svg {
+            color: #E11D48 !important;
+            stroke: #E11D48 !important;
+        }
+        [data-theme="peach"] .gal-like-btn.is-liked,
+        body.theme-peach .gal-like-btn.is-liked {
+            background-color: #FFE4E6 !important;
+            border-color: #E11D48 !important;
+            color: #BE123C !important;
+        }
+        [data-theme="peach"] .gal-like-btn.is-liked svg,
+        body.theme-peach .gal-like-btn.is-liked svg {
+            color: #E11D48 !important;
+            stroke: #E11D48 !important;
+            fill: #E11D48 !important;
+        }
     </style>
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -613,6 +678,12 @@
 
                     <!-- Action Link Buttons -->
                     <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" id="pv-like-btn"
+                                class="gal-like-btn font-mono font-bold text-xs px-3.5 py-2.5 rounded-full border transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                                title="Like this project" aria-label="Like project">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            <span id="pv-like-count">0</span>
+                        </button>
                         <button type="button" id="pv-share-btn"
                                 class="bg-zinc-800 hover:bg-[#CDFF29] text-white hover:text-black font-mono font-bold text-xs px-3.5 py-2.5 rounded-full border border-zinc-700 hover:border-black transition-all inline-flex items-center gap-1.5 cursor-pointer"
                                 title="Share direct project link">
@@ -1049,7 +1120,9 @@
         let currentUser = null;
         const DEFAULT_PROJECT_THUMB = 'Assets/hub/hero-showcase.jpg';
         const GALLERY_SHARE_SVG = '<svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
+        const GALLERY_HEART_SVG = '<svg class="w-3.5 h-3.5 pointer-events-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
         let memberProfileIndex = {};
+        let likedProjectIds = new Set();
         let deepLinkHandled = false;
 
         function esc(value) {
@@ -1552,6 +1625,93 @@
             }
         }
 
+        async function loadUserProjectLikes() {
+            if (!currentUser) {
+                likedProjectIds = new Set();
+                return;
+            }
+            try {
+                const res = await fetch('/api/community/likes', { headers: getGalleryAuthHeaders() });
+                const data = await res.json();
+                if (data.success && Array.isArray(data.liked_ids)) {
+                    likedProjectIds = new Set(data.liked_ids);
+                    renderCommunityProjects();
+                    syncModalLikeButton();
+                }
+            } catch (_) {}
+        }
+
+        function syncModalLikeButton() {
+            const btn = document.getElementById('pv-like-btn');
+            const cntEl = document.getElementById('pv-like-count');
+            if (!btn || !cntEl || !activeModalProject) return;
+            const liked = likedProjectIds.has(activeModalProject.id);
+            btn.classList.toggle('is-liked', liked);
+            btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+            cntEl.textContent = String(Number(activeModalProject.likes_count || 0));
+        }
+
+        async function toggleProjectLike(e, projectId) {
+            if (e) {
+                e.stopPropagation();
+                e.preventDefault();
+            }
+            if (!currentUser) {
+                showToast('Sign in to like projects!', true);
+                setTimeout(() => { location.href = `/login?redirect=/gallery%3Fproject%3D${encodeURIComponent(projectId)}`; }, 700);
+                return;
+            }
+            const proj = allProjects.find(x => x.id === projectId) || (activeModalProject && activeModalProject.id === projectId ? activeModalProject : null);
+            const wasLiked = likedProjectIds.has(projectId);
+            const prevCount = proj ? Number(proj.likes_count || 0) : 0;
+
+            // Optimistic toggle for crisp instant feedback
+            if (wasLiked) likedProjectIds.delete(projectId);
+            else likedProjectIds.add(projectId);
+            const optCount = Math.max(0, prevCount + (wasLiked ? -1 : 1));
+            if (proj) proj.likes_count = optCount;
+            if (activeModalProject && activeModalProject.id === projectId) activeModalProject.likes_count = optCount;
+            renderCommunityProjects();
+            syncModalLikeButton();
+
+            try {
+                const res = await fetch(`/api/community/projects/${encodeURIComponent(projectId)}/like`, {
+                    method: 'POST',
+                    headers: getGalleryAuthHeaders()
+                });
+                if (res.status === 401) {
+                    if (wasLiked) likedProjectIds.add(projectId);
+                    else likedProjectIds.delete(projectId);
+                    if (proj) proj.likes_count = prevCount;
+                    renderCommunityProjects();
+                    syncModalLikeButton();
+                    showToast('Please sign in to like projects', true);
+                    return;
+                }
+                const data = await res.json();
+                if (data.success) {
+                    if (data.liked) likedProjectIds.add(projectId);
+                    else likedProjectIds.delete(projectId);
+                    if (proj) proj.likes_count = Number(data.likes_count || 0);
+                    if (activeModalProject && activeModalProject.id === projectId) {
+                        activeModalProject.likes_count = Number(data.likes_count || 0);
+                    }
+                    renderCommunityProjects();
+                    syncModalLikeButton();
+                } else {
+                    throw new Error(data.error || 'Like failed');
+                }
+            } catch (_) {
+                if (wasLiked) likedProjectIds.add(projectId);
+                else likedProjectIds.delete(projectId);
+                if (proj) proj.likes_count = prevCount;
+                if (activeModalProject && activeModalProject.id === projectId) activeModalProject.likes_count = prevCount;
+                renderCommunityProjects();
+                syncModalLikeButton();
+                showToast('Could not update like right now', true);
+            }
+        }
+
         async function loadCommunityProjects() {
             try {
                 const res = await fetch('/api/community/projects');
@@ -1672,10 +1832,13 @@
                             </div>
                             <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                                 <button type="button"
-                                        onclick="shareProjectById(event, '${esc(p.id)}', '${esc(p.title)}')"
-                                        title="Share project URL" aria-label="Share project"
-                                        class="gal-card-share-btn hidden sm:flex w-7 h-7 rounded-full bg-zinc-900 hover:bg-[#CDFF29] text-gray-200 hover:text-black border border-zinc-700 hover:border-black items-center justify-center transition-colors cursor-pointer">
-                                    ${GALLERY_SHARE_SVG}
+                                        onclick="toggleProjectLike(event, '${esc(p.id)}')"
+                                        title="${likedProjectIds.has(p.id) ? 'Unlike project' : 'Like project'}"
+                                        aria-label="Like ${esc(p.title)}"
+                                        aria-pressed="${likedProjectIds.has(p.id) ? 'true' : 'false'}"
+                                        class="gal-like-btn ${likedProjectIds.has(p.id) ? 'is-liked' : ''} px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full border text-[9.5px] sm:text-xs font-mono font-bold inline-flex items-center gap-1 cursor-pointer transition-all shrink-0 whitespace-nowrap">
+                                    ${GALLERY_HEART_SVG}
+                                    <span>${Number(p.likes_count || 0)}</span>
                                 </button>
                                 <span class="text-[9px] sm:text-xs font-mono font-bold text-[#CDFF29] bg-zinc-900 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-zinc-700 shrink-0 whitespace-nowrap">
                                     ${Number(p.comments_count || 0)}<span class="hidden sm:inline"> Replies</span><span class="sm:hidden"> 💬</span>
@@ -1749,6 +1912,11 @@
                 const modalShareBtn = document.getElementById('pv-share-btn');
                 if (modalShareBtn) {
                     modalShareBtn.onclick = (e) => shareProjectById(e, p.id, p.title);
+                }
+                const modalLikeBtn = document.getElementById('pv-like-btn');
+                if (modalLikeBtn) {
+                    modalLikeBtn.onclick = (e) => toggleProjectLike(e, p.id);
+                    syncModalLikeButton();
                 }
 
                 const stackContainer = document.getElementById('pv-tech-stack');
@@ -2145,6 +2313,7 @@
             loadPosters();
             loadPreviousEvents();
             loadCommunityProjects();
+            loadUserProjectLikes();
             if (!deepLinkHandled) {
                 deepLinkHandled = true;
                 try {

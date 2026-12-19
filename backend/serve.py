@@ -1365,6 +1365,12 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             })
             return
 
+        if path == '/api/community/likes':
+            user = self.get_current_user()
+            liked_ids = gallery_service.get_user_liked_project_ids(user["id"]) if user else []
+            self.send_json({"success": True, "liked_ids": liked_ids})
+            return
+
         if path == '/api/community/projects':
             search = query.get("search", [None])[0]
             category = query.get("category", [None])[0]
@@ -1730,6 +1736,21 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         # 26. User: Community Project Comments / Chat (Logged-in members)
+        match_like = re.match(r'^/api/community/projects/([a-zA-Z0-9_\-]+)/like$', path)
+        if match_like:
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Login required to like projects"}, 401)
+                return
+            proj_id = match_like.group(1)
+            result, err = gallery_service.toggle_project_like(proj_id, user["id"])
+            if err:
+                self.send_json({"error": err}, 404 if err == "Project not found" else 400)
+                return
+            invalidate_public_api_cache()
+            self.send_json({"success": True, **result})
+            return
+
         match_comment = re.match(r'^/api/community/projects/([a-zA-Z0-9_\-]+)/comments$', path)
         if match_comment:
             user = self.get_current_user()

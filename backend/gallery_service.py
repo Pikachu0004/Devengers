@@ -112,10 +112,23 @@ def init_gallery_tables():
         )
     """)
 
+    # 6. Community Project Likes (One like per signed-in member per project)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS project_likes (
+            project_id TEXT NOT NULL,
+            user_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (project_id, user_id),
+            FOREIGN KEY (project_id) REFERENCES community_projects(id) ON DELETE CASCADE,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+    """)
+
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_posters_order ON gallery_posters(order_index);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_prev_events_order ON previous_events(order_index);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_comm_proj_user ON community_projects(user_id);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_proj_comments ON project_comments(project_id);")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_proj_likes_user ON project_likes(user_id);")
 
     # Non-destructive migrations for existing databases
     for alter_sql in (
@@ -1316,3 +1329,59 @@ def delete_project_comment(comment_id, user_id, is_admin):
     conn.commit()
     conn.close()
     return True, None
+
+
+# =========================================================================
+# 5. Project Likes (Heart Toggle)
+# =========================================================================
+
+def get_user_liked_project_ids(user_id):
+    if not user_id:
+        return []
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT project_id FROM project_likes WHERE user_id = ?", (user_id,))
+    ids = [r["project_id"] for r in cursor.fetchall()]
+    conn.close()
+    return ids
+
+
+def toggle_project_like(project_id, user_id):
+    if not project_id or not user_id:
+        return None, "Invalid project or user"
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT id, likes_count FROM community_projects WHERE id = ? LIMIT 1", (project_id,))
+        proj = cursor.fetchone()
+        if not proj:
+            return None, "Project not found"
+
+        cursor.execute(
+            "SELECT 1 FROM project_likes WHERE project_id = ? AND user_id = ? LIMIT 1",
+            (project_id, user_id),
+        )
+        already_liked = cursor.fetchone() is not None
+        if already_liked:
+            cursor.execute(
+                "DELETE FROM project_likes WHERE project_id = ? AND user_id = ?",
+                (project_id, user_id),
+            )
+            liked = False
+        else:
+            now = datetime.now(timezone.utc).isoformat()
+            cursor.execute(
+                "INSERT INTO project_likes (project_id, user_id, created_at) VALUES (?, ?, ?)",
+                (project_id, user_id, now),
+            )
+            liked = True
+
+        cursor.execute("SELECT COUNT(*) AS cnt FROM project_likes WHERE project_id = ?", (project_id,))
+        new_count = int(cursor.fetchone()["cnt"] or 0)
+        cursor.execute("UPDATE community_projects SET likes_count = ? WHERE id = ?", (new_count, project_id))
+        conn.commit()
+        with _SPOTLIGHT_CACHE_LOCK:
+            _SPOTLIGHT_MEMO["slot"] = ""
+        return {"project_id": project_id, "liked": liked, "likes_count": new_count}, None
+    finally:
+        conn.close()
