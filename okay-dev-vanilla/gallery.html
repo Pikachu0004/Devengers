@@ -155,6 +155,51 @@
             border-color: #24160F !important;
             color: #24160F !important;
         }
+        /* Crisp High-Contrast Share & Overlay Badges Across Light & Dark Themes */
+        .gal-thumb-share-btn {
+            background-color: rgba(15, 23, 42, 0.88) !important;
+            color: #FFFFFF !important;
+            border-color: rgba(255, 255, 255, 0.4) !important;
+        }
+        .gal-thumb-share-btn svg {
+            color: #FFFFFF !important;
+            stroke: #FFFFFF !important;
+        }
+        .gal-thumb-share-btn:hover {
+            background-color: #CDFF29 !important;
+            color: #000000 !important;
+            border-color: #000000 !important;
+        }
+        .gal-thumb-share-btn:hover svg {
+            color: #000000 !important;
+            stroke: #000000 !important;
+        }
+        .gal-thumb-cat-pill {
+            background-color: rgba(10, 10, 14, 0.9) !important;
+            color: #CDFF29 !important;
+        }
+        [data-theme="peach"] .gal-card-share-btn,
+        body.theme-peach .gal-card-share-btn,
+        [data-theme="peach"] #potd-share-btn,
+        body.theme-peach #potd-share-btn {
+            background-color: #F1F5F9 !important;
+            color: #0F172A !important;
+            border-color: #CBD5E1 !important;
+        }
+        [data-theme="peach"] .gal-card-share-btn svg,
+        body.theme-peach .gal-card-share-btn svg,
+        [data-theme="peach"] #potd-share-btn svg,
+        body.theme-peach #potd-share-btn svg {
+            color: #0F172A !important;
+            stroke: #0F172A !important;
+        }
+        [data-theme="peach"] .gal-card-share-btn:hover,
+        body.theme-peach .gal-card-share-btn:hover,
+        [data-theme="peach"] #potd-share-btn:hover,
+        body.theme-peach #potd-share-btn:hover {
+            background-color: #CDFF29 !important;
+            border-color: #000000 !important;
+        }
     </style>
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1594,13 +1639,13 @@
                             <img src="${thumb}" alt="${esc(p.title)}" loading="lazy"
                                  onerror="this.src='${DEFAULT_PROJECT_THUMB}'"
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            <span class="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 bg-black/90 text-[#CDFF29] text-[8px] sm:text-[10px] font-mono font-black uppercase px-1.5 sm:px-2.5 py-0.5 rounded-full border border-[#CDFF29]/30 max-w-[65%] truncate">
+                            <span class="gal-thumb-cat-pill absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 bg-black/90 text-[#CDFF29] text-[8px] sm:text-[10px] font-mono font-black uppercase px-1.5 sm:px-2.5 py-0.5 rounded-full border border-[#CDFF29]/30 max-w-[65%] truncate">
                                 ${esc(p.category || 'Project')}
                             </span>
                             <button type="button"
                                     onclick="shareProjectById(event, '${esc(p.id)}', '${esc(p.title)}')"
                                     title="Share project link" aria-label="Share ${esc(p.title)}"
-                                    class="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-black/85 hover:bg-[#CDFF29] text-white hover:text-black border border-white/25 hover:border-black flex items-center justify-center transition-colors cursor-pointer">
+                                    class="gal-thumb-share-btn absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-black/85 hover:bg-[#CDFF29] text-white hover:text-black border border-white/25 hover:border-black flex items-center justify-center transition-colors cursor-pointer">
                                 ${GALLERY_SHARE_SVG}
                             </button>
                         </div>
@@ -1629,7 +1674,7 @@
                                 <button type="button"
                                         onclick="shareProjectById(event, '${esc(p.id)}', '${esc(p.title)}')"
                                         title="Share project URL" aria-label="Share project"
-                                        class="hidden sm:flex w-7 h-7 rounded-full bg-zinc-900 hover:bg-[#CDFF29] text-gray-200 hover:text-black border border-zinc-700 hover:border-black items-center justify-center transition-colors cursor-pointer">
+                                        class="gal-card-share-btn hidden sm:flex w-7 h-7 rounded-full bg-zinc-900 hover:bg-[#CDFF29] text-gray-200 hover:text-black border border-zinc-700 hover:border-black items-center justify-center transition-colors cursor-pointer">
                                     ${GALLERY_SHARE_SVG}
                                 </button>
                                 <span class="text-[9px] sm:text-xs font-mono font-bold text-[#CDFF29] bg-zinc-900 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-zinc-700 shrink-0 whitespace-nowrap">
