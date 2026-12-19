@@ -1031,7 +1031,13 @@ window.DevengersNotifications = {
                             const isRead = isLoggedIn ? Boolean(n.is_read) : Boolean(n.is_read || readSet.has(n.id));
                             return { ...n, is_read: isRead };
                         })
-                        .sort((a, b) => (Date.parse(b.created_at || 0) || 0) - (Date.parse(a.created_at || 0) || 0));
+                        .sort((a, b) => {
+                            const aOwner = a.type === 'owner' || a.id === 'notif_owner_connect';
+                            const bOwner = b.type === 'owner' || b.id === 'notif_owner_connect';
+                            if (aOwner && !bOwner) return -1;
+                            if (!aOwner && bOwner) return 1;
+                            return (Date.parse(b.created_at || 0) || 0) - (Date.parse(a.created_at || 0) || 0);
+                        });
 
                     this.unreadCount = this.notifications.filter(n => !n.is_read).length;
                     this.updateUI();
@@ -1135,37 +1141,72 @@ window.DevengersNotifications = {
         return panel;
     },
 
+    getIconBadge(n) {
+        const isOwner = n.type === 'owner' || n.id === 'notif_owner_connect';
+        if (isOwner) {
+            return `<span class="notif-icon-badge w-8 h-8 rounded-xl bg-[#0A66C2] text-white inline-flex items-center justify-center shrink-0 shadow-sm"><svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg></span>`;
+        }
+        const hay = `${n.type || ''} ${n.title || ''} ${n.link_url || ''}`.toLowerCase();
+        if (n.type === 'comment' || hay.includes('comment') || hay.includes('reply')) {
+            return `<span class="notif-icon-badge w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/35 inline-flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>`;
+        }
+        if (hay.includes('streak') || hay.includes('dsa') || hay.includes('potd') || hay.includes('problem')) {
+            return `<span class="notif-icon-badge w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/35 inline-flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>`;
+        }
+        if (hay.includes('course') || hay.includes('learn') || hay.includes('pyq') || hay.includes('campus')) {
+            return `<span class="notif-icon-badge w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/35 inline-flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>`;
+        }
+        if (n.type === 'event' || hay.includes('hackathon') || hay.includes('intern') || hay.includes('job') || hay.includes('event') || hay.includes('refer')) {
+            return `<span class="notif-icon-badge w-8 h-8 rounded-xl bg-[#7B42F6]/25 text-[#CDFF29] border border-[#7B42F6]/45 inline-flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>`;
+        }
+        if (n.type === 'system' || hay.includes('security') || hay.includes('cert')) {
+            return `<span class="notif-icon-badge w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/35 inline-flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>`;
+        }
+        return `<span class="notif-icon-badge w-8 h-8 rounded-xl bg-[#7B42F6]/20 text-violet-300 border border-[#7B42F6]/40 inline-flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg></span>`;
+    },
+
+    cleanTitle(raw) {
+        return String(raw || '').replace(/^\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]\s*/u, '').trim() || 'Update';
+    },
+
     renderList(panel) {
         let itemsHtml = '';
         if (this.notifications.length === 0) {
             itemsHtml = `
-                <div class="notif-empty-state py-12 px-6 text-center text-gray-500 font-mono text-xs">
-                    <span class="text-3xl block mb-2">🔔</span>
-                    No notifications right now.
+                <div class="notif-empty-state py-10 px-6 text-center text-gray-400 text-xs flex flex-col items-center gap-2">
+                    <span class="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 inline-flex items-center justify-center text-gray-400">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    </span>
+                    <span class="font-medium">No notifications right now</span>
                 </div>
             `;
         } else {
-            itemsHtml = this.notifications.map(n => {
+            const ordered = [...this.notifications].sort((a, b) => {
+                const aOwner = a.type === 'owner' || a.id === 'notif_owner_connect';
+                const bOwner = b.type === 'owner' || b.id === 'notif_owner_connect';
+                if (aOwner && !bOwner) return -1;
+                if (!aOwner && bOwner) return 1;
+                return (Date.parse(b.created_at || 0) || 0) - (Date.parse(a.created_at || 0) || 0);
+            });
+            itemsHtml = ordered.map(n => {
                 const isUnread = !n.is_read;
                 const isExternal = Boolean(n.link_url && /^https?:\/\//i.test(n.link_url));
                 const isOwner = n.type === 'owner' || n.id === 'notif_owner_connect';
-                const icon = isOwner
-                    ? `<span class="w-6 h-6 rounded-md bg-[#0A66C2] text-white inline-flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg></span>`
-                    : `<span class="text-lg shrink-0 mt-0.5">${n.type === 'comment' ? '💬' : (n.type === 'event' ? '🎯' : (n.type === 'system' ? '🛡️' : '🚀'))}</span>`;
+                const icon = this.getIconBadge(n);
                 const safeUrl = this.escape(n.link_url || '#');
                 const targetAttr = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
+                const shortTitle = this.escape(this.cleanTitle(n.title));
                 return `
-                    <a href="${safeUrl}" ${targetAttr} onclick="window.DevengersNotifications.handleItemClick('${this.escape(n.id)}', '${safeUrl}', event)" class="notif-row p-3.5 border-b border-white/5 hover:bg-white/5 transition-colors flex items-start gap-3 text-left ${isUnread ? 'notif-row-unread bg-[#7B42F6]/20' : ''}">
+                    <a href="${safeUrl}" ${targetAttr} onclick="window.DevengersNotifications.handleItemClick('${this.escape(n.id)}', '${safeUrl}', event)" class="notif-row px-3.5 py-3 border-b border-white/5 hover:bg-white/5 transition-colors flex items-center gap-3 text-left ${isUnread ? 'notif-row-unread bg-[#7B42F6]/20' : ''} ${isOwner ? 'notif-row-pinned' : ''}">
                         ${icon}
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2">
-                                <h4 class="notif-row-title text-xs font-bold text-white font-mono truncate">${this.escape(n.title)}</h4>
-                                ${isUnread ? '<span class="notif-unread-dot w-2.5 h-2.5 rounded-full bg-[#CDFF29] shrink-0 animate-pulse"></span>' : ''}
+                                <h4 class="notif-row-title text-[13px] font-semibold text-white leading-snug line-clamp-2">${shortTitle}</h4>
+                                ${isUnread ? '<span class="notif-unread-dot w-2 h-2 rounded-full bg-[#CDFF29] shrink-0"></span>' : ''}
                             </div>
-                            <p class="notif-row-msg text-[11px] text-gray-300 font-mono mt-0.5 leading-snug whitespace-normal break-words">${this.escape(n.message)}</p>
-                            <div class="flex items-center justify-between gap-2 mt-1">
-                                <span class="notif-row-time text-[9px] font-mono text-gray-500">${this.timeAgo(n.created_at)}</span>
-                                ${isOwner ? '<span class="notif-row-ext text-[9px] font-mono font-bold text-[#38BDF8] uppercase tracking-wider">LinkedIn ↗</span>' : ''}
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span class="notif-row-time text-[10.5px] font-medium text-gray-400">${this.timeAgo(n.created_at)}</span>
+                                ${isOwner ? '<span class="notif-row-ext text-[10px] font-bold text-[#38BDF8] tracking-wide">Pinned &bull; LinkedIn ↗</span>' : ''}
                             </div>
                         </div>
                     </a>
@@ -1174,19 +1215,21 @@ window.DevengersNotifications = {
         }
 
         panel.innerHTML = `
-            <div class="notif-panel-header p-4 border-b border-white/10 flex items-center justify-between bg-black/50">
+            <div class="notif-panel-header px-4 py-3 border-b border-white/10 flex items-center justify-between bg-black/50">
                 <div class="flex items-center gap-2">
-                    <span class="text-sm">🔔</span>
-                    <h3 class="notif-panel-title text-xs font-mono font-bold text-white uppercase tracking-wider">Notifications</h3>
-                    ${this.unreadCount > 0 ? `<span class="notif-count-pill bg-[#CDFF29] text-black text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full">${this.unreadCount}</span>` : ''}
+                    <span class="w-6 h-6 rounded-lg bg-[#7B42F6]/25 text-[#CDFF29] inline-flex items-center justify-center">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    </span>
+                    <h3 class="notif-panel-title text-[13px] font-bold text-white tracking-tight">Notifications</h3>
+                    ${this.unreadCount > 0 ? `<span class="notif-count-pill bg-[#CDFF29] text-black text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">${this.unreadCount}</span>` : ''}
                 </div>
                 ${this.unreadCount > 0 ? `
-                    <button type="button" onclick="window.DevengersNotifications.markAllRead()" class="notif-mark-read-btn text-[10px] font-mono font-bold text-[#CDFF29] hover:underline uppercase cursor-pointer">
+                    <button type="button" onclick="window.DevengersNotifications.markAllRead()" class="notif-mark-read-btn text-[10.5px] font-bold text-[#CDFF29] hover:underline cursor-pointer">
                         Mark read
                     </button>
                 ` : ''}
             </div>
-            <div class="notif-scroll-area overflow-y-auto max-h-[380px]">
+            <div class="notif-scroll-area overflow-y-auto max-h-[360px]">
                 ${itemsHtml}
             </div>
         `;

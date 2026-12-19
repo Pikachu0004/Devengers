@@ -593,9 +593,22 @@ html.devengers-logged-in .nav-profile-inner > svg {
     pointer-events: none !important;
 }
 
-/* Crisp Dark Custom Scrollbar for Notification Panel */
+/* Crisp Dark Custom Scrollbar & Soft Rounded Font for Notification Panel */
 #nav-notifications-dropdown {
     pointer-events: auto !important;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+}
+#nav-notifications-dropdown .notif-row-title {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+    letter-spacing: -0.01em;
+}
+html[data-theme="peach"] #nav-notifications-dropdown .notif-icon-badge:not(.bg-\[\#0A66C2\]) {
+    background-color: #F3EEFF !important;
+    color: #5B21B6 !important;
+    border-color: #DDD6FE !important;
+}
+#nav-notifications-dropdown .notif-row-pinned {
+    border-left: 3px solid #0A66C2;
 }
 #nav-notifications-dropdown .notif-scroll-area {
     scrollbar-width: thin;

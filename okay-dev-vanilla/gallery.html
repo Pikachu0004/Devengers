@@ -554,67 +554,89 @@
         <div class="max-w-[1400px] mx-auto flex flex-col">
             
             <!-- Header & Submit Project CTA -->
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-5 sm:gap-6 border-b-2 border-gray-800 pb-6 sm:pb-7">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-4 sm:mb-6 gap-3 sm:gap-6 border-b-2 border-gray-800 pb-4 sm:pb-7">
                 <div>
-                    <div class="inline-flex items-center gap-2 bg-[#7B42F6] text-white text-[11px] font-mono font-bold uppercase px-3 py-1 rounded-full mb-3 shadow-brutal-sm">
+                    <div class="inline-flex items-center gap-2 bg-[#7B42F6] text-white text-[10px] sm:text-[11px] font-mono font-bold uppercase px-3 py-1 rounded-full mb-2.5 sm:mb-3 shadow-brutal-sm">
                         <span>🚀 Member Builds</span>
                     </div>
-                    <h2 class="text-2xl sm:text-3xl md:text-5xl font-black uppercase tracking-tight text-white">
-                        Community Projects
+                    <h2 class="text-2xl sm:text-3xl md:text-5xl font-black uppercase tracking-tight text-white flex items-center gap-2.5 sm:gap-3 flex-wrap">
+                        <span>Community Projects</span>
+                        <span id="community-projects-count-badge" class="hidden text-[11px] sm:text-sm font-mono font-black bg-[#CDFF29] text-black px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full border-2 border-black shadow-brutal-sm tracking-normal align-middle" style="color:#000000 !important;">0</span>
                     </h2>
-                    <p class="text-gray-400 text-sm max-w-2xl mt-1">
+                    <p class="text-gray-400 text-xs sm:text-sm max-w-2xl mt-1">
                         Real projects submitted by signed-in Devengers members. Publish your GitHub repo, live demo link, and discuss builds directly with creators.
                     </p>
                 </div>
 
-                <!-- Action Button for Uploading Projects -->
+                <!-- Action Button for Uploading Projects (Laptop/Tablet only — merged into compact bar on Mobile) -->
                 <button type="button" onclick="handleOpenUploadModal()"
-                        class="bg-[#CDFF29] hover:bg-white text-black font-black uppercase tracking-wider text-xs md:text-sm px-6 py-3.5 rounded-full border-2 border-black shadow-brutal hover:translate-x-0.5 hover:translate-y-0.5 transition-all flex items-center gap-2 cursor-pointer shrink-0">
+                        class="hidden md:flex bg-[#CDFF29] hover:bg-white text-black font-black uppercase tracking-wider text-xs md:text-sm px-6 py-3.5 rounded-full border-2 border-black shadow-brutal hover:translate-x-0.5 hover:translate-y-0.5 transition-all items-center gap-2 cursor-pointer shrink-0">
                     <span class="text-base font-bold">+</span>
                     <span>Submit Your Project</span>
                 </button>
             </div>
 
-            <!-- Live Sign-In / Creator Status Strip -->
-            <div id="creator-auth-strip" class="gal-card bg-[#141418] border-2 border-black rounded-2xl px-5 py-3.5 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-brutal-sm">
+            <!-- Live Sign-In / Creator Status Strip (Compact merged bar on Mobile) -->
+            <div id="creator-auth-strip" class="gal-card bg-[#141418] border-2 border-black rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 mb-4 sm:mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 shadow-brutal-sm">
                 <span class="text-xs font-mono text-gray-300">Checking sign-in status...</span>
             </div>
 
-            <!-- Search & Filter Controls -->
-            <div class="flex flex-wrap items-center justify-between gap-4 mb-10">
-                <!-- Search Box -->
-                <div class="gal-card flex items-center border-2 border-black rounded-full px-4 py-2.5 bg-[#141418] shadow-brutal-sm flex-1 w-full sm:min-w-[260px] max-w-md focus-within:border-[#7B42F6] transition-colors">
-                    <input type="text" id="project-search-input" placeholder="Search projects by title, tech stack, or author..."
-                           oninput="filterCommunityProjects()"
-                           class="outline-none w-full text-xs font-mono font-bold bg-transparent text-white placeholder:text-gray-500">
-                    <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
+            <!-- Search & Filter Controls (Single compact row with icon-only search on Mobile) -->
+            <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 mb-5 sm:mb-10">
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-nowrap sm:flex-wrap w-full">
+                    <!-- Mobile Icon-Only Search Trigger -->
+                    <button type="button" onclick="toggleMobileProjectSearch()" aria-label="Search projects" title="Search projects"
+                            class="sm:hidden gal-card w-8 h-8 rounded-full border-2 border-black bg-[#141418] text-gray-200 hover:border-[#CDFF29] hover:text-[#CDFF29] flex items-center justify-center shrink-0 cursor-pointer shadow-brutal-sm">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Desktop Full Search Box -->
+                    <div class="hidden sm:flex gal-card items-center border-2 border-black rounded-full px-4 py-2.5 bg-[#141418] shadow-brutal-sm flex-1 min-w-[260px] max-w-md focus-within:border-[#7B42F6] transition-colors mr-auto">
+                        <input type="text" id="project-search-input" placeholder="Search projects by title, tech stack, or author..."
+                               oninput="filterCommunityProjects()"
+                               class="outline-none w-full text-xs font-mono font-bold bg-transparent text-white placeholder:text-gray-500">
+                        <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+
+                    <!-- Category Pills (Ultra-compact single row on mobile!) -->
+                    <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar max-w-full flex-1 sm:flex-initial py-0.5" style="scrollbar-width:none;">
+                        <button type="button" onclick="setCategoryFilter('All', this)"
+                                class="category-filter-btn px-2.5 sm:px-4 py-1 sm:py-2 rounded-full text-[9.5px] sm:text-xs font-mono font-bold uppercase tracking-wide sm:tracking-wider border border-black sm:border-2 bg-[#CDFF29] text-black shadow-brutal-sm transition-all shrink-0 cursor-pointer">
+                            All
+                        </button>
+                        <button type="button" onclick="setCategoryFilter('Web & App', this)"
+                                class="category-filter-btn px-2.5 sm:px-4 py-1 sm:py-2 rounded-full text-[9.5px] sm:text-xs font-mono font-bold uppercase tracking-wide sm:tracking-wider border border-black sm:border-2 bg-[#16161a] text-white hover:bg-[#CDFF29] hover:text-black transition-all shrink-0 cursor-pointer">
+                            <span class="sm:hidden">Web</span><span class="hidden sm:inline">Web &amp; App</span>
+                        </button>
+                        <button type="button" onclick="setCategoryFilter('AI / ML', this)"
+                                class="category-filter-btn px-2.5 sm:px-4 py-1 sm:py-2 rounded-full text-[9.5px] sm:text-xs font-mono font-bold uppercase tracking-wide sm:tracking-wider border border-black sm:border-2 bg-[#16161a] text-white hover:bg-[#CDFF29] hover:text-black transition-all shrink-0 cursor-pointer">
+                            <span class="sm:hidden">AI/ML</span><span class="hidden sm:inline">AI &amp; ML</span>
+                        </button>
+                        <button type="button" onclick="setCategoryFilter('DevOps & Cloud', this)"
+                                class="category-filter-btn px-2.5 sm:px-4 py-1 sm:py-2 rounded-full text-[9.5px] sm:text-xs font-mono font-bold uppercase tracking-wide sm:tracking-wider border border-black sm:border-2 bg-[#16161a] text-white hover:bg-[#CDFF29] hover:text-black transition-all shrink-0 cursor-pointer">
+                            <span class="sm:hidden">Cloud</span><span class="hidden sm:inline">Cloud &amp; DevOps</span>
+                        </button>
+                        <button type="button" onclick="setCategoryFilter('Developer Tools', this)"
+                                class="category-filter-btn px-2.5 sm:px-4 py-1 sm:py-2 rounded-full text-[9.5px] sm:text-xs font-mono font-bold uppercase tracking-wide sm:tracking-wider border border-black sm:border-2 bg-[#16161a] text-white hover:bg-[#CDFF29] hover:text-black transition-all shrink-0 cursor-pointer">
+                            <span class="sm:hidden">Tools</span><span class="hidden sm:inline">Dev Tools</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Category Pills -->
-                <div class="flex items-center gap-2 overflow-x-auto pb-2 max-w-full">
-                    <button type="button" onclick="setCategoryFilter('All', this)"
-                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-[#CDFF29] text-black shadow-brutal-sm transition-all shrink-0">
-                        All
-                    </button>
-                    <button type="button" onclick="setCategoryFilter('Web & App', this)"
-                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-[#16161a] text-white hover:bg-[#CDFF29] hover:text-black transition-all shrink-0">
-                        Web &amp; App
-                    </button>
-                    <button type="button" onclick="setCategoryFilter('AI / ML', this)"
-                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-[#16161a] text-white hover:bg-[#CDFF29] hover:text-black transition-all shrink-0">
-                        AI &amp; ML
-                    </button>
-                    <button type="button" onclick="setCategoryFilter('DevOps & Cloud', this)"
-                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-[#16161a] text-white hover:bg-[#CDFF29] hover:text-black transition-all shrink-0">
-                        Cloud &amp; DevOps
-                    </button>
-                    <button type="button" onclick="setCategoryFilter('Developer Tools', this)"
-                            class="category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border-2 border-black bg-[#16161a] text-white hover:bg-[#CDFF29] hover:text-black transition-all shrink-0">
-                        Dev Tools
-                    </button>
+                <!-- Expandable Mobile Search Input -->
+                <div id="mobile-project-search-wrap" class="hidden sm:hidden gal-card flex items-center gap-2 border-2 border-[#CDFF29] rounded-full px-3.5 py-2 bg-[#141418] shadow-brutal-sm">
+                    <svg class="w-3.5 h-3.5 text-[#CDFF29] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input type="text" id="project-search-input-mob" placeholder="Search title, tech or author..."
+                           oninput="syncProjectSearch(this.value)"
+                           class="outline-none w-full text-xs font-mono font-bold bg-transparent text-white placeholder:text-gray-500">
+                    <button type="button" onclick="toggleMobileProjectSearch(false)" aria-label="Close search" class="text-gray-400 hover:text-white text-sm font-bold px-1 cursor-pointer">&times;</button>
                 </div>
             </div>
 
@@ -1177,26 +1199,49 @@
             if (currentUser) {
                 const firstName = esc((currentUser.name || currentUser.email || 'Member').split(' ')[0]);
                 strip.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <span class="text-xs font-mono text-gray-300">
-                            Signed in as <strong class="text-white">${firstName}</strong> — publish, edit, and manage your own community builds here.
+                    <div class="flex items-center justify-between gap-2 sm:gap-3 w-full">
+                        <span class="text-[11px] sm:text-xs font-mono text-gray-300 truncate min-w-0">
+                            <span class="hidden sm:inline">Signed in as </span><span class="sm:hidden">Hi, </span><strong class="text-white">${firstName}</strong><span class="hidden sm:inline"> — publish, edit, and manage your own community builds here.</span>
                         </span>
-                        <div class="flex items-center gap-2">
-                            <a href="/profile#projects" class="px-3.5 py-1.5 rounded-full text-xs font-mono font-bold border border-zinc-700 text-gray-200 hover:border-[#CDFF29] hover:text-[#CDFF29] transition-colors">My Builds</a>
-                            <button type="button" onclick="handleOpenUploadModal()" class="px-4 py-1.5 rounded-full text-xs font-black uppercase bg-[#CDFF29] text-black border border-black hover:bg-white transition-colors cursor-pointer">+ New Project</button>
+                        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                            <a href="/profile#projects" class="px-2.5 sm:px-3.5 py-1.5 rounded-full text-[10px] sm:text-xs font-mono font-bold border border-zinc-700 text-gray-200 hover:border-[#CDFF29] hover:text-[#CDFF29] transition-colors whitespace-nowrap">My Builds</a>
+                            <button type="button" onclick="handleOpenUploadModal()" class="px-3 sm:px-4 py-1.5 rounded-full text-[10px] sm:text-xs font-black uppercase bg-[#CDFF29] text-black border border-black hover:bg-white transition-colors cursor-pointer whitespace-nowrap">+ <span class="sm:hidden">Submit</span><span class="hidden sm:inline">New Project</span></button>
                         </div>
                     </div>
                 `;
             } else {
                 strip.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <span class="text-xs font-mono text-gray-400">
-                            Sign in to publish your project, upload thumbnails, and join creator Q&amp;A.
+                    <div class="flex items-center justify-between gap-2 sm:gap-3 w-full">
+                        <span class="text-[11px] sm:text-xs font-mono text-gray-400 truncate min-w-0">
+                            <span class="hidden sm:inline">Sign in to publish your project, upload thumbnails, and join creator Q&amp;A.</span>
+                            <span class="sm:hidden">Share your build &amp; join Q&amp;A</span>
                         </span>
-                        <a href="/login?redirect=/gallery%23submit" class="px-4 py-1.5 rounded-full text-xs font-black uppercase bg-[#CDFF29] text-black border border-black hover:bg-white transition-colors">Sign In to Submit &rarr;</a>
+                        <a href="/login?redirect=/gallery%23submit" class="px-3 sm:px-4 py-1.5 rounded-full text-[10px] sm:text-xs font-black uppercase bg-[#CDFF29] text-black border border-black hover:bg-white transition-colors whitespace-nowrap shrink-0"><span class="sm:hidden">+ Submit</span><span class="hidden sm:inline">Sign In to Submit &rarr;</span></a>
                     </div>
                 `;
             }
+        }
+
+        function toggleMobileProjectSearch(forceState) {
+            const wrap = document.getElementById('mobile-project-search-wrap');
+            const inp = document.getElementById('project-search-input-mob');
+            if (!wrap) return;
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : wrap.classList.contains('hidden');
+            wrap.classList.toggle('hidden', !shouldOpen);
+            if (shouldOpen && inp) {
+                setTimeout(() => inp.focus(), 60);
+            } else if (!shouldOpen && inp && inp.value) {
+                inp.value = '';
+                syncProjectSearch('');
+            }
+        }
+
+        function syncProjectSearch(val) {
+            const desk = document.getElementById('project-search-input');
+            const mob = document.getElementById('project-search-input-mob');
+            if (desk && desk.value !== val) desk.value = val;
+            if (mob && mob.value !== val) mob.value = val;
+            filterCommunityProjects();
         }
 
         // -------------------------------------------------------------
@@ -1739,7 +1784,18 @@
 
         function renderCommunityProjects() {
             const grid = document.getElementById('community-projects-grid');
-            const search = (document.getElementById('project-search-input').value || '').toLowerCase().trim();
+            const countBadge = document.getElementById('community-projects-count-badge');
+            if (countBadge) {
+                if (allProjects.length > 0) {
+                    countBadge.textContent = `${allProjects.length} Live`;
+                    countBadge.classList.remove('hidden');
+                } else {
+                    countBadge.classList.add('hidden');
+                }
+            }
+            const deskSearch = document.getElementById('project-search-input')?.value || '';
+            const mobSearch = document.getElementById('project-search-input-mob')?.value || '';
+            const search = (mobSearch || deskSearch).toLowerCase().trim();
 
             if (!allProjects.length) {
                 grid.innerHTML = `
@@ -1792,6 +1848,12 @@
                     : `<span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#7B42F6] text-white text-[9px] sm:text-[10px] font-black flex items-center justify-center shrink-0">${authorInitial}</span>`;
                 const techList = (p.tech_stack || '').split(',').filter(Boolean).slice(0, 3);
 
+                const rawTitle = (p.title || '').trim();
+                const isLongTitle = rawTitle.length > 26;
+                const titleSizeCls = isLongTitle
+                    ? 'text-[10.5px] sm:text-[15px] leading-snug line-clamp-2'
+                    : 'text-[11.5px] sm:text-lg leading-tight line-clamp-2';
+
                 return `
                     <div class="gal-card flex flex-col bg-[#141418] border-2 border-zinc-800 rounded-2xl sm:rounded-[24px] p-2.5 sm:p-5 shadow-lg hover:border-[#CDFF29] transition-all group cursor-pointer min-w-0"
                          onclick="openProjectViewModal('${esc(p.id)}')">
@@ -1810,10 +1872,10 @@
                             </button>
                         </div>
 
-                        <h3 class="font-black text-xs sm:text-lg text-white mb-0.5 sm:mb-1 leading-tight sm:leading-snug group-hover:text-[#CDFF29] transition-colors line-clamp-1">
+                        <h3 class="font-black ${titleSizeCls} text-white mb-1 group-hover:text-[#CDFF29] transition-colors break-words">
                             ${esc(p.title)}
                         </h3>
-                        <p class="text-[10px] sm:text-xs text-gray-400 font-mono mb-2 sm:mb-4 line-clamp-2 leading-snug sm:leading-relaxed">
+                        <p class="text-[9.5px] sm:text-xs text-gray-400 font-mono mb-2 sm:mb-4 line-clamp-1 sm:line-clamp-2 leading-snug sm:leading-relaxed">
                             ${esc(p.tagline || p.description)}
                         </p>
 
@@ -1857,9 +1919,9 @@
         function setCategoryFilter(cat, btn) {
             activeCategory = cat;
             document.querySelectorAll('.category-filter-btn').forEach(b => {
-                b.className = 'category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border border-zinc-700 bg-[#141418] text-gray-200 hover:border-[#CDFF29] hover:text-[#CDFF29] transition-all shrink-0';
+                b.className = 'category-filter-btn px-2.5 sm:px-4 py-1 sm:py-2 rounded-full text-[9.5px] sm:text-xs font-mono font-bold uppercase tracking-wide sm:tracking-wider border border-zinc-700 sm:border-2 bg-[#141418] text-gray-200 hover:border-[#CDFF29] hover:text-[#CDFF29] transition-all shrink-0 cursor-pointer';
             });
-            btn.className = 'category-filter-btn px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border border-[#CDFF29] bg-[#CDFF29] text-black shadow-brutal-sm transition-all shrink-0';
+            btn.className = 'category-filter-btn px-2.5 sm:px-4 py-1 sm:py-2 rounded-full text-[9.5px] sm:text-xs font-mono font-bold uppercase tracking-wide sm:tracking-wider border border-black sm:border-2 bg-[#CDFF29] text-black shadow-brutal-sm transition-all shrink-0 cursor-pointer';
             renderCommunityProjects();
         }
 
