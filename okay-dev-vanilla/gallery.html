@@ -372,10 +372,18 @@
             <div id="ad-carousel-viewport" class="flex-1 min-w-0 w-full h-full min-h-[210px] bg-black relative overflow-hidden flex items-stretch select-none group">
                 <!-- Posters Track -->
                 <div id="ad-carousel-track" class="ad-carousel-track w-full h-full min-w-0 flex">
-                    <!-- Instant initial fallback slide while /api/gallery/posters resolves -->
-                    <div class="w-full h-full shrink-0 flex flex-col sm:block relative overflow-hidden bg-[#0a0a0d]">
-                        <div class="relative w-full aspect-[16/9] sm:aspect-auto sm:absolute sm:inset-0 overflow-hidden flex items-center justify-center bg-[#09090d]">
-                            <img src="Assets/events/hack-devengers-30.png" alt="Hack Devengers 3.0 Showcase" class="w-full h-full object-contain">
+                    <!-- Neutral skeleton while live /api/gallery/posters loads (prevents stale poster flash) -->
+                    <div id="ad-carousel-loading" class="w-full h-full shrink-0 flex flex-col sm:block relative overflow-hidden bg-[#0a0a0d]">
+                        <div class="relative w-full aspect-[16/9] sm:aspect-auto sm:absolute sm:inset-0 bg-[#121218] animate-pulse flex items-center justify-center">
+                            <div class="flex flex-col items-center gap-3 text-white/35">
+                                <div class="w-8 h-8 rounded-full border-2 border-[#CDFF29]/30 border-t-[#CDFF29] animate-spin"></div>
+                                <span class="text-[10px] sm:text-xs font-mono uppercase tracking-widest">Loading Spotlight…</span>
+                            </div>
+                        </div>
+                        <div class="sm:hidden bg-[#121218] border-t border-zinc-800 px-4 py-3.5 space-y-2 animate-pulse">
+                            <div class="h-4 w-24 rounded-full bg-white/10"></div>
+                            <div class="h-4 w-3/4 rounded bg-white/10"></div>
+                            <div class="h-3 w-1/2 rounded bg-white/5"></div>
                         </div>
                     </div>
                 </div>
@@ -1249,67 +1257,28 @@
         // -------------------------------------------------------------
         async function loadPosters() {
             try {
-                const res = await fetch('/api/gallery/posters');
+                const res = await fetch('/api/gallery/posters', { cache: 'no-store' });
                 const data = await res.json();
                 if (data.success && data.posters && data.posters.length) {
                     posters = data.posters;
                 } else {
-                    posters = [
-                        {
-                            title: "Hackdevengers 3.0 — Live Flagship Hackathon",
-                            subtitle: "Official Devengers event on Unstop • ₹70,000+ Prizes, Free Goodies, Domains, Trophies & Medals.",
-                            image_url: "Assets/events/hack-devengers-30.png",
-                            link_url: "https://unstop.com/hackathons/hack-devengers-30-devengers-1857389",
-                            badge_text: "LATEST EVENT"
-                        },
-                        {
-                            title: "Refer & Earn — Win Mac Gadgets & Unstop Goodies",
-                            subtitle: "Get your short referral link, share Hackdevengers 3.0, and climb the Top 3 Rank Chart.",
-                            image_url: "Assets/hub/poster-refer-rank.jpg",
-                            link_url: "/refer-rank",
-                            badge_text: "REFER RANK"
-                        },
-                        {
-                            title: "Webhurry — Free Drive Search, PDF & AI Tools",
-                            subtitle: "53+ free student utilities: Drive Search, Merge/Compress PDF, Background Remover & AI Detector.",
-                            image_url: "Assets/hub/poster-webhurry.jpg",
-                            link_url: "https://www.webhurry.com/",
-                            badge_text: "WEBHURRY.COM"
-                        },
-                        {
-                            title: "Verified Hackathons, Internships & Engineering Jobs",
-                            subtitle: "Explore real daily-synced hackathons, coding quizzes, internships, and SDE roles.",
-                            image_url: "Assets/hub/poster-hackathons.jpg",
-                            link_url: "/events",
-                            badge_text: "EVENTS HUB"
-                        },
-                        {
-                            title: "Real IIT, NIT & University PYQs (2022–2026)",
-                            subtitle: "Browse and download official previous year exam papers across 90+ institutes and 40+ subjects.",
-                            image_url: "Assets/hub/poster-campus.jpg",
-                            link_url: "/campus",
-                            badge_text: "CAMPUS PYQS"
-                        },
-                        {
-                            title: "Daily DSA Streak & 510+ Interview Sheet",
-                            subtitle: "Solve today's Problem of the Day, build your coding streak, and master key patterns.",
-                            image_url: "Assets/hub/poster-dsa.jpg",
-                            link_url: "/dsa",
-                            badge_text: "DSA STREAK"
-                        },
-                        {
-                            title: "Free Tech Courses & Verified Certificates",
-                            subtitle: "Curated computer science tracks and official competition certificate verification.",
-                            image_url: "Assets/hub/banner-certificates-showcase.jpg",
-                            link_url: "/certificates",
-                            badge_text: "CERTIFICATES"
-                        }
-                    ];
+                    posters = [];
                 }
-                renderPostersTrack();
-                startAutoSlide();
+                if (posters.length) {
+                    renderPostersTrack();
+                    startAutoSlide();
+                } else {
+                    const track = document.getElementById('ad-carousel-track');
+                    if (track) {
+                        track.innerHTML = `<div class="w-full h-full shrink-0 flex items-center justify-center bg-[#0a0a0d] text-white/50 text-xs font-mono uppercase tracking-widest px-6 text-center">No active spotlight posters right now.</div>`;
+                    }
+                }
             } catch (err) {
                 console.error('Error loading posters:', err);
+                const track = document.getElementById('ad-carousel-track');
+                if (track) {
+                    track.innerHTML = `<div class="w-full h-full shrink-0 flex items-center justify-center bg-[#0a0a0d] text-white/50 text-xs font-mono uppercase tracking-widest px-6 text-center">Unable to load spotlight posters. Please refresh.</div>`;
+                }
             }
         }
 
