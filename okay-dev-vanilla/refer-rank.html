@@ -711,7 +711,7 @@
                 </div>
                 <div id="rr-sync-clock-bar" class="rr-update-pill px-3 py-1.5 rounded-2xl bg-white/5 border border-white/15 text-gray-200 text-[11px] font-mono font-bold inline-flex items-center gap-2">
                     <svg class="w-3.5 h-3.5 text-[#CDFF29] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <span id="rr-sync-clock-text">Updated recently &bull; Next sync in 24h</span>
+                    <span id="rr-sync-clock-text">Updates every 24 hr</span>
                 </div>
             </div>
 
@@ -877,30 +877,10 @@
                 }
             }
 
-            // 2. Live 24-Hour Rank Sync Clock ("Updated Xh ago • Next update in Yh Zm")
+            // 2. Fixed 24-Hour Update Label
             const syncTxt = document.getElementById('rr-sync-clock-text');
             if (syncTxt) {
-                const DAY_MS = 24 * 60 * 60 * 1000;
-                const parsedTs = LAST_SYNCED_ISO ? Date.parse(LAST_SYNCED_ISO) : NaN;
-                if (!isNaN(parsedTs)) {
-                    const elapsedMs = Math.max(0, Date.now() - parsedTs);
-                    const elapsedMins = Math.floor(elapsedMs / 60000);
-                    const elapsedHrs = Math.floor(elapsedMins / 60);
-                    const agoStr = elapsedMins < 2
-                        ? 'Just updated'
-                        : (elapsedHrs >= 24
-                            ? `Updated ${Math.floor(elapsedHrs / 24)}d ago`
-                            : (elapsedHrs >= 1 ? `Updated ${elapsedHrs}h ago` : `Updated ${elapsedMins}m ago`));
-
-                    // 24h auto-roll cycle timer
-                    const cycleElapsed = elapsedMs % DAY_MS;
-                    const remMs = Math.max(60000, DAY_MS - cycleElapsed);
-                    const remHrs = Math.floor(remMs / 3600000);
-                    const remMins = Math.floor((remMs % 3600000) / 60000);
-                    syncTxt.textContent = `${agoStr} • Next update in ${remHrs}h ${remMins}m`;
-                } else {
-                    syncTxt.textContent = 'Auto-syncs every 24h';
-                }
+                syncTxt.textContent = 'Updates every 24 hr';
             }
         }
 
