@@ -400,7 +400,7 @@
     <!-- ========================================================================= -->
     <!-- 2b. COMPACT PROJECT OF THE DAY SPOTLIGHT BAR (Updated 5:00 PM IST Daily)   -->
     <!-- ========================================================================= -->
-    <section id="project-of-the-day-section" class="hidden w-full pt-8 sm:pt-10 px-4 sm:px-6 md:px-12 lg:px-16 text-white">
+    <section id="project-of-the-day-section" class="w-full pt-8 sm:pt-10 px-4 sm:px-6 md:px-12 lg:px-16 text-white">
         <div class="max-w-[1400px] mx-auto">
             <div id="potd-banner-card"
                  class="gal-card group cursor-pointer bg-[#141418] border-2 border-[#CDFF29]/80 hover:border-[#CDFF29] rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-brutal-sm transition-all flex items-center justify-between gap-3">
@@ -413,13 +413,13 @@
                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#CDFF29] text-black text-[9px] sm:text-[10px] font-mono font-black uppercase tracking-wider shrink-0">
                                 ★ Project of the Day
                             </span>
-                            <span id="potd-card-author" class="text-[10px] sm:text-[11px] font-mono text-gray-400 truncate"></span>
+                            <span id="potd-card-author" class="text-[10px] sm:text-[11px] font-mono text-gray-400 truncate">Featured Daily</span>
                         </div>
                         <div class="flex items-baseline gap-2 min-w-0 mt-0.5">
                             <h3 id="potd-card-title" class="text-sm sm:text-base font-black text-white group-hover:text-[#CDFF29] transition-colors truncate">
-                                Featured Build
+                                CIP — Concept Intelligence Platform
                             </h3>
-                            <span id="potd-card-tagline" class="hidden md:inline text-xs font-mono text-gray-400 truncate"></span>
+                            <span id="potd-card-tagline" class="hidden md:inline text-xs font-mono text-gray-400 truncate">&bull; Loading today's spotlight...</span>
                         </div>
                         <p id="potd-card-tagline-mob" class="md:hidden text-[11px] font-mono text-gray-400 truncate mt-0.5"></p>
                     </div>
@@ -508,11 +508,11 @@
                 </div>
             </div>
 
-            <!-- Projects Grid (3 Columns) -->
-            <div id="community-projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div class="h-80 rounded-3xl border-3 border-black dev-shimmer"></div>
-                <div class="h-80 rounded-3xl border-3 border-black dev-shimmer"></div>
-                <div class="h-80 rounded-3xl border-3 border-black dev-shimmer"></div>
+            <!-- Projects Grid (2 Columns on Phone, 3 on Desktop, Auto-Shuffled Every 2 Hours) -->
+            <div id="community-projects-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5 lg:gap-8">
+                <div class="h-52 sm:h-80 rounded-2xl sm:rounded-3xl border-2 sm:border-3 border-black dev-shimmer"></div>
+                <div class="h-52 sm:h-80 rounded-2xl sm:rounded-3xl border-2 sm:border-3 border-black dev-shimmer"></div>
+                <div class="hidden lg:block h-80 rounded-3xl border-3 border-black dev-shimmer"></div>
             </div>
         </div>
     </section>
@@ -1583,56 +1583,57 @@
                 const authorName = esc(p.author_name || 'Member');
                 const authorInitial = esc((p.author_name || 'D').charAt(0).toUpperCase());
                 const authorBadge = p.author_avatar
-                    ? `<img src="${esc(safeUrl(p.author_avatar))}" alt="${authorName}" class="w-6 h-6 rounded-full object-cover border border-zinc-700 shrink-0">`
-                    : `<span class="w-6 h-6 rounded-full bg-[#7B42F6] text-white text-[10px] font-black flex items-center justify-center shrink-0">${authorInitial}</span>`;
+                    ? `<img src="${esc(safeUrl(p.author_avatar))}" alt="${authorName}" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover border border-zinc-700 shrink-0">`
+                    : `<span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#7B42F6] text-white text-[9px] sm:text-[10px] font-black flex items-center justify-center shrink-0">${authorInitial}</span>`;
+                const techList = (p.tech_stack || '').split(',').filter(Boolean).slice(0, 3);
 
                 return `
-                    <div class="gal-card flex flex-col bg-[#141418] border-2 border-zinc-800 rounded-2xl sm:rounded-[24px] p-3.5 sm:p-5 shadow-lg hover:border-[#CDFF29] transition-all group cursor-pointer"
+                    <div class="gal-card flex flex-col bg-[#141418] border-2 border-zinc-800 rounded-2xl sm:rounded-[24px] p-2.5 sm:p-5 shadow-lg hover:border-[#CDFF29] transition-all group cursor-pointer min-w-0"
                          onclick="openProjectViewModal('${esc(p.id)}')">
-                        <div class="cp-thumb-box aspect-[16/10] sm:aspect-[4/3] bg-zinc-900 rounded-xl sm:rounded-2xl mb-3 sm:mb-4 overflow-hidden relative border border-zinc-800">
+                        <div class="cp-thumb-box aspect-[16/10] sm:aspect-[4/3] bg-zinc-900 rounded-xl sm:rounded-2xl mb-2 sm:mb-4 overflow-hidden relative border border-zinc-800">
                             <img src="${thumb}" alt="${esc(p.title)}" loading="lazy"
                                  onerror="this.src='${DEFAULT_PROJECT_THUMB}'"
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            <span class="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 bg-black/90 text-[#CDFF29] text-[9px] sm:text-[10px] font-mono font-black uppercase px-2 sm:px-2.5 py-0.5 rounded-full border border-[#CDFF29]/30">
+                            <span class="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 bg-black/90 text-[#CDFF29] text-[8px] sm:text-[10px] font-mono font-black uppercase px-1.5 sm:px-2.5 py-0.5 rounded-full border border-[#CDFF29]/30 max-w-[65%] truncate">
                                 ${esc(p.category || 'Project')}
                             </span>
                             <button type="button"
                                     onclick="shareProjectById(event, '${esc(p.id)}', '${esc(p.title)}')"
                                     title="Share project link" aria-label="Share ${esc(p.title)}"
-                                    class="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/85 hover:bg-[#CDFF29] text-white hover:text-black border border-white/25 hover:border-black flex items-center justify-center transition-colors cursor-pointer">
+                                    class="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-black/85 hover:bg-[#CDFF29] text-white hover:text-black border border-white/25 hover:border-black flex items-center justify-center transition-colors cursor-pointer">
                                 ${GALLERY_SHARE_SVG}
                             </button>
                         </div>
 
-                        <h3 class="font-black text-base sm:text-lg text-white mb-1 leading-snug group-hover:text-[#CDFF29] transition-colors line-clamp-1">
+                        <h3 class="font-black text-xs sm:text-lg text-white mb-0.5 sm:mb-1 leading-tight sm:leading-snug group-hover:text-[#CDFF29] transition-colors line-clamp-1">
                             ${esc(p.title)}
                         </h3>
-                        <p class="text-[11px] sm:text-xs text-gray-400 font-mono mb-2.5 sm:mb-4 line-clamp-2 leading-relaxed">
+                        <p class="text-[10px] sm:text-xs text-gray-400 font-mono mb-2 sm:mb-4 line-clamp-2 leading-snug sm:leading-relaxed">
                             ${esc(p.tagline || p.description)}
                         </p>
 
-                        <div class="flex flex-wrap gap-1 sm:gap-1.5 mb-3 sm:mb-4">
-                            ${(p.tech_stack || '').split(',').filter(Boolean).slice(0, 3).map(t => `
-                                <span class="bg-zinc-900 text-gray-200 border border-zinc-700 px-2 py-0.5 rounded-md text-[9.5px] sm:text-[10px] font-mono font-bold">
+                        <div class="flex flex-wrap gap-1 sm:gap-1.5 mb-2 sm:mb-4">
+                            ${techList.map((t, i) => `
+                                <span class="${i >= 2 ? 'hidden sm:inline-block' : ''} bg-zinc-900 text-gray-200 border border-zinc-700 px-1.5 sm:px-2 py-0.5 rounded text-[8.5px] sm:text-[10px] font-mono font-bold truncate max-w-[90px] sm:max-w-none">
                                     ${esc(t.trim())}
                                 </span>
                             `).join('')}
                         </div>
 
-                        <div class="flex items-center justify-between pt-2.5 sm:pt-3 border-t border-zinc-800 mt-auto gap-2">
-                            <div class="flex items-center gap-2 min-w-0">
+                        <div class="flex items-center justify-between pt-2 sm:pt-3 border-t border-zinc-800 mt-auto gap-1 sm:gap-2">
+                            <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                                 ${authorBadge}
-                                <span class="text-[11px] sm:text-xs font-bold text-gray-200 truncate">${authorName}</span>
+                                <span class="text-[10px] sm:text-xs font-bold text-gray-200 truncate">${authorName}</span>
                             </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
+                            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                                 <button type="button"
                                         onclick="shareProjectById(event, '${esc(p.id)}', '${esc(p.title)}')"
                                         title="Share project URL" aria-label="Share project"
-                                        class="w-7 h-7 rounded-full bg-zinc-900 hover:bg-[#CDFF29] text-gray-200 hover:text-black border border-zinc-700 hover:border-black flex items-center justify-center transition-colors cursor-pointer">
+                                        class="hidden sm:flex w-7 h-7 rounded-full bg-zinc-900 hover:bg-[#CDFF29] text-gray-200 hover:text-black border border-zinc-700 hover:border-black items-center justify-center transition-colors cursor-pointer">
                                     ${GALLERY_SHARE_SVG}
                                 </button>
-                                <span class="text-[10px] sm:text-xs font-mono font-bold text-[#CDFF29] bg-zinc-900 px-2 sm:px-2.5 py-1 rounded-full border border-zinc-700 shrink-0">
-                                    ${Number(p.comments_count || 0)} Replies
+                                <span class="text-[9px] sm:text-xs font-mono font-bold text-[#CDFF29] bg-zinc-900 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-zinc-700 shrink-0 whitespace-nowrap">
+                                    ${Number(p.comments_count || 0)}<span class="hidden sm:inline"> Replies</span><span class="sm:hidden"> 💬</span>
                                 </span>
                             </div>
                         </div>
