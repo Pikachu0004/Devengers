@@ -75,110 +75,158 @@
     </div>
   </nav>
 
-  <main class="max-w-4xl mx-auto px-4 pt-24 pb-20 space-y-5">
+  <main class="max-w-6xl mx-auto px-3.5 sm:px-5 pt-24 pb-16">
     <div id="profile-loading" class="li-card p-8 text-center animate-pulse">
       <div class="w-10 h-10 rounded-full border-2 border-[#CDFF29]/30 border-t-[#CDFF29] animate-spin mx-auto mb-3"></div>
       <p class="li-muted text-xs font-semibold text-zinc-400">Loading profile…</p>
     </div>
 
-    <div id="profile-content" class="hidden space-y-5">
-      <!-- Hero LinkedIn Card -->
-      <section class="li-card">
-        <div id="p-banner" class="li-banner h-32 sm:h-44 w-full bg-cover bg-center relative"></div>
-        <div class="px-5 sm:px-7 pb-6">
-          <div class="flex items-end justify-between gap-3 -mt-12 sm:-mt-14 mb-3 flex-wrap relative z-10">
-            <img id="p-avatar" src="Assets/avatars/boy-coder.webp" referrerpolicy="no-referrer" alt="Profile avatar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-[#14141c] bg-[#1e1b4b] shadow-xl relative z-10" />
-            <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" onclick="shareProfile()" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/15 cursor-pointer">
-                Share Profile
-              </button>
-              <a id="edit-settings-btn" href="/settings" class="hidden items-center gap-1.5 px-4 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold hover:bg-white transition-colors">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                Settings
-              </a>
+    <div id="profile-content" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- MAIN LINKEDIN COLUMN (8 cols) -->
+      <div class="lg:col-span-8 space-y-5 min-w-0">
+        <!-- Hero LinkedIn Card -->
+        <section class="li-card">
+          <div id="p-banner" class="li-banner aspect-[4/1] min-h-[120px] max-h-[210px] w-full bg-cover bg-center relative">
+            <a id="banner-edit-btn" href="/settings" title="Edit banner & photo" aria-label="Edit banner" class="hidden absolute top-3 right-3 w-9 h-9 rounded-full bg-black/75 hover:bg-[#CDFF29] text-white hover:text-black items-center justify-center border border-white/25 transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </a>
+          </div>
+          <div class="px-5 sm:px-7 pb-6">
+            <div class="flex items-end justify-between gap-3 -mt-12 sm:-mt-16 mb-3 flex-wrap relative z-10">
+              <img id="p-avatar" src="Assets/avatars/boy-coder.webp" referrerpolicy="no-referrer" alt="Profile avatar" class="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-[#14141c] bg-[#1e1b4b] shadow-xl relative z-10" />
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" onclick="shareProfile()" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/15 cursor-pointer">
+                  Share Profile
+                </button>
+                <a id="edit-settings-btn" href="/settings" class="hidden items-center gap-1.5 px-4 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold hover:bg-white transition-colors">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  Enhance / Settings
+                </a>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 id="p-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight">—</h1>
+                <span id="p-verified" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-[10px] font-extrabold uppercase">✓ Verified</span>
+              </div>
+              <p id="p-tagline" class="text-sm sm:text-base font-semibold text-[#CDFF29]">Developer</p>
+              <p id="p-meta" class="li-muted text-xs text-zinc-400">—</p>
+              <div id="p-custom-link" class="pt-0.5"></div>
+              <div id="p-socials" class="flex items-center gap-2 pt-2.5 flex-wrap"></div>
             </div>
           </div>
-
-          <div class="space-y-1.5">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 id="p-name" class="text-xl sm:text-2xl font-extrabold tracking-tight">—</h1>
-              <span id="p-verified" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-[10px] font-extrabold uppercase">✓ Verified</span>
-            </div>
-            <p id="p-tagline" class="text-sm font-medium text-[#CDFF29]">Student Developer</p>
-            <p id="p-meta" class="li-muted text-xs text-zinc-400">—</p>
-            <div id="p-socials" class="flex items-center gap-2 pt-2 flex-wrap"></div>
-          </div>
-
-          <!-- Clean Simplified Stats Row -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5 pt-5 border-t border-white/10">
-            <div class="li-stat-box p-3 rounded-xl bg-white/5 text-center">
-              <div id="st-rep" class="text-lg font-extrabold text-[#CDFF29]">0</div>
-              <div class="li-muted text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Reputation</div>
-            </div>
-            <div class="li-stat-box p-3 rounded-xl bg-white/5 text-center">
-              <div id="st-streak" class="text-lg font-extrabold">0d</div>
-              <div class="li-muted text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Daily Streak</div>
-            </div>
-            <div class="li-stat-box p-3 rounded-xl bg-white/5 text-center">
-              <div id="st-posts" class="text-lg font-extrabold">0</div>
-              <div class="li-muted text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Posts</div>
-            </div>
-            <div class="li-stat-box p-3 rounded-xl bg-white/5 text-center">
-              <div id="st-answers" class="text-lg font-extrabold">0</div>
-              <div class="li-muted text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Solved Doubts</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- About -->
-      <section class="li-card p-5 sm:p-6 space-y-2">
-        <h2 class="text-base font-extrabold">About</h2>
-        <p id="p-bio" class="li-muted text-sm text-zinc-300 leading-relaxed whitespace-pre-line">No bio added yet.</p>
-        <div id="p-skills" class="flex flex-wrap gap-1.5 pt-2"></div>
-      </section>
-
-      <!-- Experience & Education -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <section class="li-card p-5 space-y-3">
-          <h2 class="text-base font-extrabold">Experience</h2>
-          <div id="p-exp" class="space-y-3 text-sm"></div>
         </section>
-        <section class="li-card p-5 space-y-3">
-          <h2 class="text-base font-extrabold">Education</h2>
-          <div id="p-edu" class="space-y-3 text-sm"></div>
-        </section>
-      </div>
 
-      <!-- Achievements & Certifications -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <section class="li-card p-5 space-y-3">
-          <h2 class="text-base font-extrabold">Achievements</h2>
+        <!-- Dashboard Analytics Card (LinkedIn Style) -->
+        <section class="li-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-extrabold">Dashboard</h2>
+            <span class="li-muted text-[11px] font-semibold text-zinc-400">Live DevCircle Activity</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="li-stat-box p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <div id="st-rep" class="text-xl font-extrabold text-[#CDFF29]">0</div>
+              <div class="li-muted text-[11px] font-semibold text-zinc-400 mt-0.5">Reputation pts</div>
+            </div>
+            <div class="li-stat-box p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <div id="st-streak" class="text-xl font-extrabold">0d</div>
+              <div class="li-muted text-[11px] font-semibold text-zinc-400 mt-0.5">Daily streak</div>
+            </div>
+            <div class="li-stat-box p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <div id="st-posts" class="text-xl font-extrabold">0</div>
+              <div class="li-muted text-[11px] font-semibold text-zinc-400 mt-0.5">DevCircle posts</div>
+            </div>
+            <div class="li-stat-box p-3.5 rounded-xl bg-white/5 border border-white/10">
+              <div id="st-answers" class="text-xl font-extrabold">0</div>
+              <div class="li-muted text-[11px] font-semibold text-zinc-400 mt-0.5">Solved doubts</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- About -->
+        <section class="li-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-extrabold">About</h2>
+            <a id="about-edit-link" href="/settings" class="hidden text-xs font-bold text-[#CDFF29] hover:underline">Edit →</a>
+          </div>
+          <p id="p-bio" class="li-muted text-sm text-zinc-300 leading-relaxed whitespace-pre-line">No bio added yet.</p>
+          <div id="p-skills" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </section>
+
+        <!-- Featured Showcase (Projects — Horizontal LinkedIn Cards) -->
+        <section class="li-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-extrabold">Featured &amp; Projects</h2>
+            <a href="/gallery" class="text-xs font-bold text-[#CDFF29] hover:underline">Open Gallery →</a>
+          </div>
+          <div id="p-projects" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- DevCircle Activity -->
+        <section class="li-card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-extrabold">Activity</h2>
+            <a href="/devcircle" class="text-xs font-bold text-[#CDFF29] hover:underline">Open DevCircle →</a>
+          </div>
+          <div id="p-posts" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Full-width LinkedIn Experience -->
+        <section class="li-card p-5 sm:p-6 space-y-3">
+          <h2 class="text-base sm:text-lg font-extrabold">Experience</h2>
+          <div id="p-exp" class="space-y-4 text-sm"></div>
+        </section>
+
+        <!-- Full-width LinkedIn Education -->
+        <section class="li-card p-5 sm:p-6 space-y-3">
+          <h2 class="text-base sm:text-lg font-extrabold">Education</h2>
+          <div id="p-edu" class="space-y-4 text-sm"></div>
+        </section>
+
+        <!-- Full-width LinkedIn Licenses & Certifications -->
+        <section class="li-card p-5 sm:p-6 space-y-3">
+          <h2 class="text-base sm:text-lg font-extrabold">Licenses &amp; Certifications</h2>
+          <div id="p-cert" class="space-y-4 text-sm"></div>
+        </section>
+
+        <!-- Achievements -->
+        <section class="li-card p-5 sm:p-6 space-y-3">
+          <h2 class="text-base sm:text-lg font-extrabold">Achievements</h2>
           <div id="p-ach" class="space-y-3 text-sm"></div>
         </section>
-        <section class="li-card p-5 space-y-3">
-          <h2 class="text-base font-extrabold">Certifications</h2>
-          <div id="p-cert" class="space-y-3 text-sm"></div>
-        </section>
       </div>
 
-      <!-- DevCircle Posts -->
-      <section class="li-card p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-extrabold">DevCircle Activity</h2>
-          <a href="/devcircle" class="text-xs font-bold text-[#CDFF29] hover:underline">Open Feed →</a>
-        </div>
-        <div id="p-posts" class="space-y-2.5"></div>
-      </section>
+      <!-- RIGHT LINKEDIN SIDEBAR (4 cols) -->
+      <aside class="lg:col-span-4 space-y-5">
+        <!-- Public Profile URL Card -->
+        <section class="li-card p-5 space-y-2">
+          <h2 class="text-sm font-extrabold">Public profile &amp; URL</h2>
+          <p id="p-url-text" class="li-muted text-xs text-zinc-400 break-all">www.devengers.org/profile</p>
+          <button type="button" onclick="shareProfile()" class="mt-1 px-4 py-1.5 rounded-full bg-white/10 hover:bg-[#CDFF29] hover:text-black text-xs font-bold border border-white/15 cursor-pointer transition-colors">
+            Copy Profile Link
+          </button>
+        </section>
 
-      <!-- Community Projects -->
-      <section class="li-card p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-extrabold">Projects</h2>
-          <a href="/gallery" class="text-xs font-bold text-[#CDFF29] hover:underline">Open Gallery →</a>
-        </div>
-        <div id="p-projects" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-      </section>
+        <!-- Quick Manage Card (Own Profile) -->
+        <section id="p-manage-card" class="hidden li-card p-5 space-y-2.5">
+          <h2 class="text-sm font-extrabold">Manage Profile</h2>
+          <a href="/settings" class="li-item-card flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold border border-white/10"><span>Edit Photo, Banner &amp; Bio</span><span>→</span></a>
+          <a href="/devcircle" class="li-item-card flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold border border-white/10"><span>Post on DevCircle</span><span>→</span></a>
+          <a href="/gallery" class="li-item-card flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold border border-white/10"><span>Submit a Project</span><span>→</span></a>
+        </section>
+
+        <!-- People You May Know (Live from DevCircle) -->
+        <section class="li-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold">People you may know</h2>
+            <a href="/devcircle" class="text-[11px] font-bold text-[#CDFF29] hover:underline">See all</a>
+          </div>
+          <div id="p-people-list" class="space-y-3">
+            <p class="li-muted text-xs text-zinc-400">Loading developers…</p>
+          </div>
+        </section>
+      </aside>
     </div>
   </main>
 
@@ -457,9 +505,38 @@
         document.title = `${p.name} | Devengers Profile`;
         if (me && me.id === p.id) {
           const sb = document.getElementById('edit-settings-btn');
-          sb.classList.remove('hidden');
-          sb.classList.add('inline-flex');
+          sb.classList.remove('hidden'); sb.classList.add('inline-flex');
+          const bb = document.getElementById('banner-edit-btn');
+          if (bb) { bb.classList.remove('hidden'); bb.classList.add('flex'); }
+          const ae = document.getElementById('about-edit-link');
+          if (ae) ae.classList.remove('hidden');
+          const mc = document.getElementById('p-manage-card');
+          if (mc) mc.classList.remove('hidden');
         }
+        const urlEl = document.getElementById('p-url-text');
+        if (urlEl) urlEl.textContent = `www.devengers.org/profile?u=${p.id}`;
+        const customLinkEl = document.getElementById('p-custom-link');
+        if (customLinkEl && p.portfolio_url) {
+          const safePort = p.portfolio_url.startsWith('http') ? p.portfolio_url : 'https://' + p.portfolio_url;
+          customLinkEl.innerHTML = `<a href="${esc(safePort)}" target="_blank" rel="noopener" class="text-xs font-bold text-[#CDFF29] hover:underline">↗ ${esc(p.portfolio_url.replace(/^https?:\/\//i, ''))}</a>`;
+        }
+        // Load live People You May Know in sidebar
+        fetch('/api/devcircle/people?limit=6', { cache: 'no-store' })
+          .then(r => r.json())
+          .then(pd => {
+            const box = document.getElementById('p-people-list');
+            if (!box || !pd || !pd.people) return;
+            const list = pd.people.filter(u => u.id !== p.id).slice(0, 4);
+            box.innerHTML = list.map(u => `
+              <a href="/profile?u=${encodeURIComponent(u.id)}" class="flex items-center gap-3 hover:opacity-85">
+                <img src="${esc(u.avatar_url || 'Assets/avatars/boy-coder.webp')}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='Assets/avatars/boy-coder.webp';" alt="${esc(u.name)}" loading="lazy" class="w-10 h-10 rounded-full object-cover bg-black border border-white/15 shrink-0" />
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-extrabold truncate">${esc(u.name)}</div>
+                  <div class="li-muted text-[11px] text-zinc-400 truncate">${esc(u.tagline || u.college_name)}</div>
+                </div>
+              </a>
+            `).join('') || `<p class="li-muted text-xs text-zinc-400">More builders joining daily.</p>`;
+          }).catch(() => {});
         if (p.banner_url) {
           document.getElementById('p-banner').style.backgroundImage = `url("${encodeURI(p.banner_url)}")`;
         }
@@ -508,7 +585,22 @@
         renderEntries('p-exp', p.experience, 'role', 'org', 'period', 'desc');
         renderEntries('p-edu', p.education, 'degree', 'school', 'period', 'desc');
         renderEntries('p-ach', p.achievements, 'title', 'issuer', 'date', 'desc');
-        renderEntries('p-cert', p.certifications, 'title', 'issuer', 'date', 'url');
+        // LinkedIn-style Certifications with clickable "Show credential ↗" button
+        const certEl = document.getElementById('p-cert');
+        if (!Array.isArray(p.certifications) || !p.certifications.length) {
+          certEl.innerHTML = `<p class="li-muted text-xs text-zinc-500">Nothing added yet.</p>`;
+        } else {
+          certEl.innerHTML = p.certifications.map(it => {
+            const rawUrl = String(it.url || '').trim();
+            const hasUrl = /^https?:\/\//i.test(rawUrl);
+            return `
+              <div class="border-l-2 border-[#CDFF29]/50 pl-3 py-0.5 space-y-1">
+                <div class="font-bold text-sm">${esc(it.title || '')}</div>
+                <div class="li-muted text-xs text-zinc-400">${esc(it.issuer || '')}${it.date ? ' • Issued ' + esc(it.date) : ''}</div>
+                ${hasUrl ? `<a href="${esc(rawUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-white/20 li-chip text-[11px] font-bold hover:bg-[#CDFF29] hover:text-black transition-colors">Show credential ↗</a>` : ''}
+              </div>`;
+          }).join('');
+        }
 
         const postsEl = document.getElementById('p-posts');
         postsEl.innerHTML = (p.recent_posts || []).map(po => `
