@@ -1682,21 +1682,23 @@ html[data-theme="peach"] .rr-prize-tier-card .rr-prize-sub {
 @media (max-width: 640px) {
     #nav-notification-btn,
     .nav-profile-btn {
-        min-width: 34px !important;
-        min-height: 34px !important;
+        min-width: 36px !important;
+        min-height: 36px !important;
     }
     .theme-toggle-btn {
-        min-height: 30px !important;
+        min-height: 32px !important;
     }
     .category-filter-btn,
-    .uni-cat-btn {
-        min-height: 32px !important;
+    .uni-cat-btn,
+    .dev-hscroll-cue {
+        min-height: 34px !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
     }
     #site-footer a,
     footer a {
+        min-height: 32px;
         padding-top: 4px;
         padding-bottom: 4px;
         display: inline-flex;
@@ -1706,8 +1708,12 @@ html[data-theme="peach"] .rr-prize-tier-card .rr-prize-sub {
     .text-\[8px\],
     .text-\[9px\],
     .text-\[9\.5px\] {
-        font-size: 10px !important;
+        font-size: 10.5px !important;
         line-height: 1.3 !important;
+    }
+    form label.text-\[10px\],
+    form button.text-\[10px\] {
+        font-size: 11px !important;
     }
 }
 

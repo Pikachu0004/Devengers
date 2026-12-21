@@ -433,11 +433,15 @@ window.DevengersAuth = {
         if (!forceRefresh && this._checkSessionPromise) {
             return this._checkSessionPromise;
         }
+        if (!forceRefresh && this._lastAuthCheckTs && (Date.now() - this._lastAuthCheckTs) < 3000) {
+            return this.currentUser || null;
+        }
         const run = this._runCheckSession(forceRefresh);
         this._checkSessionPromise = run;
         try {
             return await run;
         } finally {
+            this._lastAuthCheckTs = Date.now();
             if (this._checkSessionPromise === run) {
                 this._checkSessionPromise = null;
             }
