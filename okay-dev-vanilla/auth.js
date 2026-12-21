@@ -1401,6 +1401,33 @@ window.DevengersNotifications = {
 })();
 
 
+// Cross-tab & same-tab instant profile avatar sync (zero reload required!)
+window.addEventListener('storage', function(e) {
+    if (e.key === 'devengers_user_session' || e.key === 'devengers_avatar_cache') {
+        try {
+            const rawSess = localStorage.getItem('devengers_user_session');
+            const parsed = rawSess ? JSON.parse(rawSess) : null;
+            const u = parsed && (parsed.user || parsed);
+            if (u && window.DevengersAuth && typeof window.DevengersAuth.updateNavbar === 'function') {
+                document.querySelectorAll('.nav-profile-btn').forEach(b => { b.dataset.renderedAvatar = ''; });
+                window.DevengersAuth.currentUser = u;
+                window.DevengersAuth.updateNavbar(u);
+            }
+        } catch (_) {}
+    }
+});
+window.addEventListener('devengers:profile-updated', function(e) {
+    const u = e && e.detail;
+    if (u && window.DevengersAuth && typeof window.DevengersAuth.updateNavbar === 'function') {
+        document.querySelectorAll('.nav-profile-btn').forEach(b => { b.dataset.renderedAvatar = ''; });
+        window.DevengersAuth.currentUser = u;
+        if (u.avatar_url && typeof window.DevengersAuth.cacheNavbarAvatarThumbnail === 'function') {
+            window.DevengersAuth.cacheNavbarAvatarThumbnail(u.avatar_url);
+        }
+        window.DevengersAuth.updateNavbar(u);
+    }
+});
+
 // Global safety net: if any remote DB row still serves a legacy local Assets/*.png|.jpg|.jpeg path, swap seamlessly to .webp
 document.addEventListener('error', function(e) {
     const img = e.target;

@@ -645,6 +645,7 @@
                 }
                 window.DevengersAuth.updateNavbar(uObj);
               }
+              window.dispatchEvent(new CustomEvent('devengers:profile-updated', { detail: uObj }));
             } catch (_) {}
           } else {
             document.getElementById('banner-url').value = data.url;

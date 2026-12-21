@@ -1652,6 +1652,27 @@ html[data-theme="peach"] .bg-\[\#CDFF29\]:not(.text-white) {
     color: #09090b !important;
 }
 
+/* Light Mode: crisp visible green borders, outlines, heatmap peaks & glow accents (dark mode untouched) */
+html[data-theme="peach"] .border-\[\#CDFF29\],
+html[data-theme="peach"] .border-\[\#CDFF29\]\/60,
+html[data-theme="peach"] .border-\[\#CDFF29\]\/50,
+html[data-theme="peach"] .border-\[\#CDFF29\]\/40 {
+    border-color: #4D7C0F !important;
+}
+html[data-theme="peach"] .heat-lvl-4 {
+    background-color: #4D7C0F !important;
+}
+html[data-theme="peach"] .heat-lvl-3 {
+    background-color: #65A30D !important;
+}
+html[data-theme="peach"] .heat-today {
+    outline: 2px solid #365314 !important;
+}
+html[data-theme="peach"] .hover\:border-\[\#CDFF29\]:hover,
+html[data-theme="peach"] .hover\:border-\[\#CDFF29\]\/60:hover {
+    border-color: #365314 !important;
+}
+
 /* High-contrast Light Mode text shades (flat O(1) rules — zero :not(*) storms) */
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .text-emerald-300,
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .text-emerald-400 {
