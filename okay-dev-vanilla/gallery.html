@@ -2245,33 +2245,57 @@
             resetProjectModalForm();
         }
 
+        function compressFileToWebPDataUrl(file, maxWidth = 1280, quality = 0.82) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const raw = ev.target.result;
+                    if (!file.type || file.type === 'image/svg+xml' || file.type === 'image/gif') {
+                        return resolve(raw);
+                    }
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+                        const w = Math.max(1, Math.round(img.width * scale));
+                        const h = Math.max(1, Math.round(img.height * scale));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w; canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        const webp = canvas.toDataURL('image/webp', quality);
+                        resolve(webp && webp.startsWith('data:image/webp') && webp.length < raw.length ? webp : raw);
+                    };
+                    img.onerror = () => resolve(raw);
+                    img.src = raw;
+                };
+                reader.onerror = () => resolve('');
+                reader.readAsDataURL(file);
+            });
+        }
+
         async function handleProjectThumbnailUpload(input) {
             if (!input.files || !input.files[0]) return;
             const file = input.files[0];
-            const reader = new FileReader();
-            reader.onload = async (e) => {
-                const base64 = e.target.result;
-                document.getElementById('up-thumb-preview').src = base64;
-                try {
-                    showToast('Uploading thumbnail image...');
-                    const res = await fetch('/api/gallery/upload', {
-                        method: 'POST',
-                        headers: getGalleryAuthHeaders({ 'Content-Type': 'application/json' }),
-                        body: JSON.stringify({ image_base64: base64, media_type: 'proj_thumb' })
-                    });
-                    const data = await res.json();
-                    if (data.success && data.url) {
-                        document.getElementById('up-thumb-url').value = data.url;
-                        document.getElementById('up-thumb-preview').src = data.url;
-                        showToast('Thumbnail uploaded successfully!');
-                    } else {
-                        showToast(data.error || 'Thumbnail upload failed', true);
-                    }
-                } catch (err) {
-                    showToast('Failed to upload thumbnail', true);
+            try {
+                showToast('Optimizing & uploading thumbnail...');
+                const optimized = await compressFileToWebPDataUrl(file, 1280, 0.82);
+                if (!optimized) return showToast('Could not read image file', true);
+                document.getElementById('up-thumb-preview').src = optimized;
+                const res = await fetch('/api/gallery/upload', {
+                    method: 'POST',
+                    headers: getGalleryAuthHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ image_base64: optimized, media_type: 'proj_thumb' })
+                });
+                const data = await res.json();
+                if (data.success && data.url) {
+                    document.getElementById('up-thumb-url').value = data.url;
+                    document.getElementById('up-thumb-preview').src = data.url;
+                    showToast('Thumbnail uploaded successfully!');
+                } else {
+                    showToast(data.error || 'Thumbnail upload failed', true);
                 }
-            };
-            reader.readAsDataURL(file);
+            } catch (err) {
+                showToast('Failed to upload thumbnail', true);
+            }
         }
 
         async function handleSaveCommunityProject(e) {

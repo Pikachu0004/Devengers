@@ -725,11 +725,37 @@ def _persist_captured_image(img_url: str, timeout_s: float = 8.0) -> str:
         return ""
 
 
-def _capture_webpage_screenshot(target_url: str, timeout_s: float = 9.0) -> str:
-    """Captures a live webpage homepage screenshot via Microlink, then persists or falls back to OG image."""
-    clean = (target_url or "").strip()
-    if not clean or not clean.lower().startswith(("http://", "https://")):
+def _normalize_http_url(raw_url: str) -> str:
+    clean = (raw_url or "").strip()
+    if not clean:
         return ""
+    low = clean.lower()
+    if low.startswith(("javascript:", "data:", "vbscript:")):
+        return ""
+    if not low.startswith(("http://", "https://")):
+        if "." in clean and " " not in clean:
+            clean = "https://" + clean.lstrip("/")
+        else:
+            return ""
+    return clean
+
+
+def _capture_webpage_screenshot(target_url: str, timeout_s: float = 9.0) -> str:
+    """Captures a live webpage homepage screenshot reliably (thum.io -> Microlink -> WordPress mShots -> og:image)."""
+    clean = _normalize_http_url(target_url)
+    if not clean:
+        return ""
+
+    # 1) Primary fast live screenshot provider: thum.io (no rate-limit key required)
+    try:
+        thum_url = f"https://image.thum.io/get/width/1200/crop/720/noanimate/{clean}"
+        persisted = _persist_captured_image(thum_url, timeout_s=min(10.0, timeout_s + 2.0))
+        if persisted:
+            return persisted
+    except Exception:
+        pass
+
+    # 2) Secondary live screenshot provider: Microlink API
     try:
         api_q = urllib.parse.urlencode({
             "url": clean,
@@ -753,7 +779,16 @@ def _capture_webpage_screenshot(target_url: str, timeout_s: float = 9.0) -> str:
     except Exception:
         pass
 
-    # Fallback: try page og:image / twitter:image meta tag directly
+    # 3) Tertiary live screenshot provider: WordPress mShots CDN
+    try:
+        mshot_url = f"https://s0.wp.com/mshots/v1/{urllib.parse.quote(clean, safe='')}?w=1200&h=720"
+        persisted = _persist_captured_image(mshot_url, timeout_s=8.0)
+        if persisted:
+            return persisted
+    except Exception:
+        pass
+
+    # 4) Fallback: try page og:image / twitter:image meta tag directly
     try:
         req = urllib.request.Request(clean, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=5.0) as resp:
