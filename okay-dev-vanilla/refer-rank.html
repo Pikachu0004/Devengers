@@ -1636,10 +1636,11 @@
     <style>
         #dv-flex-card-modal {
             background:
-                radial-gradient(circle at 20% 85%, rgba(255,90,54,0.22) 0%, transparent 45%),
-                radial-gradient(circle at 50% 45%, rgba(22,30,42,0.92) 0%, #070b10 72%),
-                repeating-conic-gradient(from 0deg at 50% 42%, rgba(255,255,255,0.038) 0deg 8deg, transparent 8deg 18deg),
-                #06090e;
+                radial-gradient(circle at 18% 88%, rgba(255,90,54,0.28) 0%, transparent 42%),
+                radial-gradient(circle at 14% 18%, rgba(96,125,180,0.24) 0%, transparent 46%),
+                radial-gradient(circle at 50% 42%, rgba(20,38,38,0.25) 0%, rgba(5,10,12,0.82) 78%),
+                repeating-conic-gradient(from -4deg at 50% 42%, rgba(160,196,200,0.085) 0deg 7deg, transparent 7deg 15deg),
+                linear-gradient(135deg, #0b161b 0%, #071113 55%, #0c0c10 100%);
         }
         #dv-card-slot {
             width: min(360px, 88vw);
@@ -1689,18 +1690,25 @@
             transition: background 0.08s linear;
         }
         .dv-coin {
-            width: 44px;
-            height: 44px;
+            width: 48px;
+            height: 48px;
             border-radius: 9999px;
-            background: radial-gradient(circle at 30% 30%, #f8fafc 0%, #cbd5e1 38%, #64748b 78%, #1e293b 100%);
-            box-shadow: inset 0 2px 4px rgba(255,255,255,0.85), inset 0 -3px 6px rgba(0,0,0,0.45), 0 6px 16px rgba(0,0,0,0.55);
+            padding: 3px;
+            background: radial-gradient(circle at 30% 30%, #f8fafc 0%, #cbd5e1 42%, #64748b 82%, #1e293b 100%);
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.85), inset 0 -3px 6px rgba(0,0,0,0.45), 0 6px 16px rgba(0,0,0,0.6);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #0f172a;
-            font-weight: 900;
-            font-size: 15px;
-            letter-spacing: -0.04em;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .dv-coin img {
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            object-fit: cover;
+            display: block;
+            background: #0b0b0d;
         }
     </style>
 
@@ -1735,7 +1743,9 @@
                                 <div class="text-[9px] font-mono uppercase tracking-[0.18em] text-slate-400">UID</div>
                                 <div id="dv-card-uid" class="text-lg font-mono font-black text-white tracking-wider">DEV-XXXXXX</div>
                             </div>
-                            <div class="dv-coin">DV</div>
+                            <div class="dv-coin">
+                                <img src="Assets/devengers-logo.png" alt="Devengers" />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1838,8 +1848,9 @@
                 document.getElementById('dv-welcome-name').innerHTML = `${firstName.replace(/[&<>"']/g, '')}<span class="text-[#FF5A36]">.</span>`;
                 document.getElementById('dv-card-name').textContent = d.name;
                 const colEl = document.getElementById('dv-card-college');
-                if (d.college) { colEl.textContent = d.college; colEl.classList.remove('hidden'); }
-                else { colEl.textContent = ''; colEl.classList.add('hidden'); }
+                const subNote = d.college ? d.college : 'Verified Builder • Official Devengers Crew';
+                colEl.textContent = subNote;
+                colEl.classList.remove('hidden');
                 document.getElementById('dv-card-uid').textContent = d.uid;
                 document.getElementById('dv-card-meta-uid').textContent = d.uid;
                 document.getElementById('dv-card-issued').textContent = d.issued;
@@ -1897,13 +1908,13 @@
                 ctx.fillStyle = bgGlow;
                 ctx.fillRect(0, 0, W, H);
 
-                // Subtle rays
+                // Crisp sunburst rays matching live modal
                 ctx.save();
                 ctx.translate(W * 0.38, H * 0.5);
-                for (let i = 0; i < 20; i++) {
-                    ctx.rotate(Math.PI / 10);
-                    ctx.fillStyle = 'rgba(255,255,255,0.028)';
-                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(750, -34); ctx.lineTo(750, 34); ctx.closePath(); ctx.fill();
+                for (let i = 0; i < 24; i++) {
+                    ctx.rotate(Math.PI / 12);
+                    ctx.fillStyle = 'rgba(160,196,200,0.08)';
+                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(820, -30); ctx.lineTo(820, 30); ctx.closePath(); ctx.fill();
                 }
                 ctx.restore();
 
@@ -1940,23 +1951,38 @@
 
                 ctx.fillStyle = '#ffffff'; ctx.font = '900 48px system-ui, sans-serif';
                 ctx.fillText(d.name.slice(0, 22), cx + 44, cy + 195);
-                if (d.college) {
-                    ctx.fillStyle = '#cbd5e1'; ctx.font = '500 22px system-ui, sans-serif';
-                    ctx.fillText(d.college.slice(0, 44), cx + 44, cy + 236);
-                }
+                const canvasSubNote = d.college ? d.college.slice(0, 44) : 'Verified Builder • Official Devengers Crew';
+                ctx.fillStyle = '#cbd5e1'; ctx.font = '500 22px system-ui, sans-serif';
+                ctx.fillText(canvasSubNote, cx + 44, cy + 236);
                 ctx.fillStyle = '#94a3b8'; ctx.font = '700 18px monospace';
                 ctx.fillText('UID', cx + 44, cy + 305);
                 ctx.fillStyle = '#ffffff'; ctx.font = '900 34px monospace';
                 ctx.fillText(d.uid, cx + 44, cy + 348);
 
-                // Coin emblem
-                const coinG = ctx.createRadialGradient(cx + cw - 88, cy + 306, 8, cx + cw - 76, cy + 318, 42);
-                coinG.addColorStop(0, '#f8fafc'); coinG.addColorStop(0.5, '#cbd5e1'); coinG.addColorStop(1, '#334155');
-                ctx.beginPath(); ctx.arc(cx + cw - 80, cy + 316, 40, 0, Math.PI * 2);
+                // Circular Devengers logo coin emblem
+                const coinCx = cx + cw - 82, coinCy = cy + 314, coinR = 44;
+                const coinG = ctx.createRadialGradient(coinCx - 12, coinCy - 12, 8, coinCx, coinCy, coinR);
+                coinG.addColorStop(0, '#f8fafc'); coinG.addColorStop(0.55, '#cbd5e1'); coinG.addColorStop(1, '#334155');
+                ctx.beginPath(); ctx.arc(coinCx, coinCy, coinR, 0, Math.PI * 2);
                 ctx.fillStyle = coinG; ctx.fill();
-                ctx.fillStyle = '#0f172a'; ctx.font = '900 28px system-ui, sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText('DV', cx + cw - 80, cy + 326);
-                ctx.textAlign = 'left';
+                await new Promise(resolve => {
+                    const li = new Image();
+                    li.onload = () => {
+                        ctx.save();
+                        ctx.beginPath(); ctx.arc(coinCx, coinCy, coinR - 4, 0, Math.PI * 2); ctx.clip();
+                        ctx.fillStyle = '#0b0b0d'; ctx.fillRect(coinCx - coinR, coinCy - coinR, coinR * 2, coinR * 2);
+                        ctx.drawImage(li, coinCx - (coinR - 4), coinCy - (coinR - 4), (coinR - 4) * 2, (coinR - 4) * 2);
+                        ctx.restore();
+                        resolve();
+                    };
+                    li.onerror = () => {
+                        ctx.fillStyle = '#0f172a'; ctx.font = '900 28px system-ui, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText('DV', coinCx, coinCy + 10);
+                        ctx.textAlign = 'left';
+                        resolve();
+                    };
+                    li.src = 'Assets/devengers-logo.png';
+                });
                 ctx.restore();
 
                 // Right QR panel ("Scan to earn goodies")
