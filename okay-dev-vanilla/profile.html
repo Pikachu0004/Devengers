@@ -86,8 +86,8 @@
       <section class="li-card">
         <div id="p-banner" class="li-banner h-32 sm:h-44 w-full bg-cover bg-center relative"></div>
         <div class="px-5 sm:px-7 pb-6">
-          <div class="flex items-end justify-between gap-3 -mt-12 sm:-mt-14 mb-3 flex-wrap">
-            <img id="p-avatar" src="Assets/avatars/boy-coder.svg" alt="Avatar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-[#14141c] bg-black shadow-xl" />
+          <div class="flex items-end justify-between gap-3 -mt-12 sm:-mt-14 mb-3 flex-wrap relative z-10">
+            <img id="p-avatar" src="Assets/avatars/boy-coder.svg" referrerpolicy="no-referrer" alt="Profile avatar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-[#14141c] bg-[#1e1b4b] shadow-xl relative z-10" />
             <div class="flex items-center gap-2 flex-wrap">
               <button type="button" onclick="shareProfile()" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/15 cursor-pointer">
                 Share Profile
@@ -270,9 +270,13 @@
         if (p.banner_url) {
           document.getElementById('p-banner').style.backgroundImage = `url("${encodeURI(p.banner_url)}")`;
         }
-        if (p.avatar_url) {
-          document.getElementById('p-avatar').src = p.avatar_url;
-        }
+        const avEl = document.getElementById('p-avatar');
+        const rawAv = String(p.avatar_url || (me && me.id === p.id ? me.avatar_url : '') || '').trim();
+        const resolvedAv = rawAv
+          ? ((rawAv.startsWith('http') || rawAv.startsWith('/') || rawAv.startsWith('data:')) ? rawAv : '/' + rawAv)
+          : 'Assets/avatars/boy-coder.svg';
+        avEl.onerror = () => { avEl.onerror = null; avEl.src = 'Assets/avatars/boy-coder.svg'; };
+        avEl.src = resolvedAv;
         document.getElementById('p-name').textContent = p.name || 'Student Developer';
         if (p.profile_verified) document.getElementById('p-verified').classList.remove('hidden');
         document.getElementById('p-tagline').textContent = p.tagline || 'Student Developer • Devengers';
