@@ -1375,3 +1375,14 @@ window.DevengersNotifications = {
     }
 })();
 
+
+// Global safety net: if any remote DB row still serves a legacy local Assets/*.png|.jpg|.jpeg path, swap seamlessly to .webp
+document.addEventListener('error', function(e) {
+    const img = e.target;
+    if (!img || img.tagName !== 'IMG' || img.dataset.webpRetried) return;
+    const raw = img.getAttribute('src') || '';
+    if (/^(?:\/|\.?\/)?Assets\//i.test(raw) && /\.(?:png|jpe?g)(\?.*)?$/i.test(raw)) {
+        img.dataset.webpRetried = '1';
+        img.src = raw.replace(/\.(?:png|jpe?g)(\?.*)?$/i, '.webp$1');
+    }
+}, true);

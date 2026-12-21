@@ -478,6 +478,17 @@ def seed_gallery_defaults_if_empty():
 # 1. Posters (Advertising Carousel) CRUD
 # =========================================================================
 
+def _upgrade_local_webp(url):
+    s = str(url or '').strip()
+    if not s:
+        return s
+    low = s.lower()
+    if ('assets/' in low) and ('devengers-logo.png' not in low) and ('devengers-official-logo.png' not in low) and ('assets/uploads/' not in low):
+        if not low.startswith(('http://', 'https://')):
+            s = re.sub(r'\.(?:png|jpe?g)(\?.*)?$', r'.webp\1', s, flags=re.IGNORECASE)
+    return s
+
+
 def get_posters(only_active=False):
     conn = get_connection()
     cursor = conn.cursor()
@@ -487,6 +498,9 @@ def get_posters(only_active=False):
         cursor.execute("SELECT * FROM gallery_posters ORDER BY order_index ASC, created_at DESC")
     rows = [dict(r) for r in cursor.fetchall()]
     conn.close()
+    for r in rows:
+        if r.get('image_url'):
+            r['image_url'] = _upgrade_local_webp(r['image_url'])
     return rows
 
 def get_poster(poster_id):
@@ -562,6 +576,11 @@ def get_previous_events():
     cursor.execute("SELECT * FROM previous_events ORDER BY order_index ASC, event_end_iso DESC, registrations_count DESC, created_at DESC")
     rows = [dict(r) for r in cursor.fetchall()]
     conn.close()
+    for r in rows:
+        if r.get('banner_url'):
+            r['banner_url'] = _upgrade_local_webp(r['banner_url'])
+        if r.get('thumbnail'):
+            r['thumbnail'] = _upgrade_local_webp(r['thumbnail'])
     return rows
 
 def get_previous_event(event_id):

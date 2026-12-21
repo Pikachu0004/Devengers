@@ -1165,8 +1165,12 @@
         }
 
         function safeUrl(value, fallback = '') {
-            const raw = String(value || '').trim();
+            let raw = String(value || '').trim();
             if (!raw) return fallback;
+            // Seamlessly map legacy Turso DB Assets/*.png|.jpg|.jpeg paths to converted .webp files
+            if (/^(?:\/|\.?\/)?Assets\//i.test(raw) && !/devengers-(?:official-)?logo\.png/i.test(raw) && !/Assets\/uploads\//i.test(raw)) {
+                raw = raw.replace(/\.(?:png|jpe?g)(\?.*)?$/i, '.webp$1');
+            }
             if (raw.startsWith('/') || raw.startsWith('Assets/') || raw.startsWith('./') || raw.endsWith('.html')) {
                 return raw;
             }
