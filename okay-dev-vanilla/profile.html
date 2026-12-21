@@ -272,11 +272,27 @@
         }
         const avEl = document.getElementById('p-avatar');
         const rawAv = String(p.avatar_url || (me && me.id === p.id ? me.avatar_url : '') || '').trim();
+        const isOwn = Boolean(me && me.id === p.id);
+        const cachedThumb = (isOwn && window.DevengersAuth && typeof window.DevengersAuth.getCachedAvatarThumb === 'function')
+          ? window.DevengersAuth.getCachedAvatarThumb(rawAv)
+          : '';
         const resolvedAv = rawAv
           ? ((rawAv.startsWith('http') || rawAv.startsWith('/') || rawAv.startsWith('data:')) ? rawAv : '/' + rawAv)
-          : 'Assets/avatars/boy-coder.svg';
-        avEl.onerror = () => { avEl.onerror = null; avEl.src = 'Assets/avatars/boy-coder.svg'; };
-        avEl.src = resolvedAv;
+          : '';
+        const candidates = [];
+        if (cachedThumb) candidates.push(cachedThumb);
+        if (resolvedAv) candidates.push(resolvedAv);
+        if (rawAv && /^Assets\/uploads\//i.test(rawAv.replace(/^\//, ''))) {
+          candidates.push('https://devengers-api.onrender.com/' + rawAv.replace(/^\//, ''));
+        }
+        candidates.push('Assets/avatars/boy-coder.svg');
+        let avIdx = 0;
+        const tryNextAvatar = () => {
+          if (avIdx >= candidates.length) return;
+          avEl.src = candidates[avIdx++];
+        };
+        avEl.onerror = tryNextAvatar;
+        tryNextAvatar();
         document.getElementById('p-name').textContent = p.name || 'Student Developer';
         if (p.profile_verified) document.getElementById('p-verified').classList.remove('hidden');
         document.getElementById('p-tagline').textContent = p.tagline || 'Student Developer • Devengers';
@@ -311,15 +327,17 @@
         `).join('') || `<p class="li-muted text-xs text-zinc-500">No DevCircle posts yet.</p>`;
 
         const projEl = document.getElementById('p-projects');
-        projEl.innerHTML = (p.projects || []).map(pr => `
+        projEl.innerHTML = (p.projects || []).map(pr => {
+          const thumb = pr.thumbnail_url || pr.thumbnail || 'Assets/hub/poster-hackathons.webp';
+          return `
           <a href="/gallery?project=${encodeURIComponent(pr.id)}" class="li-item-card flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
-            <img src="${esc(pr.thumbnail_url || 'Assets/hub/poster-hackathons.webp')}" alt="${esc(pr.title)}" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-black" />
+            <img src="${esc(thumb)}" alt="${esc(pr.title)}" loading="lazy" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-black" />
             <div class="min-w-0">
               <div class="text-sm font-bold truncate">${esc(pr.title)}</div>
               <div class="li-muted text-[11px] text-zinc-400 truncate">${esc(pr.tagline || pr.category || 'Community Build')}</div>
             </div>
-          </a>
-        `).join('') || `<p class="li-muted text-xs text-zinc-500">No projects submitted yet.</p>`;
+          </a>`;
+        }).join('') || `<p class="li-muted text-xs text-zinc-500">No projects submitted yet.</p>`;
 
         document.getElementById('profile-loading').classList.add('hidden');
         document.getElementById('profile-content').classList.remove('hidden');

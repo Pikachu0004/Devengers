@@ -393,10 +393,10 @@ def get_public_profile(user_id):
         projects = []
         try:
             cur.execute("""
-                SELECT id, title, tagline, thumbnail_url, category, demo_url, github_url, created_at
+                SELECT id, title, tagline, thumbnail AS thumbnail_url, thumbnail, category, demo_url, github_url, likes_count, created_at
                 FROM community_projects
-                WHERE author_id = ?
-                ORDER BY created_at DESC LIMIT 8
+                WHERE user_id = ?
+                ORDER BY created_at DESC LIMIT 12
             """, (user_id,))
             projects = [dict(pr) for pr in cur.fetchall()]
         except Exception:

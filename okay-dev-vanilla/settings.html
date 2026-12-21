@@ -396,7 +396,12 @@
         document.getElementById('banner-url').value = p.banner_url || '';
         avatarUrl = p.avatar_url || '';
         selectedPreset = p.avatar_preset || '';
-        if (avatarUrl) document.getElementById('avatar-preview').src = avatarUrl;
+        const avPrev = document.getElementById('avatar-preview');
+        const cachedThumb = (window.DevengersAuth && typeof window.DevengersAuth.getCachedAvatarThumb === 'function')
+          ? window.DevengersAuth.getCachedAvatarThumb(avatarUrl)
+          : '';
+        if (cachedThumb) avPrev.src = cachedThumb;
+        else if (avatarUrl) avPrev.src = (avatarUrl.startsWith('http') || avatarUrl.startsWith('/') || avatarUrl.startsWith('data:')) ? avatarUrl : '/' + avatarUrl;
         if (selectedPreset) document.querySelectorAll('.avatar-preset-btn').forEach(b => b.classList.toggle('selected', b.dataset.preset === selectedPreset));
         lists.experience.items = Array.isArray(p.experience) ? p.experience : [];
         lists.education.items = Array.isArray(p.education) ? p.education : [];
