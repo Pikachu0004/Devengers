@@ -19,7 +19,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="theme.js"></script>
   <script src="pwa.js" defer></script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261221b" />
   <style>
     body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
     .dc-card { background: #14141c; border: 1px solid rgba(255,255,255,0.1); border-radius: 1.15rem; contain: layout style; }
@@ -47,6 +47,10 @@
     html[data-theme="peach"] h1, html[data-theme="peach"] h2, html[data-theme="peach"] h3 { color: #0f172a !important; }
     html[data-theme="peach"] #post-submit-btn { background: #CDFF29 !important; color: #000 !important; border: 2px solid #000 !important; }
     html[data-theme="peach"] .dc-accent-label { color: #365314 !important; }
+    @media (max-width: 640px) {
+      .dc-chip-btn { min-height: 32px; display: inline-flex; align-items: center; justify-content: center; }
+      .dc-action-btn { min-height: 34px; }
+    }
     html[data-theme="peach"] .dc-chip-btn { background: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15,23,42,0.18) !important; }
     html[data-theme="peach"] .dc-chip-btn:hover { background: #CDFF29 !important; color: #000 !important; }
     html[data-theme="peach"] .dc-action-btn { background: #f1f5f9; color: #0f172a; border-color: rgba(15,23,42,0.14); }
@@ -555,8 +559,10 @@
 
     async function loadMe() {
       try {
-        const res = await fetch('/api/auth/me', { cache: 'no-store' });
-        const d = await res.json();
+        const user = (window.DevengersAuth && window.DevengersAuth.getUser)
+          ? await window.DevengersAuth.getUser()
+          : await fetch('/api/auth/me', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => d && d.authenticated ? d.user : null);
+        const d = user ? { authenticated: true, user } : { authenticated: false };
         if (d && d.authenticated && d.user) {
           currentUser = d.user;
           if (!document.getElementById('post-college').value && d.user.college_name) {

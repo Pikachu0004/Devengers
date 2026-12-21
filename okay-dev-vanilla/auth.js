@@ -424,7 +424,27 @@ window.DevengersAuth = {
         this.updateNavbar(null);
     },
 
+    async getUser(forceRefresh = false) {
+        if (!forceRefresh && this.currentUser) return this.currentUser;
+        return this.checkSession(forceRefresh);
+    },
+
     async checkSession(forceRefresh = false) {
+        if (!forceRefresh && this._checkSessionPromise) {
+            return this._checkSessionPromise;
+        }
+        const run = this._runCheckSession(forceRefresh);
+        this._checkSessionPromise = run;
+        try {
+            return await run;
+        } finally {
+            if (this._checkSessionPromise === run) {
+                this._checkSessionPromise = null;
+            }
+        }
+    },
+
+    async _runCheckSession(forceRefresh = false) {
         try {
             const token = localStorage.getItem('devengers_token') || '';
             const now = Date.now();

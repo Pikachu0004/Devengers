@@ -116,7 +116,7 @@
         <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css?v=20261216">
+    <link rel="stylesheet" href="style.css?v=20261221b">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
     <style>
@@ -825,9 +825,11 @@
 
         async function checkUserSession() {
             try {
-                const res = await fetch('/api/auth/me');
-                if (res.ok) {
-                    const data = await res.json();
+                const user = (window.DevengersAuth && window.DevengersAuth.getUser)
+                    ? await window.DevengersAuth.getUser()
+                    : await fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(d => d && d.authenticated ? d.user : null);
+                if (user) {
+                    const data = { authenticated: true, user };
                     if (data.authenticated && data.user) {
                         currentLoggedInUser = data.user;
                         if (data.user.applied_event_ids) {

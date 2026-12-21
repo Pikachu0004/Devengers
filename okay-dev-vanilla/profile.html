@@ -19,7 +19,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="theme.js"></script>
   <script src="pwa.js" defer></script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261221b" />
   <style>
     body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
     .li-card { background: #14141c; border: 1px solid rgba(255,255,255,0.1); border-radius: 1.25rem; overflow: hidden; }
@@ -482,9 +482,9 @@
       const requestedUid = params.get('u') || params.get('id') || '';
       let me = null;
       try {
-        const meRes = await fetch('/api/auth/me', { cache: 'no-store' });
-        const meData = await meRes.json();
-        if (meData && meData.authenticated && meData.user) me = meData.user;
+        me = (window.DevengersAuth && window.DevengersAuth.getUser)
+          ? await window.DevengersAuth.getUser()
+          : await fetch('/api/auth/me', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => d && d.authenticated ? d.user : null);
       } catch (_) {}
 
       const targetId = requestedUid || (me ? me.id : '');
