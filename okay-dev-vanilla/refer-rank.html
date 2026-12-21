@@ -477,10 +477,10 @@
         <div id="campaign-tabs-bar" class="hidden flex flex-wrap items-center gap-2"></div>
 
         <!-- EXTENDED HORIZONTAL PURPLE CAMPAIGN HERO CARD + TRANSPARENT GOODIES & MAC GADGETS -->
-        <section class="bg-[#7B42F6] border-2 sm:border-[3px] border-black shadow-brutal rounded-3xl p-4 sm:p-8 text-white relative overflow-visible">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <section class="bg-[#7B42F6] border-2 sm:border-[3px] border-black shadow-brutal rounded-2xl sm:rounded-3xl p-3 sm:p-8 text-white relative overflow-visible">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-6 items-center">
                 <!-- Left: Campaign Title + Flip-Watch Timer + Refer & Earn CTA Button -->
-                <div class="lg:col-span-6 space-y-4 z-10 min-w-0">
+                <div class="lg:col-span-6 space-y-2.5 sm:space-y-4 z-10 min-w-0">
                     <div class="flex items-center justify-between gap-1.5 sm:gap-2 flex-nowrap w-full">
                         <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink">
                             <span class="px-2 sm:px-3 py-1 rounded-full bg-[#CDFF29] text-black text-[9px] sm:text-[11px] font-mono font-black uppercase tracking-wide border border-black whitespace-nowrap">
@@ -512,45 +512,45 @@
                         </p>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3 pt-0.5 sm:pt-1">
                         <button type="button" id="refer-earn-btn" onclick="window.handleReferEarnClick && window.handleReferEarnClick(event)"
-                                class="px-6 py-3 rounded-2xl bg-[#CDFF29] hover:bg-white text-black border-2 border-black shadow-brutal-sm cursor-pointer transition-all flex flex-col items-start text-left group active:scale-[0.98] relative z-20">
-                            <span id="refer-earn-title" class="text-sm sm:text-base font-black uppercase tracking-wider leading-tight flex items-center gap-2">
+                                class="px-4 sm:px-6 py-2 sm:py-3 rounded-xl sm:rounded-2xl bg-[#CDFF29] hover:bg-white text-black border-2 border-black shadow-brutal-sm cursor-pointer transition-all flex flex-col items-start text-left group active:scale-[0.98] relative z-20">
+                            <span id="refer-earn-title" class="text-xs sm:text-base font-black uppercase tracking-wider leading-tight flex items-center gap-1.5 sm:gap-2">
                                 Refer &amp; Earn <span class="group-hover:translate-x-0.5 transition-transform">&rarr;</span>
                             </span>
-                            <span id="refer-earn-sub" class="text-[11px] font-bold text-black/80 leading-tight mt-0.5">
+                            <span id="refer-earn-sub" class="text-[10px] sm:text-[11px] font-bold text-black/80 leading-tight mt-0.5">
                                 Get My Refer Link
                             </span>
                         </button>
 
                         <a id="campaign-unstop-direct" href="https://unstop.com/hackathons/hack-devengers-30-devengers-1857389" target="_blank" rel="noopener noreferrer"
-                           class="px-4 py-3 rounded-2xl bg-black/25 hover:bg-black/40 border border-white/25 text-white text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap relative z-20">
+                           class="px-3 sm:px-4 py-2 sm:py-3 rounded-xl sm:rounded-2xl bg-black/25 hover:bg-black/40 border border-white/25 text-white text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap relative z-20">
                             Event Page &#8599;
                         </a>
                     </div>
                 </div>
 
                 <!-- Right: Isolated Transparent Mac Gadgets & Real Official Unstop Goodies (Shown on BOTH Mobile & Laptop) -->
-                <div class="lg:col-span-6 pt-1 space-y-2.5 overflow-visible">
-                    <div class="grid grid-cols-2 gap-3 sm:gap-5 items-center justify-items-center bg-black/15 rounded-2xl p-4 sm:p-5 border border-white/15 overflow-visible">
-                        <div class="flex flex-col items-center text-center w-full p-1 overflow-visible">
+                <div class="lg:col-span-6 pt-0 sm:pt-1 space-y-1.5 sm:space-y-2.5 overflow-visible">
+                    <div class="grid grid-cols-2 gap-2 sm:gap-5 items-center justify-items-center bg-black/15 rounded-xl sm:rounded-2xl p-2.5 sm:p-5 border border-white/15 overflow-visible">
+                        <div class="flex flex-col items-center text-center w-full p-0.5 sm:p-1 overflow-visible">
                             <img src="Assets/hub/unstop-goodies-cutout.webp?v=2"
                                  alt="Official Unstop Goodies Kit — Hoodie, Backpack, Sipper Bottle, Diary &amp; Stickers"
-                                 loading="eager" decoding="async" class="goodie-cutout h-24 sm:h-40 md:h-44 w-auto max-w-full object-contain select-none">
-                            <span class="mt-2 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-white" style="color:#FFFFFF !important;">
+                                 loading="eager" decoding="async" class="goodie-cutout h-16 sm:h-40 md:h-44 w-auto max-w-full object-contain select-none">
+                            <span class="mt-1 sm:mt-2 text-[9.5px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-white" style="color:#FFFFFF !important;">
                                 Unstop Goodies Kit*
                             </span>
                         </div>
-                        <div class="flex flex-col items-center text-center w-full p-1 overflow-visible">
+                        <div class="flex flex-col items-center text-center w-full p-0.5 sm:p-1 overflow-visible">
                             <img src="Assets/hub/hero-apple-gadgets.webp?v=7"
                                  alt="White AirPods Max, MacBook Pro, Citrus MacBook, Orange Apple Watch Ultra, AirPods Pro &amp; Cosmic Orange iPhone 17 Pro Rewards"
-                                 loading="eager" decoding="async" class="goodie-cutout h-24 sm:h-40 md:h-44 w-auto max-w-full object-contain select-none">
-                            <span class="mt-2 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-white" style="color:#FFFFFF !important;">
+                                 loading="eager" decoding="async" class="goodie-cutout h-16 sm:h-40 md:h-44 w-auto max-w-full object-contain select-none">
+                            <span class="mt-1 sm:mt-2 text-[9.5px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-white" style="color:#FFFFFF !important;">
                                 Mac &amp; Apple Gadgets*
                             </span>
                         </div>
                     </div>
-                    <p class="text-[10px] sm:text-[11px] font-mono text-white/80 text-center leading-snug">
+                    <p class="text-[9.5px] sm:text-[11px] font-mono text-white/80 text-center leading-tight">
                         *Images are for illustration purposes only. Requires fixed verified registrations (min. 1K for Top 3) &amp; final rank on lock date.
                     </p>
                 </div>
@@ -558,60 +558,60 @@
         </section>
 
         <!-- REWARDS TIER SUBGROUP & CAMPAIGN LOCK RULES (Laptop & Mobile) -->
-        <section id="rr-rewards-rules" class="bento-card rounded-3xl p-4 sm:p-6 space-y-5 overflow-visible">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/70 pb-3.5">
+        <section id="rr-rewards-rules" class="bento-card rounded-2xl sm:rounded-3xl p-3 sm:p-6 space-y-3 sm:space-y-5 overflow-visible">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/70 pb-2.5 sm:pb-3.5">
                 <div>
                     <span class="rr-accent-label text-[10px] font-mono uppercase tracking-widest text-[#CDFF29] font-bold">Hack Devengers 3.0 Official Rewards</span>
-                    <h3 class="rr-modal-title text-lg sm:text-xl font-black tracking-tight text-white">Top 10 Prize Tiers &amp; Eligibility Rules</h3>
+                    <h3 class="rr-modal-title text-base sm:text-xl font-black tracking-tight text-white">Top 10 Prize Tiers &amp; Eligibility Rules</h3>
                 </div>
-                <span class="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] sm:text-[11px] font-mono font-bold">
+                <span class="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] sm:text-[11px] font-mono font-bold">
                     🔒 Locks 22 Jan 2027
                 </span>
             </div>
 
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-5 max-w-[92%] sm:max-w-full mx-auto">
                 <!-- Rank 1: Mac Headphones -->
-                <div class="rr-prize-tier-card rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-amber-400/40 flex flex-col items-center text-center">
-                    <span class="px-2.5 py-0.5 rounded-full bg-[#FCE205] text-black font-mono text-[10px] font-black uppercase border border-black mb-2">Rank 1</span>
-                    <div class="h-24 sm:h-28 w-full flex items-center justify-center p-2 overflow-visible">
+                <div class="rr-prize-tier-card rounded-xl sm:rounded-2xl p-2.5 sm:p-5 bg-zinc-900/80 border border-amber-400/40 flex flex-col items-center text-center">
+                    <span class="px-2 py-0.5 rounded-full bg-[#FCE205] text-black font-mono text-[9.5px] sm:text-[10px] font-black uppercase border border-black mb-1 sm:mb-2">Rank 1</span>
+                    <div class="h-14 sm:h-28 w-full flex items-center justify-center p-1 sm:p-2 overflow-visible">
                         <img src="Assets/hub/airpods-max-cutout.webp?v=2" alt="Mac Headphones Reward" loading="lazy" class="goodie-cutout max-h-full w-auto object-contain">
                     </div>
-                    <div class="text-xs sm:text-sm font-black mt-2 leading-tight">Mac Headphones*</div>
-                    <p class="rr-prize-sub text-[10px] sm:text-[11px] text-gray-300 mt-1 leading-snug">+ Exclusive Devengers &amp; Unstop Swags</p>
-                    <span class="mt-2.5 px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono text-[9px] font-bold">Min. 1K Regs Required</span>
+                    <div class="text-[11px] sm:text-sm font-black mt-1 sm:mt-2 leading-tight">Mac Headphones*</div>
+                    <p class="rr-prize-sub text-[9.5px] sm:text-[11px] text-gray-300 mt-0.5 sm:mt-1 leading-snug">+ Exclusive Devengers &amp; Unstop Swags</p>
+                    <span class="mt-1.5 sm:mt-2.5 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono text-[9px] font-bold">Min. 1K Regs</span>
                 </div>
 
                 <!-- Rank 2: Apple Watch -->
-                <div class="rr-prize-tier-card rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-slate-300/35 flex flex-col items-center text-center">
-                    <span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-black font-mono text-[10px] font-black uppercase border border-black mb-2">Rank 2</span>
-                    <div class="h-24 sm:h-28 w-full flex items-center justify-center p-2 overflow-visible">
+                <div class="rr-prize-tier-card rounded-xl sm:rounded-2xl p-2.5 sm:p-5 bg-zinc-900/80 border border-slate-300/35 flex flex-col items-center text-center">
+                    <span class="px-2 py-0.5 rounded-full bg-slate-200 text-black font-mono text-[9.5px] sm:text-[10px] font-black uppercase border border-black mb-1 sm:mb-2">Rank 2</span>
+                    <div class="h-14 sm:h-28 w-full flex items-center justify-center p-1 sm:p-2 overflow-visible">
                         <img src="Assets/hub/apple-watch-cutout.webp?v=2" alt="Apple Watch Reward" loading="lazy" class="goodie-cutout max-h-full w-auto object-contain">
                     </div>
-                    <div class="text-xs sm:text-sm font-black mt-2 leading-tight">Apple Watch*</div>
-                    <p class="rr-prize-sub text-[10px] sm:text-[11px] text-gray-300 mt-1 leading-snug">+ Exclusive Devengers &amp; Unstop Swags</p>
-                    <span class="mt-2.5 px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono text-[9px] font-bold">Min. 1K Regs Required</span>
+                    <div class="text-[11px] sm:text-sm font-black mt-1 sm:mt-2 leading-tight">Apple Watch*</div>
+                    <p class="rr-prize-sub text-[9.5px] sm:text-[11px] text-gray-300 mt-0.5 sm:mt-1 leading-snug">+ Exclusive Devengers &amp; Unstop Swags</p>
+                    <span class="mt-1.5 sm:mt-2.5 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono text-[9px] font-bold">Min. 1K Regs</span>
                 </div>
 
                 <!-- Rank 3: AirPods -->
-                <div class="rr-prize-tier-card rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-orange-400/35 flex flex-col items-center text-center">
-                    <span class="px-2.5 py-0.5 rounded-full bg-orange-400 text-black font-mono text-[10px] font-black uppercase border border-black mb-2">Rank 3</span>
-                    <div class="h-24 sm:h-28 w-full flex items-center justify-center p-2 overflow-visible">
+                <div class="rr-prize-tier-card rounded-xl sm:rounded-2xl p-2.5 sm:p-5 bg-zinc-900/80 border border-orange-400/35 flex flex-col items-center text-center">
+                    <span class="px-2 py-0.5 rounded-full bg-orange-400 text-black font-mono text-[9.5px] sm:text-[10px] font-black uppercase border border-black mb-1 sm:mb-2">Rank 3</span>
+                    <div class="h-14 sm:h-28 w-full flex items-center justify-center p-1 sm:p-2 overflow-visible">
                         <img src="Assets/hub/airpods-pro-cutout.webp?v=3" alt="AirPods Reward" loading="lazy" class="goodie-cutout max-h-full w-auto object-contain">
                     </div>
-                    <div class="text-xs sm:text-sm font-black mt-2 leading-tight">AirPods*</div>
-                    <p class="rr-prize-sub text-[10px] sm:text-[11px] text-gray-300 mt-1 leading-snug">+ Exclusive Devengers &amp; Unstop Swags</p>
-                    <span class="mt-2.5 px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono text-[9px] font-bold">Min. 1K Regs Required</span>
+                    <div class="text-[11px] sm:text-sm font-black mt-1 sm:mt-2 leading-tight">AirPods*</div>
+                    <p class="rr-prize-sub text-[9.5px] sm:text-[11px] text-gray-300 mt-0.5 sm:mt-1 leading-snug">+ Exclusive Devengers &amp; Unstop Swags</p>
+                    <span class="mt-1.5 sm:mt-2.5 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono text-[9px] font-bold">Min. 1K Regs</span>
                 </div>
 
                 <!-- Ranks 4 - 10 -->
-                <div class="rr-prize-tier-card rounded-2xl p-4 sm:p-5 bg-zinc-900/80 border border-violet-400/35 flex flex-col items-center text-center">
-                    <span class="px-2.5 py-0.5 rounded-full bg-[#7B42F6] text-white font-mono text-[10px] font-black uppercase border border-black mb-2">Ranks 4 – 10</span>
-                    <div class="h-24 sm:h-28 w-full flex items-center justify-center p-2 overflow-visible">
+                <div class="rr-prize-tier-card rounded-xl sm:rounded-2xl p-2.5 sm:p-5 bg-zinc-900/80 border border-violet-400/35 flex flex-col items-center text-center">
+                    <span class="px-2 py-0.5 rounded-full bg-[#7B42F6] text-white font-mono text-[9.5px] sm:text-[10px] font-black uppercase border border-black mb-1 sm:mb-2">Ranks 4 – 10</span>
+                    <div class="h-14 sm:h-28 w-full flex items-center justify-center p-1 sm:p-2 overflow-visible">
                         <img src="Assets/hub/unstop-goodies-cutout.webp?v=2" alt="Official Unstop Goodies Kit" loading="lazy" class="goodie-cutout max-h-full w-auto object-contain">
                     </div>
-                    <div class="text-xs sm:text-sm font-black mt-2 leading-tight">Unstop Goodies Kit*</div>
-                    <p class="rr-prize-sub text-[10px] sm:text-[11px] text-gray-300 mt-1 leading-snug">Official Unstop Merchandise Kit Only</p>
-                    <span class="rr-top4-pill mt-2.5 px-3 py-1 rounded-md bg-[#7B42F6]/35 border border-[#C4B5FD]/60 text-white text-[10px] font-bold tracking-wide" style="font-family:'Plus Jakarta Sans',system-ui,sans-serif;">Verified Top 4–10</span>
+                    <div class="text-[11px] sm:text-sm font-black mt-1 sm:mt-2 leading-tight">Unstop Goodies Kit*</div>
+                    <p class="rr-prize-sub text-[9.5px] sm:text-[11px] text-gray-300 mt-0.5 sm:mt-1 leading-snug">Official Unstop Merch Kit</p>
+                    <span class="rr-top4-pill mt-1.5 sm:mt-2.5 px-2.5 py-0.5 rounded-md bg-[#7B42F6]/35 border border-[#C4B5FD]/60 text-white text-[9.5px] sm:text-[10px] font-bold tracking-wide" style="font-family:'Plus Jakarta Sans',system-ui,sans-serif;">Verified Top 4–10</span>
                 </div>
             </div>
 
@@ -672,9 +672,9 @@
                         <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     </button>
                     <button type="button" onclick="openFlexCardModal({ replay: true })"
-                            class="ml-auto px-3 py-1 rounded-full bg-gradient-to-r from-[#FF5A36] to-[#FF3B1F] hover:opacity-95 text-white font-black text-[10px] uppercase tracking-wider shadow-md cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-transform active:scale-95">
-                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-                        <span>Flex My Card</span>
+                            class="dv-ig-flex-bar ml-auto w-full sm:w-auto px-4 py-2 rounded-full text-white font-black text-[11px] uppercase tracking-wider shadow-lg cursor-pointer inline-flex items-center justify-center gap-2 shrink-0 transition-transform active:scale-95 hover:brightness-110">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                        <span>Flex My Card ✨</span>
                     </button>
                 </div>
 
@@ -1674,13 +1674,34 @@
             user-select: none;
             overflow: hidden;
         }
-        #dv-metal-card.dv-card-slide-in {
-            animation: dvCardEject 0.95s cubic-bezier(0.18, 0.92, 0.25, 1) forwards;
+        /* Instagram-themed "Flex My Card" bar: white border in Dark Mode, black border in Light Mode */
+        .dv-ig-flex-bar {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%) !important;
+            border: 2px solid #FFFFFF !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 6px 18px rgba(220, 39, 67, 0.35);
         }
+        html[data-theme="peach"] .dv-ig-flex-bar {
+            border: 2px solid #000000 !important;
+            color: #FFFFFF !important;
+            box-shadow: 3px 3px 0px #000000;
+        }
+        #dv-metal-card.dv-card-slide-in {
+            animation: dvCardEject 1.85s ease-in-out forwards;
+        }
+        /* Real step-by-step mechanical card printer ratchet feed */
         @keyframes dvCardEject {
-            0% { transform: translateY(-102%) scale(0.96); opacity: 0.25; }
-            65% { transform: translateY(4%) scale(1.01); opacity: 1; }
-            100% { transform: translateY(0) scale(1); opacity: 1; }
+            0%   { transform: translateY(-102%); opacity: 0.4; }
+            12%  { transform: translateY(-76%);  opacity: 0.9; }
+            20%  { transform: translateY(-76%);  opacity: 0.95; }
+            34%  { transform: translateY(-50%);  opacity: 1; }
+            42%  { transform: translateY(-50%);  opacity: 1; }
+            56%  { transform: translateY(-24%);  opacity: 1; }
+            64%  { transform: translateY(-24%);  opacity: 1; }
+            80%  { transform: translateY(-4%);   opacity: 1; }
+            88%  { transform: translateY(-4%);   opacity: 1; }
+            95%  { transform: translateY(2%);    opacity: 1; }
+            100% { transform: translateY(0%);    opacity: 1; }
         }
         #dv-card-glare {
             position: absolute;
@@ -1936,11 +1957,49 @@
                 const cw = 640, ch = 390, cx = -cw / 2, cy = -ch / 2;
                 ctx.shadowColor = 'rgba(0,0,0,0.72)'; ctx.shadowBlur = 46; ctx.shadowOffsetY = 26;
                 const cg = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
-                cg.addColorStop(0, '#2c3644'); cg.addColorStop(0.55, '#131820'); cg.addColorStop(1, '#0b0e14');
+                cg.addColorStop(0, '#3a4656');
+                cg.addColorStop(0.28, '#1b222c');
+                cg.addColorStop(0.54, '#2a3340');
+                cg.addColorStop(0.78, '#11161d');
+                cg.addColorStop(1, '#090c11');
                 drawRoundedRect(ctx, cx, cy, cw, ch, 30);
                 ctx.fillStyle = cg; ctx.fill();
                 ctx.shadowColor = 'transparent';
-                ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2; ctx.stroke();
+
+                // Brushed metal micro-grain & diagonal specular sheen clipped to card
+                ctx.save();
+                drawRoundedRect(ctx, cx, cy, cw, ch, 30);
+                ctx.clip();
+                for (let gx = cx; gx < cx + cw; gx += 3) {
+                    ctx.fillStyle = (gx % 6 === 0) ? 'rgba(255,255,255,0.032)' : 'rgba(0,0,0,0.05)';
+                    ctx.fillRect(gx, cy, 1, ch);
+                }
+                const sheen = ctx.createLinearGradient(cx - 80, cy + 40, cx + cw * 0.72, cy + ch);
+                sheen.addColorStop(0, 'rgba(255,255,255,0)');
+                sheen.addColorStop(0.45, 'rgba(255,255,255,0.13)');
+                sheen.addColorStop(0.56, 'rgba(255,255,255,0.03)');
+                sheen.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = sheen;
+                ctx.fillRect(cx, cy, cw, ch);
+                ctx.restore();
+
+                // Sharp double metallic rim bevel
+                drawRoundedRect(ctx, cx, cy, cw, ch, 30);
+                ctx.strokeStyle = 'rgba(255,255,255,0.34)'; ctx.lineWidth = 2.5; ctx.stroke();
+                drawRoundedRect(ctx, cx + 4, cy + 4, cw - 8, ch - 8, 26);
+                ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1; ctx.stroke();
+
+                // Subtle titanium EMV-style chip accent
+                const chipX = cx + 44, chipY = cy + 102, chipW = 48, chipH = 34;
+                const chipG = ctx.createLinearGradient(chipX, chipY, chipX + chipW, chipY + chipH);
+                chipG.addColorStop(0, '#cbd5e1'); chipG.addColorStop(0.5, '#64748b'); chipG.addColorStop(1, '#e2e8f0');
+                drawRoundedRect(ctx, chipX, chipY, chipW, chipH, 6);
+                ctx.fillStyle = chipG; ctx.fill();
+                ctx.strokeStyle = 'rgba(15,23,42,0.55)'; ctx.lineWidth = 1; ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(chipX + chipW / 2, chipY); ctx.lineTo(chipX + chipW / 2, chipY + chipH);
+                ctx.moveTo(chipX, chipY + chipH / 2); ctx.lineTo(chipX + chipW, chipY + chipH / 2);
+                ctx.stroke();
 
                 // Card content
                 ctx.fillStyle = '#CDFF29'; ctx.font = '900 32px system-ui, sans-serif';
@@ -2041,8 +2100,10 @@
                 const caption = `Excited to unlock my official Devengers Ambassador Card! (UID: ${d.uid})\n\nJoin Hack Devengers 3.0 & earn Mac gadgets + exclusive Unstop goodies:\n${d.shareUrl}\n\n#Devengers #HackDevengers #Hackathon #Developers`;
                 try { await navigator.clipboard.writeText(caption); } catch (_) {}
                 window.downloadFlexCardPng();
-                window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(d.shareUrl)}`, '_blank', 'noopener,noreferrer');
-                if (typeof showToast === 'function') showToast('Caption copied + Card downloaded! Attach on LinkedIn.');
+                // Universal LinkedIn composer link: opens LinkedIn native app directly on mobile & web/app composer on desktop with caption pre-filled
+                const composerUrl = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(caption)}`;
+                window.open(composerUrl, '_blank', 'noopener,noreferrer');
+                if (typeof showToast === 'function') showToast('Opening LinkedIn composer — card downloaded, attach & tap Post!');
             };
 
             window.nativeShareFlexCard = async function() {
