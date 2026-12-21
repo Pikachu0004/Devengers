@@ -277,8 +277,8 @@
       const maxW = kind === 'avatar' ? 512 : 1400;
       const optimized = await compressToWebPBlob(file, maxW, 0.82);
       const fd = new FormData();
+      fd.append('media_type', kind);
       fd.append('file', optimized);
-      fd.append('type', kind);
       try {
         const res = await fetch('/api/user/upload-media', { method: 'POST', body: fd });
         const data = await res.json();
