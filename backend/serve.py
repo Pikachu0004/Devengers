@@ -1448,10 +1448,11 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             post_type = (query.get('type', ['all'])[0] or 'all').strip()
             college = (query.get('college', [''])[0] or '').strip()
             tag = (query.get('tag', [''])[0] or '').strip()
+            sort_mode = (query.get('sort', ['top'])[0] or 'top').strip()
             limit = int((query.get('limit', ['20'])[0] or '20'))
             offset = int((query.get('offset', ['0'])[0] or '0'))
-            posts = studentverse_service.get_feed(post_type=post_type, college=college, tag=tag, limit=limit, offset=offset, user_id=(user['id'] if user else ''))
-            self.send_json({"success": True, "posts": posts})
+            posts = studentverse_service.get_feed(post_type=post_type, college=college, tag=tag, limit=limit, offset=offset, user_id=(user['id'] if user else ''), sort=sort_mode)
+            self.send_json({"success": True, "posts": posts, "sort": sort_mode})
             return
 
         if (path.startswith('/api/devcircle/posts/') or path.startswith('/api/studentverse/posts/')) and path.endswith('/replies'):
@@ -1877,6 +1878,12 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             finally:
                 conn.close()
             self.send_json({"success": True, "message": "Password updated successfully."})
+            return
+
+        if path in ('/api/devcircle/impressions', '/api/studentverse/impressions'):
+            data = self.read_json_body() or {}
+            cnt = studentverse_service.record_impressions(data.get('post_ids') or [])
+            self.send_json({"success": True, "recorded": cnt})
             return
 
         if path in ('/api/devcircle/posts', '/api/studentverse/posts'):

@@ -133,6 +133,23 @@ def init_studentverse_tables():
             except Exception:
                 pass
 
+    # Safe engagement columns on sv_posts for LinkedIn-style viral ranking
+    try:
+        cur.execute("PRAGMA table_info(sv_posts);")
+        existing_post_cols = {row['name'].lower() for row in cur.fetchall()}
+    except Exception:
+        existing_post_cols = set()
+    for col, col_type, col_default in [
+        ('views_count', 'INTEGER', '1'),
+        ('viral_score', 'REAL', '0'),
+        ('reach_tier', 'TEXT', "'normal'"),
+    ]:
+        if existing_post_cols and col.lower() not in existing_post_cols:
+            try:
+                cur.execute(f"ALTER TABLE sv_posts ADD COLUMN {col} {col_type} DEFAULT {col_default};")
+            except Exception:
+                pass
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS sv_posts (
             id TEXT PRIMARY KEY,
@@ -531,9 +548,77 @@ def update_rich_profile(user_id, data):
     return {"success": True, "profile": get_public_profile(user_id)}
 
 
-def get_feed(post_type='all', college='', tag='', limit=20, offset=0, user_id=''):
+def _age_hours(iso_ts):
+    try:
+        s = str(iso_ts or '').replace('Z', '+00:00')
+        dt = datetime.fromisoformat(s)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return max(0.05, (datetime.now(timezone.utc) - dt).total_seconds() / 3600.0)
+    except Exception:
+        return 24.0
+
+
+def compute_viral_metrics(post_dict):
+    """LinkedIn-style engagement score, time decay & reach tier (server-side only)."""
+    helpful = int(post_dict.get('helpful_count') or 0)
+    replies = int(post_dict.get('reply_count') or 0)
+    views = max(1, int(post_dict.get('views_count') or 1))
+    has_accepted = 1 if post_dict.get('accepted_reply_id') else 0
+    body = str(post_dict.get('body') or '')
+    title = str(post_dict.get('title') or '')
+    tags = post_dict.get('tags') or []
+    if isinstance(tags, str):
+        tags = [t for t in tags.split(',') if t.strip()]
+    ptype = str(post_dict.get('post_type') or 'discussion').lower()
+    flagged = bool(post_dict.get('is_flagged'))
+
+    # Weighted engagement (discussions & solutions heavily outrank passive reactions)
+    engagement_raw = (replies * 5.0) + (helpful * 2.0) + (has_accepted * 12.0)
+
+    # Quality & discovery signals
+    quality = 1.0
+    if title.strip() and 80 <= len(body) <= 1500:
+        quality += 4.0
+    elif len(body) >= 40:
+        quality += 2.0
+    if 1 <= len(tags) <= 3:
+        quality += 2.0
+    elif len(tags) > 5:
+        quality -= 2.0
+    if ptype in ('learning', 'achievement', 'question'):
+        quality += 2.0
+    if flagged:
+        quality -= 8.0
+
+    # Engagement rate boost (signals viral resonance early in the Golden Hour)
+    eng_rate = (replies * 2.0 + helpful) / max(1.0, float(views))
+    rate_boost = min(15.0, eng_rate * 18.0)
+
+    age_h = _age_hours(post_dict.get('created_at'))
+    # Golden hour lift for brand-new quality posts so every creator gets an initial test audience
+    golden_hour_boost = 3.5 if (age_h <= 2.0 and not flagged) else 0.0
+
+    total_signal = max(0.2, engagement_raw + quality + rate_boost + golden_hour_boost)
+    score = round(total_signal / ((age_h + 2.0) ** 1.35), 4)
+
+    # Determine authentic reach tier badge
+    if engagement_raw >= 18 or (score >= 4.5 and engagement_raw >= 10):
+        tier = 'viral'
+    elif engagement_raw >= 7 or (score >= 2.2 and engagement_raw >= 4):
+        tier = 'trending'
+    elif age_h <= 6.0 or engagement_raw >= 2:
+        tier = 'rising'
+    else:
+        tier = 'normal'
+
+    return score, tier, round(min(100.0, eng_rate * 100.0), 1)
+
+
+def get_feed(post_type='all', college='', tag='', limit=20, offset=0, user_id='', sort='top'):
     limit = min(30, max(1, int(limit or 20)))
     offset = max(0, int(offset or 0))
+    sort_mode = str(sort or 'top').strip().lower()
     conn = get_connection()
     try:
         cur = conn.cursor()
@@ -553,18 +638,51 @@ def get_feed(post_type='all', college='', tag='', limit=20, offset=0, user_id=''
             params.append(f"%{tag.strip().lstrip('#').lower()}%")
 
         where_sql = " AND ".join(clauses)
-        order_sql = "helpful_count DESC, reply_count DESC, created_at DESC" if post_type == 'trending' else "created_at DESC"
-        cur.execute(f"SELECT * FROM sv_posts WHERE {where_sql} ORDER BY {order_sql} LIMIT ? OFFSET ?", tuple(params + [limit, offset]))
+        # Fetch candidate window so server-side LinkedIn ranking evaluates fresh + engaging posts together
+        fetch_cap = min(80, offset + limit + 40) if sort_mode != 'latest' and post_type != 'mine' else (offset + limit)
+        cur.execute(f"SELECT * FROM sv_posts WHERE {where_sql} ORDER BY created_at DESC LIMIT ?", tuple(params + [fetch_cap]))
         rows = [dict(r) for r in cur.fetchall()]
 
-        # Hide author identity strictly on anonymous posts
+        # Compute viral score & reach tier strictly server-side
         for r in rows:
             if r.get('is_anonymous'):
-                r['author_name'] = 'Anonymous Student'
+                r['author_name'] = 'Anonymous Developer'
                 r['author_avatar'] = ''
                 r['user_id'] = ''
             r['tags'] = [t for t in str(r.get('tags') or '').split(',') if t]
-        return rows
+            score, tier, eng_pct = compute_viral_metrics(r)
+            r['reach_tier'] = tier
+            r['engagement_rate'] = eng_pct
+            r['_rank_score'] = score
+            r['views_count'] = int(r.get('views_count') or 1)
+
+        if sort_mode != 'latest' and post_type != 'mine':
+            rows.sort(key=lambda x: (-x['_rank_score'], x.get('created_at') or ''))
+
+        sliced = rows[offset:offset + limit]
+        # Strip internal numeric score so exact algorithm weights aren't leaked to clients
+        for r in sliced:
+            r.pop('_rank_score', None)
+            r.pop('viral_score', None)
+        return sliced
+    finally:
+        conn.close()
+
+
+def record_impressions(post_ids):
+    """Lightweight batched impression increment for feed visibility."""
+    if not isinstance(post_ids, list) or not post_ids:
+        return 0
+    clean = [str(pid).strip() for pid in post_ids[:25] if str(pid).strip()]
+    if not clean:
+        return 0
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        placeholders = ','.join(['?'] * len(clean))
+        cur.execute(f"UPDATE sv_posts SET views_count = COALESCE(views_count, 1) + 1 WHERE id IN ({placeholders})", tuple(clean))
+        conn.commit()
+        return len(clean)
     finally:
         conn.close()
 
