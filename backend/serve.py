@@ -1065,8 +1065,8 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             super().do_GET()
             return
 
-        if path in ('/studentverse', '/campus-buzz', '/buzz'):
-            self.path = '/studentverse.html'
+        if path in ('/devcircle', '/circle', '/studentverse', '/campus-buzz', '/buzz'):
+            self.path = '/devcircle.html'
             super().do_GET()
             return
 
@@ -1439,11 +1439,11 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"success": True, "profile": prof, "email": user.get('email'), "avatar_presets": studentverse_service.DEFAULT_AVATAR_PRESETS})
             return
 
-        if path == '/api/studentverse/trending':
+        if path in ('/api/devcircle/trending', '/api/studentverse/trending'):
             self.send_json({"success": True, **studentverse_service.get_trending_summary()})
             return
 
-        if path == '/api/studentverse/feed':
+        if path in ('/api/devcircle/feed', '/api/studentverse/feed'):
             user = self.get_current_user()
             post_type = (query.get('type', ['all'])[0] or 'all').strip()
             college = (query.get('college', [''])[0] or '').strip()
@@ -1454,22 +1454,23 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"success": True, "posts": posts})
             return
 
-        if path.startswith('/api/studentverse/posts/') and path.endswith('/replies'):
-            pid = path[len('/api/studentverse/posts/'):-len('/replies')].strip('/')
+        if (path.startswith('/api/devcircle/posts/') or path.startswith('/api/studentverse/posts/')) and path.endswith('/replies'):
+            prefix = '/api/devcircle/posts/' if path.startswith('/api/devcircle/posts/') else '/api/studentverse/posts/'
+            pid = path[len(prefix):-len('/replies')].strip('/')
             self.send_json({"success": True, "replies": studentverse_service.get_replies(pid)})
             return
 
-        if path == '/api/studentverse/polls':
+        if path in ('/api/devcircle/polls', '/api/studentverse/polls'):
             user = self.get_current_user()
             self.send_json({"success": True, "polls": studentverse_service.get_polls(user_id=(user['id'] if user else ''))})
             return
 
-        if path == '/api/studentverse/challenges':
+        if path in ('/api/devcircle/challenges', '/api/studentverse/challenges'):
             user = self.get_current_user()
             self.send_json({"success": True, "challenges": studentverse_service.get_challenges(user_id=(user['id'] if user else ''))})
             return
 
-        if path == '/api/studentverse/people':
+        if path in ('/api/devcircle/people', '/api/studentverse/people'):
             q = (query.get('q', [''])[0] or '').strip()
             limit = int((query.get('limit', ['24'])[0] or '24'))
             self.send_json({"success": True, "people": studentverse_service.get_people_directory(search=q, limit=limit)})
@@ -1878,10 +1879,10 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"success": True, "message": "Password updated successfully."})
             return
 
-        if path == '/api/studentverse/posts':
+        if path in ('/api/devcircle/posts', '/api/studentverse/posts'):
             user = self.get_current_user()
             if not user:
-                self.send_json({"error": "Login required to post in StudentVerse"}, 401)
+                self.send_json({"error": "Login required to post in DevCircle"}, 401)
                 return
             client_ip = self.get_client_ip()
             if is_rate_limited(f"sv_post:{user['id']}", limit=15, window_sec=300):
@@ -1892,7 +1893,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json(res, 200 if res.get('success') else 400)
             return
 
-        m_sv_reply = re.match(r'^/api/studentverse/posts/([a-zA-Z0-9_\-]+)/replies$', path)
+        m_sv_reply = re.match(r'^/api/(?:devcircle|studentverse)/posts/([a-zA-Z0-9_\-]+)/replies$', path)
         if m_sv_reply:
             user = self.get_current_user()
             if not user:
@@ -1903,7 +1904,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json(res, 200 if res.get('success') else 400)
             return
 
-        if path == '/api/studentverse/helpful':
+        if path in ('/api/devcircle/helpful', '/api/studentverse/helpful'):
             user = self.get_current_user()
             if not user:
                 self.send_json({"error": "Login required"}, 401)
@@ -1913,7 +1914,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json(res, 200 if res.get('success') else 400)
             return
 
-        m_sv_accept = re.match(r'^/api/studentverse/posts/([a-zA-Z0-9_\-]+)/accept$', path)
+        m_sv_accept = re.match(r'^/api/(?:devcircle|studentverse)/posts/([a-zA-Z0-9_\-]+)/accept$', path)
         if m_sv_accept:
             user = self.get_current_user()
             if not user:
@@ -1924,7 +1925,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json(res, 200 if res.get('success') else 400)
             return
 
-        if path == '/api/studentverse/polls':
+        if path in ('/api/devcircle/polls', '/api/studentverse/polls'):
             user = self.get_current_user()
             if not user:
                 self.send_json({"error": "Login required to create a poll"}, 401)
@@ -1934,7 +1935,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json(res, 200 if res.get('success') else 400)
             return
 
-        m_sv_vote = re.match(r'^/api/studentverse/polls/([a-zA-Z0-9_\-]+)/vote$', path)
+        m_sv_vote = re.match(r'^/api/(?:devcircle|studentverse)/polls/([a-zA-Z0-9_\-]+)/vote$', path)
         if m_sv_vote:
             user = self.get_current_user()
             if not user:
@@ -1945,7 +1946,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json(res, 200 if res.get('success') else 400)
             return
 
-        m_sv_join = re.match(r'^/api/studentverse/challenges/([a-zA-Z0-9_\-]+)/join$', path)
+        m_sv_join = re.match(r'^/api/(?:devcircle|studentverse)/challenges/([a-zA-Z0-9_\-]+)/join$', path)
         if m_sv_join:
             user = self.get_current_user()
             if not user:

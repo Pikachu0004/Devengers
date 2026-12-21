@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Developer Profile | Devengers</title>
-  <meta name="description" content="Public LinkedIn-style student developer profile on Devengers & StudentVerse." />
+  <meta name="description" content="Public LinkedIn-style developer profile on Devengers & DevCircle." />
   <meta property="og:image" content="https://www.devengers.org/og-image.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="canonical" href="https://www.devengers.org/profile" />
@@ -39,7 +39,7 @@
         <a href="/campus" class="nav-link hover:text-[#CDFF29]">Campus</a>
         <a href="/dsa" class="nav-link hover:text-[#CDFF29]">DSA</a>
         <a href="/gallery" class="nav-link hover:text-[#CDFF29]">Gallery</a>
-        <a href="/studentverse" class="nav-link hover:text-[#CDFF29]">StudentVerse</a>
+        <a href="/devcircle" class="nav-link hover:text-[#CDFF29]">DevCircle</a>
         <a href="/about" class="nav-link hover:text-[#CDFF29]">About</a>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -136,11 +136,11 @@
         </section>
       </div>
 
-      <!-- StudentVerse Posts -->
+      <!-- DevCircle Posts -->
       <section class="li-card p-5 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-base font-extrabold">StudentVerse Activity</h2>
-          <a href="/studentverse" class="text-xs font-bold text-[#CDFF29] hover:underline">Open Feed →</a>
+          <h2 class="text-base font-extrabold">DevCircle Activity</h2>
+          <a href="/devcircle" class="text-xs font-bold text-[#CDFF29] hover:underline">Open Feed →</a>
         </div>
         <div id="p-posts" class="space-y-2.5"></div>
       </section>
@@ -205,7 +205,7 @@
         const res = await fetch(`/api/public-profile/${encodeURIComponent(targetId)}`, { cache: 'no-store' });
         const data = await res.json();
         if (!data.success || !data.profile) {
-          document.getElementById('profile-loading').innerHTML = `<p class="text-sm font-bold">Profile not found.</p><a href="/studentverse" class="inline-block mt-3 text-xs font-bold text-[#CDFF29] underline">Browse StudentVerse →</a>`;
+          document.getElementById('profile-loading').innerHTML = `<p class="text-sm font-bold">Profile not found.</p><a href="/devcircle" class="inline-block mt-3 text-xs font-bold text-[#CDFF29] underline">Browse DevCircle →</a>`;
           return;
         }
         const p = data.profile;
@@ -248,12 +248,12 @@
 
         const postsEl = document.getElementById('p-posts');
         postsEl.innerHTML = (p.recent_posts || []).map(po => `
-          <a href="/studentverse" class="block p-3.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
+          <a href="/devcircle" class="block p-3.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
             <span class="text-[10px] font-extrabold uppercase text-[#CDFF29]">${esc(po.post_type)}</span>
             <p class="text-sm mt-1 line-clamp-2">${esc(po.title || po.body)}</p>
             <div class="li-muted text-[11px] text-zinc-400 mt-1.5">${po.helpful_count || 0} helpful • ${po.reply_count || 0} replies</div>
           </a>
-        `).join('') || `<p class="li-muted text-xs text-zinc-500">No StudentVerse posts yet.</p>`;
+        `).join('') || `<p class="li-muted text-xs text-zinc-500">No DevCircle posts yet.</p>`;
 
         const projEl = document.getElementById('p-projects');
         projEl.innerHTML = (p.projects || []).map(pr => `

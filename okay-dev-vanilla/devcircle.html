@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudentVerse — Campus Buzz & Student Community | Devengers</title>
-  <meta name="description" content="StudentVerse by Devengers: daily learning posts, campus polls, doubt exchange, weekly challenges, trending college discussions, and LinkedIn-style student profiles." />
-  <link rel="canonical" href="https://www.devengers.org/studentverse" />
+  <title>DevCircle — Developer Network & Community | Devengers</title>
+  <meta name="description" content="DevCircle by Devengers: a fast, LinkedIn-style developer network for posts, polls, doubt exchange, weekly challenges, trending discussions, and meaningful reputation." />
+  <link rel="canonical" href="https://www.devengers.org/devcircle" />
   <link rel="icon" type="image/png" href="favicon.png" />
-  <meta property="og:title" content="StudentVerse — Campus Buzz | Devengers" />
-  <meta property="og:description" content="Your daily student community: posts, polls, doubt exchange, challenges, and meaningful reputation." />
+  <meta property="og:title" content="DevCircle — Developer Network | Devengers" />
+  <meta property="og:description" content="Connect with developers, share daily progress, solve doubts, vote in polls, and build real reputation." />
   <meta property="og:image" content="https://www.devengers.org/og-image.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,18 +19,18 @@
   <link rel="stylesheet" href="style.css" />
   <style>
     body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
-    .sv-card { background: #14141c; border: 1px solid rgba(255,255,255,0.1); border-radius: 1.15rem; }
-    .sv-tab { white-space: nowrap; flex-shrink: 0; font-size: 0.78rem; font-weight: 700; padding: 0.5rem 0.9rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #d4d4d8; cursor: pointer; transition: all .15s; }
-    .sv-tab.active { background: #CDFF29; color: #000; border-color: #000; font-weight: 800; }
-    .sv-input { width: 100%; background: #0c0c12; border: 1px solid rgba(255,255,255,0.14); color: #fff; border-radius: 0.85rem; padding: 0.65rem 0.9rem; font-size: 0.88rem; outline: none; }
-    .sv-input:focus { border-color: #CDFF29; }
+    .dc-card { background: #14141c; border: 1px solid rgba(255,255,255,0.1); border-radius: 1.15rem; contain: layout style; }
+    .dc-tab { white-space: nowrap; flex-shrink: 0; font-size: 0.78rem; font-weight: 700; padding: 0.5rem 0.9rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #d4d4d8; cursor: pointer; transition: background-color .12s, color .12s, border-color .12s; }
+    .dc-tab.active { background: #CDFF29; color: #000; border-color: #000; font-weight: 800; }
+    .dc-input { width: 100%; background: #0c0c12; border: 1px solid rgba(255,255,255,0.14); color: #fff; border-radius: 0.85rem; padding: 0.65rem 0.9rem; font-size: 0.88rem; outline: none; transition: border-color .12s; }
+    .dc-input:focus { border-color: #CDFF29; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    html[data-theme="peach"] .sv-card { background: #fff; border-color: rgba(15,23,42,0.1); box-shadow: 0 4px 18px rgba(15,23,42,0.06); }
-    html[data-theme="peach"] .sv-tab { background: #fff; color: #334155; border-color: rgba(15,23,42,0.14); }
-    html[data-theme="peach"] .sv-tab.active { background: #CDFF29; color: #000; border-color: #000; }
-    html[data-theme="peach"] .sv-input { background: #f8fafc; color: #0f172a; border-color: rgba(15,23,42,0.16); }
-    html[data-theme="peach"] .sv-muted { color: #475569 !important; }
+    html[data-theme="peach"] .dc-card { background: #fff; border-color: rgba(15,23,42,0.1); box-shadow: 0 4px 18px rgba(15,23,42,0.06); }
+    html[data-theme="peach"] .dc-tab { background: #fff; color: #334155; border-color: rgba(15,23,42,0.14); }
+    html[data-theme="peach"] .dc-tab.active { background: #CDFF29; color: #000; border-color: #000; }
+    html[data-theme="peach"] .dc-input { background: #f8fafc; color: #0f172a; border-color: rgba(15,23,42,0.16); }
+    html[data-theme="peach"] .dc-muted { color: #475569 !important; }
     html[data-theme="peach"] h1, html[data-theme="peach"] h2, html[data-theme="peach"] h3 { color: #0f172a !important; }
   </style>
 </head>
@@ -47,7 +47,7 @@
         <a href="/campus" class="nav-link hover:text-[#CDFF29]">Campus</a>
         <a href="/dsa" class="nav-link hover:text-[#CDFF29]">DSA</a>
         <a href="/gallery" class="nav-link hover:text-[#CDFF29]">Gallery</a>
-        <a href="/studentverse" class="nav-link active text-[#CDFF29]">StudentVerse</a>
+        <a href="/devcircle" class="nav-link active text-[#CDFF29]">DevCircle</a>
         <a href="/about" class="nav-link hover:text-[#CDFF29]">About</a>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -59,12 +59,12 @@
 
   <main class="max-w-5xl mx-auto px-3.5 sm:px-5 pt-24 pb-20 space-y-4">
     <!-- Hero Header -->
-    <header class="sv-card p-4 sm:p-6 bg-gradient-to-br from-[#7B42F6]/25 via-[#14141c] to-[#09090d]">
+    <header class="dc-card p-4 sm:p-6 bg-gradient-to-br from-[#7B42F6]/25 via-[#14141c] to-[#09090d]">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#CDFF29] text-black text-[10px] font-extrabold uppercase tracking-wider">Campus Buzz • Live</span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1.5">StudentVerse</h1>
-          <p class="sv-muted text-xs sm:text-sm text-zinc-300 mt-0.5">Your student community — share daily progress, solve doubts, vote in polls &amp; earn reputation for real help.</p>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#CDFF29] text-black text-[10px] font-extrabold uppercase tracking-wider">Developer Network • Live</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1.5">DevCircle</h1>
+          <p class="dc-muted text-xs sm:text-sm text-zinc-300 mt-0.5">Connect with developers, share daily progress, solve doubts, vote in polls &amp; earn reputation for real impact.</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <a href="/profile" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/15">My Profile</a>
@@ -72,7 +72,7 @@
         </div>
       </div>
 
-      <!-- Trending Tags & College Buzz Strip -->
+      <!-- Trending Tags Strip -->
       <div id="trending-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-4 mt-4 border-t border-white/10">
         <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#CDFF29] shrink-0">Trending:</span>
         <button type="button" onclick="filterByTag('100DaysOfCode')" class="text-xs font-bold text-zinc-300 hover:text-[#CDFF29] shrink-0 cursor-pointer">#100DaysOfCode</button>
@@ -81,23 +81,23 @@
       </div>
     </header>
 
-    <!-- Primary Tabs (Single horizontal scroll row on mobile) -->
+    <!-- Primary Tabs -->
     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-      <button type="button" class="sv-tab active" data-tab="feed" onclick="switchTab('feed')">Home Feed</button>
-      <button type="button" class="sv-tab" data-tab="progress" onclick="switchTab('progress')">Daily Progress</button>
-      <button type="button" class="sv-tab" data-tab="doubts" onclick="switchTab('doubts')">Doubt Exchange</button>
-      <button type="button" class="sv-tab" data-tab="polls" onclick="switchTab('polls')">Campus Polls</button>
-      <button type="button" class="sv-tab" data-tab="challenges" onclick="switchTab('challenges')">Challenges</button>
-      <button type="button" class="sv-tab" data-tab="people" onclick="switchTab('people')">Find People</button>
-      <button type="button" class="sv-tab" data-tab="anon" onclick="switchTab('anon')">Anon Feedback</button>
-      <button type="button" class="sv-tab" data-tab="journey" onclick="switchTab('journey')">My Journey</button>
+      <button type="button" class="dc-tab active" data-tab="feed" onclick="switchTab('feed')">Home Feed</button>
+      <button type="button" class="dc-tab" data-tab="progress" onclick="switchTab('progress')">Daily Progress</button>
+      <button type="button" class="dc-tab" data-tab="doubts" onclick="switchTab('doubts')">Doubt Exchange</button>
+      <button type="button" class="dc-tab" data-tab="polls" onclick="switchTab('polls')">Polls</button>
+      <button type="button" class="dc-tab" data-tab="challenges" onclick="switchTab('challenges')">Challenges</button>
+      <button type="button" class="dc-tab" data-tab="people" onclick="switchTab('people')">Find People</button>
+      <button type="button" class="dc-tab" data-tab="anon" onclick="switchTab('anon')">Anon Feedback</button>
+      <button type="button" class="dc-tab" data-tab="journey" onclick="switchTab('journey')">My Journey</button>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
       <!-- Main Column -->
       <div class="lg:col-span-2 space-y-4 min-w-0">
-        <!-- Composer (Shown on feed/progress/doubts/anon) -->
-        <section id="sv-composer" class="sv-card p-4 space-y-3">
+        <!-- Composer -->
+        <section id="dc-composer" class="dc-card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold uppercase tracking-wider text-[#CDFF29]">Create Post</span>
             <select id="post-type" class="bg-black/40 border border-white/15 rounded-full px-3 py-1 text-[11px] font-bold text-white outline-none">
@@ -105,51 +105,50 @@
               <option value="achievement">Achievement</option>
               <option value="discussion">Discussion</option>
               <option value="question">Doubt / Question</option>
-              <option value="event">College Event</option>
-              <option value="internship">Internship Buzz</option>
+              <option value="event">Event / Meetup</option>
+              <option value="internship">Careers / Internships</option>
               <option value="news">Tech News</option>
               <option value="anon">Anonymous Feedback</option>
             </select>
           </div>
-          <input id="post-title" type="text" class="sv-input text-sm py-2" placeholder="Optional headline..." />
-          <textarea id="post-body" rows="3" class="sv-input leading-relaxed" placeholder="What are you working on today? Share your learning, thoughts, or achievements... (#100DaysOfCode #Hackathon)"></textarea>
+          <input id="post-title" type="text" class="dc-input text-sm py-2" placeholder="Optional headline..." />
+          <textarea id="post-body" rows="3" class="dc-input leading-relaxed" placeholder="What are you building or learning today? Share updates, wins, or questions... (#100DaysOfCode #Hackathon)"></textarea>
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <input id="post-college" type="text" class="sv-input py-1.5 text-xs flex-1 min-w-[140px]" placeholder="College tag (optional)" />
+            <input id="post-college" type="text" class="dc-input py-1.5 text-xs flex-1 min-w-[140px]" placeholder="College / Company (optional)" />
             <button type="button" id="post-submit-btn" onclick="submitPost()" class="px-5 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold hover:bg-white transition-colors cursor-pointer shrink-0">
-              Post to StudentVerse
+              Post to DevCircle
             </button>
           </div>
         </section>
 
-        <!-- Dynamic Feed / View Container -->
-        <div id="sv-active-filter" class="hidden flex items-center justify-between px-3 py-2 rounded-xl bg-[#7B42F6]/20 border border-[#7B42F6]/40 text-xs font-bold">
-          <span id="sv-filter-label"></span>
+        <div id="dc-active-filter" class="hidden flex items-center justify-between px-3 py-2 rounded-xl bg-[#7B42F6]/20 border border-[#7B42F6]/40 text-xs font-bold">
+          <span id="dc-filter-label"></span>
           <button type="button" onclick="clearFilters()" class="text-[#CDFF29] hover:underline cursor-pointer">Clear</button>
         </div>
 
-        <section id="sv-content" class="space-y-3">
-          <div class="sv-card p-8 text-center animate-pulse text-xs font-semibold text-zinc-400">Loading StudentVerse…</div>
+        <section id="dc-content" class="space-y-3">
+          <div class="dc-card p-8 text-center text-xs font-semibold text-zinc-400">Loading DevCircle…</div>
         </section>
       </div>
 
-      <!-- Sidebar Column (College Trending & Reputation Guide) -->
+      <!-- Sidebar Column -->
       <aside class="space-y-4">
-        <div class="sv-card p-4 space-y-3">
-          <h2 class="text-sm font-extrabold">Trending Across Colleges</h2>
+        <div class="dc-card p-4 space-y-3">
+          <h2 class="text-sm font-extrabold">Trending Across Communities</h2>
           <div id="college-trending-list" class="space-y-2 text-xs">
-            <p class="sv-muted text-zinc-400">Loading college buzz…</p>
+            <p class="dc-muted text-zinc-400">Loading community buzz…</p>
           </div>
         </div>
 
-        <div class="sv-card p-4 space-y-2.5">
+        <div class="dc-card p-4 space-y-2.5">
           <h2 class="text-sm font-extrabold">Meaningful Reputation</h2>
-          <p class="sv-muted text-[11px] text-zinc-400 leading-relaxed">We reward real learning &amp; helping others — not just likes:</p>
+          <p class="dc-muted text-[11px] text-zinc-400 leading-relaxed">We reward real contributions &amp; helping builders — not just likes:</p>
           <ul class="space-y-1.5 text-xs">
             <li class="flex justify-between"><span>Accepted Doubt Answer</span><strong class="text-[#CDFF29]">+10 pts</strong></li>
             <li class="flex justify-between"><span>Daily Learning Update</span><strong class="text-[#CDFF29]">+5 pts</strong></li>
             <li class="flex justify-between"><span>Helpful Reply Vote</span><strong class="text-[#CDFF29]">+3 pts</strong></li>
             <li class="flex justify-between"><span>Join Weekly Challenge</span><strong class="text-[#CDFF29]">+3 pts</strong></li>
-            <li class="flex justify-between"><span>Campus Poll Created</span><strong class="text-[#CDFF29]">+2 pts</strong></li>
+            <li class="flex justify-between"><span>Poll Created</span><strong class="text-[#CDFF29]">+2 pts</strong></li>
           </ul>
         </div>
       </aside>
@@ -163,6 +162,26 @@
     let activeTag = '';
     let activeCollege = '';
     let currentUser = null;
+    const apiCache = new Map();
+    const CACHE_TTL_MS = 45000;
+
+    async function cachedFetch(url, force = false) {
+      if (!force && apiCache.has(url)) {
+        const entry = apiCache.get(url);
+        if (Date.now() - entry.ts < CACHE_TTL_MS) return entry.data;
+      }
+      const res = await fetch(url, { cache: 'no-store' });
+      const data = await res.json();
+      apiCache.set(url, { ts: Date.now(), data });
+      return data;
+    }
+
+    function invalidateCache(prefix = '') {
+      if (!prefix) { apiCache.clear(); return; }
+      for (const k of Array.from(apiCache.keys())) {
+        if (k.includes(prefix)) apiCache.delete(k);
+      }
+    }
 
     function timeAgo(iso) {
       if (!iso) return '';
@@ -175,7 +194,7 @@
 
     function requireLogin() {
       if (!currentUser) {
-        window.location.href = `/login?redirect=${encodeURIComponent('/studentverse')}`;
+        window.location.href = `/login?redirect=${encodeURIComponent('/devcircle')}`;
         return false;
       }
       return true;
@@ -194,10 +213,9 @@
       } catch (_) {}
     }
 
-    async function loadTrending() {
+    async function loadTrending(force = false) {
       try {
-        const res = await fetch('/api/studentverse/trending', { cache: 'no-store' });
-        const data = await res.json();
+        const data = await cachedFetch('/api/devcircle/trending', force);
         if (data.tags && data.tags.length) {
           document.getElementById('trending-strip').innerHTML =
             `<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#CDFF29] shrink-0">Trending:</span>` +
@@ -208,97 +226,83 @@
           colEl.innerHTML = data.colleges.map(c => `
             <button type="button" onclick="filterByCollege('${esc(c.college)}')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors cursor-pointer text-left">
               <span class="font-semibold truncate pr-2">${esc(c.college)}</span>
-              <span class="text-[11px] font-extrabold text-[#CDFF29] shrink-0">${c.posts} buzz</span>
+              <span class="text-[11px] font-extrabold text-[#CDFF29] shrink-0">${c.posts} posts</span>
             </button>
           `).join('');
         } else {
-          colEl.innerHTML = `<p class="sv-muted text-zinc-400">Add your college name when posting to spark your campus leaderboard!</p>`;
+          colEl.innerHTML = `<p class="dc-muted text-zinc-400">Add your college or company when posting to surface trending communities!</p>`;
         }
       } catch (_) {}
     }
 
-    function filterByTag(tag) {
-      activeTag = tag;
-      activeCollege = '';
-      switchTab('feed');
-    }
+    function filterByTag(tag) { activeTag = tag; activeCollege = ''; switchTab('feed'); }
+    function filterByCollege(col) { activeCollege = col; activeTag = ''; switchTab('feed'); }
+    function clearFilters() { activeTag = ''; activeCollege = ''; switchTab(currentTab); }
 
-    function filterByCollege(col) {
-      activeCollege = col;
-      activeTag = '';
-      switchTab('feed');
-    }
-
-    function clearFilters() {
-      activeTag = '';
-      activeCollege = '';
-      switchTab(currentTab);
-    }
-
-    function switchTab(tab) {
+    function switchTab(tab, force = false) {
       currentTab = tab;
-      document.querySelectorAll('.sv-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      const composer = document.getElementById('sv-composer');
-      const showComposer = ['feed', 'progress', 'doubts', 'anon'].includes(tab);
-      composer.classList.toggle('hidden', !showComposer);
+      document.querySelectorAll('.dc-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('dc-composer').classList.toggle('hidden', !['feed', 'progress', 'doubts', 'anon'].includes(tab));
       if (tab === 'progress') document.getElementById('post-type').value = 'learning';
       if (tab === 'doubts') document.getElementById('post-type').value = 'question';
       if (tab === 'anon') document.getElementById('post-type').value = 'anon';
 
-      const fBar = document.getElementById('sv-active-filter');
+      const fBar = document.getElementById('dc-active-filter');
       if (activeTag || activeCollege) {
         fBar.classList.remove('hidden');
-        document.getElementById('sv-filter-label').textContent = activeTag ? `Filtering by #${activeTag}` : `Trending at ${activeCollege}`;
+        document.getElementById('dc-filter-label').textContent = activeTag ? `Filtering by #${activeTag}` : `Trending at ${activeCollege}`;
       } else {
         fBar.classList.add('hidden');
       }
 
-      if (tab === 'polls') return loadPolls();
-      if (tab === 'challenges') return loadChallenges();
-      if (tab === 'people') return loadPeople('');
+      if (tab === 'polls') return loadPolls(force);
+      if (tab === 'challenges') return loadChallenges(force);
+      if (tab === 'people') return loadPeople('', force);
       const typeMap = { feed: 'all', progress: 'learning', doubts: 'question', anon: 'anon', journey: 'mine' };
-      loadFeed(typeMap[tab] || 'all');
+      loadFeed(typeMap[tab] || 'all', force);
     }
 
-    async function loadFeed(postType) {
-      const box = document.getElementById('sv-content');
+    async function loadFeed(postType, force = false) {
+      const box = document.getElementById('dc-content');
       if (postType === 'mine' && !currentUser) {
-        box.innerHTML = `<div class="sv-card p-6 text-center space-y-3"><p class="text-sm font-bold">Sign in to see your personal growth timeline.</p><a href="/login?redirect=/studentverse" class="inline-block px-5 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold">Login</a></div>`;
+        box.innerHTML = `<div class="dc-card p-6 text-center space-y-3"><p class="text-sm font-bold">Sign in to view your personal growth timeline.</p><a href="/login?redirect=/devcircle" class="inline-block px-5 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold">Login</a></div>`;
         return;
       }
-      box.innerHTML = `<div class="sv-card p-6 text-center animate-pulse text-xs text-zinc-400">Loading posts…</div>`;
       const qs = new URLSearchParams({ type: postType, limit: '20' });
       if (activeTag) qs.set('tag', activeTag);
       if (activeCollege) qs.set('college', activeCollege);
+      const url = `/api/devcircle/feed?${qs}`;
+      if (!apiCache.has(url)) {
+        box.innerHTML = `<div class="dc-card p-6 text-center text-xs text-zinc-400">Loading posts…</div>`;
+      }
       try {
-        const res = await fetch(`/api/studentverse/feed?${qs}`, { cache: 'no-store' });
-        const data = await res.json();
+        const data = await cachedFetch(url, force);
         const posts = data.posts || [];
         if (!posts.length) {
-          box.innerHTML = `<div class="sv-card p-8 text-center text-sm sv-muted text-zinc-400">No posts here yet. Be the first to share something useful!</div>`;
+          box.innerHTML = `<div class="dc-card p-8 text-center text-sm dc-muted text-zinc-400">No posts here yet. Share the first update!</div>`;
           return;
         }
         box.innerHTML = posts.map(p => {
           const isAnon = Boolean(p.is_anonymous);
           const avatarHtml = (!isAnon && p.author_avatar)
-            ? `<img src="${esc(p.author_avatar)}" alt="${esc(p.author_name)}" class="w-9 h-9 rounded-full object-cover border border-white/15 bg-black shrink-0" />`
+            ? `<img src="${esc(p.author_avatar)}" alt="${esc(p.author_name)}" loading="lazy" class="w-9 h-9 rounded-full object-cover border border-white/15 bg-black shrink-0" />`
             : `<span class="w-9 h-9 rounded-full bg-[#7B42F6]/40 text-white font-extrabold text-xs flex items-center justify-center shrink-0">${isAnon ? '?' : esc((p.author_name || 'D')[0].toUpperCase())}</span>`;
           const authorLinkStart = (!isAnon && p.user_id) ? `<a href="/profile?u=${encodeURIComponent(p.user_id)}" class="flex items-center gap-2.5 min-w-0 hover:opacity-85">` : `<div class="flex items-center gap-2.5 min-w-0">`;
           const authorLinkEnd = (!isAnon && p.user_id) ? `</a>` : `</div>`;
           return `
-            <article class="sv-card p-4 space-y-2.5">
+            <article class="dc-card p-4 space-y-2.5">
               <div class="flex items-start justify-between gap-2">
                 ${authorLinkStart}
                   ${avatarHtml}
                   <div class="min-w-0">
                     <div class="text-sm font-bold truncate">${esc(p.author_name)}</div>
-                    <div class="sv-muted text-[11px] text-zinc-400 truncate">${esc(p.college || p.author_college || 'Devengers')} • ${timeAgo(p.created_at)}</div>
+                    <div class="dc-muted text-[11px] text-zinc-400 truncate">${esc(p.college || p.author_college || 'Devengers')} • ${timeAgo(p.created_at)}</div>
                   </div>
                 ${authorLinkEnd}
                 <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-[10px] font-extrabold uppercase text-[#CDFF29] shrink-0">${esc(p.post_type)}</span>
               </div>
               ${p.title ? `<h3 class="text-base font-extrabold leading-snug">${esc(p.title)}</h3>` : ''}
-              <p class="sv-muted text-sm text-zinc-200 leading-relaxed whitespace-pre-line">${esc(p.body)}</p>
+              <p class="dc-muted text-sm text-zinc-200 leading-relaxed whitespace-pre-line">${esc(p.body)}</p>
               ${(p.tags && p.tags.length) ? `<div class="flex flex-wrap gap-1.5">${p.tags.map(t => `<button type="button" onclick="filterByTag('${esc(t)}')" class="text-[11px] font-bold text-[#CDFF29] hover:underline cursor-pointer">#${esc(t)}</button>`).join('')}</div>` : ''}
               <div class="flex items-center gap-3 pt-2 border-t border-white/10 text-xs font-bold">
                 <button type="button" onclick="voteHelpful('post','${esc(p.id)}', this)" class="px-3 py-1 rounded-full bg-white/5 hover:bg-[#CDFF29] hover:text-black transition-colors cursor-pointer">
@@ -314,7 +318,7 @@
           `;
         }).join('');
       } catch (e) {
-        box.innerHTML = `<div class="sv-card p-6 text-center text-sm text-red-400">Unable to load feed.</div>`;
+        box.innerHTML = `<div class="dc-card p-6 text-center text-sm text-red-400">Unable to load feed.</div>`;
       }
     }
 
@@ -325,7 +329,7 @@
       const btn = document.getElementById('post-submit-btn');
       btn.disabled = true;
       try {
-        const res = await fetch('/api/studentverse/posts', {
+        const res = await fetch('/api/devcircle/posts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -340,8 +344,10 @@
         document.getElementById('post-title').value = '';
         document.getElementById('post-body').value = '';
         if (data.moderated) alert(data.message);
-        switchTab(currentTab);
-        loadTrending();
+        invalidateCache('/api/devcircle/feed');
+        invalidateCache('/api/devcircle/trending');
+        switchTab(currentTab, true);
+        loadTrending(true);
       } finally {
         btn.disabled = false;
       }
@@ -349,13 +355,16 @@
 
     async function voteHelpful(type, id, btn) {
       if (!requireLogin()) return;
-      const res = await fetch('/api/studentverse/helpful', {
+      const res = await fetch('/api/devcircle/helpful', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ target_type: type, target_id: id })
       });
       const data = await res.json();
-      if (data.success && btn) btn.textContent = `Helpful (${data.helpful_count})`;
+      if (data.success && btn) {
+        btn.textContent = `Helpful (${data.helpful_count})`;
+        invalidateCache('/api/devcircle/feed');
+      }
     }
 
     async function toggleReplies(postId) {
@@ -363,18 +372,17 @@
       if (!wrap.classList.contains('hidden')) { wrap.classList.add('hidden'); return; }
       wrap.classList.remove('hidden');
       wrap.innerHTML = `<div class="text-[11px] text-zinc-400">Loading replies…</div>`;
-      const res = await fetch(`/api/studentverse/posts/${encodeURIComponent(postId)}/replies`, { cache: 'no-store' });
-      const data = await res.json();
+      const data = await cachedFetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/replies`, true);
       const rows = (data.replies || []).map(r => `
         <div class="p-2.5 rounded-xl bg-black/25 border ${r.is_accepted ? 'border-emerald-500/60' : 'border-white/10'} text-xs space-y-1">
           <div class="flex items-center justify-between gap-2">
             <a href="/profile?u=${encodeURIComponent(r.user_id)}" class="font-bold hover:text-[#CDFF29]">${esc(r.author_name)}</a>
-            <span class="sv-muted text-[10px] text-zinc-400">${r.is_accepted ? '✓ Accepted Answer • ' : ''}${timeAgo(r.created_at)}</span>
+            <span class="dc-muted text-[10px] text-zinc-400">${r.is_accepted ? '✓ Accepted • ' : ''}${timeAgo(r.created_at)}</span>
           </div>
-          <p class="sv-muted text-zinc-200">${esc(r.body)}</p>
+          <p class="dc-muted text-zinc-200">${esc(r.body)}</p>
         </div>
       `).join('');
-      wrap.innerHTML = `${rows}<div class="flex gap-2 pt-1"><input id="rep-in-${esc(postId)}" type="text" class="sv-input py-1.5 text-xs flex-1" placeholder="Write a helpful reply..." /><button type="button" onclick="sendReply('${esc(postId)}')" class="px-4 py-1.5 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold cursor-pointer">Reply</button></div>`;
+      wrap.innerHTML = `${rows}<div class="flex gap-2 pt-1"><input id="rep-in-${esc(postId)}" type="text" class="dc-input py-1.5 text-xs flex-1" placeholder="Write a helpful reply..." /><button type="button" onclick="sendReply('${esc(postId)}')" class="px-4 py-1.5 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold cursor-pointer">Reply</button></div>`;
     }
 
     async function sendReply(postId) {
@@ -382,41 +390,41 @@
       const inp = document.getElementById(`rep-in-${postId}`);
       const body = (inp.value || '').trim();
       if (body.length < 3) return;
-      const res = await fetch(`/api/studentverse/posts/${encodeURIComponent(postId)}/replies`, {
+      const res = await fetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/replies`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ body })
       });
       const data = await res.json();
       if (data.success) {
+        invalidateCache('/api/devcircle/feed');
         const wrap = document.getElementById(`replies-${postId}`);
         wrap.classList.add('hidden');
         toggleReplies(postId);
       }
     }
 
-    async function loadPolls() {
-      const box = document.getElementById('sv-content');
-      const res = await fetch('/api/studentverse/polls', { cache: 'no-store' });
-      const data = await res.json();
+    async function loadPolls(force = false) {
+      const box = document.getElementById('dc-content');
+      const data = await cachedFetch('/api/devcircle/polls', force);
       const polls = data.polls || [];
       box.innerHTML = `
-        <div class="sv-card p-4 space-y-2.5">
-          <div class="text-xs font-extrabold uppercase text-[#CDFF29]">Create Campus Poll</div>
-          <input id="poll-q" class="sv-input py-2 text-sm" placeholder="Ask a campus poll question..." />
+        <div class="dc-card p-4 space-y-2.5">
+          <div class="text-xs font-extrabold uppercase text-[#CDFF29]">Create Poll</div>
+          <input id="poll-q" class="dc-input py-2 text-sm" placeholder="Ask developers a quick poll question..." />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="poll-o1" class="sv-input py-1.5 text-xs" placeholder="Option 1" />
-            <input id="poll-o2" class="sv-input py-1.5 text-xs" placeholder="Option 2" />
-            <input id="poll-o3" class="sv-input py-1.5 text-xs" placeholder="Option 3 (optional)" />
-            <input id="poll-o4" class="sv-input py-1.5 text-xs" placeholder="Option 4 (optional)" />
+            <input id="poll-o1" class="dc-input py-1.5 text-xs" placeholder="Option 1" />
+            <input id="poll-o2" class="dc-input py-1.5 text-xs" placeholder="Option 2" />
+            <input id="poll-o3" class="dc-input py-1.5 text-xs" placeholder="Option 3 (optional)" />
+            <input id="poll-o4" class="dc-input py-1.5 text-xs" placeholder="Option 4 (optional)" />
           </div>
           <button type="button" onclick="createPoll()" class="px-5 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold cursor-pointer">Launch Poll</button>
         </div>
       ` + polls.map(p => {
         const total = Math.max(1, p.total_votes || 0);
         return `
-          <div class="sv-card p-4 space-y-2.5">
-            <div class="text-[11px] sv-muted text-zinc-400 font-semibold">${esc(p.college)} • ${p.total_votes || 0} votes</div>
+          <div class="dc-card p-4 space-y-2.5">
+            <div class="text-[11px] dc-muted text-zinc-400 font-semibold">${esc(p.college)} • ${p.total_votes || 0} votes</div>
             <h3 class="text-base font-extrabold">${esc(p.question)}</h3>
             <div class="space-y-2">
               ${(p.options || []).map((o, idx) => {
@@ -436,31 +444,32 @@
       if (!requireLogin()) return;
       const question = document.getElementById('poll-q').value.trim();
       const options = ['poll-o1','poll-o2','poll-o3','poll-o4'].map(id => document.getElementById(id).value.trim()).filter(Boolean);
-      const res = await fetch('/api/studentverse/polls', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ question, options }) });
+      const res = await fetch('/api/devcircle/polls', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ question, options }) });
       const data = await res.json();
       if (!data.success) return alert(data.error || 'Could not create poll.');
-      loadPolls();
+      invalidateCache('/api/devcircle/polls');
+      loadPolls(true);
     }
 
     async function votePoll(pollId, idx) {
       if (!requireLogin()) return;
-      const res = await fetch(`/api/studentverse/polls/${encodeURIComponent(pollId)}/vote`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ option_index: idx }) });
+      const res = await fetch(`/api/devcircle/polls/${encodeURIComponent(pollId)}/vote`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ option_index: idx }) });
       const data = await res.json();
       if (!data.success) return alert(data.error || 'Already voted.');
-      loadPolls();
+      invalidateCache('/api/devcircle/polls');
+      loadPolls(true);
     }
 
-    async function loadChallenges() {
-      const box = document.getElementById('sv-content');
-      const res = await fetch('/api/studentverse/challenges', { cache: 'no-store' });
-      const data = await res.json();
+    async function loadChallenges(force = false) {
+      const box = document.getElementById('dc-content');
+      const data = await cachedFetch('/api/devcircle/challenges', force);
       box.innerHTML = (data.challenges || []).map(c => `
-        <div class="sv-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="dc-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
             <span class="text-[10px] font-extrabold uppercase text-[#CDFF29]">#${esc(c.tag)} • +${c.points_reward} pts</span>
             <h3 class="text-base font-extrabold">${esc(c.title)}</h3>
-            <p class="sv-muted text-xs text-zinc-300">${esc(c.description)}</p>
-            <div class="sv-muted text-[11px] text-zinc-400">${c.participant_count || 0} students joined</div>
+            <p class="dc-muted text-xs text-zinc-300">${esc(c.description)}</p>
+            <div class="dc-muted text-[11px] text-zinc-400">${c.participant_count || 0} developers joined</div>
           </div>
           <button type="button" onclick="joinChallenge('${esc(c.id)}')" class="px-5 py-2 rounded-full ${c.joined ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-[#CDFF29] text-black hover:bg-white'} text-xs font-extrabold shrink-0 cursor-pointer">
             ${c.joined ? '✓ Joined' : 'Join Challenge'}
@@ -471,34 +480,33 @@
 
     async function joinChallenge(cid) {
       if (!requireLogin()) return;
-      await fetch(`/api/studentverse/challenges/${encodeURIComponent(cid)}/join`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({}) });
-      loadChallenges();
+      await fetch(`/api/devcircle/challenges/${encodeURIComponent(cid)}/join`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({}) });
+      invalidateCache('/api/devcircle/challenges');
+      loadChallenges(true);
     }
 
-    async function loadPeople(q) {
-      const box = document.getElementById('sv-content');
-      const res = await fetch(`/api/studentverse/people?q=${encodeURIComponent(q || '')}`, { cache: 'no-store' });
-      const data = await res.json();
+    async function loadPeople(q, force = false) {
+      const box = document.getElementById('dc-content');
+      const data = await cachedFetch(`/api/devcircle/people?q=${encodeURIComponent(q || '')}`, force);
       const cards = (data.people || []).map(u => `
-        <a href="/profile?u=${encodeURIComponent(u.id)}" class="sv-card p-4 flex items-center gap-3 hover:border-[#CDFF29]/60 transition-colors">
-          ${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="${esc(u.name)}" class="w-12 h-12 rounded-full object-cover bg-black border border-white/15 shrink-0" />` : `<span class="w-12 h-12 rounded-full bg-[#7B42F6] flex items-center justify-center font-extrabold shrink-0">${esc((u.name||'D')[0])}</span>`}
+        <a href="/profile?u=${encodeURIComponent(u.id)}" class="dc-card p-4 flex items-center gap-3 hover:border-[#CDFF29]/60 transition-colors">
+          ${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="${esc(u.name)}" loading="lazy" class="w-12 h-12 rounded-full object-cover bg-black border border-white/15 shrink-0" />` : `<span class="w-12 h-12 rounded-full bg-[#7B42F6] flex items-center justify-center font-extrabold shrink-0">${esc((u.name||'D')[0])}</span>`}
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5">
               <span class="text-sm font-extrabold truncate">${esc(u.name)}</span>
               ${u.profile_verified ? `<span class="text-[10px] text-emerald-400 font-extrabold">✓</span>` : ''}
             </div>
-            <div class="sv-muted text-xs text-zinc-400 truncate">${esc(u.tagline)}</div>
+            <div class="dc-muted text-xs text-zinc-400 truncate">${esc(u.tagline)}</div>
             <div class="text-[11px] font-bold text-[#CDFF29] mt-0.5">${u.reputation_points || 0} rep • ${esc(u.college_name)}</div>
           </div>
         </a>
-      `).join('') || `<p class="sv-muted text-xs text-zinc-400">No students matched.</p>`;
-      box.innerHTML = `<div class="flex gap-2"><input id="people-q" value="${esc(q || '')}" class="sv-input py-2 text-xs flex-1" placeholder="Search students by name, college, or skill..." /><button type="button" onclick="loadPeople(document.getElementById('people-q').value)" class="px-4 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold cursor-pointer">Find</button></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">${cards}</div>`;
+      `).join('') || `<p class="dc-muted text-xs text-zinc-400">No developers matched.</p>`;
+      box.innerHTML = `<div class="flex gap-2"><input id="people-q" value="${esc(q || '')}" class="dc-input py-2 text-xs flex-1" placeholder="Search developers by name, college, company, or skill..." /><button type="button" onclick="loadPeople(document.getElementById('people-q').value, true)" class="px-4 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold cursor-pointer">Find</button></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">${cards}</div>`;
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      await loadMe();
-      loadTrending();
-      switchTab('feed');
+    document.addEventListener('DOMContentLoaded', () => {
+      // Parallel initial load for zero-waterfall speed
+      Promise.allSettled([loadMe(), loadTrending(), loadFeed('all')]);
     });
   </script>
 </body>
