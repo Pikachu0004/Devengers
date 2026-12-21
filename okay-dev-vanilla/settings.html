@@ -436,11 +436,14 @@
             document.querySelectorAll('.avatar-preset-btn').forEach(b => b.classList.remove('selected'));
             // Live instant sync across navbar + mobile sidebar!
             try {
-              const cached = JSON.parse(localStorage.getItem('devengers_user') || '{}');
-              cached.avatar_url = avatarUrl;
-              localStorage.setItem('devengers_user', JSON.stringify(cached));
-              localStorage.removeItem('devengers_avatar_thumb_v1');
-              if (window.DevengersAuth) window.DevengersAuth.updateNavbar(cached);
+              localStorage.removeItem('devengers_nav_avatar_thumb');
+              localStorage.setItem('devengers_avatar_cache', JSON.stringify({ url: avatarUrl, ts: Date.now() }));
+              const rawSess = localStorage.getItem('devengers_user_session');
+              const sessObj = rawSess ? JSON.parse(rawSess) : {};
+              const uObj = (sessObj && sessObj.user) ? sessObj.user : sessObj;
+              uObj.avatar_url = avatarUrl;
+              localStorage.setItem('devengers_user_session', JSON.stringify(sessObj.user ? { ...sessObj, user: uObj } : uObj));
+              if (window.DevengersAuth) window.DevengersAuth.updateNavbar(uObj);
             } catch (_) {}
           } else {
             document.getElementById('banner-url').value = data.url;
@@ -625,12 +628,17 @@
         } else {
           toast('Profile saved! Syncing everywhere.');
           try {
-            const cached = JSON.parse(localStorage.getItem('devengers_user') || '{}');
-            cached.name = data.profile.name;
-            cached.avatar_url = data.profile.avatar_url;
-            localStorage.setItem('devengers_user', JSON.stringify(cached));
-            localStorage.removeItem('devengers_avatar_thumb_v1');
-            if (window.DevengersAuth) window.DevengersAuth.updateNavbar(cached);
+            localStorage.removeItem('devengers_nav_avatar_thumb');
+            if (data.profile.avatar_url) {
+              localStorage.setItem('devengers_avatar_cache', JSON.stringify({ url: data.profile.avatar_url, ts: Date.now() }));
+            }
+            const rawSess = localStorage.getItem('devengers_user_session');
+            const sessObj = rawSess ? JSON.parse(rawSess) : {};
+            const uObj = (sessObj && sessObj.user) ? sessObj.user : sessObj;
+            uObj.name = data.profile.name;
+            uObj.avatar_url = data.profile.avatar_url;
+            localStorage.setItem('devengers_user_session', JSON.stringify(sessObj.user ? { ...sessObj, user: uObj } : uObj));
+            if (window.DevengersAuth) window.DevengersAuth.updateNavbar(uObj);
           } catch (_) {}
         }
       } catch (e) {
