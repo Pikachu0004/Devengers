@@ -44,7 +44,8 @@ window.DevengersTrack = function trackDevengersEvent(eventName, params = {}) {
                 try {
                     const avRaw = JSON.parse(localStorage.getItem('devengers_avatar_cache') || 'null');
                     const sessRaw = JSON.parse(localStorage.getItem('devengers_user_session') || 'null');
-                    const cand = (avRaw && avRaw.avatar_url) || (sessRaw && sessRaw.avatar_url) || '';
+                    const sessUser = sessRaw && (sessRaw.user || sessRaw);
+                    const cand = (avRaw && (avRaw.avatar_url || avRaw.url)) || (sessUser && sessUser.avatar_url) || '';
                     if (cand && (cand.startsWith('data:image/') || cand.startsWith('/') || cand.startsWith('http'))) {
                         thumbUrl = (cand.startsWith('http') || cand.startsWith('/') || cand.startsWith('data:')) ? cand : '/' + cand;
                     }
@@ -640,6 +641,11 @@ window.DevengersAuth = {
                     img.onerror = function() {
                         if (cachedThumb && resolvedUrl && img.src === cachedThumb) {
                             img.src = resolvedUrl;
+                            return;
+                        }
+                        if (rawUrl && /^Assets\/uploads\//i.test(rawUrl.replace(/^\//, '')) && !img.dataset.triedRender) {
+                            img.dataset.triedRender = '1';
+                            img.src = 'https://devengers-api.onrender.com/' + rawUrl.replace(/^\//, '');
                             return;
                         }
                         btn.dataset.renderedAvatar = '';

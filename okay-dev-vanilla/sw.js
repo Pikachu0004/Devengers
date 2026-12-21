@@ -4,7 +4,7 @@
  * - Timeout-guarded Network-First (1.8s) for HTML navigations so mobile tabs never stall
  * - Zero interference with /api/, /admin-*, or Firebase auth requests
  */
-const SHELL_CACHE = 'devengers-shell-v20261221v';
+const SHELL_CACHE = 'devengers-shell-v20261221w';
 const SHELL_ASSETS = [
   '/style.css',
   '/theme.js',
@@ -85,7 +85,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static app assets (CSS, JS, images): stale-while-revalidate for smooth instant loads
+  // Static images under /Assets/: Cache-First for instant 0ms loading on mobile & desktop
+  if (url.pathname.startsWith('/Assets/') || /\.(?:webp|png|jpe?g|svg|ico|woff2)$/i.test(url.pathname)) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((resp) => {
+          if (resp && resp.status === 200) {
+            const copy = resp.clone();
+            caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => { });
+          }
+          return resp;
+        }).catch(() => cached);
+      })
+    );
+    return;
+  }
+
+  // Static app assets (CSS, JS): stale-while-revalidate for smooth instant loads
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)

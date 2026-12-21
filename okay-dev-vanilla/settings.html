@@ -238,16 +238,210 @@
     </section>
   </main>
 
-  <footer class="border-t border-white/10 py-6 px-4 text-center text-xs settings-muted text-zinc-400">
-    <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-center gap-4 font-semibold">
-      <a href="/devcircle" class="hover:underline">DevCircle</a>
-      <a href="/profile" class="hover:underline">My Profile</a>
-      <a href="/contact" class="hover:underline">Contact</a>
-      <a href="/privacy" class="hover:underline">Privacy</a>
-      <a href="/terms" class="hover:underline">Terms</a>
-    </div>
-    <p class="mt-2 opacity-75">© 2026 Devengers</p>
-  </footer>
+  <footer
+        class="relative bg-[#0b0b0b] border-t-4 border-[#FCE205] w-full pt-24 pb-16 px-6 overflow-hidden text-center select-none"
+        id="site-footer">
+        <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <pattern id="footer-grid-pattern" width="24" height="24" patternUnits="userSpaceOnUse">
+                    <line x1="0" y1="24" x2="24" y2="24" stroke="#ffffff" stroke-width="1" stroke-dasharray="3,3" />
+                    <line x1="24" y1="0" x2="24" y2="24" stroke="#ffffff" stroke-width="1" stroke-dasharray="3,3" />
+                </pattern>
+                <pattern id="footer-major-grid" width="120" height="120" patternUnits="userSpaceOnUse">
+                    <line x1="0" y1="120" x2="120" y2="120" stroke="#ffffff" stroke-width="1" stroke-opacity="0.35" />
+                    <line x1="120" y1="0" x2="120" y2="120" stroke="#ffffff" stroke-width="1" stroke-opacity="0.35" />
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#footer-grid-pattern)" />
+            <rect width="100%" height="100%" fill="url(#footer-major-grid)" />
+        </svg>
+
+        <div class="relative z-10 max-w-[1000px] mx-auto flex flex-col items-center">
+            <p class="text-white text-[15px] md:text-[18px] font-semibold tracking-tight mb-7">
+                A Technology &amp; Developer Community
+            </p>
+
+            <!-- 3D Extruded Wordmark (DEVENGERS) -->
+            <div class="w-full max-w-[620px] flex justify-center mb-8 px-4">
+                <svg role="img" aria-label="Devengers"
+                    class="w-full h-auto overflow-visible select-none drop-shadow-lg transition-transform hover:scale-[1.02] duration-300"
+                    viewBox="0 0 850 140" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <style>
+                            .svg-devengers-text {
+                                font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+                                font-weight: 900;
+                                font-size: 88px;
+                                letter-spacing: -2px;
+                                text-anchor: middle;
+                                dominant-baseline: central;
+                            }
+                        </style>
+                        <text id="dvg-3d-wordmark" class="svg-devengers-text" x="0" y="0">DEVENGERS</text>
+                    </defs>
+                    <g aria-hidden="true" transform="translate(425, 65) skewX(-5)">
+                        <use href="#dvg-3d-wordmark" x="-18" y="18" fill="#000000" stroke="#000000" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-17" y="17" fill="#000000" stroke="#000000" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-16" y="16" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-15" y="15" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-14" y="14" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-13" y="13" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-12" y="12" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-11" y="11" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-10" y="10" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-9" y="9" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-8" y="8" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-7" y="7" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-6" y="6" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-5" y="5" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-4" y="4" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-3" y="3" fill="#ffffff" stroke="#ffffff" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-2" y="2" fill="#ffffff" stroke="#ffffff" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="-1" y="1" fill="#ffffff" stroke="#ffffff" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="0" y="0" fill="#ffffff" stroke="#ffffff" stroke-width="8"
+                            stroke-linejoin="round" />
+                        <use href="#dvg-3d-wordmark" x="0" y="0" fill="#000000" />
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Subtitle -->
+            <h3
+                class="text-white text-[22px] sm:text-[26px] md:text-[30px] font-semibold tracking-tight leading-[1.3] max-w-[620px] mb-8">
+                Join for free and build with<br class="hidden sm:inline"> creative developers on the internet.
+            </h3>
+
+            <!-- Pill CTA Button -->
+            <a href="https://whatsapp.com/channel/0029VbCVGAd8KMql7Ie3ew43" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 bg-white text-black font-semibold text-[13px] md:text-[14px] px-7 py-3 rounded-full hover:bg-[#CDFF29] transition-all shadow-md group mb-16">
+                <span>Join Devengers</span>
+                <span
+                    class="text-base font-normal leading-none group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">&#8599;</span>
+            </a>
+
+            <!-- Navigation Links Row 1 -->
+            <div
+                class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-white font-medium text-[15px] md:text-[16px] tracking-normal mb-4">
+                <a href="/" class="hover:text-[#CDFF29] transition-colors">Home</a>
+                <a href="/events" class="hover:text-[#CDFF29] transition-colors">Events</a>
+                <a href="/refer-rank" class="hover:text-[#CDFF29] transition-colors">Refer Rank</a>
+                <a href="/learn" class="hover:text-[#CDFF29] transition-colors">Learn</a>
+                <a href="/campus" class="hover:text-[#CDFF29] transition-colors">Campus Resource</a>
+                <a href="/gallery" class="hover:text-[#CDFF29] transition-colors">Gallery</a>
+                <a href="/dsa" class="hover:text-[#CDFF29] transition-colors">DSA Streak</a>
+                <a href="/certificates" class="hover:text-[#CDFF29] transition-colors">Certificates</a>
+            </div>
+
+            <!-- Navigation Links Row 2 -->
+            <div
+                class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-gray-400 font-normal text-[13px] md:text-[14px] tracking-normal mb-8">
+                <a href="/about" class="hover:text-white transition-colors">About</a>
+                <a href="/details" class="hover:text-white transition-colors">Details</a>
+                <a href="/about#faq-section" class="hover:text-white transition-colors">FAQs</a>
+                <a href="/contact?topic=Hackathon%20Sponsorship#contact-form"
+                    class="hover:text-white transition-colors">Partnerships</a>
+                <a href="/contact" class="hover:text-white transition-colors">Contact</a>
+                <a href="/login" class="hover:text-white transition-colors">Login</a>
+                <a href="/register" class="hover:text-white transition-colors">Sign Up</a>
+                <a href="/about#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
+            </div>
+
+            <!-- Social Media Icons Row -->
+            <div class="flex items-center justify-center gap-6 text-white mb-8">
+                <a href="https://whatsapp.com/channel/0029VbCVGAd8KMql7Ie3ew43" target="_blank"
+                    rel="noopener noreferrer" class="hover:text-[#25D366] transition-colors" title="WhatsApp Channel"
+                    aria-label="WhatsApp Channel">
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                        <path
+                            d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.05 20.16C10.57 20.16 9.12 19.76 7.85 19.01L7.55 18.83L4.44 19.65L5.27 16.61L5.07 16.3C4.24 14.98 3.81 13.47 3.81 11.91C3.81 7.37 7.5 3.68 12.05 3.68C14.25 3.68 16.31 4.54 17.87 6.1C19.42 7.66 20.28 9.72 20.28 11.92C20.28 16.46 16.59 20.16 12.05 20.16ZM16.57 14.33C16.32 14.21 15.1 13.61 14.87 13.53C14.64 13.44 14.48 13.4 14.31 13.65C14.15 13.89 13.68 14.45 13.53 14.62C13.39 14.78 13.25 14.8 13 14.68C12.75 14.55 11.95 14.29 11 13.45C10.26 12.79 9.76 11.98 9.62 11.73C9.47 11.49 9.6 11.35 9.73 11.23C9.84 11.12 9.98 10.94 10.1 10.8C10.23 10.66 10.27 10.55 10.35 10.39C10.43 10.22 10.39 10.08 10.33 9.96C10.27 9.84 9.78 8.63 9.57 8.14C9.37 7.66 9.17 7.72 9.02 7.71C8.88 7.71 8.71 7.71 8.55 7.71C8.38 7.71 8.12 7.77 7.89 8.02C7.67 8.26 7.03 8.86 7.03 10.08C7.03 11.3 7.92 12.48 8.04 12.65C8.16 12.81 9.78 15.31 12.26 16.38C12.85 16.64 13.31 16.79 13.67 16.91C14.26 17.09 14.8 17.07 15.22 17C15.7 16.93 16.69 16.4 16.9 15.81C17.11 15.22 17.11 14.71 17.05 14.6C16.98 14.5 16.82 14.45 16.57 14.33Z" />
+                    </svg>
+                </a>
+                <a href="https://www.instagram.com/officialdevengers" target="_blank" rel="noopener noreferrer"
+                    class="hover:text-[#E1306C] transition-colors" title="Instagram" aria-label="Instagram">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+                        <circle cx="12" cy="12" r="4.2" />
+                        <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
+                    </svg>
+                </a>
+                <a href="https://www.linkedin.com/company/officialdevengers" target="_blank" rel="noopener noreferrer"
+                    class="hover:text-[#0077B5] transition-colors" title="LinkedIn" aria-label="LinkedIn">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="2.5" y="2.5" width="19" height="19" rx="4" />
+                        <circle cx="7.5" cy="8" r="1.3" fill="currentColor" />
+                        <path d="M6.3 11.2h2.4v6.5H6.3z" fill="currentColor" />
+                        <path
+                            d="M11 11.2h2.2v1c.4-.7 1.3-1.2 2.4-1.2 2.1 0 3.1 1.3 3.1 3.5v4.2h-2.3v-3.7c0-1-.4-1.7-1.4-1.7-1 0-1.5.7-1.5 1.7v3.7H11z"
+                            fill="currentColor" />
+                    </svg>
+                </a>
+                <a href="https://www.youtube.com/@officialdevengers" target="_blank" rel="noopener noreferrer"
+                    class="hover:text-[#FF0000] transition-colors" title="YouTube" aria-label="YouTube">
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                        <path
+                            d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                    </svg>
+                </a>
+                <a href="/" class="hover:text-[#FCE205] transition-colors" title="Devengers Community"
+                    aria-label="Devengers Community">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="9" />
+                        <circle cx="9" cy="9.5" r="1" fill="currentColor" />
+                        <circle cx="15" cy="9.5" r="1" fill="currentColor" />
+                        <path d="M8.5 14c.8 1.5 2 2.2 3.5 2.2s2.7-.7 3.5-2.2" stroke-linecap="round" />
+                    </svg>
+                </a>
+            </div>
+
+            <!-- Copyright, Founder and Legal -->
+            <p class="text-[#888888] font-mono text-[11px] uppercase tracking-wider mb-1.5">
+                DEVENGERS COMMUNITY &copy; 2026 ALL RIGHTS RESERVED
+            </p>
+            <p class="text-gray-400 font-mono text-[11px] tracking-wide mb-3">
+                Founded by <strong class="text-white">Kishan Nishad</strong> &bull;
+                <a href="https://www.linkedin.com/in/kishannishad" target="_blank" rel="noopener noreferrer"
+                    class="text-[#CDFF29] hover:underline">LinkedIn &#8599;</a>
+            </p>
+            <div
+                class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[#888888] font-mono text-[10px] uppercase tracking-wider">
+                <a href="/terms" class="hover:text-white transition-colors">Terms</a>
+                <span>|</span>
+                <a href="/privacy" class="hover:text-white transition-colors">Privacy</a>
+                <span>|</span>
+                <a href="/about" class="hover:text-white transition-colors">About</a>
+                <span>|</span>
+                <a href="/details" class="hover:text-white transition-colors">Details</a>
+                <span>|</span>
+                <a href="/contact" class="hover:text-white transition-colors">Contact</a>
+                <span>|</span>
+                <a href="/terms#acceptable-use" class="hover:text-white transition-colors">Acceptable Use</a>
+                <span>|</span>
+                <a href="/privacy#cookies" class="hover:text-white transition-colors">Cookie Policy</a>
+                <span>|</span>
+                <a href="/contact?topic=General%20Support#contact-form" class="hover:text-white transition-colors">Campus Support</a>
+                <span>|</span>
+                <a href="/contact?topic=Hackathon%20Sponsorship#contact-form" class="hover:text-white transition-colors">Partnerships</a>
+            </div>
+        </div>
+    </footer>
 
   <!-- Interactive LinkedIn-Style Fixed Cropper Modal -->
   <div id="crop-modal" class="hidden fixed inset-0 z-[10000] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -437,13 +631,20 @@
             // Live instant sync across navbar + mobile sidebar!
             try {
               localStorage.removeItem('devengers_nav_avatar_thumb');
-              localStorage.setItem('devengers_avatar_cache', JSON.stringify({ url: avatarUrl, ts: Date.now() }));
               const rawSess = localStorage.getItem('devengers_user_session');
               const sessObj = rawSess ? JSON.parse(rawSess) : {};
               const uObj = (sessObj && sessObj.user) ? sessObj.user : sessObj;
               uObj.avatar_url = avatarUrl;
               localStorage.setItem('devengers_user_session', JSON.stringify(sessObj.user ? { ...sessObj, user: uObj } : uObj));
-              if (window.DevengersAuth) window.DevengersAuth.updateNavbar(uObj);
+              localStorage.setItem('devengers_avatar_cache', JSON.stringify({ id: uObj.id || '', email: uObj.email || '', name: uObj.name || '', avatar_url: avatarUrl }));
+              if (window.DevengersAuth) {
+                window.DevengersAuth.currentUser = uObj;
+                document.querySelectorAll('.nav-profile-btn').forEach(b => { b.dataset.renderedAvatar = ''; });
+                if (typeof window.DevengersAuth.cacheNavbarAvatarThumbnail === 'function') {
+                  window.DevengersAuth.cacheNavbarAvatarThumbnail(avatarUrl);
+                }
+                window.DevengersAuth.updateNavbar(uObj);
+              }
             } catch (_) {}
           } else {
             document.getElementById('banner-url').value = data.url;
@@ -629,16 +830,23 @@
           toast('Profile saved! Syncing everywhere.');
           try {
             localStorage.removeItem('devengers_nav_avatar_thumb');
-            if (data.profile.avatar_url) {
-              localStorage.setItem('devengers_avatar_cache', JSON.stringify({ url: data.profile.avatar_url, ts: Date.now() }));
-            }
             const rawSess = localStorage.getItem('devengers_user_session');
             const sessObj = rawSess ? JSON.parse(rawSess) : {};
             const uObj = (sessObj && sessObj.user) ? sessObj.user : sessObj;
             uObj.name = data.profile.name;
             uObj.avatar_url = data.profile.avatar_url;
             localStorage.setItem('devengers_user_session', JSON.stringify(sessObj.user ? { ...sessObj, user: uObj } : uObj));
-            if (window.DevengersAuth) window.DevengersAuth.updateNavbar(uObj);
+            if (data.profile.avatar_url) {
+              localStorage.setItem('devengers_avatar_cache', JSON.stringify({ id: uObj.id || '', email: uObj.email || '', name: data.profile.name || '', avatar_url: data.profile.avatar_url }));
+            }
+            if (window.DevengersAuth) {
+              window.DevengersAuth.currentUser = uObj;
+              document.querySelectorAll('.nav-profile-btn').forEach(b => { b.dataset.renderedAvatar = ''; });
+              if (typeof window.DevengersAuth.cacheNavbarAvatarThumbnail === 'function' && data.profile.avatar_url) {
+                window.DevengersAuth.cacheNavbarAvatarThumbnail(data.profile.avatar_url);
+              }
+              window.DevengersAuth.updateNavbar(uObj);
+            }
           } catch (_) {}
         }
       } catch (e) {
