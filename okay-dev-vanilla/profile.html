@@ -9,21 +9,33 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="canonical" href="https://www.devengers.org/profile" />
   <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#7B42F6" />
+  <meta property="og:title" content="Developer Profile | Devengers" />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="theme.js"></script>
+  <script src="app.js" defer></script>
   <link rel="stylesheet" href="style.css" />
   <style>
     body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
     .li-card { background: #14141c; border: 1px solid rgba(255,255,255,0.1); border-radius: 1.25rem; overflow: hidden; }
     .li-banner { background: linear-gradient(120deg, #4c1d95 0%, #7B42F6 45%, #0f766e 100%); }
-    html[data-theme="peach"] .li-card { background: #ffffff; border-color: rgba(15,23,42,0.1); box-shadow: 0 6px 24px rgba(15,23,42,0.06); }
+    .li-toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; padding: 0.7rem 1.2rem; border-radius: 9999px; font-weight: 700; font-size: 0.8rem; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
+    html[data-theme="peach"] .li-card { background: #ffffff; border-color: rgba(15,23,42,0.12); box-shadow: 0 6px 24px rgba(15,23,42,0.06); }
     html[data-theme="peach"] .li-muted { color: #475569 !important; }
     html[data-theme="peach"] h1, html[data-theme="peach"] h2, html[data-theme="peach"] h3 { color: #0f172a !important; }
-    html[data-theme="peach"] .li-chip { background: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15,23,42,0.12) !important; }
+    html[data-theme="peach"] .li-chip { background: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15,23,42,0.15) !important; }
+    html[data-theme="peach"] #p-avatar { border-color: #ffffff !important; }
+    html[data-theme="peach"] #p-tagline { color: #365314 !important; }
+    html[data-theme="peach"] #p-verified { background: #d1fae5 !important; color: #065f46 !important; border-color: #34d399 !important; }
+    html[data-theme="peach"] #st-rep { color: #365314 !important; }
+    html[data-theme="peach"] .li-stat-box { background: #f1f5f9 !important; }
+    html[data-theme="peach"] .li-item-card { background: #f8fafc !important; border-color: rgba(15,23,42,0.1) !important; }
+    html[data-theme="peach"] #edit-settings-btn { border: 2px solid #000 !important; }
   </style>
 </head>
 <body class="bg-[#09090d] text-white min-h-screen overflow-x-hidden">
@@ -45,8 +57,20 @@
         <a href="/about" class="nav-link">About</a>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <a href="/login" class="nav-auth-link hidden md:inline-flex px-3 py-1.5 rounded-full bg-black text-white text-xs font-bold uppercase">Login</a>
-        <a href="/profile" class="nav-profile-btn" title="My Profile"><span class="sr-only">Profile</span></a>
+        <button type="button" onclick="window.DevengersTheme.toggleTheme()" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
+          <div class="toggle-thumb"></div>
+        </button>
+        <div class="relative">
+          <button type="button" id="nav-notification-btn" onclick="window.DevengersNotifications.toggleDropdown(event)" class="nav-notification-btn flex items-center justify-center w-8 h-8 text-white/85 hover:text-white transition-colors relative cursor-pointer" title="Notifications" aria-label="Notifications">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span id="nav-notification-dot" class="nav-notification-dot hidden"></span>
+          </button>
+        </div>
+        <a href="/profile" class="nav-profile-btn" title="My Profile" aria-label="My Profile"><span class="sr-only">Profile</span></a>
+        <a href="/login" class="nav-auth-link hidden md:inline-flex px-2.5 py-1 text-white text-xs font-bold uppercase">Login</a>
+        <a href="/register" class="nav-auth-link hidden md:inline-flex px-3.5 py-1.5 rounded-full bg-white text-black border-2 border-black text-xs font-black uppercase">Sign Up &rarr;</a>
       </div>
     </div>
   </nav>
@@ -87,19 +111,19 @@
 
           <!-- Clean Simplified Stats Row -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5 pt-5 border-t border-white/10">
-            <div class="p-3 rounded-xl bg-white/5 text-center">
+            <div class="li-stat-box p-3 rounded-xl bg-white/5 text-center">
               <div id="st-rep" class="text-lg font-extrabold text-[#CDFF29]">0</div>
               <div class="li-muted text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Reputation</div>
             </div>
-            <div class="p-3 rounded-xl bg-white/5 text-center">
+            <div class="li-stat-box p-3 rounded-xl bg-white/5 text-center">
               <div id="st-streak" class="text-lg font-extrabold">0d</div>
               <div class="li-muted text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Daily Streak</div>
             </div>
-            <div class="p-3 rounded-xl bg-white/5 text-center">
+            <div class="li-stat-box p-3 rounded-xl bg-white/5 text-center">
               <div id="st-posts" class="text-lg font-extrabold">0</div>
               <div class="li-muted text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Posts</div>
             </div>
-            <div class="p-3 rounded-xl bg-white/5 text-center">
+            <div class="li-stat-box p-3 rounded-xl bg-white/5 text-center">
               <div id="st-answers" class="text-lg font-extrabold">0</div>
               <div class="li-muted text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Solved Doubts</div>
             </div>
@@ -158,17 +182,42 @@
     </div>
   </main>
 
+  <footer class="border-t border-white/10 py-6 px-4 text-center text-xs li-muted text-zinc-400">
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-4 font-semibold">
+      <a href="/devcircle" class="hover:underline">DevCircle</a>
+      <a href="/events" class="hover:underline">Events</a>
+      <a href="/gallery" class="hover:underline">Gallery</a>
+      <a href="/contact" class="hover:underline">Contact</a>
+      <a href="/privacy" class="hover:underline">Privacy</a>
+      <a href="/terms" class="hover:underline">Terms</a>
+    </div>
+    <p class="mt-2 opacity-75">© 2026 Devengers</p>
+  </footer>
+
   <script src="auth.js"></script>
   <script>
     const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     let activeProfileId = '';
+
+    function showToast(msg, isErr = false) {
+      const old = document.getElementById('li-toast-el');
+      if (old) old.remove();
+      const el = document.createElement('div');
+      el.id = 'li-toast-el';
+      el.className = 'li-toast ' + (isErr ? 'bg-red-600 text-white' : 'bg-[#CDFF29] text-black border border-black');
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
 
     function shareProfile() {
       const url = `${window.location.origin}/profile?u=${encodeURIComponent(activeProfileId)}`;
       if (navigator.share) {
         navigator.share({ title: document.title, url }).catch(() => {});
       } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => alert('Profile link copied!')).catch(() => prompt('Copy profile link:', url));
+        navigator.clipboard.writeText(url).then(() => showToast('Profile link copied!')).catch(() => showToast('Copy URL from address bar', true));
+      } else {
+        showToast('Copy URL from address bar', true);
       }
     }
 
@@ -250,7 +299,7 @@
 
         const postsEl = document.getElementById('p-posts');
         postsEl.innerHTML = (p.recent_posts || []).map(po => `
-          <a href="/devcircle" class="block p-3.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
+          <a href="/devcircle" class="li-item-card block p-3.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
             <span class="text-[10px] font-extrabold uppercase text-[#CDFF29]">${esc(po.post_type)}</span>
             <p class="text-sm mt-1 line-clamp-2">${esc(po.title || po.body)}</p>
             <div class="li-muted text-[11px] text-zinc-400 mt-1.5">${po.helpful_count || 0} helpful • ${po.reply_count || 0} replies</div>
@@ -259,7 +308,7 @@
 
         const projEl = document.getElementById('p-projects');
         projEl.innerHTML = (p.projects || []).map(pr => `
-          <a href="/gallery?project=${encodeURIComponent(pr.id)}" class="flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
+          <a href="/gallery?project=${encodeURIComponent(pr.id)}" class="li-item-card flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
             <img src="${esc(pr.thumbnail_url || 'Assets/hub/poster-hackathons.jpg')}" alt="${esc(pr.title)}" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-black" />
             <div class="min-w-0">
               <div class="text-sm font-bold truncate">${esc(pr.title)}</div>

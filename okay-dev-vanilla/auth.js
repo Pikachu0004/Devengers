@@ -830,14 +830,9 @@ window.DevengersAuth = {
         } else {
             authSectionHtml = `
                 <div class="mobile-sidebar-footer">
-                    <div class="flex items-center gap-2">
-                        <a href="/login" class="flex-1 text-center py-2.5 rounded-xl bg-[#CDFF29] text-black border border-black text-xs font-black uppercase tracking-wider hover:bg-white transition-colors shadow-sm" onclick="window.DevengersAuth.closeMobileDrawer()">
-                            Profile / Sign In
-                        </a>
-                        <a href="/settings" onclick="window.DevengersAuth.closeMobileDrawer()" aria-label="Settings" title="Settings" class="w-11 h-11 rounded-xl bg-white/10 hover:bg-[#CDFF29] hover:text-black border border-white/15 flex items-center justify-center transition-colors shrink-0">
-                            ${settingsGearSvg}
-                        </a>
-                    </div>
+                    <a href="/login" class="block w-full text-center py-2.5 rounded-xl bg-[#CDFF29] text-black border border-black text-xs font-black uppercase tracking-wider hover:bg-white transition-colors shadow-sm" onclick="window.DevengersAuth.closeMobileDrawer()">
+                        Sign In to Your Profile
+                    </a>
                 </div>
             `;
         }

@@ -2004,6 +2004,10 @@
         }
 
         function openMemberMiniProfile(userId, opts = {}) {
+            if (userId) {
+                window.location.href = `/profile?u=${encodeURIComponent(userId)}`;
+                return;
+            }
             const info = memberProfileIndex[userId];
             if (!info) return;
             const pop = document.getElementById('member-profile-popover');

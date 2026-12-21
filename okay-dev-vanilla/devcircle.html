@@ -7,6 +7,8 @@
   <meta name="description" content="DevCircle by Devengers: a fast, LinkedIn-style developer network for posts, polls, doubt exchange, weekly challenges, trending discussions, and meaningful reputation." />
   <link rel="canonical" href="https://www.devengers.org/devcircle" />
   <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#7B42F6" />
   <meta property="og:title" content="DevCircle — Developer Network | Devengers" />
   <meta property="og:description" content="Connect with developers, share daily progress, solve doubts, vote in polls, and build real reputation." />
   <meta property="og:image" content="https://www.devengers.org/og-image.jpg" />
@@ -16,31 +18,52 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="theme.js"></script>
+  <script src="app.js" defer></script>
   <link rel="stylesheet" href="style.css" />
   <style>
     body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
     .dc-card { background: #14141c; border: 1px solid rgba(255,255,255,0.1); border-radius: 1.15rem; contain: layout style; }
+    .dc-hero { background: linear-gradient(135deg, rgba(123,66,246,0.28) 0%, #14141c 58%, #0d0d14 100%); }
     .dc-tab { white-space: nowrap; flex-shrink: 0; font-size: 0.78rem; font-weight: 700; padding: 0.5rem 0.9rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #d4d4d8; cursor: pointer; transition: background-color .12s, color .12s, border-color .12s; }
     .dc-tab.active { background: #CDFF29; color: #000; border-color: #000; font-weight: 800; }
     .dc-input { width: 100%; background: #0c0c12; border: 1px solid rgba(255,255,255,0.14); color: #fff; border-radius: 0.85rem; padding: 0.65rem 0.9rem; font-size: 0.88rem; outline: none; transition: border-color .12s; }
     .dc-input:focus { border-color: #CDFF29; }
+    .dc-action-btn { background: rgba(255,255,255,0.07); color: #f4f4f5; border: 1px solid rgba(255,255,255,0.1); transition: all .12s; }
+    .dc-action-btn:hover { background: #CDFF29; color: #000; border-color: #000; }
+    .dc-reply-box { background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.1); }
+    .dc-sort-wrap { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
+    .dc-sort-btn { color: #d4d4d8; }
+    .dc-sort-btn.active { background: #CDFF29; color: #000; font-weight: 800; }
+    .dc-toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; padding: 0.7rem 1.2rem; border-radius: 9999px; font-weight: 700; font-size: 0.8rem; box-shadow: 0 12px 32px rgba(0,0,0,0.35); max-width: 92vw; text-align: center; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    html[data-theme="peach"] .dc-card { background: #fff; border-color: rgba(15,23,42,0.1); box-shadow: 0 4px 18px rgba(15,23,42,0.06); }
+    /* Full Light Mode Contrast */
+    html[data-theme="peach"] .dc-card { background: #fff; border-color: rgba(15,23,42,0.12); box-shadow: 0 4px 18px rgba(15,23,42,0.06); }
+    html[data-theme="peach"] .dc-hero { background: linear-gradient(135deg, rgba(123,66,246,0.12) 0%, #ffffff 60%, #f8fafc 100%); }
     html[data-theme="peach"] .dc-tab { background: #fff; color: #334155; border-color: rgba(15,23,42,0.14); }
     html[data-theme="peach"] .dc-tab.active { background: #CDFF29; color: #000; border-color: #000; }
-    html[data-theme="peach"] .dc-input { background: #f8fafc; color: #0f172a; border-color: rgba(15,23,42,0.16); }
+    html[data-theme="peach"] .dc-input { background: #f8fafc; color: #0f172a; border-color: rgba(15,23,42,0.18); }
     html[data-theme="peach"] .dc-muted { color: #475569 !important; }
     html[data-theme="peach"] h1, html[data-theme="peach"] h2, html[data-theme="peach"] h3 { color: #0f172a !important; }
     html[data-theme="peach"] #post-submit-btn { background: #CDFF29 !important; color: #000 !important; border: 2px solid #000 !important; }
     html[data-theme="peach"] .dc-accent-label { color: #365314 !important; }
-    html[data-theme="peach"] .dc-chip-btn { background: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15,23,42,0.16) !important; }
+    html[data-theme="peach"] .dc-chip-btn { background: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15,23,42,0.18) !important; }
     html[data-theme="peach"] .dc-chip-btn:hover { background: #CDFF29 !important; color: #000 !important; }
+    html[data-theme="peach"] .dc-action-btn { background: #f1f5f9; color: #0f172a; border-color: rgba(15,23,42,0.14); }
+    html[data-theme="peach"] .dc-reply-box { background: #f8fafc; border-color: rgba(15,23,42,0.12); }
+    html[data-theme="peach"] .dc-sort-wrap { background: #f1f5f9; border-color: rgba(15,23,42,0.14); }
+    html[data-theme="peach"] .dc-sort-btn { color: #334155; }
+    html[data-theme="peach"] .dc-sort-btn.active { background: #CDFF29; color: #000; }
+    html[data-theme="peach"] .dc-solved-text { color: #047857 !important; }
+    html[data-theme="peach"] .dc-tier-viral { background: #ffedd5 !important; color: #9a3412 !important; border-color: #fb923c !important; }
+    html[data-theme="peach"] .dc-tier-trending { background: #f3e8ff !important; color: #6b21a8 !important; border-color: #c084fc !important; }
+    html[data-theme="peach"] .dc-tier-rising { background: #d1fae5 !important; color: #065f46 !important; border-color: #34d399 !important; }
     html[data-theme="peach"] #trending-strip button { color: #1e293b !important; }
+    html[data-theme="peach"] #post-type { background: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15,23,42,0.2) !important; }
   </style>
 </head>
 <body class="bg-[#09090d] text-white min-h-screen overflow-x-hidden">
-  <!-- Standard Devengers Navbar -->
+  <!-- Standard Centered Devengers Navbar -->
   <nav class="devengers-navbar-fixed">
     <div class="devengers-navbar-notch">
       <a href="/" class="devengers-nav-logo flex items-center gap-2 shrink-0">
@@ -58,18 +81,30 @@
         <a href="/about" class="nav-link">About</a>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <a href="/login" class="nav-auth-link hidden md:inline-flex px-3 py-1.5 rounded-full bg-black text-white text-xs font-bold uppercase">Login</a>
-        <a href="/profile" class="nav-profile-btn" title="My Profile"><span class="sr-only">Profile</span></a>
+        <button type="button" onclick="window.DevengersTheme.toggleTheme()" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
+          <div class="toggle-thumb"></div>
+        </button>
+        <div class="relative">
+          <button type="button" id="nav-notification-btn" onclick="window.DevengersNotifications.toggleDropdown(event)" class="nav-notification-btn flex items-center justify-center w-8 h-8 text-white/85 hover:text-white transition-colors relative cursor-pointer" title="Notifications" aria-label="Notifications">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span id="nav-notification-dot" class="nav-notification-dot hidden"></span>
+          </button>
+        </div>
+        <a href="/profile" class="nav-profile-btn" title="My Profile" aria-label="My Profile"><span class="sr-only">Profile</span></a>
+        <a href="/login" class="nav-auth-link hidden md:inline-flex px-2.5 py-1 text-white text-xs font-bold uppercase">Login</a>
+        <a href="/register" class="nav-auth-link hidden md:inline-flex px-3.5 py-1.5 rounded-full bg-white text-black border-2 border-black text-xs font-black uppercase">Sign Up &rarr;</a>
       </div>
     </div>
   </nav>
 
-  <main class="max-w-5xl mx-auto px-3.5 sm:px-5 pt-24 pb-20 space-y-4">
+  <main class="max-w-5xl mx-auto px-3.5 sm:px-5 pt-24 pb-14 space-y-4">
     <!-- Hero Header -->
-    <header class="dc-card p-4 sm:p-6 bg-gradient-to-br from-[#7B42F6]/25 via-[#14141c] to-[#09090d]">
+    <header class="dc-card dc-hero p-4 sm:p-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#CDFF29] text-black text-[10px] font-extrabold uppercase tracking-wider">Developer Network • Live</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#CDFF29] text-black border border-black text-[10px] font-extrabold uppercase tracking-wider">Developer Network • Live</span>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1.5">DevCircle</h1>
           <p class="dc-muted text-xs sm:text-sm text-zinc-300 mt-0.5">Connect with developers, share daily progress, solve doubts, vote in polls &amp; earn reputation for real impact.</p>
         </div>
@@ -79,9 +114,8 @@
         </div>
       </div>
 
-      <!-- Trending Tags Strip -->
       <div id="trending-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-4 mt-4 border-t border-white/10">
-        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#CDFF29] shrink-0">Trending:</span>
+        <span class="dc-accent-label text-[10px] font-extrabold uppercase tracking-wider text-[#CDFF29] shrink-0">Trending:</span>
         <button type="button" onclick="filterByTag('100DaysOfCode')" class="text-xs font-bold text-zinc-300 hover:text-[#CDFF29] shrink-0 cursor-pointer">#100DaysOfCode</button>
         <button type="button" onclick="filterByTag('Hackathon')" class="text-xs font-bold text-zinc-300 hover:text-[#CDFF29] shrink-0 cursor-pointer">#Hackathon</button>
         <button type="button" onclick="filterByTag('WebDevelopment')" class="text-xs font-bold text-zinc-300 hover:text-[#CDFF29] shrink-0 cursor-pointer">#WebDevelopment</button>
@@ -89,15 +123,15 @@
     </header>
 
     <!-- Primary Tabs -->
-    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-      <button type="button" class="dc-tab active" data-tab="feed" onclick="switchTab('feed')">Home Feed</button>
-      <button type="button" class="dc-tab" data-tab="progress" onclick="switchTab('progress')">Daily Progress</button>
-      <button type="button" class="dc-tab" data-tab="doubts" onclick="switchTab('doubts')">Doubt Exchange</button>
-      <button type="button" class="dc-tab" data-tab="polls" onclick="switchTab('polls')">Polls</button>
-      <button type="button" class="dc-tab" data-tab="challenges" onclick="switchTab('challenges')">Challenges</button>
-      <button type="button" class="dc-tab" data-tab="people" onclick="switchTab('people')">Find People</button>
-      <button type="button" class="dc-tab" data-tab="anon" onclick="switchTab('anon')">Anon Feedback</button>
-      <button type="button" class="dc-tab" data-tab="journey" onclick="switchTab('journey')">My Journey</button>
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1" role="tablist" aria-label="DevCircle sections">
+      <button type="button" role="tab" aria-selected="true" class="dc-tab active" data-tab="feed" onclick="switchTab('feed')">Home Feed</button>
+      <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="progress" onclick="switchTab('progress')">Daily Progress</button>
+      <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="doubts" onclick="switchTab('doubts')">Doubt Exchange</button>
+      <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="polls" onclick="switchTab('polls')">Polls</button>
+      <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="challenges" onclick="switchTab('challenges')">Challenges</button>
+      <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="people" onclick="switchTab('people')">Find People</button>
+      <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="anon" onclick="switchTab('anon')">Anon Feedback</button>
+      <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="journey" onclick="switchTab('journey')">My Journey</button>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
@@ -107,7 +141,7 @@
         <section id="dc-composer" class="dc-card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="dc-accent-label text-xs font-extrabold uppercase tracking-wider text-[#CDFF29]">Create Post</span>
-            <select id="post-type" class="bg-black/40 border border-white/15 rounded-full px-3 py-1 text-[11px] font-bold text-white outline-none">
+            <select id="post-type" onchange="updateComposerPlaceholder()" aria-label="Post type" class="bg-black/40 border border-white/15 rounded-full px-3 py-1 text-[11px] font-bold text-white outline-none">
               <option value="learning">Learning Update</option>
               <option value="achievement">Achievement</option>
               <option value="discussion">Discussion</option>
@@ -122,7 +156,7 @@
           <textarea id="post-body" rows="3" class="dc-input leading-relaxed" placeholder="What are you building or learning today? Share updates, wins, or questions... (#100DaysOfCode #Hackathon)"></textarea>
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <input id="post-college" type="text" class="dc-input py-1.5 text-xs flex-1 min-w-[140px]" placeholder="College / Company (optional)" />
-            <button type="button" id="post-submit-btn" onclick="submitPost()" class="px-5 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold hover:bg-white transition-colors cursor-pointer shrink-0">
+            <button type="button" id="post-submit-btn" onclick="submitPost()" class="px-5 py-2 rounded-full bg-[#CDFF29] text-black border border-black text-xs font-extrabold hover:bg-white transition-colors cursor-pointer shrink-0">
               Post to DevCircle
             </button>
           </div>
@@ -130,20 +164,26 @@
 
         <div id="dc-sort-bar" class="flex items-center justify-between gap-2 px-1">
           <span class="dc-muted text-[11px] font-bold uppercase tracking-wider text-zinc-400">Feed Ranking</span>
-          <div class="inline-flex items-center gap-1 p-1 rounded-full bg-white/5 border border-white/10">
-            <button type="button" id="sort-top-btn" onclick="setSortMode('top')" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#CDFF29] text-black cursor-pointer">Top (For You)</button>
-            <button type="button" id="sort-latest-btn" onclick="setSortMode('latest')" class="px-3 py-1 rounded-full text-[11px] font-bold text-zinc-300 hover:text-white cursor-pointer">Latest</button>
+          <div class="dc-sort-wrap inline-flex items-center gap-1 p-1 rounded-full">
+            <button type="button" id="sort-top-btn" onclick="setSortMode('top')" class="dc-sort-btn active px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer">Top (For You)</button>
+            <button type="button" id="sort-latest-btn" onclick="setSortMode('latest')" class="dc-sort-btn px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer">Latest</button>
           </div>
         </div>
 
         <div id="dc-active-filter" class="hidden flex items-center justify-between px-3 py-2 rounded-xl bg-[#7B42F6]/20 border border-[#7B42F6]/40 text-xs font-bold">
           <span id="dc-filter-label"></span>
-          <button type="button" onclick="clearFilters()" class="text-[#CDFF29] hover:underline cursor-pointer">Clear</button>
+          <button type="button" onclick="clearFilters()" class="dc-accent-label text-[#CDFF29] hover:underline cursor-pointer">Clear</button>
         </div>
 
         <section id="dc-content" class="space-y-3">
-          <div class="dc-card p-8 text-center text-xs font-semibold text-zinc-400">Loading DevCircle…</div>
+          <div class="dc-card p-8 text-center text-xs font-semibold dc-muted text-zinc-400">Loading DevCircle…</div>
         </section>
+
+        <div id="dc-load-more-wrap" class="hidden text-center pt-1">
+          <button type="button" id="dc-load-more-btn" onclick="loadMorePosts()" class="dc-chip-btn px-6 py-2.5 rounded-full bg-white/10 hover:bg-[#CDFF29] hover:text-black text-xs font-extrabold border border-white/15 cursor-pointer transition-colors">
+            Load More Posts
+          </button>
+        </div>
       </div>
 
       <!-- Sidebar Column -->
@@ -170,6 +210,18 @@
     </div>
   </main>
 
+  <footer class="border-t border-white/10 py-6 px-4 text-center text-xs dc-muted text-zinc-400">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-4 font-semibold">
+      <a href="/about" class="hover:underline">About</a>
+      <a href="/events" class="hover:underline">Events</a>
+      <a href="/gallery" class="hover:underline">Gallery</a>
+      <a href="/contact" class="hover:underline">Contact</a>
+      <a href="/privacy" class="hover:underline">Privacy</a>
+      <a href="/terms" class="hover:underline">Terms</a>
+    </div>
+    <p class="mt-2 opacity-75">© 2026 Devengers • DevCircle</p>
+  </footer>
+
   <script src="auth.js"></script>
   <script>
     const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -178,22 +230,63 @@
     let activeTag = '';
     let activeCollege = '';
     let currentUser = null;
+    let feedOffset = 0;
+    let loadedPosts = [];
+    const PAGE_SIZE = 20;
     const seenImpressions = new Set();
     const apiCache = new Map();
     const CACHE_TTL_MS = 45000;
 
+    const PLACEHOLDERS = {
+      learning: 'Share what you learned today, a concept that clicked, or your #100DaysOfCode update…',
+      achievement: 'Celebrate a win, shipped feature, hackathon result, or new milestone…',
+      discussion: 'Start a thoughtful developer discussion — tools, architecture, or career thoughts…',
+      question: 'Ask your doubt clearly (include stack, error message, or what you already tried)…',
+      event: 'Share a hackathon, meetup, or tech event worth checking out…',
+      internship: 'Share internship openings, referral tips, or interview experiences…',
+      news: 'Drop a tech news link or quick takeaway for fellow builders…',
+      anon: 'Share constructive anonymous feedback (automatically moderated for safety)…'
+    };
+
+    function toast(msg, isErr = false) {
+      const old = document.getElementById('dc-toast-el');
+      if (old) old.remove();
+      const el = document.createElement('div');
+      el.id = 'dc-toast-el';
+      el.className = 'dc-toast ' + (isErr ? 'bg-red-600 text-white' : 'bg-[#CDFF29] text-black border border-black');
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function updateComposerPlaceholder() {
+      const type = document.getElementById('post-type').value;
+      document.getElementById('post-body').placeholder = PLACEHOLDERS[type] || PLACEHOLDERS.discussion;
+    }
+
+    async function cachedFetch(url, force = false) {
+      if (!force && apiCache.has(url)) {
+        const entry = apiCache.get(url);
+        if (Date.now() - entry.ts < CACHE_TTL_MS) return entry.data;
+      }
+      const res = await fetch(url, { cache: 'no-store' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      apiCache.set(url, { ts: Date.now(), data });
+      return data;
+    }
+
+    function invalidateCache(prefix = '') {
+      if (!prefix) { apiCache.clear(); return; }
+      for (const k of Array.from(apiCache.keys())) {
+        if (k.includes(prefix)) apiCache.delete(k);
+      }
+    }
+
     function setSortMode(mode) {
       currentSort = mode === 'latest' ? 'latest' : 'top';
-      const topBtn = document.getElementById('sort-top-btn');
-      const latBtn = document.getElementById('sort-latest-btn');
-      if (topBtn && latBtn) {
-        topBtn.className = currentSort === 'top'
-          ? 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#CDFF29] text-black cursor-pointer'
-          : 'px-3 py-1 rounded-full text-[11px] font-bold text-zinc-300 hover:text-white cursor-pointer';
-        latBtn.className = currentSort === 'latest'
-          ? 'px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#CDFF29] text-black cursor-pointer'
-          : 'px-3 py-1 rounded-full text-[11px] font-bold text-zinc-300 hover:text-white cursor-pointer';
-      }
+      document.getElementById('sort-top-btn').classList.toggle('active', currentSort === 'top');
+      document.getElementById('sort-latest-btn').classList.toggle('active', currentSort === 'latest');
       switchTab(currentTab, false);
     }
 
@@ -209,24 +302,6 @@
       }).catch(() => {});
     }
 
-    async function cachedFetch(url, force = false) {
-      if (!force && apiCache.has(url)) {
-        const entry = apiCache.get(url);
-        if (Date.now() - entry.ts < CACHE_TTL_MS) return entry.data;
-      }
-      const res = await fetch(url, { cache: 'no-store' });
-      const data = await res.json();
-      apiCache.set(url, { ts: Date.now(), data });
-      return data;
-    }
-
-    function invalidateCache(prefix = '') {
-      if (!prefix) { apiCache.clear(); return; }
-      for (const k of Array.from(apiCache.keys())) {
-        if (k.includes(prefix)) apiCache.delete(k);
-      }
-    }
-
     function timeAgo(iso) {
       if (!iso) return '';
       const diff = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
@@ -238,7 +313,8 @@
 
     function requireLogin() {
       if (!currentUser) {
-        window.location.href = `/login?redirect=${encodeURIComponent('/devcircle')}`;
+        toast('Please sign in first to participate.', true);
+        setTimeout(() => { window.location.href = `/login?redirect=${encodeURIComponent('/devcircle')}`; }, 650);
         return false;
       }
       return true;
@@ -262,15 +338,15 @@
         const data = await cachedFetch('/api/devcircle/trending', force);
         if (data.tags && data.tags.length) {
           document.getElementById('trending-strip').innerHTML =
-            `<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#CDFF29] shrink-0">Trending:</span>` +
+            `<span class="dc-accent-label text-[10px] font-extrabold uppercase tracking-wider text-[#CDFF29] shrink-0">Trending:</span>` +
             data.tags.map(t => `<button type="button" onclick="filterByTag('${esc(t)}')" class="text-xs font-bold text-zinc-300 hover:text-[#CDFF29] shrink-0 cursor-pointer">#${esc(t)}</button>`).join('');
         }
         const colEl = document.getElementById('college-trending-list');
         if (data.colleges && data.colleges.length) {
           colEl.innerHTML = data.colleges.map(c => `
-            <button type="button" onclick="filterByCollege('${esc(c.college)}')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors cursor-pointer text-left">
+            <button type="button" onclick="filterByCollege('${esc(c.college)}')" class="dc-action-btn w-full flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-left">
               <span class="font-semibold truncate pr-2">${esc(c.college)}</span>
-              <span class="text-[11px] font-extrabold text-[#CDFF29] shrink-0">${c.posts} posts</span>
+              <span class="dc-accent-label text-[11px] font-extrabold text-[#CDFF29] shrink-0">${c.posts} posts</span>
             </button>
           `).join('');
         } else {
@@ -285,13 +361,19 @@
 
     function switchTab(tab, force = false) {
       currentTab = tab;
-      document.querySelectorAll('.dc-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      document.getElementById('dc-composer').classList.toggle('hidden', !['feed', 'progress', 'doubts', 'anon'].includes(tab));
-      const sortBar = document.getElementById('dc-sort-bar');
-      if (sortBar) sortBar.classList.toggle('hidden', !['feed', 'progress', 'doubts', 'anon'].includes(tab));
+      document.querySelectorAll('.dc-tab').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      const isFeedLike = ['feed', 'progress', 'doubts', 'anon'].includes(tab);
+      document.getElementById('dc-composer').classList.toggle('hidden', !isFeedLike);
+      document.getElementById('dc-sort-bar').classList.toggle('hidden', !isFeedLike);
+      document.getElementById('dc-load-more-wrap').classList.add('hidden');
       if (tab === 'progress') document.getElementById('post-type').value = 'learning';
       if (tab === 'doubts') document.getElementById('post-type').value = 'question';
       if (tab === 'anon') document.getElementById('post-type').value = 'anon';
+      updateComposerPlaceholder();
 
       const fBar = document.getElementById('dc-active-filter');
       if (activeTag || activeCollege) {
@@ -304,85 +386,107 @@
       if (tab === 'polls') return loadPolls(force);
       if (tab === 'challenges') return loadChallenges(force);
       if (tab === 'people') return loadPeople('', force);
+      feedOffset = 0;
+      loadedPosts = [];
       const typeMap = { feed: 'all', progress: 'learning', doubts: 'question', anon: 'anon', journey: 'mine' };
-      loadFeed(typeMap[tab] || 'all', force);
+      loadFeed(typeMap[tab] || 'all', force, false);
     }
 
-    async function loadFeed(postType, force = false) {
+    function renderPostCards(posts) {
+      return posts.map(p => {
+        const isAnon = Boolean(p.is_anonymous);
+        const avatarHtml = (!isAnon && p.author_avatar)
+          ? `<img src="${esc(p.author_avatar)}" alt="${esc(p.author_name)}" loading="lazy" class="w-9 h-9 rounded-full object-cover border border-white/15 bg-black shrink-0" />`
+          : `<span class="w-9 h-9 rounded-full bg-[#7B42F6]/40 text-white font-extrabold text-xs flex items-center justify-center shrink-0">${isAnon ? '?' : esc((p.author_name || 'D')[0].toUpperCase())}</span>`;
+        const authorLinkStart = (!isAnon && p.user_id) ? `<a href="/profile?u=${encodeURIComponent(p.user_id)}" class="flex items-center gap-2.5 min-w-0 hover:opacity-85">` : `<div class="flex items-center gap-2.5 min-w-0">`;
+        const authorLinkEnd = (!isAnon && p.user_id) ? `</a>` : `</div>`;
+        const tier = p.reach_tier || 'normal';
+        const tierBadge = tier === 'viral'
+          ? `<span class="dc-tier-viral px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/35 text-[10px] font-extrabold uppercase shrink-0">Viral</span>`
+          : (tier === 'trending'
+              ? `<span class="dc-tier-trending px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/35 text-[10px] font-extrabold uppercase shrink-0">Trending</span>`
+              : (tier === 'rising' ? `<span class="dc-tier-rising px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase shrink-0">Rising</span>` : ''));
+        return `
+          <article class="dc-card p-4 space-y-2.5" data-post-id="${esc(p.id)}" data-post-owner="${esc(p.user_id || '')}" data-post-type="${esc(p.post_type)}" data-accepted-id="${esc(p.accepted_reply_id || '')}">
+            <div class="flex items-start justify-between gap-2">
+              ${authorLinkStart}
+                ${avatarHtml}
+                <div class="min-w-0">
+                  <div class="text-sm font-bold truncate">${esc(p.author_name)}</div>
+                  <div class="dc-muted text-[11px] text-zinc-400 truncate">${esc(p.college || p.author_college || 'Devengers')} • ${timeAgo(p.created_at)}</div>
+                </div>
+              ${authorLinkEnd}
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${tierBadge}
+                <span class="dc-chip-btn px-2.5 py-0.5 rounded-full bg-white/10 text-[10px] font-extrabold uppercase text-[#CDFF29] dc-accent-label shrink-0">${esc(p.post_type)}</span>
+              </div>
+            </div>
+            ${p.title ? `<h3 class="text-base font-extrabold leading-snug">${esc(p.title)}</h3>` : ''}
+            <p class="dc-muted text-sm text-zinc-200 leading-relaxed whitespace-pre-line">${esc(p.body)}</p>
+            ${(p.tags && p.tags.length) ? `<div class="flex flex-wrap gap-1.5">${p.tags.map(t => `<button type="button" onclick="filterByTag('${esc(t)}')" class="dc-accent-label text-[11px] font-bold text-[#CDFF29] hover:underline cursor-pointer">#${esc(t)}</button>`).join('')}</div>` : ''}
+            <div class="flex items-center gap-2.5 pt-2 border-t border-white/10 text-xs font-bold flex-wrap">
+              <button type="button" onclick="voteHelpful('post','${esc(p.id)}', this)" class="dc-action-btn px-3 py-1 rounded-full cursor-pointer">
+                Helpful (${p.helpful_count || 0})
+              </button>
+              <button type="button" onclick="toggleReplies('${esc(p.id)}')" class="dc-action-btn px-3 py-1 rounded-full cursor-pointer">
+                Replies (${p.reply_count || 0})
+              </button>
+              <span class="dc-muted ml-auto text-[10px] font-semibold text-zinc-400">${p.views_count || 1} views</span>
+              ${p.accepted_reply_id ? `<span class="dc-solved-text text-[11px] font-extrabold text-emerald-400">✓ Solved</span>` : ''}
+            </div>
+            <div id="replies-${esc(p.id)}" class="hidden pt-2 border-t border-white/10 space-y-2"></div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function loadFeed(postType, force = false, append = false) {
       const box = document.getElementById('dc-content');
+      const moreWrap = document.getElementById('dc-load-more-wrap');
       if (postType === 'mine' && !currentUser) {
-        box.innerHTML = `<div class="dc-card p-6 text-center space-y-3"><p class="text-sm font-bold">Sign in to view your personal growth timeline.</p><a href="/login?redirect=/devcircle" class="inline-block px-5 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold">Login</a></div>`;
+        box.innerHTML = `<div class="dc-card p-6 text-center space-y-3"><p class="text-sm font-bold">Sign in to view your personal growth timeline.</p><a href="/login?redirect=/devcircle" class="inline-block px-5 py-2 rounded-full bg-[#CDFF29] text-black border border-black text-xs font-extrabold">Login</a></div>`;
+        moreWrap.classList.add('hidden');
         return;
       }
-      const qs = new URLSearchParams({ type: postType, limit: '20', sort: currentSort });
+      const qs = new URLSearchParams({ type: postType, limit: String(PAGE_SIZE), offset: String(feedOffset), sort: currentSort });
       if (activeTag) qs.set('tag', activeTag);
       if (activeCollege) qs.set('college', activeCollege);
       const url = `/api/devcircle/feed?${qs}`;
-      if (!apiCache.has(url)) {
-        box.innerHTML = `<div class="dc-card p-6 text-center text-xs text-zinc-400">Loading posts…</div>`;
+      if (!append && !apiCache.has(url)) {
+        box.innerHTML = `<div class="dc-card p-6 text-center text-xs dc-muted text-zinc-400">Loading posts…</div>`;
       }
       try {
         const data = await cachedFetch(url, force);
         const posts = data.posts || [];
-        if (!posts.length) {
+        if (append) {
+          loadedPosts = loadedPosts.concat(posts);
+        } else {
+          loadedPosts = posts;
+        }
+        if (!loadedPosts.length) {
           box.innerHTML = `<div class="dc-card p-8 text-center text-sm dc-muted text-zinc-400">No posts here yet. Share the first update!</div>`;
+          moreWrap.classList.add('hidden');
           return;
         }
-        box.innerHTML = posts.map(p => {
-          const isAnon = Boolean(p.is_anonymous);
-          const avatarHtml = (!isAnon && p.author_avatar)
-            ? `<img src="${esc(p.author_avatar)}" alt="${esc(p.author_name)}" loading="lazy" class="w-9 h-9 rounded-full object-cover border border-white/15 bg-black shrink-0" />`
-            : `<span class="w-9 h-9 rounded-full bg-[#7B42F6]/40 text-white font-extrabold text-xs flex items-center justify-center shrink-0">${isAnon ? '?' : esc((p.author_name || 'D')[0].toUpperCase())}</span>`;
-          const authorLinkStart = (!isAnon && p.user_id) ? `<a href="/profile?u=${encodeURIComponent(p.user_id)}" class="flex items-center gap-2.5 min-w-0 hover:opacity-85">` : `<div class="flex items-center gap-2.5 min-w-0">`;
-          const authorLinkEnd = (!isAnon && p.user_id) ? `</a>` : `</div>`;
-          const tier = p.reach_tier || 'normal';
-          const tierBadge = tier === 'viral'
-            ? `<span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/35 text-[10px] font-extrabold uppercase shrink-0">Viral</span>`
-            : (tier === 'trending'
-                ? `<span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/35 text-[10px] font-extrabold uppercase shrink-0">Trending</span>`
-                : (tier === 'rising' ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase shrink-0">Rising</span>` : ''));
-          return `
-            <article class="dc-card p-4 space-y-2.5">
-              <div class="flex items-start justify-between gap-2">
-                ${authorLinkStart}
-                  ${avatarHtml}
-                  <div class="min-w-0">
-                    <div class="text-sm font-bold truncate">${esc(p.author_name)}</div>
-                    <div class="dc-muted text-[11px] text-zinc-400 truncate">${esc(p.college || p.author_college || 'Devengers')} • ${timeAgo(p.created_at)}</div>
-                  </div>
-                ${authorLinkEnd}
-                <div class="flex items-center gap-1.5 shrink-0">
-                  ${tierBadge}
-                  <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-[10px] font-extrabold uppercase text-[#CDFF29] dc-accent-label shrink-0">${esc(p.post_type)}</span>
-                </div>
-              </div>
-              ${p.title ? `<h3 class="text-base font-extrabold leading-snug">${esc(p.title)}</h3>` : ''}
-              <p class="dc-muted text-sm text-zinc-200 leading-relaxed whitespace-pre-line">${esc(p.body)}</p>
-              ${(p.tags && p.tags.length) ? `<div class="flex flex-wrap gap-1.5">${p.tags.map(t => `<button type="button" onclick="filterByTag('${esc(t)}')" class="dc-accent-label text-[11px] font-bold text-[#CDFF29] hover:underline cursor-pointer">#${esc(t)}</button>`).join('')}</div>` : ''}
-              <div class="flex items-center gap-3 pt-2 border-t border-white/10 text-xs font-bold">
-                <button type="button" onclick="voteHelpful('post','${esc(p.id)}', this)" class="px-3 py-1 rounded-full bg-white/5 hover:bg-[#CDFF29] hover:text-black transition-colors cursor-pointer">
-                  Helpful (${p.helpful_count || 0})
-                </button>
-                <button type="button" onclick="toggleReplies('${esc(p.id)}')" class="px-3 py-1 rounded-full bg-white/5 hover:bg-white/15 transition-colors cursor-pointer">
-                  Replies (${p.reply_count || 0})
-                </button>
-                <span class="dc-muted ml-auto text-[10px] font-semibold text-zinc-400">${p.views_count || 1} views</span>
-                ${p.accepted_reply_id ? `<span class="text-[11px] font-extrabold text-emerald-400">✓ Solved</span>` : ''}
-              </div>
-              <div id="replies-${esc(p.id)}" class="hidden pt-2 border-t border-white/10 space-y-2"></div>
-            </article>
-          `;
-        }).join('');
+        box.innerHTML = renderPostCards(loadedPosts);
+        moreWrap.classList.toggle('hidden', posts.length < PAGE_SIZE);
         sendImpressions(posts);
       } catch (e) {
-        box.innerHTML = `<div class="dc-card p-6 text-center text-sm text-red-400">Unable to load feed.</div>`;
+        if (!append) box.innerHTML = `<div class="dc-card p-6 text-center text-sm text-red-400">${esc(e.message || 'Unable to load feed.')}</div>`;
+        else toast(e.message || 'Could not load more posts.', true);
       }
+    }
+
+    function loadMorePosts() {
+      feedOffset += PAGE_SIZE;
+      const typeMap = { feed: 'all', progress: 'learning', doubts: 'question', anon: 'anon', journey: 'mine' };
+      loadFeed(typeMap[currentTab] || 'all', true, true);
     }
 
     async function submitPost() {
       if (!requireLogin()) return;
       const body = document.getElementById('post-body').value.trim();
-      if (body.length < 8) return alert('Write at least a short message (8+ characters).');
+      if (body.length < 8) return toast('Write at least a short message (8+ characters).', true);
       const btn = document.getElementById('post-submit-btn');
       btn.disabled = true;
       try {
@@ -396,15 +500,17 @@
             college: document.getElementById('post-college').value.trim()
           })
         });
-        const data = await res.json();
-        if (!data.success) return alert(data.error || 'Could not post.');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return toast(data.error || 'Could not publish post.', true);
         document.getElementById('post-title').value = '';
         document.getElementById('post-body').value = '';
-        if (data.moderated) alert(data.message);
+        toast(data.moderated ? data.message : 'Posted to DevCircle!');
         invalidateCache('/api/devcircle/feed');
         invalidateCache('/api/devcircle/trending');
         switchTab(currentTab, true);
         loadTrending(true);
+      } catch (_) {
+        toast('Network error while posting.', true);
       } finally {
         btn.disabled = false;
       }
@@ -412,157 +518,216 @@
 
     async function voteHelpful(type, id, btn) {
       if (!requireLogin()) return;
-      const res = await fetch('/api/devcircle/helpful', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ target_type: type, target_id: id })
-      });
-      const data = await res.json();
-      if (data.success && btn) {
-        btn.textContent = `Helpful (${data.helpful_count})`;
+      try {
+        const res = await fetch('/api/devcircle/helpful', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target_type: type, target_id: id })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return toast(data.error || 'Vote failed.', true);
+        if (btn) btn.textContent = `Helpful (${data.helpful_count})`;
         invalidateCache('/api/devcircle/feed');
+      } catch (_) {
+        toast('Network error while voting.', true);
+      }
+    }
+
+    async function acceptReply(postId, replyId) {
+      if (!requireLogin()) return;
+      try {
+        const res = await fetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/accept`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reply_id: replyId })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return toast(data.error || 'Could not mark answer.', true);
+        toast('Accepted! Author awarded +10 reputation.');
+        invalidateCache('/api/devcircle/feed');
+        const wrap = document.getElementById(`replies-${postId}`);
+        if (wrap) { wrap.classList.add('hidden'); toggleReplies(postId); }
+      } catch (_) {
+        toast('Network error.', true);
       }
     }
 
     async function toggleReplies(postId) {
       const wrap = document.getElementById(`replies-${postId}`);
+      if (!wrap) return;
       if (!wrap.classList.contains('hidden')) { wrap.classList.add('hidden'); return; }
       wrap.classList.remove('hidden');
-      wrap.innerHTML = `<div class="text-[11px] text-zinc-400">Loading replies…</div>`;
-      const data = await cachedFetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/replies`, true);
-      const rows = (data.replies || []).map(r => `
-        <div class="p-2.5 rounded-xl bg-black/25 border ${r.is_accepted ? 'border-emerald-500/60' : 'border-white/10'} text-xs space-y-1">
-          <div class="flex items-center justify-between gap-2">
-            <a href="/profile?u=${encodeURIComponent(r.user_id)}" class="font-bold hover:text-[#CDFF29]">${esc(r.author_name)}</a>
-            <span class="dc-muted text-[10px] text-zinc-400">${r.is_accepted ? '✓ Accepted • ' : ''}${timeAgo(r.created_at)}</span>
+      wrap.innerHTML = `<div class="text-[11px] dc-muted text-zinc-400">Loading replies…</div>`;
+      const card = document.querySelector(`[data-post-id="${postId}"]`);
+      const isPostOwner = currentUser && card && card.dataset.postOwner === currentUser.id;
+      const isQuestion = card && card.dataset.postType === 'question';
+      try {
+        const data = await cachedFetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/replies`, true);
+        const rows = (data.replies || []).map(r => `
+          <div class="dc-reply-box p-2.5 rounded-xl ${r.is_accepted ? 'border-emerald-500/70' : ''} text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <a href="/profile?u=${encodeURIComponent(r.user_id)}" class="font-bold hover:text-[#CDFF29]">${esc(r.author_name)}</a>
+              <div class="flex items-center gap-2">
+                ${r.is_accepted ? `<span class="dc-solved-text text-[10px] font-extrabold text-emerald-400">✓ Accepted Answer</span>` : ''}
+                ${isPostOwner && isQuestion && !r.is_accepted ? `<button type="button" onclick="acceptReply('${esc(postId)}','${esc(r.id)}')" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[10px] font-extrabold cursor-pointer">Mark Accepted (+10)</button>` : ''}
+                <span class="dc-muted text-[10px] text-zinc-400">${timeAgo(r.created_at)}</span>
+              </div>
+            </div>
+            <p class="dc-muted text-zinc-200">${esc(r.body)}</p>
           </div>
-          <p class="dc-muted text-zinc-200">${esc(r.body)}</p>
-        </div>
-      `).join('');
-      wrap.innerHTML = `${rows}<div class="flex gap-2 pt-1"><input id="rep-in-${esc(postId)}" type="text" class="dc-input py-1.5 text-xs flex-1" placeholder="Write a helpful reply..." /><button type="button" onclick="sendReply('${esc(postId)}')" class="px-4 py-1.5 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold cursor-pointer">Reply</button></div>`;
+        `).join('');
+        wrap.innerHTML = `${rows}<div class="flex gap-2 pt-1"><input id="rep-in-${esc(postId)}" type="text" class="dc-input py-1.5 text-xs flex-1" placeholder="Write a helpful reply..." /><button type="button" onclick="sendReply('${esc(postId)}')" class="px-4 py-1.5 rounded-full bg-[#CDFF29] text-black border border-black text-xs font-extrabold cursor-pointer">Reply</button></div>`;
+      } catch (e) {
+        wrap.innerHTML = `<div class="text-xs text-red-400">${esc(e.message || 'Could not load replies.')}</div>`;
+      }
     }
 
     async function sendReply(postId) {
       if (!requireLogin()) return;
       const inp = document.getElementById(`rep-in-${postId}`);
       const body = (inp.value || '').trim();
-      if (body.length < 3) return;
-      const res = await fetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/replies`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ body })
-      });
-      const data = await res.json();
-      if (data.success) {
+      if (body.length < 3) return toast('Reply is too short.', true);
+      try {
+        const res = await fetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/replies`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ body })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return toast(data.error || 'Reply failed.', true);
         invalidateCache('/api/devcircle/feed');
         const wrap = document.getElementById(`replies-${postId}`);
         wrap.classList.add('hidden');
         toggleReplies(postId);
+      } catch (_) {
+        toast('Network error sending reply.', true);
       }
     }
 
     async function loadPolls(force = false) {
       const box = document.getElementById('dc-content');
-      const data = await cachedFetch('/api/devcircle/polls', force);
-      const polls = data.polls || [];
-      box.innerHTML = `
-        <div class="dc-card p-4 space-y-2.5">
-          <div class="text-xs font-extrabold uppercase text-[#CDFF29]">Create Poll</div>
-          <input id="poll-q" class="dc-input py-2 text-sm" placeholder="Ask developers a quick poll question..." />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="poll-o1" class="dc-input py-1.5 text-xs" placeholder="Option 1" />
-            <input id="poll-o2" class="dc-input py-1.5 text-xs" placeholder="Option 2" />
-            <input id="poll-o3" class="dc-input py-1.5 text-xs" placeholder="Option 3 (optional)" />
-            <input id="poll-o4" class="dc-input py-1.5 text-xs" placeholder="Option 4 (optional)" />
-          </div>
-          <button type="button" onclick="createPoll()" class="px-5 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold cursor-pointer">Launch Poll</button>
-        </div>
-      ` + polls.map(p => {
-        const total = Math.max(1, p.total_votes || 0);
-        return `
+      try {
+        const data = await cachedFetch('/api/devcircle/polls', force);
+        const polls = data.polls || [];
+        box.innerHTML = `
           <div class="dc-card p-4 space-y-2.5">
-            <div class="text-[11px] dc-muted text-zinc-400 font-semibold">${esc(p.college)} • ${p.total_votes || 0} votes</div>
-            <h3 class="text-base font-extrabold">${esc(p.question)}</h3>
-            <div class="space-y-2">
-              ${(p.options || []).map((o, idx) => {
-                const pct = Math.round(((o.votes || 0) / total) * 100);
-                return `<button type="button" onclick="votePoll('${esc(p.id)}', ${idx})" class="w-full text-left relative overflow-hidden rounded-xl border ${p.user_vote === idx ? 'border-[#CDFF29]' : 'border-white/10'} bg-white/5 px-3.5 py-2.5 text-xs font-bold cursor-pointer">
-                  <div class="absolute inset-y-0 left-0 bg-[#7B42F6]/35" style="width:${pct}%"></div>
-                  <div class="relative flex justify-between"><span>${esc(o.label)}</span><span>${pct}%</span></div>
-                </button>`;
-              }).join('')}
+            <div class="dc-accent-label text-xs font-extrabold uppercase text-[#CDFF29]">Create Poll</div>
+            <input id="poll-q" class="dc-input py-2 text-sm" placeholder="Ask developers a quick poll question..." />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="poll-o1" class="dc-input py-1.5 text-xs" placeholder="Option 1" />
+              <input id="poll-o2" class="dc-input py-1.5 text-xs" placeholder="Option 2" />
+              <input id="poll-o3" class="dc-input py-1.5 text-xs" placeholder="Option 3 (optional)" />
+              <input id="poll-o4" class="dc-input py-1.5 text-xs" placeholder="Option 4 (optional)" />
             </div>
+            <button type="button" onclick="createPoll()" class="px-5 py-2 rounded-full bg-[#CDFF29] text-black border border-black text-xs font-extrabold cursor-pointer">Launch Poll</button>
           </div>
-        `;
-      }).join('');
+        ` + polls.map(p => {
+          const total = Math.max(1, p.total_votes || 0);
+          return `
+            <div class="dc-card p-4 space-y-2.5">
+              <div class="text-[11px] dc-muted text-zinc-400 font-semibold">${esc(p.college)} • ${p.total_votes || 0} votes</div>
+              <h3 class="text-base font-extrabold">${esc(p.question)}</h3>
+              <div class="space-y-2">
+                ${(p.options || []).map((o, idx) => {
+                  const pct = Math.round(((o.votes || 0) / total) * 100);
+                  return `<button type="button" onclick="votePoll('${esc(p.id)}', ${idx})" class="dc-action-btn w-full text-left relative overflow-hidden rounded-xl border ${p.user_vote === idx ? 'border-[#CDFF29]' : ''} px-3.5 py-2.5 text-xs font-bold cursor-pointer">
+                    <div class="absolute inset-y-0 left-0 bg-[#7B42F6]/30" style="width:${pct}%"></div>
+                    <div class="relative flex justify-between"><span>${esc(o.label)}</span><span>${pct}%</span></div>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        box.innerHTML = `<div class="dc-card p-6 text-center text-sm text-red-400">${esc(e.message || 'Unable to load polls.')}</div>`;
+      }
     }
 
     async function createPoll() {
       if (!requireLogin()) return;
       const question = document.getElementById('poll-q').value.trim();
       const options = ['poll-o1','poll-o2','poll-o3','poll-o4'].map(id => document.getElementById(id).value.trim()).filter(Boolean);
-      const res = await fetch('/api/devcircle/polls', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ question, options }) });
-      const data = await res.json();
-      if (!data.success) return alert(data.error || 'Could not create poll.');
-      invalidateCache('/api/devcircle/polls');
-      loadPolls(true);
+      try {
+        const res = await fetch('/api/devcircle/polls', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ question, options }) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return toast(data.error || 'Could not create poll.', true);
+        toast('Poll launched!');
+        invalidateCache('/api/devcircle/polls');
+        loadPolls(true);
+      } catch (_) { toast('Network error.', true); }
     }
 
     async function votePoll(pollId, idx) {
       if (!requireLogin()) return;
-      const res = await fetch(`/api/devcircle/polls/${encodeURIComponent(pollId)}/vote`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ option_index: idx }) });
-      const data = await res.json();
-      if (!data.success) return alert(data.error || 'Already voted.');
-      invalidateCache('/api/devcircle/polls');
-      loadPolls(true);
+      try {
+        const res = await fetch(`/api/devcircle/polls/${encodeURIComponent(pollId)}/vote`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ option_index: idx }) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return toast(data.error || 'Already voted.', true);
+        toast('Vote recorded!');
+        invalidateCache('/api/devcircle/polls');
+        loadPolls(true);
+      } catch (_) { toast('Network error.', true); }
     }
 
     async function loadChallenges(force = false) {
       const box = document.getElementById('dc-content');
-      const data = await cachedFetch('/api/devcircle/challenges', force);
-      box.innerHTML = (data.challenges || []).map(c => `
-        <div class="dc-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <span class="text-[10px] font-extrabold uppercase text-[#CDFF29]">#${esc(c.tag)} • +${c.points_reward} pts</span>
-            <h3 class="text-base font-extrabold">${esc(c.title)}</h3>
-            <p class="dc-muted text-xs text-zinc-300">${esc(c.description)}</p>
-            <div class="dc-muted text-[11px] text-zinc-400">${c.participant_count || 0} developers joined</div>
+      try {
+        const data = await cachedFetch('/api/devcircle/challenges', force);
+        box.innerHTML = (data.challenges || []).map(c => `
+          <div class="dc-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <span class="dc-accent-label text-[10px] font-extrabold uppercase text-[#CDFF29]">#${esc(c.tag)} • +${c.points_reward} pts</span>
+              <h3 class="text-base font-extrabold">${esc(c.title)}</h3>
+              <p class="dc-muted text-xs text-zinc-300">${esc(c.description)}</p>
+              <div class="dc-muted text-[11px] text-zinc-400">${c.participant_count || 0} developers joined</div>
+            </div>
+            <button type="button" onclick="joinChallenge('${esc(c.id)}')" class="px-5 py-2 rounded-full ${c.joined ? 'dc-tier-rising bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-[#CDFF29] text-black border border-black hover:bg-white'} text-xs font-extrabold shrink-0 cursor-pointer">
+              ${c.joined ? '✓ Joined' : 'Join Challenge'}
+            </button>
           </div>
-          <button type="button" onclick="joinChallenge('${esc(c.id)}')" class="px-5 py-2 rounded-full ${c.joined ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-[#CDFF29] text-black hover:bg-white'} text-xs font-extrabold shrink-0 cursor-pointer">
-            ${c.joined ? '✓ Joined' : 'Join Challenge'}
-          </button>
-        </div>
-      `).join('');
+        `).join('');
+      } catch (e) {
+        box.innerHTML = `<div class="dc-card p-6 text-center text-sm text-red-400">${esc(e.message || 'Unable to load challenges.')}</div>`;
+      }
     }
 
     async function joinChallenge(cid) {
       if (!requireLogin()) return;
-      await fetch(`/api/devcircle/challenges/${encodeURIComponent(cid)}/join`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({}) });
-      invalidateCache('/api/devcircle/challenges');
-      loadChallenges(true);
+      try {
+        const res = await fetch(`/api/devcircle/challenges/${encodeURIComponent(cid)}/join`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({}) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return toast(data.error || 'Could not join challenge.', true);
+        toast(data.already_joined ? 'Already joined!' : 'Joined challenge (+3 pts)!');
+        invalidateCache('/api/devcircle/challenges');
+        loadChallenges(true);
+      } catch (_) { toast('Network error.', true); }
     }
 
     async function loadPeople(q, force = false) {
       const box = document.getElementById('dc-content');
-      const data = await cachedFetch(`/api/devcircle/people?q=${encodeURIComponent(q || '')}`, force);
-      const cards = (data.people || []).map(u => `
-        <a href="/profile?u=${encodeURIComponent(u.id)}" class="dc-card p-4 flex items-center gap-3 hover:border-[#CDFF29]/60 transition-colors">
-          ${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="${esc(u.name)}" loading="lazy" class="w-12 h-12 rounded-full object-cover bg-black border border-white/15 shrink-0" />` : `<span class="w-12 h-12 rounded-full bg-[#7B42F6] flex items-center justify-center font-extrabold shrink-0">${esc((u.name||'D')[0])}</span>`}
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5">
-              <span class="text-sm font-extrabold truncate">${esc(u.name)}</span>
-              ${u.profile_verified ? `<span class="text-[10px] text-emerald-400 font-extrabold">✓</span>` : ''}
+      try {
+        const data = await cachedFetch(`/api/devcircle/people?q=${encodeURIComponent(q || '')}`, force);
+        const cards = (data.people || []).map(u => `
+          <a href="/profile?u=${encodeURIComponent(u.id)}" class="dc-card p-4 flex items-center gap-3 hover:border-[#CDFF29]/60 transition-colors">
+            ${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="${esc(u.name)}" loading="lazy" class="w-12 h-12 rounded-full object-cover bg-black border border-white/15 shrink-0" />` : `<span class="w-12 h-12 rounded-full bg-[#7B42F6] text-white flex items-center justify-center font-extrabold shrink-0">${esc((u.name||'D')[0])}</span>`}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-extrabold truncate">${esc(u.name)}</span>
+                ${u.profile_verified ? `<span class="dc-solved-text text-[10px] text-emerald-400 font-extrabold">✓</span>` : ''}
+              </div>
+              <div class="dc-muted text-xs text-zinc-400 truncate">${esc(u.tagline)}</div>
+              <div class="dc-accent-label text-[11px] font-bold text-[#CDFF29] mt-0.5">${u.reputation_points || 0} rep • ${esc(u.college_name)}</div>
             </div>
-            <div class="dc-muted text-xs text-zinc-400 truncate">${esc(u.tagline)}</div>
-            <div class="text-[11px] font-bold text-[#CDFF29] mt-0.5">${u.reputation_points || 0} rep • ${esc(u.college_name)}</div>
-          </div>
-        </a>
-      `).join('') || `<p class="dc-muted text-xs text-zinc-400">No developers matched.</p>`;
-      box.innerHTML = `<div class="flex gap-2"><input id="people-q" value="${esc(q || '')}" class="dc-input py-2 text-xs flex-1" placeholder="Search developers by name, college, company, or skill..." /><button type="button" onclick="loadPeople(document.getElementById('people-q').value, true)" class="px-4 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold cursor-pointer">Find</button></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">${cards}</div>`;
+          </a>
+        `).join('') || `<p class="dc-muted text-xs text-zinc-400">No developers matched.</p>`;
+        box.innerHTML = `<div class="flex gap-2"><input id="people-q" value="${esc(q || '')}" class="dc-input py-2 text-xs flex-1" placeholder="Search developers by name, college, company, or skill..." /><button type="button" onclick="loadPeople(document.getElementById('people-q').value, true)" class="px-4 py-2 rounded-full bg-[#CDFF29] text-black border border-black text-xs font-extrabold cursor-pointer">Find</button></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">${cards}</div>`;
+      } catch (e) {
+        box.innerHTML = `<div class="dc-card p-6 text-center text-sm text-red-400">${esc(e.message || 'Unable to load directory.')}</div>`;
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      // Parallel initial load for zero-waterfall speed
       Promise.allSettled([loadMe(), loadTrending(), loadFeed('all')]);
     });
   </script>
