@@ -277,6 +277,48 @@ window.DevengersAuth = {
     escape(str) {
         return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     },
+    DEFAULT_AVATAR: '/Assets/avatars/boy-coder.webp',
+    _unwrapUser(u) {
+        return (u && typeof u === 'object') ? (u.user || u) : null;
+    },
+    _normalizeAvatarUrl(raw) {
+        const clean = String(raw || '').trim();
+        if (!clean || clean === 'null' || clean === 'undefined') return '';
+        if (clean.startsWith('data:image/') || clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('/')) {
+            return clean;
+        }
+        // Only allow real relative asset paths — never render raw storage keys/filenames as broken text
+        if (/\.(webp|png|jpe?g|gif|svg)(\?.*)?$/i.test(clean) && clean.includes('/')) {
+            return '/' + clean.replace(/^\.?\//, '');
+        }
+        return '';
+    },
+    _resolveBestAvatarUrl(user) {
+        const u = this._unwrapUser(user);
+        let raw = u ? this._normalizeAvatarUrl(u.avatar_url) : '';
+        if (!raw) {
+            try {
+                const av = JSON.parse(localStorage.getItem('devengers_avatar_cache') || 'null');
+                if (av) raw = this._normalizeAvatarUrl(av.avatar_url || av.url);
+            } catch (_) {}
+        }
+        if (!raw) {
+            try {
+                const sess = this._unwrapUser(JSON.parse(localStorage.getItem('devengers_user_session') || 'null'));
+                if (sess) raw = this._normalizeAvatarUrl(sess.avatar_url);
+            } catch (_) {}
+        }
+        if (!raw) {
+            try {
+                const th = JSON.parse(localStorage.getItem('devengers_nav_avatar_thumb') || 'null');
+                if (th && typeof th.dataUrl === 'string' && th.dataUrl.startsWith('data:image/')) {
+                    return th.dataUrl;
+                }
+                if (th && th.src) raw = this._normalizeAvatarUrl(th.src);
+            } catch (_) {}
+        }
+        return raw || this.DEFAULT_AVATAR;
+    },
 
     _saveThumbCache(srcUrl, dataUrl) {
         try {
@@ -345,17 +387,13 @@ window.DevengersAuth = {
         try {
             const cached = localStorage.getItem('devengers_user_session');
             if (cached) {
-                const user = JSON.parse(cached);
+                const user = this._unwrapUser(JSON.parse(cached));
                 if (user && (user.id || user.email)) {
                     document.documentElement.classList.add('devengers-logged-in');
-                    try {
-                        if (!user.avatar_url) {
-                            const avCache = JSON.parse(localStorage.getItem('devengers_avatar_cache') || '{}');
-                            if (avCache && avCache.email === user.email && avCache.avatar_url) {
-                                user.avatar_url = avCache.avatar_url;
-                            }
-                        }
-                    } catch (_) {}
+                    const bestAv = this._resolveBestAvatarUrl(user);
+                    if (bestAv && bestAv !== this.DEFAULT_AVATAR && !user.avatar_url) {
+                        user.avatar_url = bestAv;
+                    }
                     this.currentUser = user;
                     this.applyRoleRestrictions(user);
                     this.updateNavbar(user);
@@ -602,24 +640,19 @@ window.DevengersAuth = {
         });
 
         if (user) {
+            user = this._unwrapUser(user);
             document.documentElement.classList.add('devengers-logged-in');
-            // Update Profile button with real uploaded picture inside Instagram Story Ring
+            // Always hold user's real photo in every navbar; only fall back to default WebP avatar (never raw keys/initials)
+            const resolvedUrl = this._resolveBestAvatarUrl(user);
+            const cachedThumb = (resolvedUrl && !resolvedUrl.startsWith('data:image/')) ? this.getCachedAvatarThumb(resolvedUrl) : '';
+            const avatarSrc = cachedThumb || resolvedUrl || this.DEFAULT_AVATAR;
+            const renderSig = resolvedUrl || this.DEFAULT_AVATAR;
             profileBtns.forEach(btn => {
                 btn.href = '/profile';
-                btn.setAttribute('title', `My Profile (${user.name || user.email})`);
-                
-                const initials = (user.name || user.email || 'D').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-                const rawUrl = (user.avatar_url || '').trim();
-                const resolvedUrl = rawUrl
-                    ? ((rawUrl.startsWith('http') || rawUrl.startsWith('/') || rawUrl.startsWith('data:')) ? rawUrl : '/' + rawUrl)
-                    : null;
-                const cachedThumb = this.getCachedAvatarThumb(rawUrl);
-                // Prefer synchronous instant data:URI thumbnail when available so tab switches have 0 network flash!
-                const avatarSrc = cachedThumb || resolvedUrl;
-                const renderSig = rawUrl || initials;
+                btn.setAttribute('title', `My Profile (${user.name || user.email || 'Member'})`);
                 const prevRendered = btn.dataset.renderedAvatar || '';
                 const existingImg = btn.querySelector('.nav-profile-inner img');
-                if (prevRendered === renderSig && btn.querySelector('.nav-profile-inner') && (!avatarSrc || existingImg)) {
+                if (prevRendered === renderSig && existingImg) {
                     return;
                 }
                 btn.dataset.renderedAvatar = renderSig;
@@ -627,39 +660,38 @@ window.DevengersAuth = {
                 btn.innerHTML = '<span class="sr-only">Profile</span>';
                 const inner = document.createElement('span');
                 inner.className = 'nav-profile-inner';
-                inner.title = user.name || 'User';
+                inner.title = user.name || 'Member';
+                inner.style.backgroundImage = '';
 
-                if (avatarSrc) {
-                    const img = document.createElement('img');
-                    img.loading = 'eager';
-                    img.decoding = 'sync';
-                    img.setAttribute('fetchpriority', 'high');
-                    if (!avatarSrc.startsWith('data:')) img.referrerPolicy = 'no-referrer';
-                    img.src = avatarSrc;
-                    img.alt = user.name || 'Profile';
-                    img.className = 'w-full h-full object-cover rounded-full';
-                    img.onerror = function() {
-                        if (cachedThumb && resolvedUrl && img.src === cachedThumb) {
-                            img.src = resolvedUrl;
-                            return;
-                        }
-                        if (rawUrl && /^Assets\/uploads\//i.test(rawUrl.replace(/^\//, '')) && !img.dataset.triedRender) {
-                            img.dataset.triedRender = '1';
-                            img.src = 'https://devengers-api.onrender.com/' + rawUrl.replace(/^\//, '');
-                            return;
-                        }
-                        btn.dataset.renderedAvatar = '';
-                        inner.style.backgroundImage = '';
-                        inner.innerHTML = `<span class="nav-avatar-initials">${initials}</span>`;
-                    };
-                    inner.appendChild(img);
-                    if (rawUrl && !cachedThumb) {
-                        this.cacheNavbarAvatarThumbnail(rawUrl);
+                const img = document.createElement('img');
+                img.loading = 'eager';
+                img.decoding = 'sync';
+                img.setAttribute('fetchpriority', 'high');
+                if (!avatarSrc.startsWith('data:')) img.referrerPolicy = 'no-referrer';
+                img.src = avatarSrc;
+                img.alt = user.name || 'Profile';
+                img.className = 'w-full h-full object-cover rounded-full';
+                const defaultAv = this.DEFAULT_AVATAR;
+                img.onerror = function() {
+                    if (cachedThumb && resolvedUrl && img.src === cachedThumb && resolvedUrl !== cachedThumb) {
+                        img.src = resolvedUrl;
+                        return;
                     }
-                } else {
-                    inner.innerHTML = `<span class="nav-avatar-initials">${initials}</span>`;
-                }
+                    if (/^\/?Assets\/uploads\//i.test(resolvedUrl) && !img.dataset.triedRender) {
+                        img.dataset.triedRender = '1';
+                        img.src = 'https://devengers-api.onrender.com/' + resolvedUrl.replace(/^\//, '');
+                        return;
+                    }
+                    if (!img.dataset.triedDefault) {
+                        img.dataset.triedDefault = '1';
+                        img.src = defaultAv;
+                    }
+                };
+                inner.appendChild(img);
                 btn.appendChild(inner);
+                if (resolvedUrl && resolvedUrl !== this.DEFAULT_AVATAR && !resolvedUrl.startsWith('data:') && !cachedThumb) {
+                    this.cacheNavbarAvatarThumbnail(resolvedUrl);
+                }
             });
 
             // Hide Login/Logout button from top navbar when logged in (keeps only profile avatar ring; Logout lives in /settings)
@@ -826,12 +858,8 @@ window.DevengersAuth = {
         const effectiveUser = user || (hasAuthHint ? (cachedSidebarUser || { name: 'My Account' }) : null);
         let authSectionHtml = '';
         if (effectiveUser) {
-            const rawDrawerUrl = (effectiveUser.avatar_url || '').trim();
-            const drawerCachedThumb = rawDrawerUrl ? this.getCachedAvatarThumb(rawDrawerUrl) : '';
-            const drawerAvatarSrc = drawerCachedThumb || (rawDrawerUrl ? ((rawDrawerUrl.startsWith('http') || rawDrawerUrl.startsWith('/') || rawDrawerUrl.startsWith('data:')) ? rawDrawerUrl : '/' + rawDrawerUrl) : null);
-            const drawerAvatarHtml = drawerAvatarSrc
-                ? `<img src="${drawerAvatarSrc}" referrerpolicy="no-referrer" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-[#CDFF29]/60 shrink-0">`
-                : `<span class="w-8 h-8 rounded-full bg-[#7B42F6] text-white flex items-center justify-center text-xs font-black shrink-0">${this.escape((effectiveUser.name || effectiveUser.email || 'D').charAt(0).toUpperCase())}</span>`;
+            const drawerAvatarSrc = this._resolveBestAvatarUrl(effectiveUser);
+            const drawerAvatarHtml = `<img src="${drawerAvatarSrc}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${this.DEFAULT_AVATAR}';" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-[#CDFF29]/60 shrink-0 bg-[#1e1b4b]">`;
 
             authSectionHtml = `
                 <div class="mobile-sidebar-footer">
