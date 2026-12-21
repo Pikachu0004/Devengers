@@ -480,16 +480,51 @@ body.theme-peach #all-filters-modal {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.devengers-navbar-notch > a:first-child,
+.devengers-navbar-notch > .devengers-nav-logo {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+}
+
 .devengers-navbar-notch > div.hidden.md\:flex {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     justify-content: center !important;
+    gap: clamp(0.42rem, 1.05vw, 1.05rem) !important;
+    overflow: hidden !important;
+    padding-left: 0.35rem !important;
+    padding-right: 0.35rem !important;
+}
+
+.devengers-navbar-notch .nav-link {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    font-size: clamp(9.5px, 0.78vw, 11.5px) !important;
+    letter-spacing: clamp(0.02em, 0.04vw, 0.06em) !important;
+    padding: 5px 2px !important;
 }
 
 .devengers-navbar-notch > div:last-child {
     flex-shrink: 0 !important;
     display: flex !important;
     align-items: center !important;
+    gap: clamp(0.35rem, 0.55vw, 0.65rem) !important;
+}
+
+.devengers-navbar-notch .theme-toggle-btn {
+    width: 48px !important;
+    height: 26px !important;
+    flex-shrink: 0 !important;
+}
+
+.devengers-navbar-notch .theme-toggle-btn .toggle-thumb {
+    width: 18px !important;
+    height: 18px !important;
+}
+
+[data-theme="peach"] .devengers-navbar-notch .theme-toggle-btn .toggle-thumb,
+.devengers-navbar-notch .theme-toggle-btn.is-warm .toggle-thumb {
+    transform: translateX(20px) !important;
 }
 
 .devengers-navbar-notch a[href="register.html"],
@@ -518,38 +553,26 @@ html.devengers-logged-in .nav-profile-inner > svg {
     opacity: 0 !important;
 }
 
-/* Responsive Tablet & 1280px Laptop Fit: Prevent center links from pushing SIGN UP outside pill */
-@media (min-width: 768px) and (max-width: 1380px) {
+/* Responsive Tablet & Laptop Fit: Prevent center links from colliding with logo or auth buttons */
+@media (min-width: 768px) and (max-width: 1460px) {
     .devengers-navbar-notch {
         padding-left: 1rem !important;
         padding-right: 1rem !important;
-        gap: 0.5rem !important;
+        gap: 0.45rem !important;
     }
     .devengers-nav-logo {
-        font-size: clamp(19px, 1.85vw, 26px) !important;
+        font-size: clamp(18px, 1.65vw, 24px) !important;
     }
     .devengers-navbar-notch > div.hidden.md\:flex {
-        gap: clamp(0.45rem, 1vw, 1rem) !important;
+        gap: clamp(0.38rem, 0.8vw, 0.85rem) !important;
     }
     .devengers-navbar-notch .nav-link {
-        font-size: clamp(9.5px, 0.82vw, 10.75px) !important;
-        letter-spacing: 0.04em !important;
+        font-size: clamp(9.2px, 0.72vw, 10.75px) !important;
+        letter-spacing: 0.025em !important;
         padding: 5px 1px !important;
     }
     .devengers-navbar-notch > div:last-child {
-        gap: 0.5rem !important;
-    }
-    .devengers-navbar-notch .theme-toggle-btn {
-        width: 54px !important;
-        height: 28px !important;
-    }
-    .devengers-navbar-notch .theme-toggle-btn .toggle-thumb {
-        width: 20px !important;
-        height: 20px !important;
-    }
-    [data-theme="peach"] .devengers-navbar-notch .theme-toggle-btn .toggle-thumb,
-    .devengers-navbar-notch .theme-toggle-btn.is-warm .toggle-thumb {
-        transform: translateX(24px) !important;
+        gap: 0.42rem !important;
     }
     .devengers-navbar-notch .nav-profile-btn {
         width: 34px !important;
@@ -557,19 +580,19 @@ html.devengers-logged-in .nav-profile-inner > svg {
     }
     .devengers-navbar-notch a[href="register.html"],
     .devengers-navbar-notch a[href="/register"] {
-        padding: 0.45rem 0.9rem !important;
+        padding: 0.42rem 0.85rem !important;
         font-size: 10px !important;
-        letter-spacing: 0.06em !important;
+        letter-spacing: 0.05em !important;
     }
     .devengers-navbar-notch a[href="login.html"],
     .devengers-navbar-notch a[href="/login"] {
         font-size: 10px !important;
-        letter-spacing: 0.06em !important;
+        letter-spacing: 0.05em !important;
     }
 }
-@media (min-width: 768px) and (max-width: 1080px) {
+@media (min-width: 768px) and (max-width: 1180px) {
     .devengers-navbar-notch > div.hidden.md\:flex {
-        gap: 0.4rem !important;
+        gap: 0.35rem !important;
     }
     .devengers-navbar-notch .nav-link {
         font-size: 8.75px !important;
