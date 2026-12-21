@@ -6,11 +6,19 @@
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait-primary",
-  "background_color": "#000000",
-  "theme_color": "#7B42F6",
-  "categories": ["education", "developer", "productivity"],
+  "background_color": "#0b0b0b",
+  "theme_color": "#0b0b0b",
+  "categories": [
+    "education",
+    "developer",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "/Assets/app/icon-192.png?v=2",
@@ -36,25 +44,49 @@
       "name": "Events Hub",
       "short_name": "Events",
       "url": "/events",
-      "icons": [{ "src": "/Assets/app/icon-192.png?v=2", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/Assets/app/icon-192.png?v=2",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Refer & Earn",
       "short_name": "Refer Rank",
       "url": "/refer-rank",
-      "icons": [{ "src": "/Assets/app/icon-192.png?v=2", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/Assets/app/icon-192.png?v=2",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "DSA Streak",
       "short_name": "DSA",
       "url": "/dsa",
-      "icons": [{ "src": "/Assets/app/icon-192.png?v=2", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/Assets/app/icon-192.png?v=2",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Campus PYQs",
       "short_name": "Campus",
       "url": "/campus",
-      "icons": [{ "src": "/Assets/app/icon-192.png?v=2", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/Assets/app/icon-192.png?v=2",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

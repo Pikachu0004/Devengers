@@ -28,6 +28,11 @@
                 body.classList.remove('theme-peach');
             }
         }
+        // Sync browser/mobile status bar seamlessly with active theme (no purple border/strip!)
+        const tcMeta = document.querySelector('meta[name="theme-color"]');
+        if (tcMeta) {
+            tcMeta.setAttribute('content', theme === 'peach' ? '#FBF9F5' : '#0b0b0b');
+        }
         updateToggleButtons(theme);
     }
 
