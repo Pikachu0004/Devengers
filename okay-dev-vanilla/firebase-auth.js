@@ -168,23 +168,25 @@
                         avatar_url: (data.user.avatar_url && data.user.avatar_url.length < 48000) ? data.user.avatar_url : ""
                     }));
                 } catch (e) {}
-                if (window.DevengersAuth) {
-                    window.DevengersAuth.currentUser = data.user;
-                    if (typeof window.DevengersAuth.cacheNavbarAvatarThumbnail === "function") {
-                        window.DevengersAuth.cacheNavbarAvatarThumbnail(data.user.avatar_url || "");
+                try {
+                    if (window.DevengersAuth) {
+                        window.DevengersAuth.currentUser = data.user;
+                        if (typeof window.DevengersAuth.cacheNavbarAvatarThumbnail === "function") {
+                            window.DevengersAuth.cacheNavbarAvatarThumbnail(data.user.avatar_url || "");
+                        }
+                        if (typeof window.DevengersAuth.updateNavbar === "function") {
+                            window.DevengersAuth.updateNavbar(data.user);
+                        }
                     }
-                    if (typeof window.DevengersAuth.updateNavbar === "function") {
-                        window.DevengersAuth.updateNavbar(data.user);
+                    if (window.DevengersNotifications && window.DevengersNotifications.resetOwnerConnectOnLogin) {
+                        window.DevengersNotifications.resetOwnerConnectOnLogin();
                     }
-                }
-            }
-            if (window.DevengersNotifications && window.DevengersNotifications.resetOwnerConnectOnLogin) {
-                window.DevengersNotifications.resetOwnerConnectOnLogin();
-            }
-            if (typeof window.DevengersTrack === "function") {
-                window.DevengersTrack(data.is_new_user ? "sign_up" : "login", {
-                    method: providerKey || "google"
-                });
+                    if (typeof window.DevengersTrack === "function") {
+                        window.DevengersTrack(data.is_new_user ? "sign_up" : "login", {
+                            method: providerKey || "google"
+                        });
+                    }
+                } catch (_) {}
             }
             return {
                 success: true,
@@ -315,11 +317,19 @@
             try {
                 await ensureFirebaseInitialized();
                 const result = await firebase.auth().getRedirectResult();
+                const pendingProvider = sessionStorage.getItem("devengers_pending_fb_provider") || "";
                 if (result && result.user) {
-                    const providerKey = sessionStorage.getItem("devengers_pending_fb_provider") || "firebase";
+                    const providerKey = pendingProvider || "firebase";
                     sessionStorage.removeItem("devengers_pending_fb_provider");
                     sessionStorage.removeItem("devengers_fb_redir_retry");
                     return await exchangeFirebaseUser(result.user, result.additionalUserInfo || {}, providerKey);
+                }
+                // Mobile browser fallback: if getRedirectResult returned null due to storage partitioning
+                // but Firebase already has the authenticated currentUser after redirect, complete sign-in!
+                if (pendingProvider && firebase.auth().currentUser) {
+                    sessionStorage.removeItem("devengers_pending_fb_provider");
+                    sessionStorage.removeItem("devengers_fb_redir_retry");
+                    return await exchangeFirebaseUser(firebase.auth().currentUser, {}, pendingProvider);
                 }
             } catch (err) {
                 const providerKey = sessionStorage.getItem("devengers_pending_fb_provider") || "firebase";
