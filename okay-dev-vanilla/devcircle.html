@@ -32,23 +32,30 @@
     html[data-theme="peach"] .dc-input { background: #f8fafc; color: #0f172a; border-color: rgba(15,23,42,0.16); }
     html[data-theme="peach"] .dc-muted { color: #475569 !important; }
     html[data-theme="peach"] h1, html[data-theme="peach"] h2, html[data-theme="peach"] h3 { color: #0f172a !important; }
+    html[data-theme="peach"] #post-submit-btn { background: #CDFF29 !important; color: #000 !important; border: 2px solid #000 !important; }
+    html[data-theme="peach"] .dc-accent-label { color: #365314 !important; }
+    html[data-theme="peach"] .dc-chip-btn { background: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15,23,42,0.16) !important; }
+    html[data-theme="peach"] .dc-chip-btn:hover { background: #CDFF29 !important; color: #000 !important; }
+    html[data-theme="peach"] #trending-strip button { color: #1e293b !important; }
   </style>
 </head>
 <body class="bg-[#09090d] text-white min-h-screen overflow-x-hidden">
   <!-- Standard Devengers Navbar -->
-  <nav class="devengers-navbar-fixed fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[96%] max-w-[1260px]">
-    <div class="devengers-navbar-notch flex items-center justify-between px-3 md:px-5 py-2 rounded-full bg-[#7B42F6] border-2 border-black shadow-brutal-sm">
-      <a href="/" class="flex items-center gap-2 shrink-0">
-        <span class="font-black text-lg md:text-xl tracking-tight uppercase" style="-webkit-text-stroke: 1.5px black; color: #CDFF29; text-shadow: 2px 2px 0 #000;">DEVENGERS</span>
+  <nav class="devengers-navbar-fixed">
+    <div class="devengers-navbar-notch">
+      <a href="/" class="devengers-nav-logo flex items-center gap-2 shrink-0">
+        <span class="font-black text-xl md:text-2xl tracking-tight uppercase" style="-webkit-text-stroke: 1.5px black; color: #CDFF29; text-shadow: 2px 2px 0 #000;">DEVENGERS</span>
       </a>
       <div class="hidden md:flex items-center gap-4 text-[12px] font-bold uppercase tracking-wide text-white">
-        <a href="/events" class="nav-link hover:text-[#CDFF29]">Events</a>
-        <a href="/learn" class="nav-link hover:text-[#CDFF29]">Learn</a>
-        <a href="/campus" class="nav-link hover:text-[#CDFF29]">Campus</a>
-        <a href="/dsa" class="nav-link hover:text-[#CDFF29]">DSA</a>
-        <a href="/gallery" class="nav-link hover:text-[#CDFF29]">Gallery</a>
-        <a href="/devcircle" class="nav-link active text-[#CDFF29]">DevCircle</a>
-        <a href="/about" class="nav-link hover:text-[#CDFF29]">About</a>
+        <a href="/events" class="nav-link">Events</a>
+        <a href="/learn" class="nav-link">Learn</a>
+        <a href="/campus" class="nav-link">Campus Resource</a>
+        <a href="/dsa" class="nav-link">DSA Streak</a>
+        <a href="/gallery" class="nav-link">Gallery</a>
+        <a href="/certificates" class="nav-link">Certificates</a>
+        <a href="/refer-rank" class="nav-link">Refer Rank</a>
+        <a href="/devcircle" class="nav-link active">DevCircle</a>
+        <a href="/about" class="nav-link">About</a>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <a href="/login" class="nav-auth-link hidden md:inline-flex px-3 py-1.5 rounded-full bg-black text-white text-xs font-bold uppercase">Login</a>
@@ -67,8 +74,8 @@
           <p class="dc-muted text-xs sm:text-sm text-zinc-300 mt-0.5">Connect with developers, share daily progress, solve doubts, vote in polls &amp; earn reputation for real impact.</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <a href="/profile" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/15">My Profile</a>
-          <a href="/settings" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-[#CDFF29] hover:text-black text-xs font-bold border border-white/15 transition-colors">Settings</a>
+          <a href="/profile" class="dc-chip-btn px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/15">My Profile</a>
+          <a href="/settings" class="dc-chip-btn px-3.5 py-2 rounded-full bg-white/10 hover:bg-[#CDFF29] hover:text-black text-xs font-bold border border-white/15 transition-colors">Settings</a>
         </div>
       </div>
 
@@ -99,7 +106,7 @@
         <!-- Composer -->
         <section id="dc-composer" class="dc-card p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-[#CDFF29]">Create Post</span>
+            <span class="dc-accent-label text-xs font-extrabold uppercase tracking-wider text-[#CDFF29]">Create Post</span>
             <select id="post-type" class="bg-black/40 border border-white/15 rounded-full px-3 py-1 text-[11px] font-bold text-white outline-none">
               <option value="learning">Learning Update</option>
               <option value="achievement">Achievement</option>
@@ -144,11 +151,11 @@
           <h2 class="text-sm font-extrabold">Meaningful Reputation</h2>
           <p class="dc-muted text-[11px] text-zinc-400 leading-relaxed">We reward real contributions &amp; helping builders — not just likes:</p>
           <ul class="space-y-1.5 text-xs">
-            <li class="flex justify-between"><span>Accepted Doubt Answer</span><strong class="text-[#CDFF29]">+10 pts</strong></li>
-            <li class="flex justify-between"><span>Daily Learning Update</span><strong class="text-[#CDFF29]">+5 pts</strong></li>
-            <li class="flex justify-between"><span>Helpful Reply Vote</span><strong class="text-[#CDFF29]">+3 pts</strong></li>
-            <li class="flex justify-between"><span>Join Weekly Challenge</span><strong class="text-[#CDFF29]">+3 pts</strong></li>
-            <li class="flex justify-between"><span>Poll Created</span><strong class="text-[#CDFF29]">+2 pts</strong></li>
+            <li class="flex justify-between"><span>Accepted Doubt Answer</span><strong class="dc-accent-label text-[#CDFF29]">+10 pts</strong></li>
+            <li class="flex justify-between"><span>Daily Learning Update</span><strong class="dc-accent-label text-[#CDFF29]">+5 pts</strong></li>
+            <li class="flex justify-between"><span>Helpful Reply Vote</span><strong class="dc-accent-label text-[#CDFF29]">+3 pts</strong></li>
+            <li class="flex justify-between"><span>Join Weekly Challenge</span><strong class="dc-accent-label text-[#CDFF29]">+3 pts</strong></li>
+            <li class="flex justify-between"><span>Poll Created</span><strong class="dc-accent-label text-[#CDFF29]">+2 pts</strong></li>
           </ul>
         </div>
       </aside>
