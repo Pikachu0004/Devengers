@@ -260,9 +260,26 @@ body.theme-peach:not(.landing-white):not(.about-static-theme) :is(.bg-grid, .bg-
     color: #18181B !important;
 }
 
-/* Text Overrides (exclude .about-static-theme, .landing-white dark cards, and #ad-carousel-track photo overlays!) */
-[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .text-white:not(nav *):not(#site-footer *):not(#ad-carousel-track *):not(.cert-canvas-frame *):not(.bg-\[\#7B42F6\]):not(.bg-\[\#7B42F6\] *):not(.bg-\[\#5B21B6\]):not(.bg-\[\#5B21B6\] *):not(.bg-red-500):not(.bg-red-600):not(.bg-purple-500):not(.bg-blue-600):not(.bg-emerald-600) {
+/* Flat O(1) Light Mode text-white override (zero :not(*) storms) */
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .text-white {
     color: #18181B !important;
+}
+[data-theme="peach"] nav .text-white,
+[data-theme="peach"] #site-footer .text-white,
+[data-theme="peach"] #ad-carousel-track .text-white,
+[data-theme="peach"] .cert-canvas-frame .text-white,
+[data-theme="peach"] .bg-\[\#7B42F6\].text-white,
+[data-theme="peach"] .bg-\[\#7B42F6\] .text-white,
+[data-theme="peach"] .bg-\[\#5B21B6\].text-white,
+[data-theme="peach"] .bg-\[\#5B21B6\] .text-white,
+[data-theme="peach"] .bg-black.text-white,
+[data-theme="peach"] .bg-black .text-white,
+[data-theme="peach"] .bg-red-500,
+[data-theme="peach"] .bg-red-600,
+[data-theme="peach"] .bg-purple-500,
+[data-theme="peach"] .bg-blue-600,
+[data-theme="peach"] .bg-emerald-600 {
+    color: #FFFFFF !important;
 }
 
 [data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .text-gray-300,
@@ -366,11 +383,19 @@ body.theme-peach #all-filters-modal {
     background-color: rgba(15, 23, 42, 0.58) !important;
 }
 
-/* Translucent Containers & Pills in Bright Theme (excluded on modals, About & Landing) */
-[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.bg-black\/60, .bg-black\/70, .bg-black\/80, .bg-black\/95):not(#ad-carousel-track *):not(.cert-canvas-frame *):not(#all-filters-modal):not(#all-filters-modal *):not(#project-view-modal):not(#project-upload-modal) {
+/* Translucent Containers & Pills in Bright Theme (flat O(1) rules) */
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.bg-black\/60, .bg-black\/70, .bg-black\/80, .bg-black\/95) {
     background-color: #F4EFE6 !important;
     border-color: #DFD8CD !important;
     color: #18181B !important;
+}
+[data-theme="peach"] #ad-carousel-track :is(.bg-black\/60, .bg-black\/70, .bg-black\/80, .bg-black\/95),
+[data-theme="peach"] .cert-canvas-frame :is(.bg-black\/60, .bg-black\/70, .bg-black\/80, .bg-black\/95),
+[data-theme="peach"] #all-filters-modal,
+[data-theme="peach"] #project-view-modal,
+[data-theme="peach"] #project-upload-modal {
+    background-color: rgba(15, 23, 42, 0.72) !important;
+    color: #FFFFFF !important;
 }
 
 /* Course Cards in Bright Theme */
@@ -1578,14 +1603,19 @@ html[data-theme="peach"] body:not(.landing-white) .gal-section-alt {
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(main, section, #edit-profile-modal, #log-practice-modal, #project-view-modal, #project-upload-modal) :is(
     .text-white, .text-gray-100, .text-gray-200, .text-gray-300,
     .text-slate-200, .text-slate-300, .text-zinc-200, .text-zinc-300
-):not(.bg-black):not(.bg-black *):not(.bg-\[\#7B42F6\]):not(.bg-\[\#7B42F6\] *):not(.bg-\[\#5B21B6\]):not(.bg-\[\#5B21B6\] *):not(.bg-red-500):not(.bg-red-600):not(.bg-purple-500):not(.bg-blue-600):not(.bg-emerald-600):not(#ad-carousel-track *):not(.cert-canvas-frame *) {
+) {
     color: #18181B !important;
 }
 
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(main, section, #edit-profile-modal, #log-practice-modal, #project-view-modal, #project-upload-modal) :is(
     .text-gray-400, .text-gray-500, .text-zinc-400, .text-slate-400
-):not(.bg-black):not(.bg-black *):not(#ad-carousel-track *):not(.cert-canvas-frame *) {
+) {
     color: #52525B !important;
+}
+
+html[data-theme="peach"] :is(main, section) :is(.bg-black, .bg-\[\#7B42F6\], .bg-\[\#5B21B6\], .bg-red-500, .bg-red-600, .bg-purple-500, .bg-blue-600, .bg-emerald-600) :is(.text-white, .text-gray-100, .text-gray-200, .text-gray-300, .text-zinc-200, .text-zinc-300),
+html[data-theme="peach"] :is(#ad-carousel-track, .cert-canvas-frame, #site-footer) :is(.text-white, .text-gray-100, .text-gray-200, .text-zinc-200, .text-zinc-300) {
+    color: #FFFFFF !important;
 }
 
 /* Global Light Mode fix: darken bright neon lime/green text (ultra-fast O(1) CSS, zero :not(*) storms) */
