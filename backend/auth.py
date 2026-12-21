@@ -384,6 +384,7 @@ def get_session_user(token: str) -> dict | None:
             try:
                 cursor.execute("UPDATE users SET streak_count = ?, last_active_date = ? WHERE id = ?",
                                (calculated_streak, active_date_val, user_id))
+                conn.commit()
             except Exception:
                 pass
         conn.close()

@@ -1110,9 +1110,14 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         # 4c2. User Certificates API
         if path == '/api/certificates/my-certificates':
             user = self.get_current_user()
-            email = query.get('email', [''])[0] if query else ''
-            if not email and user:
-                email = user.get('email', '')
+            if not user:
+                self.send_json({"success": False, "error": "Unauthorized"}, 401)
+                return
+            email = (user.get('email') or '').strip()
+            if user.get('role') == 'admin' and query:
+                req_email = (query.get('email', [''])[0] or '').strip()
+                if req_email:
+                    email = req_email
             if not email:
                 self.send_json({"success": True, "certificates": []})
                 return
@@ -1449,8 +1454,14 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             college = (query.get('college', [''])[0] or '').strip()
             tag = (query.get('tag', [''])[0] or '').strip()
             sort_mode = (query.get('sort', ['top'])[0] or 'top').strip()
-            limit = int((query.get('limit', ['20'])[0] or '20'))
-            offset = int((query.get('offset', ['0'])[0] or '0'))
+            try:
+                limit = int((query.get('limit', ['20'])[0] or '20'))
+            except (ValueError, TypeError):
+                limit = 20
+            try:
+                offset = int((query.get('offset', ['0'])[0] or '0'))
+            except (ValueError, TypeError):
+                offset = 0
             posts = studentverse_service.get_feed(post_type=post_type, college=college, tag=tag, limit=limit, offset=offset, user_id=(user['id'] if user else ''), sort=sort_mode)
             self.send_json({"success": True, "posts": posts, "sort": sort_mode})
             return
@@ -1473,7 +1484,10 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         if path in ('/api/devcircle/people', '/api/studentverse/people'):
             q = (query.get('q', [''])[0] or '').strip()
-            limit = int((query.get('limit', ['24'])[0] or '24'))
+            try:
+                limit = int((query.get('limit', ['24'])[0] or '24'))
+            except (ValueError, TypeError):
+                limit = 24
             self.send_json({"success": True, "people": studentverse_service.get_people_directory(search=q, limit=limit)})
             return
 
@@ -1778,6 +1792,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         # 22. User: Upload Avatar or Banner Image (Multipart or Base64 JSON)
         if path == '/api/user/upload-media':
             self.handle_user_media_upload()
+            return
         # 23. Admin: Gallery Posters Create
         if path == '/api/admin/gallery/posters':
             user, ok = self.require_admin()
@@ -2756,33 +2771,47 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         }, 200, extra_headers={"Set-Cookie": self.build_session_cookie(token, 604800)})
 
     def handle_google_auth(self):
-        body = self.read_json_body()
-        credential = body.get('credential', '').strip()
         client_ip = self.get_client_ip()
+        if is_rate_limited(client_ip, limit=30, window_sec=60):
+            self.send_json({"success": False, "error": "Too many authentication attempts. Please wait a minute."}, 429)
+            return
 
-        email = body.get('email', '').strip().lower()
-        name = body.get('name') or body.get('full_name')
-        picture = body.get('picture') or body.get('avatar_url')
-        google_id = body.get('sub') or body.get('google_id')
+        body = self.read_json_body()
+        credential = (body.get('credential') or '').strip()
+        if not credential:
+            self.send_json({"success": False, "error": "A verified Google ID token credential is required."}, 401)
+            return
 
-        # If Google GIS ID Token JWT is sent
-        if credential:
-            try:
-                parts = credential.split('.')
-                if len(parts) >= 2:
-                    payload_b64 = parts[1]
-                    payload_b64 += "=" * ((4 - len(payload_b64) % 4) % 4)
-                    payload_bytes = base64.urlsafe_b64decode(payload_b64)
-                    token_data = json.loads(payload_bytes.decode('utf-8'))
-                    email = token_data.get('email', email).strip().lower()
-                    name = token_data.get('name', name)
-                    picture = token_data.get('picture', picture)
-                    google_id = token_data.get('sub', google_id)
-            except Exception as e:
-                print(f"[GOOGLE AUTH] Failed to parse credential JWT: {e}")
+        tokeninfo_url = f"https://oauth2.googleapis.com/tokeninfo?id_token={urllib.parse.quote(credential)}"
+        try:
+            req = urllib.request.Request(tokeninfo_url, headers={"Accept": "application/json"}, method="GET")
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                token_data = json.loads(resp.read().decode('utf-8'))
+        except urllib.error.HTTPError:
+            self.send_json({"success": False, "error": "Invalid or expired Google ID token."}, 401)
+            return
+        except Exception as e:
+            print(f"[GOOGLE AUTH] Token verification request failed: {e}")
+            self.send_json({"success": False, "error": "Could not verify Google token. Please try again."}, 401)
+            return
+
+        expected_client_id = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+        if expected_client_id and token_data.get("aud") != expected_client_id:
+            self.send_json({"success": False, "error": "Google token audience mismatch."}, 401)
+            return
+
+        email_verified = str(token_data.get("email_verified", "")).lower() == "true"
+        if not email_verified:
+            self.send_json({"success": False, "error": "Google account email is not verified."}, 401)
+            return
+
+        email = (token_data.get('email') or '').strip().lower()
+        name = token_data.get('name')
+        picture = token_data.get('picture')
+        google_id = token_data.get('sub')
 
         if not email or '@' not in email:
-            self.send_json({"success": False, "error": "A valid Google account email is required."}, 400)
+            self.send_json({"success": False, "error": "A valid Google account email is required."}, 401)
             return
 
         res, err = authenticate_or_create_google_user(email, name=name, picture=picture, google_id=google_id)
@@ -4068,7 +4097,11 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json({"error": f"Base64 decode failed: {e}"}, 400)
                 return
         elif content_type.startswith('multipart/form-data'):
-            content_length = int(self.headers.get('Content-Length', 0))
+            try:
+                content_length = int(self.headers.get('Content-Length', 0))
+            except (ValueError, TypeError):
+                self.send_json({"error": "Invalid Content-Length header"}, 400)
+                return
             if content_length <= 0 or content_length > 10 * 1024 * 1024:
                 self.send_json({"error": "File size must be greater than 0 and less than 10MB"}, 400)
                 return
@@ -4095,10 +4128,12 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"error": "No image data provided"}, 400)
             return
 
-        detected_ext = validate_image_magic(file_bytes) or 'png'
-        if detected_ext not in ('png', 'jpg', 'webp', 'gif'):
-            detected_ext = 'png'
+        detected_ext = validate_image_magic(file_bytes)
+        if not detected_ext or detected_ext not in ('png', 'jpg', 'webp', 'gif'):
+            self.send_json({"error": "Invalid or unsupported image file. Allowed: PNG, JPG, WebP, GIF."}, 400)
+            return
 
+        media_type = re.sub(r'[^a-zA-Z0-9_-]', '', str(media_type or 'avatar')) or 'avatar'
         save_res = save_media_file(file_bytes, detected_ext=detected_ext, prefix=f"usr_{media_type}", folder="devengers/users", uploads_dir=UPLOADS_DIR)
         final_url = save_res.get("url")
 
@@ -4461,7 +4496,11 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json({"error": f"Base64 decode failed: {e}"}, 400)
                 return
         elif content_type.startswith('multipart/form-data'):
-            content_length = int(self.headers.get('Content-Length', 0))
+            try:
+                content_length = int(self.headers.get('Content-Length', 0))
+            except (ValueError, TypeError):
+                self.send_json({"error": "Invalid Content-Length header"}, 400)
+                return
             if content_length <= 0 or content_length > 10 * 1024 * 1024:
                 self.send_json({"error": "File size must be greater than 0 and less than 10MB"}, 400)
                 return
@@ -4488,7 +4527,12 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"error": "No image data provided"}, 400)
             return
 
-        detected_ext = validate_image_magic(file_bytes) or 'png'
+        detected_ext = validate_image_magic(file_bytes)
+        if not detected_ext or detected_ext not in ('png', 'jpg', 'webp', 'gif'):
+            self.send_json({"error": "Invalid or unsupported image file. Allowed: PNG, JPG, WebP, GIF."}, 400)
+            return
+
+        media_type = re.sub(r'[^a-zA-Z0-9_-]', '', str(media_type or 'gallery')) or 'gallery'
         save_res = save_media_file(file_bytes, detected_ext=detected_ext, prefix=f"gal_{media_type}", folder="devengers/gallery", uploads_dir=UPLOADS_DIR)
         self.send_json({
             "success": True,
@@ -4540,7 +4584,11 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json({"error": f"Base64 decode failed: {e}"}, 400)
                 return
         elif content_type.startswith('multipart/form-data'):
-            content_length = int(self.headers.get('Content-Length', 0))
+            try:
+                content_length = int(self.headers.get('Content-Length', 0))
+            except (ValueError, TypeError):
+                self.send_json({"error": "Invalid Content-Length header"}, 400)
+                return
             if content_length <= 0 or content_length > 15 * 1024 * 1024:
                 self.send_json({"error": "File size must be greater than 0 and less than 15MB"}, 400)
                 return
@@ -4562,7 +4610,11 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"error": "No image payload found"}, 400)
             return
 
-        detected_ext = validate_image_magic(file_bytes) or 'jpg'
+        detected_ext = validate_image_magic(file_bytes)
+        if not detected_ext or detected_ext not in ('png', 'jpg', 'webp', 'gif'):
+            self.send_json({"error": "Invalid or unsupported image file. Allowed: PNG, JPG, WebP, GIF."}, 400)
+            return
+
         save_res = save_media_file(file_bytes, detected_ext=detected_ext, prefix="cert_tmpl", folder="devengers/certificates", uploads_dir=UPLOADS_DIR)
         self.send_json({"success": True, "url": save_res.get("url"), "filename": save_res.get("filename", "")})
 

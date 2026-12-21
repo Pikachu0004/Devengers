@@ -1,10 +1,11 @@
 /**
- * Devengers App Service Worker (v20261216b)
+ * Devengers App Service Worker (v20261221ah)
  * - Fast shell asset caching (Stale-While-Revalidate) for zero-delay switches
  * - Timeout-guarded Network-First (1.8s) for HTML navigations so mobile tabs never stall
  * - Zero interference with /api/, /admin-*, or Firebase auth requests
  */
-const SHELL_CACHE = 'devengers-shell-v20261221ag';
+const SHELL_CACHE = 'devengers-shell-v20261221ah';
+const MEDIA_CACHE = 'devengers-media-v1';
 const SHELL_ASSETS = [
   '/style.css',
   '/theme.js',
@@ -27,7 +28,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== SHELL_CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== SHELL_CACHE && k !== MEDIA_CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -85,36 +86,40 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static images under /Assets/: Cache-First for instant 0ms loading on mobile & desktop
+  // Static images under /Assets/: Cache-First in dedicated MEDIA_CACHE (survives CSS/JS deploys!)
   if (url.pathname.startsWith('/Assets/') || /\.(?:webp|png|jpe?g|svg|ico|woff2)$/i.test(url.pathname)) {
     event.respondWith(
-      caches.match(req).then((cached) => {
-        if (cached) return cached;
-        return fetch(req).then((resp) => {
-          if (resp && resp.status === 200) {
-            const copy = resp.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => { });
-          }
-          return resp;
-        }).catch(() => cached);
-      })
+      caches.open(MEDIA_CACHE).then((cache) =>
+        cache.match(req).then((cached) => {
+          if (cached) return cached;
+          return fetch(req).then((resp) => {
+            if (resp && resp.status === 200) {
+              cache.put(req, resp.clone()).catch(() => { });
+            }
+            return resp;
+          }).catch(() => cached);
+        })
+      )
     );
     return;
   }
 
-  // Static app assets (CSS, JS): stale-while-revalidate for smooth instant loads
+  // Static app assets (CSS, JS): stale-while-revalidate with ignoreSearch fallback for precached shell files
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((resp) => {
-          if (resp && resp.status === 200) {
-            const copy = resp.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => { });
-          }
-          return resp;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+    caches.open(SHELL_CACHE).then((cache) =>
+      cache.match(req).then((exact) =>
+        exact || cache.match(req, { ignoreSearch: true })
+      ).then((cached) => {
+        const networkFetch = fetch(req)
+          .then((resp) => {
+            if (resp && resp.status === 200) {
+              cache.put(req, resp.clone()).catch(() => { });
+            }
+            return resp;
+          })
+          .catch(() => cached);
+        return cached || networkFetch;
+      })
+    )
   );
 });

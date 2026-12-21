@@ -895,7 +895,10 @@ def create_poll(user, data):
 
 
 def vote_poll(user_id, poll_id, option_index):
-    option_index = int(option_index)
+    try:
+        option_index = int(option_index)
+    except (ValueError, TypeError):
+        return {"success": False, "error": "Invalid option."}
     conn = get_connection()
     try:
         cur = conn.cursor()

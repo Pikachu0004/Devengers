@@ -187,7 +187,16 @@ def init_refer_rank_tables():
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_rre_slug ON refer_rank_events(slug);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_rrp_event ON refer_rank_participants(event_id);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_rrp_uid ON refer_rank_participants(uid_code);")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_rrp_user ON refer_rank_participants(user_id);")
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_rrc_event_ref ON refer_rank_conversions(event_id, referrer_uid);")
+        try:
+            cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_rrc_event_referred_uniq ON refer_rank_conversions(event_id, referred_user_id) WHERE referred_user_id != '';")
+        except Exception as idx_err:
+            print(f"[ReferRank] Could not create unique index idx_rrc_event_referred_uniq: {idx_err}")
+        try:
+            cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_referral_uid_uniq ON users(referral_uid) WHERE referral_uid != '';")
+        except Exception as idx_err:
+            print(f"[ReferRank] Could not create unique index idx_users_referral_uid_uniq: {idx_err}")
 
         # Safe additive migrations for Unstop Metabase BI & Trackier sub-tracking
         cursor.execute("PRAGMA table_info(refer_rank_events);")

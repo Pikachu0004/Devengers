@@ -294,12 +294,13 @@ Website: https://devengers.org
 Support: support@devengers.org
 """
 
-    print("=" * 64)
-    print(f"[DEVENGERS EMAIL OTP] To:         {clean_email}")
-    print(f"[DEVENGERS EMAIL OTP] Purpose:    {purpose}")
-    print(f"[DEVENGERS EMAIL OTP] Subject:    {subject}")
-    print(f"[DEVENGERS EMAIL OTP] PASSCODE:   >>> {otp} <<< (10 min expiry)")
-    print("=" * 64)
+    if dev_mode:
+        print("=" * 64)
+        print(f"[DEVENGERS EMAIL OTP] To:         {clean_email}")
+        print(f"[DEVENGERS EMAIL OTP] Purpose:    {purpose}")
+        print(f"[DEVENGERS EMAIL OTP] Subject:    {subject}")
+        print(f"[DEVENGERS EMAIL OTP] PASSCODE:   >>> {otp} <<< (10 min expiry)")
+        print("=" * 64)
 
     has_live_channel = bool(zepto_token or resend_key or brevo_key or (host and user and password))
 

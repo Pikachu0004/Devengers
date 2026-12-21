@@ -173,7 +173,9 @@ def save_media_file(file_bytes: bytes, detected_ext: str = "png", prefix: str = 
             uploads_dir = os.path.join(current_dir, "Assets", "uploads")
 
     os.makedirs(uploads_dir, exist_ok=True)
-    safe_name = f"{prefix}_{int(time.time())}_{secrets.token_hex(4)}.{detected_ext}"
+    safe_prefix = re.sub(r'[^a-zA-Z0-9_-]', '', str(prefix or 'img')) or 'img'
+    safe_ext = re.sub(r'[^a-zA-Z0-9]', '', str(detected_ext or 'png')).lower() or 'png'
+    safe_name = f"{safe_prefix}_{int(time.time())}_{secrets.token_hex(4)}.{safe_ext}"
     target_path = os.path.join(uploads_dir, safe_name)
 
     with open(target_path, "wb") as f:

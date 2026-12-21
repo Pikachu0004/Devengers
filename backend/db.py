@@ -137,8 +137,9 @@ def init_db():
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_category ON events(category);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_status ON events(status);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_deadline ON events(reg_deadline);")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_created_at ON events(created_at);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_status_cat_dead ON events(status, category, reg_deadline);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_status_feat ON events(status, is_featured);")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_login_attempts_key_time ON login_attempts(ip_or_email, attempted_at);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_courses_category ON courses(category);")
@@ -240,6 +241,7 @@ def init_db():
         )
     """)
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_notifications_created_at ON notifications(created_at);")
 
     # Notification Reads Table (Tracks who has read which notification)
     cursor.execute("""
@@ -314,6 +316,8 @@ def init_db():
                 cursor.execute(f"ALTER TABLE events ADD COLUMN {col} {col_type} DEFAULT {col_default};")
             except Exception:
                 pass
+
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_status_feat ON events(status, is_featured);")
 
     # For Hackathons & Community Events, use Devengers official logo
     cursor.execute("UPDATE events SET thumbnail = 'Assets/devengers-logo.png' WHERE category NOT IN ('Jobs', 'Internships') AND thumbnail LIKE '%hackwithindia%'")
@@ -1790,19 +1794,31 @@ def delete_user_account(user_id: str) -> bool:
             ("DELETE FROM notifications WHERE user_id = ?", (user_id,)),
             ("DELETE FROM community_projects WHERE user_id = ?", (user_id,)),
             ("DELETE FROM project_comments WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM project_likes WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM sv_posts WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM sv_replies WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM sv_helpful_votes WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM sv_poll_votes WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM sv_challenge_entries WHERE user_id = ?", (user_id,)),
+            ("DELETE FROM sv_reputation_log WHERE user_id = ?", (user_id,)),
             ("DELETE FROM refer_rank_participants WHERE user_id = ?", (user_id,)),
             ("DELETE FROM refer_rank_conversions WHERE referred_user_id = ?", (user_id,)),
         ):
             try:
                 cursor.execute(stmt, params)
-            except Exception:
-                pass
+            except Exception as del_err:
+                if "no such table" not in str(del_err).lower():
+                    print(f"[DB] delete_user_account cleanup error ({stmt}): {del_err}")
         if email:
-            try:
-                cursor.execute("DELETE FROM email_otps WHERE LOWER(email) = ?", (email,))
-                cursor.execute("DELETE FROM login_attempts WHERE LOWER(ip_or_email) = ?", (email,))
-            except Exception:
-                pass
+            for stmt, params in (
+                ("DELETE FROM email_otps WHERE LOWER(email) = ?", (email,)),
+                ("DELETE FROM login_attempts WHERE LOWER(ip_or_email) = ?", (email,)),
+            ):
+                try:
+                    cursor.execute(stmt, params)
+                except Exception as del_err:
+                    if "no such table" not in str(del_err).lower():
+                        print(f"[DB] delete_user_account email cleanup error ({stmt}): {del_err}")
         cursor.execute("DELETE FROM users WHERE id = ?", (user_id,))
         deleted = cursor.rowcount > 0
         conn.commit()

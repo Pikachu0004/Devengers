@@ -283,7 +283,7 @@ window.DevengersAuth = {
     },
     _normalizeAvatarUrl(raw) {
         const clean = String(raw || '').trim();
-        if (!clean || clean === 'null' || clean === 'undefined') return '';
+        if (!clean || clean === 'null' || clean === 'undefined' || /["'<>]/.test(clean)) return '';
         if (clean.startsWith('data:image/') || clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('/')) {
             return clean;
         }
@@ -882,7 +882,7 @@ window.DevengersAuth = {
         const effectiveUser = user || (hasAuthHint ? (cachedSidebarUser || { name: 'My Account' }) : null);
         let authSectionHtml = '';
         if (effectiveUser) {
-            const drawerAvatarSrc = this._resolveBestAvatarUrl(effectiveUser);
+            const drawerAvatarSrc = this.escape(this._resolveBestAvatarUrl(effectiveUser));
             const drawerAvatarHtml = `<img src="${drawerAvatarSrc}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${this.DEFAULT_AVATAR}';" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-[#CDFF29]/60 shrink-0 bg-[#1e1b4b]">`;
 
             authSectionHtml = `
@@ -1003,13 +1003,26 @@ window.DevengersAuth = {
             }
 
             if (res.ok && data.success) {
+                try {
+                    sessionStorage.removeItem('devengers_auth_verified_tok');
+                    sessionStorage.removeItem('devengers_auth_verified_ts');
+                } catch (e) {}
                 if (data.token) {
                     localStorage.setItem('devengers_token', data.token);
                 }
                 if (data.user) {
                     try {
                         localStorage.setItem('devengers_user_session', JSON.stringify(data.user));
+                        localStorage.setItem('devengers_avatar_cache', JSON.stringify({
+                            id: data.user.id || '',
+                            email: data.user.email || '',
+                            name: data.user.name || '',
+                            avatar_url: data.user.avatar_url || ''
+                        }));
                     } catch(e) {}
+                    if (typeof this.cacheNavbarAvatarThumbnail === 'function') {
+                        this.cacheNavbarAvatarThumbnail(data.user.avatar_url || '');
+                    }
                 }
                 this.currentUser = data.user;
                 if (window.DevengersNotifications && window.DevengersNotifications.resetOwnerConnectOnLogin) {
@@ -1116,7 +1129,12 @@ window.DevengersNotifications = {
                 const data = await res.json();
                 if (data.success) {
                     const rawList = data.notifications || [];
-                    const readSet = new Set(JSON.parse(localStorage.getItem('devengers_read_notifs') || '[]'));
+                    let parsedRead = [];
+                    try {
+                        const tmp = JSON.parse(localStorage.getItem('devengers_read_notifs') || '[]');
+                        if (Array.isArray(tmp)) parsedRead = tmp;
+                    } catch (_) {}
+                    const readSet = new Set(parsedRead);
                     const isLoggedIn = Boolean(window.DevengersAuth && window.DevengersAuth.currentUser);
                     
                     this.notifications = rawList
@@ -1283,14 +1301,16 @@ window.DevengersNotifications = {
             });
             itemsHtml = ordered.map(n => {
                 const isUnread = !n.is_read;
-                const isExternal = Boolean(n.link_url && /^https?:\/\//i.test(n.link_url));
+                const rawUrl = String(n.link_url || '').trim();
+                const isSafeUrl = /^https?:\/\//i.test(rawUrl) || (rawUrl.startsWith('/') && !rawUrl.startsWith('//'));
+                const isExternal = Boolean(isSafeUrl && /^https?:\/\//i.test(rawUrl));
                 const isOwner = n.type === 'owner' || n.id === 'notif_owner_connect';
                 const icon = this.getIconBadge(n);
-                const safeUrl = this.escape(n.link_url || '#');
+                const safeUrl = isSafeUrl ? this.escape(rawUrl) : '#';
                 const targetAttr = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
                 const shortTitle = this.escape(this.cleanTitle(n.title));
                 return `
-                    <a href="${safeUrl}" ${targetAttr} onclick="window.DevengersNotifications.handleItemClick('${this.escape(n.id)}', '${safeUrl}', event)" class="notif-row px-3.5 py-3 border-b border-white/5 hover:bg-white/5 transition-colors flex items-center gap-3 text-left ${isUnread ? 'notif-row-unread bg-[#7B42F6]/20' : ''} ${isOwner ? 'notif-row-pinned' : ''}">
+                    <a href="${safeUrl}" ${targetAttr} data-notif-id="${this.escape(n.id)}" data-notif-url="${safeUrl}" onclick="window.DevengersNotifications.handleItemClick(this.dataset.notifId, this.dataset.notifUrl, event)" class="notif-row px-3.5 py-3 border-b border-white/5 hover:bg-white/5 transition-colors flex items-center gap-3 text-left ${isUnread ? 'notif-row-unread bg-[#7B42F6]/20' : ''} ${isOwner ? 'notif-row-pinned' : ''}">
                         ${icon}
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2">
@@ -1329,7 +1349,12 @@ window.DevengersNotifications = {
     },
 
     async markAllRead() {
-        const readSet = new Set(JSON.parse(localStorage.getItem('devengers_read_notifs') || '[]'));
+        let parsedRead = [];
+        try {
+            const tmp = JSON.parse(localStorage.getItem('devengers_read_notifs') || '[]');
+            if (Array.isArray(tmp)) parsedRead = tmp;
+        } catch (_) {}
+        const readSet = new Set(parsedRead);
         this.notifications.forEach(n => {
             n.is_read = true;
             readSet.add(n.id);
@@ -1352,7 +1377,12 @@ window.DevengersNotifications = {
 
     async handleItemClick(id, url, e) {
         if (e) e.preventDefault();
-        const readSet = new Set(JSON.parse(localStorage.getItem('devengers_read_notifs') || '[]'));
+        let parsedRead = [];
+        try {
+            const tmp = JSON.parse(localStorage.getItem('devengers_read_notifs') || '[]');
+            if (Array.isArray(tmp)) parsedRead = tmp;
+        } catch (_) {}
+        const readSet = new Set(parsedRead);
         readSet.add(id);
         localStorage.setItem('devengers_read_notifs', JSON.stringify(Array.from(readSet)));
 
@@ -1374,18 +1404,20 @@ window.DevengersNotifications = {
             });
         } catch (e) {}
 
-        if (url && url !== '#' && !url.startsWith('javascript:')) {
-            if (/^https?:\/\//i.test(url)) {
-                window.open(url, '_blank', 'noopener,noreferrer');
+        const cleanUrl = String(url || '').trim();
+        const isSafeUrl = /^https?:\/\//i.test(cleanUrl) || (cleanUrl.startsWith('/') && !cleanUrl.startsWith('//'));
+        if (cleanUrl && cleanUrl !== '#' && isSafeUrl) {
+            if (/^https?:\/\//i.test(cleanUrl)) {
+                window.open(cleanUrl, '_blank', 'noopener,noreferrer');
             } else {
-                window.location.href = url;
+                window.location.href = cleanUrl;
             }
         }
     },
 
     escape(str) {
         if (!str) return '';
-        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     },
 
     timeAgo(dateStr) {
@@ -1455,6 +1487,16 @@ window.DevengersNotifications = {
 
 // Cross-tab & same-tab instant profile avatar sync (zero reload required!)
 window.addEventListener('storage', function(e) {
+    if (e.key === 'devengers_user_session' && !e.newValue) {
+        document.documentElement.classList.remove('devengers-logged-in');
+        if (window.DevengersAuth) {
+            window.DevengersAuth.currentUser = null;
+            if (typeof window.DevengersAuth.updateNavbar === 'function') {
+                window.DevengersAuth.updateNavbar(null);
+            }
+        }
+        return;
+    }
     if (e.key === 'devengers_user_session' || e.key === 'devengers_avatar_cache') {
         try {
             const rawSess = localStorage.getItem('devengers_user_session');

@@ -264,21 +264,21 @@ body.theme-peach:not(.landing-white):not(.about-static-theme) :is(.bg-grid, .bg-
 [data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .text-white {
     color: #18181B !important;
 }
-[data-theme="peach"] nav .text-white,
-[data-theme="peach"] #site-footer .text-white,
-[data-theme="peach"] #ad-carousel-track .text-white,
-[data-theme="peach"] .cert-canvas-frame .text-white,
-[data-theme="peach"] .bg-\[\#7B42F6\].text-white,
-[data-theme="peach"] .bg-\[\#7B42F6\] .text-white,
-[data-theme="peach"] .bg-\[\#5B21B6\].text-white,
-[data-theme="peach"] .bg-\[\#5B21B6\] .text-white,
-[data-theme="peach"] .bg-black.text-white,
-[data-theme="peach"] .bg-black .text-white,
-[data-theme="peach"] .bg-red-500,
-[data-theme="peach"] .bg-red-600,
-[data-theme="peach"] .bg-purple-500,
-[data-theme="peach"] .bg-blue-600,
-[data-theme="peach"] .bg-emerald-600 {
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) nav .text-white,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) #site-footer .text-white,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) #ad-carousel-track .text-white,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .cert-canvas-frame .text-white,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-\[\#7B42F6\].text-white,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-\[\#7B42F6\] .text-white,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-\[\#5B21B6\].text-white,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-\[\#5B21B6\] .text-white,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-black.text-white,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-black .text-white,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-red-500,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-red-600,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-purple-500,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-blue-600,
+[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-emerald-600 {
     color: #FFFFFF !important;
 }
 

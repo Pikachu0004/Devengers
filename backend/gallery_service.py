@@ -1297,6 +1297,8 @@ def delete_community_project(project_id, user_id, is_admin):
     cursor.execute("DELETE FROM project_comments WHERE project_id = ?", (project_id,))
     conn.commit()
     conn.close()
+    with _SPOTLIGHT_CACHE_LOCK:
+        _SPOTLIGHT_MEMO["slot"] = None
     return True, None
 
 def get_user_projects(user_id):

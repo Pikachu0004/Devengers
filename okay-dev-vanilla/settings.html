@@ -729,7 +729,7 @@
           <div class="space-y-2">
             ${cfg.items.map((item, idx) => `
               <div class="settings-item-box grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-xl bg-black/25 border border-white/10 relative">
-                ${cfg.keys.map((k, ki) => `<input type="text" class="settings-input text-xs py-2" placeholder="${cfg.placeholders[ki]}" value="${(item[k] || '').replace(/"/g, '&quot;')}" oninput="lists['${group}'].items[${idx}]['${k}']=this.value" />`).join('')}
+                ${cfg.keys.map((k, ki) => `<input type="text" class="settings-input text-xs py-2" placeholder="${cfg.placeholders[ki]}" value="${String(item[k] ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}" oninput="lists['${group}'].items[${idx}]['${k}']=this.value" />`).join('')}
                 <button type="button" onclick="removeListItem('${group}', ${idx})" class="text-[11px] text-red-400 hover:underline sm:col-span-2 text-right cursor-pointer">Remove</button>
               </div>
             `).join('') || `<p class="settings-muted text-xs text-zinc-500">No ${cfg.label.toLowerCase()} added yet.</p>`}
@@ -839,6 +839,9 @@
             localStorage.setItem('devengers_user_session', JSON.stringify(sessObj.user ? { ...sessObj, user: uObj } : uObj));
             if (data.profile.avatar_url) {
               localStorage.setItem('devengers_avatar_cache', JSON.stringify({ id: uObj.id || '', email: uObj.email || '', name: data.profile.name || '', avatar_url: data.profile.avatar_url }));
+            } else {
+              localStorage.removeItem('devengers_avatar_cache');
+              localStorage.removeItem('devengers_nav_avatar_thumb');
             }
             if (window.DevengersAuth) {
               window.DevengersAuth.currentUser = uObj;
@@ -896,7 +899,16 @@
         const res = await fetch('/api/user/account', { method: 'DELETE' });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.success) return toast(data.error || 'Could not delete account.', true);
-        localStorage.removeItem('devengers_user');
+        try {
+          localStorage.removeItem('devengers_token');
+          localStorage.removeItem('devengers_user_session');
+          localStorage.removeItem('devengers_avatar_cache');
+          localStorage.removeItem('devengers_nav_avatar_thumb');
+          localStorage.removeItem('devengers_rr_cache');
+          localStorage.removeItem('devengers_user');
+          sessionStorage.removeItem('devengers_auth_verified_tok');
+          sessionStorage.removeItem('devengers_auth_verified_ts');
+        } catch (_) {}
         toast('Account deleted.');
         setTimeout(() => window.location.replace('/'), 800);
       } catch (_) {
