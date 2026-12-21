@@ -671,6 +671,11 @@
                             class="w-6 h-6 rounded-md bg-white/10 hover:bg-[#CDFF29] hover:text-black flex items-center justify-center transition-colors cursor-pointer shrink-0">
                         <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     </button>
+                    <button type="button" onclick="openFlexCardModal({ replay: true })"
+                            class="ml-auto px-3 py-1 rounded-full bg-gradient-to-r from-[#FF5A36] to-[#FF3B1F] hover:opacity-95 text-white font-black text-[10px] uppercase tracking-wider shadow-md cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-transform active:scale-95">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                        <span>Flex My Card</span>
+                    </button>
                 </div>
 
                 <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
@@ -1626,6 +1631,423 @@
             startReferRankClocks();
             initPage();
         });
+    </script>
+    <!-- Devengers Ambassador Welcome Card Reveal & Social Flex Modal (Active from 22 Dec 2026 1:00 AM IST + on-demand via "Flex My Card") -->
+    <style>
+        #dv-flex-card-modal {
+            background:
+                radial-gradient(circle at 20% 85%, rgba(255,90,54,0.22) 0%, transparent 45%),
+                radial-gradient(circle at 50% 45%, rgba(22,30,42,0.92) 0%, #070b10 72%),
+                repeating-conic-gradient(from 0deg at 50% 42%, rgba(255,255,255,0.038) 0deg 8deg, transparent 8deg 18deg),
+                #06090e;
+        }
+        #dv-card-slot {
+            width: min(360px, 88vw);
+            height: 10px;
+            border-radius: 9999px;
+            background: linear-gradient(180deg, #000 0%, #1c2430 60%, #05070a 100%);
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.14), 0 8px 24px rgba(0,0,0,0.65);
+            position: relative;
+            z-index: 3;
+        }
+        #dv-card-stage {
+            perspective: 1100px;
+            margin-top: -5px;
+            overflow: hidden;
+            padding: 0 14px 18px;
+        }
+        #dv-metal-card {
+            width: min(336px, 82vw);
+            aspect-ratio: 1.58 / 1;
+            border-radius: 18px;
+            position: relative;
+            transform-style: preserve-3d;
+            background:
+                linear-gradient(125deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.02) 32%, rgba(0,0,0,0.28) 65%, rgba(255,255,255,0.09) 100%),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.024) 0px, rgba(255,255,255,0.024) 1px, transparent 1px, transparent 3px),
+                linear-gradient(145deg, #27303c 0%, #131820 55%, #0c1016 100%);
+            border: 1px solid rgba(255,255,255,0.22);
+            box-shadow: 0 28px 60px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.28);
+            transition: transform 0.14s ease-out;
+            cursor: grab;
+            user-select: none;
+            overflow: hidden;
+        }
+        #dv-metal-card.dv-card-slide-in {
+            animation: dvCardEject 0.95s cubic-bezier(0.18, 0.92, 0.25, 1) forwards;
+        }
+        @keyframes dvCardEject {
+            0% { transform: translateY(-102%) scale(0.96); opacity: 0.25; }
+            65% { transform: translateY(4%) scale(1.01); opacity: 1; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        #dv-card-glare {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at var(--gx, 30%) var(--gy, 25%), rgba(255,255,255,0.22) 0%, transparent 56%);
+            transition: background 0.08s linear;
+        }
+        .dv-coin {
+            width: 44px;
+            height: 44px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 30%, #f8fafc 0%, #cbd5e1 38%, #64748b 78%, #1e293b 100%);
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.85), inset 0 -3px 6px rgba(0,0,0,0.45), 0 6px 16px rgba(0,0,0,0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0f172a;
+            font-weight: 900;
+            font-size: 15px;
+            letter-spacing: -0.04em;
+        }
+    </style>
+
+    <div id="dv-flex-card-modal" class="hidden fixed inset-0 z-[10050] flex items-center justify-center p-4 overflow-y-auto">
+        <button type="button" onclick="closeFlexCardModal()" aria-label="Close card"
+                class="fixed top-4 right-4 z-[10060] w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 text-white border border-white/25 text-xl font-bold flex items-center justify-center cursor-pointer transition-colors">
+            &times;
+        </button>
+
+        <div class="w-full max-w-md mx-auto flex flex-col items-center text-center py-6 space-y-4">
+            <div class="space-y-1">
+                <p class="text-xs sm:text-sm font-semibold text-sky-300 tracking-wide">Welcome to the crew,</p>
+                <h2 id="dv-welcome-name" class="text-3xl sm:text-4xl font-black text-white tracking-tight">Builder<span class="text-[#FF5A36]">.</span></h2>
+            </div>
+
+            <!-- Metallic Slot + Sliding 3D Card -->
+            <div class="flex flex-col items-center w-full">
+                <div id="dv-card-slot"></div>
+                <div id="dv-card-stage">
+                    <div id="dv-metal-card" class="p-5 flex flex-col justify-between text-left">
+                        <div id="dv-card-glare"></div>
+                        <div class="relative z-[1] flex items-center justify-between gap-2">
+                            <span class="font-black text-base tracking-tight text-[#CDFF29]" style="text-shadow: 0 2px 6px rgba(0,0,0,0.6);">DEVENGERS</span>
+                            <span class="text-[11px] font-semibold text-slate-300 tracking-wide">Ambassador</span>
+                        </div>
+                        <div class="relative z-[1] space-y-0.5 my-auto pt-2">
+                            <div id="dv-card-name" class="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight truncate">Builder</div>
+                            <div id="dv-card-college" class="text-[11px] text-slate-300/90 font-medium truncate hidden"></div>
+                        </div>
+                        <div class="relative z-[1] flex items-end justify-between gap-2">
+                            <div>
+                                <div class="text-[9px] font-mono uppercase tracking-[0.18em] text-slate-400">UID</div>
+                                <div id="dv-card-uid" class="text-lg font-mono font-black text-white tracking-wider">DEV-XXXXXX</div>
+                            </div>
+                            <div class="dv-coin">DV</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-[11px] font-mono text-slate-400 space-y-1">
+                <div>Card no. <strong id="dv-card-meta-uid" class="text-white">DEV-XXXXXX</strong> &nbsp;•&nbsp; Issued <span id="dv-card-issued">22 Dec 2026</span></div>
+                <div class="opacity-75">Move your mouse or finger over the card</div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="w-full max-w-[320px] space-y-2.5 pt-1">
+                <button type="button" id="dv-flex-share-btn" onclick="openFlexExportPanel()"
+                        class="w-full py-3 px-5 rounded-full bg-gradient-to-r from-[#FF5A36] to-[#FF3B1F] hover:opacity-95 text-white font-black text-sm shadow-lg cursor-pointer inline-flex items-center justify-center gap-2 transition-transform active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                    <span>Flex my card</span>
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="copyFlexUid()" class="py-2.5 px-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/15 cursor-pointer">Copy UID</button>
+                    <button type="button" onclick="replayFlexCardReveal()" class="py-2.5 px-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/15 cursor-pointer">Replay reveal</button>
+                </div>
+                <button type="button" onclick="closeFlexCardModal()"
+                        class="w-full py-2.5 px-5 rounded-full bg-white/5 hover:bg-white/15 text-white font-bold text-xs border border-white/15 cursor-pointer">
+                    Let's go
+                </button>
+            </div>
+
+            <!-- Export / LinkedIn Share Panel with QR Canvas -->
+            <div id="dv-export-panel" class="hidden w-full rounded-2xl bg-black/55 border border-white/15 p-3.5 space-y-3">
+                <canvas id="dv-share-canvas" width="1200" height="630" class="w-full rounded-xl border border-white/15 bg-[#070b10]"></canvas>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button type="button" onclick="downloadFlexCardPng()" class="py-2 px-3 rounded-xl bg-[#CDFF29] text-black font-black text-[11px] uppercase cursor-pointer">Download PNG</button>
+                    <button type="button" onclick="shareFlexCardLinkedIn()" class="py-2 px-3 rounded-xl bg-[#0A66C2] text-white font-black text-[11px] uppercase cursor-pointer">Share LinkedIn</button>
+                    <button type="button" onclick="nativeShareFlexCard()" class="py-2 px-3 rounded-xl bg-white/15 text-white font-black text-[11px] uppercase cursor-pointer border border-white/20">Share App</button>
+                </div>
+                <p class="text-[10px] font-mono text-slate-400">QR code links directly to your Refer &amp; Earn page — "Scan to earn goodies"!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function initDevengersFlexCard() {
+            const LAUNCH_MS = new Date('2026-12-22T01:00:00+05:30').getTime();
+            const DISMISS_KEY = 'devengers_flex_card_dismissed_v1';
+            let activeFlexData = { name: 'Builder', college: '', uid: 'DEV-MEMBER', shareUrl: 'https://www.devengers.org/refer-rank', issued: '22 Dec 2026' };
+
+            function readCardDataFromDomOrUser() {
+                const nameDom = (document.getElementById('rr-inline-name')?.textContent || '').trim();
+                const uidDom = (document.getElementById('rr-inline-uid')?.textContent || '').trim();
+                const urlDom = (document.getElementById('rr-inline-share-url')?.textContent || '').trim();
+                let u = null;
+                try {
+                    const raw = localStorage.getItem('devengers_user_session');
+                    const parsed = raw ? JSON.parse(raw) : null;
+                    u = parsed && (parsed.user || parsed);
+                } catch (_) {}
+                const name = (nameDom && nameDom !== 'Builder') ? nameDom : ((u && u.name) || 'Builder');
+                const rawCollege = String((u && u.college_name) || '').trim();
+                const college = (rawCollege && rawCollege.toLowerCase() !== 'engineering institute') ? rawCollege : '';
+                const uid = (uidDom && uidDom !== 'DEV-XXXXXX') ? uidDom : (u && u.id ? 'DEV-' + String(u.id).slice(-6).toUpperCase() : 'DEV-MEMBER');
+                const shareUrl = urlDom && urlDom.startsWith('http') ? urlDom : 'https://www.devengers.org/refer-rank';
+                const issued = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                activeFlexData = { name, college, uid, shareUrl, issued };
+                return activeFlexData;
+            }
+
+            function bindCardTilt() {
+                const card = document.getElementById('dv-metal-card');
+                const glare = document.getElementById('dv-card-glare');
+                if (!card || card.dataset.tiltBound) return;
+                card.dataset.tiltBound = '1';
+                const applyTilt = (clientX, clientY) => {
+                    const rect = card.getBoundingClientRect();
+                    const px = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                    const py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+                    const rx = (0.5 - py) * 20;
+                    const ry = (px - 0.5) * 22;
+                    card.classList.remove('dv-card-slide-in');
+                    card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+                    if (glare) {
+                        glare.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
+                        glare.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
+                    }
+                };
+                const reset = () => { card.style.transform = 'rotateX(0deg) rotateY(0deg)'; };
+                card.addEventListener('mousemove', e => applyTilt(e.clientX, e.clientY));
+                card.addEventListener('mouseleave', reset);
+                card.addEventListener('touchmove', e => {
+                    if (e.touches && e.touches[0]) {
+                        e.preventDefault();
+                        applyTilt(e.touches[0].clientX, e.touches[0].clientY);
+                    }
+                }, { passive: false });
+                card.addEventListener('touchend', reset);
+            }
+
+            window.openFlexCardModal = function(opts = {}) {
+                const d = readCardDataFromDomOrUser();
+                const firstName = (d.name || 'Builder').split(' ')[0];
+                document.getElementById('dv-welcome-name').innerHTML = `${firstName.replace(/[&<>"']/g, '')}<span class="text-[#FF5A36]">.</span>`;
+                document.getElementById('dv-card-name').textContent = d.name;
+                const colEl = document.getElementById('dv-card-college');
+                if (d.college) { colEl.textContent = d.college; colEl.classList.remove('hidden'); }
+                else { colEl.textContent = ''; colEl.classList.add('hidden'); }
+                document.getElementById('dv-card-uid').textContent = d.uid;
+                document.getElementById('dv-card-meta-uid').textContent = d.uid;
+                document.getElementById('dv-card-issued').textContent = d.issued;
+                document.getElementById('dv-export-panel').classList.add('hidden');
+                document.getElementById('dv-flex-card-modal').classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+                bindCardTilt();
+                if (opts.replay !== false) window.replayFlexCardReveal();
+            };
+
+            window.closeFlexCardModal = function() {
+                document.getElementById('dv-flex-card-modal').classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+                try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch (_) {}
+            };
+
+            window.replayFlexCardReveal = function() {
+                const card = document.getElementById('dv-metal-card');
+                if (!card) return;
+                card.style.transform = '';
+                card.classList.remove('dv-card-slide-in');
+                void card.offsetWidth;
+                card.classList.add('dv-card-slide-in');
+            };
+
+            window.copyFlexUid = function() {
+                const uid = activeFlexData.uid;
+                navigator.clipboard?.writeText(uid).then(() => {
+                    if (typeof showToast === 'function') showToast('UID copied: ' + uid);
+                }).catch(() => {});
+            };
+
+            function drawRoundedRect(ctx, x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.arcTo(x + w, y, x + w, y + h, r);
+                ctx.arcTo(x + w, y + h, x, y + h, r);
+                ctx.arcTo(x, y + h, x, y, r);
+                ctx.arcTo(x, y, x + w, y, r);
+                ctx.closePath();
+            }
+
+            async function renderShareCanvas() {
+                const d = readCardDataFromDomOrUser();
+                const cv = document.getElementById('dv-share-canvas');
+                const ctx = cv.getContext('2d');
+                const W = 1200, H = 630;
+
+                // Dark sunburst background
+                ctx.fillStyle = '#070b10';
+                ctx.fillRect(0, 0, W, H);
+                const bgGlow = ctx.createRadialGradient(W * 0.38, H * 0.5, 40, W * 0.38, H * 0.5, 620);
+                bgGlow.addColorStop(0, '#1e293b');
+                bgGlow.addColorStop(1, '#05070b');
+                ctx.fillStyle = bgGlow;
+                ctx.fillRect(0, 0, W, H);
+
+                // Subtle rays
+                ctx.save();
+                ctx.translate(W * 0.38, H * 0.5);
+                for (let i = 0; i < 20; i++) {
+                    ctx.rotate(Math.PI / 10);
+                    ctx.fillStyle = 'rgba(255,255,255,0.028)';
+                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(750, -34); ctx.lineTo(750, 34); ctx.closePath(); ctx.fill();
+                }
+                ctx.restore();
+
+                // Warm accent glow bottom-left
+                const warm = ctx.createRadialGradient(140, H - 60, 20, 140, H - 60, 360);
+                warm.addColorStop(0, 'rgba(255,90,54,0.28)');
+                warm.addColorStop(1, 'transparent');
+                ctx.fillStyle = warm; ctx.fillRect(0, 0, W, H);
+
+                // Heading top-left
+                ctx.fillStyle = '#93c5fd';
+                ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+                ctx.fillText('OFFICIAL DEVENGERS AMBASSADOR', 78, 92);
+
+                // Metallic tilted card
+                ctx.save();
+                ctx.translate(410, 340);
+                ctx.rotate(-0.045);
+                const cw = 640, ch = 390, cx = -cw / 2, cy = -ch / 2;
+                ctx.shadowColor = 'rgba(0,0,0,0.72)'; ctx.shadowBlur = 46; ctx.shadowOffsetY = 26;
+                const cg = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
+                cg.addColorStop(0, '#2c3644'); cg.addColorStop(0.55, '#131820'); cg.addColorStop(1, '#0b0e14');
+                drawRoundedRect(ctx, cx, cy, cw, ch, 30);
+                ctx.fillStyle = cg; ctx.fill();
+                ctx.shadowColor = 'transparent';
+                ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2; ctx.stroke();
+
+                // Card content
+                ctx.fillStyle = '#CDFF29'; ctx.font = '900 32px system-ui, sans-serif';
+                ctx.fillText('DEVENGERS', cx + 44, cy + 68);
+                ctx.fillStyle = '#cbd5e1'; ctx.font = '600 22px system-ui, sans-serif';
+                ctx.textAlign = 'right'; ctx.fillText('Ambassador', cx + cw - 44, cy + 66);
+                ctx.textAlign = 'left';
+
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 48px system-ui, sans-serif';
+                ctx.fillText(d.name.slice(0, 22), cx + 44, cy + 195);
+                if (d.college) {
+                    ctx.fillStyle = '#cbd5e1'; ctx.font = '500 22px system-ui, sans-serif';
+                    ctx.fillText(d.college.slice(0, 44), cx + 44, cy + 236);
+                }
+                ctx.fillStyle = '#94a3b8'; ctx.font = '700 18px monospace';
+                ctx.fillText('UID', cx + 44, cy + 305);
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 34px monospace';
+                ctx.fillText(d.uid, cx + 44, cy + 348);
+
+                // Coin emblem
+                const coinG = ctx.createRadialGradient(cx + cw - 88, cy + 306, 8, cx + cw - 76, cy + 318, 42);
+                coinG.addColorStop(0, '#f8fafc'); coinG.addColorStop(0.5, '#cbd5e1'); coinG.addColorStop(1, '#334155');
+                ctx.beginPath(); ctx.arc(cx + cw - 80, cy + 316, 40, 0, Math.PI * 2);
+                ctx.fillStyle = coinG; ctx.fill();
+                ctx.fillStyle = '#0f172a'; ctx.font = '900 28px system-ui, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('DV', cx + cw - 80, cy + 326);
+                ctx.textAlign = 'left';
+                ctx.restore();
+
+                // Right QR panel ("Scan to earn goodies")
+                const qx = 855, qy = 148, qw = 278, qh = 342;
+                drawRoundedRect(ctx, qx, qy, qw, qh, 24);
+                ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fill();
+                ctx.strokeStyle = 'rgba(205,255,41,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+
+                const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(d.shareUrl)}`;
+                await new Promise(resolve => {
+                    const qi = new Image();
+                    qi.crossOrigin = 'anonymous';
+                    qi.onload = () => {
+                        drawRoundedRect(ctx, qx + 29, qy + 26, 220, 220, 14);
+                        ctx.fillStyle = '#fff'; ctx.fill();
+                        ctx.drawImage(qi, qx + 29, qy + 26, 220, 220);
+                        resolve();
+                    };
+                    qi.onerror = () => {
+                        ctx.fillStyle = '#fff'; ctx.fillRect(qx + 29, qy + 26, 220, 220);
+                        ctx.fillStyle = '#0f172a'; ctx.font = '700 18px sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText('QR Ready Online', qx + qw / 2, qy + 140); ctx.textAlign = 'left';
+                        resolve();
+                    };
+                    qi.src = qrUrl;
+                });
+
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#CDFF29'; ctx.font = '900 20px system-ui, sans-serif';
+                ctx.fillText('Scan to earn goodies', qx + qw / 2, qy + 286);
+                ctx.fillStyle = '#cbd5e1'; ctx.font = '600 14px monospace';
+                ctx.fillText('devengers.org/refer-rank', qx + qw / 2, qy + 314);
+                ctx.textAlign = 'left';
+            }
+
+            window.openFlexExportPanel = async function() {
+                const panel = document.getElementById('dv-export-panel');
+                panel.classList.remove('hidden');
+                await renderShareCanvas();
+                panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            };
+
+            window.downloadFlexCardPng = async function() {
+                await renderShareCanvas();
+                const cv = document.getElementById('dv-share-canvas');
+                const a = document.createElement('a');
+                a.download = `Devengers-Card-${activeFlexData.uid}.png`;
+                a.href = cv.toDataURL('image/png');
+                a.click();
+                if (typeof showToast === 'function') showToast('Card PNG downloaded!');
+            };
+
+            window.shareFlexCardLinkedIn = async function() {
+                await renderShareCanvas();
+                const d = activeFlexData;
+                const caption = `Excited to unlock my official Devengers Ambassador Card! (UID: ${d.uid})\n\nJoin Hack Devengers 3.0 & earn Mac gadgets + exclusive Unstop goodies:\n${d.shareUrl}\n\n#Devengers #HackDevengers #Hackathon #Developers`;
+                try { await navigator.clipboard.writeText(caption); } catch (_) {}
+                window.downloadFlexCardPng();
+                window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(d.shareUrl)}`, '_blank', 'noopener,noreferrer');
+                if (typeof showToast === 'function') showToast('Caption copied + Card downloaded! Attach on LinkedIn.');
+            };
+
+            window.nativeShareFlexCard = async function() {
+                await renderShareCanvas();
+                const cv = document.getElementById('dv-share-canvas');
+                const d = activeFlexData;
+                const text = `Check out my official Devengers Ambassador Card (UID: ${d.uid})! Join & earn goodies: ${d.shareUrl}`;
+                cv.toBlob(async blob => {
+                    try {
+                        const file = new File([blob], `Devengers-Card-${d.uid}.png`, { type: 'image/png' });
+                        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                            await navigator.share({ title: 'My Devengers Ambassador Card', text, files: [file] });
+                            return;
+                        }
+                    } catch (_) {}
+                    if (navigator.share) navigator.share({ title: 'My Devengers Card', text, url: d.shareUrl }).catch(() => {});
+                    else window.downloadFlexCardPng();
+                }, 'image/png');
+            };
+
+            // Auto-show flash welcome card from 22 Dec 2026 1:00 AM IST onward once per session when signed in
+            document.addEventListener('DOMContentLoaded', () => {
+                setTimeout(() => {
+                    if (Date.now() < LAUNCH_MS) return;
+                    if (sessionStorage.getItem(DISMISS_KEY) === '1') return;
+                    const signedInEl = document.getElementById('rr-my-link-signed-in');
+                    const isSignedIn = document.documentElement.classList.contains('devengers-logged-in') || (signedInEl && !signedInEl.classList.contains('hidden'));
+                    if (isSignedIn) window.openFlexCardModal({ replay: true });
+                }, 1400);
+            });
+        })();
     </script>
 </body>
 </html>
