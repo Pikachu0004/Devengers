@@ -273,6 +273,9 @@ window.DevengersTrack = function trackDevengersEvent(eventName, params = {}) {
 
 window.DevengersAuth = {
     currentUser: null,
+    escape(str) {
+        return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    },
 
     _saveThumbCache(srcUrl, dataUrl) {
         try {
