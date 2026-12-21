@@ -1,0 +1,913 @@
+"""
+StudentVerse (Campus Buzz) & Public LinkedIn-Style Profile Service.
+
+Designed specifically to stay ultra-lightweight on Render Free + Turso:
+- Strict pagination (limit <= 30) on feeds, replies, polls, and people directory.
+- Short in-memory TTL cache for trending hashtags & college buzz aggregations.
+- Reputation rewards meaningful participation (helpful answers, accepted solutions,
+  consistent learning streaks, weekly challenges), never raw spam or likes alone.
+- Built-in moderation filter for anonymous feedback & public posts.
+"""
+
+import json
+import re
+import time
+import uuid
+from datetime import datetime, timezone
+from db import get_connection
+
+_CACHE = {}
+_CACHE_TTL_SEC = 60
+
+_BAD_WORDS = (
+    'spam', 'scam', 'phishing', 'nude', 'porn', 'xxx', 'suicide', 'kill yourself',
+    'hate speech', 'slur', 'terrorist', 'drug dealer', 'hack password', 'ddos',
+)
+
+DEFAULT_AVATAR_PRESETS = {
+    'boy-pro': 'Assets/avatars/boy-pro.svg',
+    'boy-gamer': 'Assets/avatars/boy-gamer.svg',
+    'boy-coder': 'Assets/avatars/boy-coder.svg',
+    'girl-pro': 'Assets/avatars/girl-pro.svg',
+    'girl-gamer': 'Assets/avatars/girl-gamer.svg',
+    'girl-coder': 'Assets/avatars/girl-coder.svg',
+}
+
+
+def _now_iso():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _cache_get(key):
+    item = _CACHE.get(key)
+    if not item:
+        return None
+    ts, val = item
+    if time.time() - ts > _CACHE_TTL_SEC:
+        _CACHE.pop(key, None)
+        return None
+    return val
+
+
+def _cache_set(key, val):
+    if len(_CACHE) > 64:
+        _CACHE.clear()
+    _CACHE[key] = (time.time(), val)
+
+
+def _invalidate_cache():
+    _CACHE.clear()
+
+
+def _sanitize_text(val, max_len=2000):
+    s = str(val or '').strip()
+    s = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', '', s)
+    return s[:max_len]
+
+
+def _extract_tags(text, explicit_tags=''):
+    found = set()
+    for t in re.findall(r'#([A-Za-z0-9_]{2,28})', str(text or '')):
+        found.add(t)
+    for part in str(explicit_tags or '').split(','):
+        cleaned = re.sub(r'[^A-Za-z0-9_]', '', part.strip().lstrip('#'))
+        if 2 <= len(cleaned) <= 28:
+            found.add(cleaned)
+    return sorted(found)[:6]
+
+
+def _moderate_text(text):
+    lower = str(text or '').lower()
+    if re.search(r'(https?://\S+){3,}', lower):
+        return True, 'Multiple external links detected'
+    for w in _BAD_WORDS:
+        if w in lower:
+            return True, 'Flagged for moderation review'
+    return False, ''
+
+
+def _count_words(text):
+    words = [w for w in re.split(r'\s+', str(text or '').strip()) if w]
+    return len(words)
+
+
+def _safe_json_list(raw, default=None):
+    if default is None:
+        default = []
+    if isinstance(raw, list):
+        return raw
+    try:
+        parsed = json.loads(raw or '[]')
+        return parsed if isinstance(parsed, list) else default
+    except Exception:
+        return default
+
+
+def init_studentverse_tables():
+    conn = get_connection()
+    cur = conn.cursor()
+
+    # Extend users table safely for LinkedIn-style profiles & StudentVerse reputation
+    try:
+        cur.execute("PRAGMA table_info(users);")
+        existing = {row['name'].lower() for row in cur.fetchall()}
+    except Exception:
+        existing = set()
+
+    extra_user_cols = [
+        ('banner_url', 'TEXT', "''"),
+        ('tagline', 'TEXT', "''"),
+        ('bio', 'TEXT', "''"),
+        ('avatar_preset', 'TEXT', "''"),
+        ('experience_json', 'TEXT', "'[]'"),
+        ('education_json', 'TEXT', "'[]'"),
+        ('achievements_json', 'TEXT', "'[]'"),
+        ('certifications_json', 'TEXT', "'[]'"),
+        ('reputation_points', 'INTEGER', "0"),
+        ('profile_verified', 'INTEGER', "0"),
+    ]
+    for col, col_type, col_default in extra_user_cols:
+        if not existing or col.lower() not in existing:
+            try:
+                cur.execute(f"ALTER TABLE users ADD COLUMN {col} {col_type} DEFAULT {col_default};")
+            except Exception:
+                pass
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sv_posts (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            author_name TEXT NOT NULL,
+            author_avatar TEXT DEFAULT '',
+            author_college TEXT DEFAULT '',
+            author_tagline TEXT DEFAULT '',
+            post_type TEXT NOT NULL DEFAULT 'discussion',
+            title TEXT DEFAULT '',
+            body TEXT NOT NULL,
+            tags TEXT DEFAULT '',
+            college TEXT DEFAULT '',
+            is_anonymous INTEGER DEFAULT 0,
+            is_flagged INTEGER DEFAULT 0,
+            moderation_note TEXT DEFAULT '',
+            status TEXT DEFAULT 'published',
+            helpful_count INTEGER DEFAULT 0,
+            reply_count INTEGER DEFAULT 0,
+            accepted_reply_id TEXT DEFAULT '',
+            created_at TEXT NOT NULL
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sv_replies (
+            id TEXT PRIMARY KEY,
+            post_id TEXT NOT NULL,
+            user_id TEXT NOT NULL,
+            author_name TEXT NOT NULL,
+            author_avatar TEXT DEFAULT '',
+            author_college TEXT DEFAULT '',
+            body TEXT NOT NULL,
+            is_accepted INTEGER DEFAULT 0,
+            helpful_count INTEGER DEFAULT 0,
+            created_at TEXT NOT NULL
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sv_helpful_votes (
+            id TEXT PRIMARY KEY,
+            target_type TEXT NOT NULL,
+            target_id TEXT NOT NULL,
+            user_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE(target_type, target_id, user_id)
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sv_polls (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            author_name TEXT NOT NULL,
+            college TEXT DEFAULT '',
+            question TEXT NOT NULL,
+            options_json TEXT NOT NULL,
+            total_votes INTEGER DEFAULT 0,
+            status TEXT DEFAULT 'active',
+            created_at TEXT NOT NULL
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sv_poll_votes (
+            id TEXT PRIMARY KEY,
+            poll_id TEXT NOT NULL,
+            user_id TEXT NOT NULL,
+            option_index INTEGER NOT NULL,
+            created_at TEXT NOT NULL,
+            UNIQUE(poll_id, user_id)
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sv_challenges (
+            id TEXT PRIMARY KEY,
+            title TEXT NOT NULL,
+            description TEXT NOT NULL,
+            tag TEXT NOT NULL,
+            points_reward INTEGER DEFAULT 15,
+            ends_at TEXT NOT NULL,
+            participant_count INTEGER DEFAULT 0,
+            status TEXT DEFAULT 'active',
+            created_at TEXT NOT NULL
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sv_challenge_entries (
+            id TEXT PRIMARY KEY,
+            challenge_id TEXT NOT NULL,
+            user_id TEXT NOT NULL,
+            note TEXT DEFAULT '',
+            created_at TEXT NOT NULL,
+            UNIQUE(challenge_id, user_id)
+        )
+    """)
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sv_reputation_log (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            points INTEGER NOT NULL,
+            reason TEXT NOT NULL,
+            ref_id TEXT DEFAULT '',
+            created_at TEXT NOT NULL
+        )
+    """)
+
+    # Helpful indexes for fast paginated queries on Turso/SQLite
+    for idx_sql in [
+        "CREATE INDEX IF NOT EXISTS idx_sv_posts_created ON sv_posts(status, created_at DESC)",
+        "CREATE INDEX IF NOT EXISTS idx_sv_posts_type ON sv_posts(status, post_type, created_at DESC)",
+        "CREATE INDEX IF NOT EXISTS idx_sv_posts_college ON sv_posts(status, college, created_at DESC)",
+        "CREATE INDEX IF NOT EXISTS idx_sv_posts_user ON sv_posts(user_id, created_at DESC)",
+        "CREATE INDEX IF NOT EXISTS idx_sv_replies_post ON sv_replies(post_id, created_at ASC)",
+        "CREATE INDEX IF NOT EXISTS idx_sv_rep_user ON sv_reputation_log(user_id, created_at DESC)",
+    ]:
+        try:
+            cur.execute(idx_sql)
+        except Exception:
+            pass
+
+    # Seed lightweight initial challenges & one poll if empty
+    try:
+        cur.execute("SELECT COUNT(*) AS cnt FROM sv_challenges")
+        if (cur.fetchone()['cnt'] or 0) == 0:
+            now = _now_iso()
+            seed_challenges = [
+                ('chal_100days_week', '7-Day Code Consistency Sprint', 'Ship one small commit, DSA solve, or learning note every day this week and post your progress update.', '100DaysOfCode', 20, '2027-01-31T23:59:59+00:00'),
+                ('chal_doubt_helper', 'Doubt Solver Badge', 'Help 3 fellow students in Doubt Exchange with clear explanations, code snippets, or debugging hints.', 'DoubtExchange', 25, '2027-01-31T23:59:59+00:00'),
+                ('chal_build_weekend', 'Weekend Mini-Build Challenge', 'Build and share a useful campus utility, CLI tool, or AI demo in the Gallery and StudentVerse feed.', 'WebDevelopment', 30, '2027-01-31T23:59:59+00:00'),
+            ]
+            for cid, title, desc, tag, pts, ends in seed_challenges:
+                cur.execute(
+                    "INSERT OR IGNORE INTO sv_challenges (id, title, description, tag, points_reward, ends_at, participant_count, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, 'active', ?)",
+                    (cid, title, desc, tag, pts, ends, now)
+                )
+    except Exception:
+        pass
+
+    try:
+        cur.execute("SELECT COUNT(*) AS cnt FROM sv_polls")
+        if (cur.fetchone()['cnt'] or 0) == 0:
+            now = _now_iso()
+            opts = json.dumps([
+                {"label": "DSA & LeetCode Grinding", "votes": 18},
+                {"label": "Full-Stack / Hackathons", "votes": 24},
+                {"label": "AI / ML & LLM Projects", "votes": 31},
+                {"label": "Placement Prep & Core CS", "votes": 14},
+            ])
+            cur.execute(
+                "INSERT OR IGNORE INTO sv_polls (id, user_id, author_name, college, question, options_json, total_votes, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?)",
+                ('poll_focus_2026', 'system', 'Devengers Community', 'All Colleges', 'What is your main focus this semester?', opts, 87, now)
+            )
+    except Exception:
+        pass
+
+    conn.commit()
+    conn.close()
+
+
+def award_reputation(user_id, points, reason, ref_id=''):
+    if not user_id or not points:
+        return
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "INSERT INTO sv_reputation_log (id, user_id, points, reason, ref_id, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (f"rep_{uuid.uuid4().hex[:12]}", user_id, int(points), _sanitize_text(reason, 120), _sanitize_text(ref_id, 64), _now_iso())
+        )
+        cur.execute(
+            "UPDATE users SET reputation_points = COALESCE(reputation_points, 0) + ? WHERE id = ?",
+            (int(points), user_id)
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def _user_row_to_public_card(r):
+    d = dict(r)
+    bio = str(d.get('bio') or '').strip()
+    word_count = _count_words(bio)
+    return {
+        "id": d.get('id'),
+        "name": d.get('name') or 'Student Developer',
+        "avatar_url": d.get('avatar_url') or DEFAULT_AVATAR_PRESETS.get(d.get('avatar_preset') or '', ''),
+        "banner_url": d.get('banner_url') or '',
+        "tagline": d.get('tagline') or d.get('target_role') or 'Student Developer • Devengers',
+        "college_name": d.get('college_name') or 'Engineering Institute',
+        "grad_year": d.get('grad_year') or '2027',
+        "branch": d.get('branch') or '',
+        "course": d.get('course') or '',
+        "user_type": d.get('user_type') or 'student',
+        "company_name": d.get('company_name') or '',
+        "job_title": d.get('job_title') or '',
+        "skills": [s.strip() for s in str(d.get('skills') or '').split(',') if s.strip()][:12],
+        "streak_count": int(d.get('streak_count') or 0),
+        "reputation_points": int(d.get('reputation_points') or 0),
+        "profile_verified": bool(d.get('profile_verified')) or (170 <= word_count <= 250),
+    }
+
+
+def get_public_profile(user_id):
+    if not user_id:
+        return None
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT id, name, avatar_url, avatar_preset, banner_url, tagline, bio,
+                   college_name, grad_year, branch, course, user_type,
+                   company_name, job_title, experience_years, target_role,
+                   github_handle, leetcode_handle, linkedin_url, portfolio_url, twitter_handle,
+                   skills, streak_count, questions_solved_total, reputation_points,
+                   profile_verified, experience_json, education_json, achievements_json,
+                   certifications_json, created_at
+            FROM users WHERE id = ?
+        """, (user_id,))
+        row = cur.fetchone()
+        if not row:
+            return None
+        d = dict(row)
+        bio = str(d.get('bio') or '').strip()
+        wc = _count_words(bio)
+
+        # Fetch recent public posts by this user (exclude anonymous!)
+        cur.execute("""
+            SELECT id, post_type, title, body, tags, helpful_count, reply_count, created_at
+            FROM sv_posts
+            WHERE user_id = ? AND is_anonymous = 0 AND status = 'published'
+            ORDER BY created_at DESC LIMIT 10
+        """, (user_id,))
+        posts = [dict(p) for p in cur.fetchall()]
+
+        # Fetch community gallery projects authored by this user
+        projects = []
+        try:
+            cur.execute("""
+                SELECT id, title, tagline, thumbnail_url, category, demo_url, github_url, created_at
+                FROM community_projects
+                WHERE author_id = ?
+                ORDER BY created_at DESC LIMIT 8
+            """, (user_id,))
+            projects = [dict(pr) for pr in cur.fetchall()]
+        except Exception:
+            projects = []
+
+        # Fetch reputation summary counts
+        cur.execute("SELECT COUNT(*) AS cnt FROM sv_replies WHERE user_id = ? AND is_accepted = 1", (user_id,))
+        accepted_answers = int((cur.fetchone()['cnt'] or 0))
+        cur.execute("SELECT COUNT(*) AS cnt FROM sv_posts WHERE user_id = ? AND is_anonymous = 0 AND status = 'published'", (user_id,))
+        total_posts = int((cur.fetchone()['cnt'] or 0))
+
+        return {
+            "id": d.get('id'),
+            "name": d.get('name') or 'Student Developer',
+            "avatar_url": d.get('avatar_url') or DEFAULT_AVATAR_PRESETS.get(d.get('avatar_preset') or '', ''),
+            "avatar_preset": d.get('avatar_preset') or '',
+            "banner_url": d.get('banner_url') or '',
+            "tagline": d.get('tagline') or d.get('target_role') or 'Student Developer',
+            "bio": bio,
+            "bio_word_count": wc,
+            "college_name": d.get('college_name') or 'Engineering Institute',
+            "grad_year": d.get('grad_year') or '2027',
+            "branch": d.get('branch') or '',
+            "course": d.get('course') or '',
+            "user_type": d.get('user_type') or 'student',
+            "company_name": d.get('company_name') or '',
+            "job_title": d.get('job_title') or '',
+            "experience_years": d.get('experience_years') or '',
+            "github_handle": d.get('github_handle') or '',
+            "leetcode_handle": d.get('leetcode_handle') or '',
+            "linkedin_url": d.get('linkedin_url') or '',
+            "portfolio_url": d.get('portfolio_url') or '',
+            "twitter_handle": d.get('twitter_handle') or '',
+            "skills": [s.strip() for s in str(d.get('skills') or '').split(',') if s.strip()][:20],
+            "streak_count": int(d.get('streak_count') or 0),
+            "questions_solved_total": int(d.get('questions_solved_total') or 0),
+            "reputation_points": int(d.get('reputation_points') or 0),
+            "profile_verified": bool(d.get('profile_verified')) or (170 <= wc <= 250),
+            "experience": _safe_json_list(d.get('experience_json')),
+            "education": _safe_json_list(d.get('education_json')),
+            "achievements": _safe_json_list(d.get('achievements_json')),
+            "certifications": _safe_json_list(d.get('certifications_json')),
+            "stats": {
+                "posts": total_posts,
+                "accepted_answers": accepted_answers,
+                "projects": len(projects),
+                "reputation": int(d.get('reputation_points') or 0),
+                "streak": int(d.get('streak_count') or 0),
+            },
+            "recent_posts": posts,
+            "projects": projects,
+            "member_since": d.get('created_at') or '',
+        }
+    finally:
+        conn.close()
+
+
+def update_rich_profile(user_id, data):
+    """Updates LinkedIn-style profile fields from /settings with bio 170-250 word validation."""
+    bio = _sanitize_text(data.get('bio'), 4000)
+    wc = _count_words(bio)
+    if bio and (wc < 170 or wc > 250):
+        return {
+            "success": False,
+            "error": f"Your profile description must be between 170 and 250 words (currently {wc} words)."
+        }
+
+    verified = 1 if (170 <= wc <= 250) else 0
+    preset = _sanitize_text(data.get('avatar_preset'), 32)
+    avatar_url = _sanitize_text(data.get('avatar_url'), 600)
+    if not avatar_url and preset in DEFAULT_AVATAR_PRESETS:
+        avatar_url = DEFAULT_AVATAR_PRESETS[preset]
+
+    def _clean_items(arr, allowed_keys, max_items=10):
+        out = []
+        if not isinstance(arr, list):
+            return out
+        for item in arr[:max_items]:
+            if not isinstance(item, dict):
+                continue
+            cleaned = {k: _sanitize_text(item.get(k), 220) for k in allowed_keys}
+            if any(cleaned.values()):
+                out.append(cleaned)
+        return out
+
+    exp_json = json.dumps(_clean_items(data.get('experience'), ('role', 'org', 'period', 'desc')))
+    edu_json = json.dumps(_clean_items(data.get('education'), ('degree', 'school', 'period', 'desc')))
+    ach_json = json.dumps(_clean_items(data.get('achievements'), ('title', 'issuer', 'date', 'desc')))
+    cert_json = json.dumps(_clean_items(data.get('certifications'), ('title', 'issuer', 'date', 'url')))
+
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        updates = [
+            "name = COALESCE(NULLIF(?, ''), name)",
+            "tagline = ?",
+            "bio = ?",
+            "banner_url = ?",
+            "avatar_preset = ?",
+            "college_name = COALESCE(NULLIF(?, ''), college_name)",
+            "grad_year = COALESCE(NULLIF(?, ''), grad_year)",
+            "branch = ?",
+            "course = ?",
+            "skills = ?",
+            "github_handle = ?",
+            "leetcode_handle = ?",
+            "linkedin_url = ?",
+            "portfolio_url = ?",
+            "twitter_handle = ?",
+            "experience_json = ?",
+            "education_json = ?",
+            "achievements_json = ?",
+            "certifications_json = ?",
+            "profile_verified = ?",
+        ]
+        params = [
+            _sanitize_text(data.get('name'), 100),
+            _sanitize_text(data.get('tagline'), 140),
+            bio,
+            _sanitize_text(data.get('banner_url'), 600),
+            preset if preset in DEFAULT_AVATAR_PRESETS else '',
+            _sanitize_text(data.get('college_name'), 160),
+            _sanitize_text(data.get('grad_year'), 12),
+            _sanitize_text(data.get('branch'), 80),
+            _sanitize_text(data.get('course'), 80),
+            _sanitize_text(data.get('skills'), 400),
+            _sanitize_text(data.get('github_handle'), 100),
+            _sanitize_text(data.get('leetcode_handle'), 100),
+            _sanitize_text(data.get('linkedin_url'), 240),
+            _sanitize_text(data.get('portfolio_url'), 240),
+            _sanitize_text(data.get('twitter_handle'), 100),
+            exp_json,
+            edu_json,
+            ach_json,
+            cert_json,
+            verified,
+        ]
+        if avatar_url:
+            updates.append("avatar_url = ?")
+            params.append(avatar_url)
+        params.append(user_id)
+
+        cur.execute(f"UPDATE users SET {', '.join(updates)} WHERE id = ?", tuple(params))
+        conn.commit()
+    finally:
+        conn.close()
+
+    _invalidate_cache()
+    return {"success": True, "profile": get_public_profile(user_id)}
+
+
+def get_feed(post_type='all', college='', tag='', limit=20, offset=0, user_id=''):
+    limit = min(30, max(1, int(limit or 20)))
+    offset = max(0, int(offset or 0))
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        clauses = ["status = 'published'"]
+        params = []
+        if post_type == 'mine' and user_id:
+            clauses = ["user_id = ?"]
+            params.append(user_id)
+        elif post_type and post_type not in ('all', 'trending'):
+            clauses.append("post_type = ?")
+            params.append(post_type)
+        if college and college != 'all':
+            clauses.append("LOWER(college) LIKE ?")
+            params.append(f"%{college.strip().lower()}%")
+        if tag:
+            clauses.append("LOWER(tags) LIKE ?")
+            params.append(f"%{tag.strip().lstrip('#').lower()}%")
+
+        where_sql = " AND ".join(clauses)
+        order_sql = "helpful_count DESC, reply_count DESC, created_at DESC" if post_type == 'trending' else "created_at DESC"
+        cur.execute(f"SELECT * FROM sv_posts WHERE {where_sql} ORDER BY {order_sql} LIMIT ? OFFSET ?", tuple(params + [limit, offset]))
+        rows = [dict(r) for r in cur.fetchall()]
+
+        # Hide author identity strictly on anonymous posts
+        for r in rows:
+            if r.get('is_anonymous'):
+                r['author_name'] = 'Anonymous Student'
+                r['author_avatar'] = ''
+                r['user_id'] = ''
+            r['tags'] = [t for t in str(r.get('tags') or '').split(',') if t]
+        return rows
+    finally:
+        conn.close()
+
+
+def create_post(user, data):
+    post_type = str(data.get('post_type') or 'discussion').strip().lower()
+    allowed_types = {'learning', 'achievement', 'discussion', 'question', 'event', 'internship', 'news', 'anon'}
+    if post_type not in allowed_types:
+        post_type = 'discussion'
+
+    title = _sanitize_text(data.get('title'), 140)
+    body = _sanitize_text(data.get('body'), 1800)
+    if len(body) < 8:
+        return {"success": False, "error": "Please write at least a short message (8+ characters)."}
+
+    is_anon = 1 if (post_type == 'anon' or data.get('is_anonymous')) else 0
+    flagged, mod_note = _moderate_text(f"{title} {body}")
+    status = 'pending' if (flagged and is_anon) else 'published'
+
+    tags = _extract_tags(body, data.get('tags', ''))
+    college = _sanitize_text(data.get('college') or user.get('college_name') or 'All Colleges', 120)
+    avatar = user.get('avatar_url') or DEFAULT_AVATAR_PRESETS.get(user.get('avatar_preset') or '', '')
+    post_id = f"svp_{uuid.uuid4().hex[:12]}"
+    now = _now_iso()
+
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("""
+            INSERT INTO sv_posts (
+                id, user_id, author_name, author_avatar, author_college, author_tagline,
+                post_type, title, body, tags, college, is_anonymous, is_flagged,
+                moderation_note, status, helpful_count, reply_count, accepted_reply_id, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, '', ?)
+        """, (
+            post_id,
+            user.get('id'),
+            'Anonymous Student' if is_anon else (user.get('name') or 'Student Developer'),
+            '' if is_anon else avatar,
+            college,
+            '' if is_anon else _sanitize_text(user.get('tagline') or user.get('target_role') or '', 120),
+            post_type,
+            title,
+            body,
+            ','.join(tags),
+            college,
+            is_anon,
+            1 if flagged else 0,
+            mod_note,
+            status,
+            now
+        ))
+        conn.commit()
+    finally:
+        conn.close()
+
+    if status == 'published' and not is_anon:
+        pts = 5 if post_type in ('learning', 'achievement') else 3
+        award_reputation(user.get('id'), pts, f"Shared {post_type} post", post_id)
+
+    _invalidate_cache()
+    return {
+        "success": True,
+        "id": post_id,
+        "status": status,
+        "moderated": bool(flagged and is_anon),
+        "message": "Your anonymous feedback was submitted for moderation review." if status == 'pending' else "Posted to StudentVerse!"
+    }
+
+
+def get_replies(post_id):
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM sv_replies WHERE post_id = ? ORDER BY is_accepted DESC, helpful_count DESC, created_at ASC LIMIT 60", (post_id,))
+        return [dict(r) for r in cur.fetchall()]
+    finally:
+        conn.close()
+
+
+def create_reply(user, post_id, body):
+    clean_body = _sanitize_text(body, 1200)
+    if len(clean_body) < 3:
+        return {"success": False, "error": "Reply is too short."}
+    rid = f"svr_{uuid.uuid4().hex[:12]}"
+    avatar = user.get('avatar_url') or DEFAULT_AVATAR_PRESETS.get(user.get('avatar_preset') or '', '')
+    now = _now_iso()
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT id, user_id, post_type FROM sv_posts WHERE id = ?", (post_id,))
+        post = cur.fetchone()
+        if not post:
+            return {"success": False, "error": "Post not found."}
+        cur.execute("""
+            INSERT INTO sv_replies (id, post_id, user_id, author_name, author_avatar, author_college, body, is_accepted, helpful_count, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?)
+        """, (rid, post_id, user.get('id'), user.get('name') or 'Student Developer', avatar, user.get('college_name') or '', clean_body, now))
+        cur.execute("UPDATE sv_posts SET reply_count = reply_count + 1 WHERE id = ?", (post_id,))
+        conn.commit()
+    finally:
+        conn.close()
+
+    if post['post_type'] == 'question' and post['user_id'] != user.get('id'):
+        award_reputation(user.get('id'), 4, "Helped answer a doubt", rid)
+    _invalidate_cache()
+    return {"success": True, "id": rid}
+
+
+def toggle_helpful(user_id, target_type, target_id):
+    if target_type not in ('post', 'reply'):
+        return {"success": False, "error": "Invalid target."}
+    table = 'sv_posts' if target_type == 'post' else 'sv_replies'
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(f"SELECT id, user_id, helpful_count FROM {table} WHERE id = ?", (target_id,))
+        target = cur.fetchone()
+        if not target:
+            return {"success": False, "error": "Item not found."}
+        cur.execute("SELECT id FROM sv_helpful_votes WHERE target_type = ? AND target_id = ? AND user_id = ?", (target_type, target_id, user_id))
+        existing = cur.fetchone()
+        if existing:
+            cur.execute("DELETE FROM sv_helpful_votes WHERE id = ?", (existing['id'],))
+            cur.execute(f"UPDATE {table} SET helpful_count = MAX(0, helpful_count - 1) WHERE id = ?", (target_id,))
+            active = False
+        else:
+            cur.execute("INSERT INTO sv_helpful_votes (id, target_type, target_id, user_id, created_at) VALUES (?, ?, ?, ?, ?)",
+                        (f"svv_{uuid.uuid4().hex[:12]}", target_type, target_id, user_id, _now_iso()))
+            cur.execute(f"UPDATE {table} SET helpful_count = helpful_count + 1 WHERE id = ?", (target_id,))
+            active = True
+        cur.execute(f"SELECT helpful_count FROM {table} WHERE id = ?", (target_id,))
+        count = int(cur.fetchone()['helpful_count'] or 0)
+        conn.commit()
+    finally:
+        conn.close()
+
+    if active and target['user_id'] and target['user_id'] != user_id:
+        award_reputation(target['user_id'], 3 if target_type == 'reply' else 2, f"Helpful {target_type} vote", target_id)
+    _invalidate_cache()
+    return {"success": True, "active": active, "helpful_count": count}
+
+
+def accept_reply(user_id, post_id, reply_id):
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT id, user_id FROM sv_posts WHERE id = ?", (post_id,))
+        post = cur.fetchone()
+        if not post or post['user_id'] != user_id:
+            return {"success": False, "error": "Only the question author can mark an accepted answer."}
+        cur.execute("SELECT id, user_id FROM sv_replies WHERE id = ? AND post_id = ?", (reply_id, post_id))
+        rep = cur.fetchone()
+        if not rep:
+            return {"success": False, "error": "Reply not found."}
+        cur.execute("UPDATE sv_replies SET is_accepted = 0 WHERE post_id = ?", (post_id,))
+        cur.execute("UPDATE sv_replies SET is_accepted = 1 WHERE id = ?", (reply_id,))
+        cur.execute("UPDATE sv_posts SET accepted_reply_id = ? WHERE id = ?", (reply_id, post_id))
+        conn.commit()
+    finally:
+        conn.close()
+
+    if rep['user_id'] != user_id:
+        award_reputation(rep['user_id'], 10, "Accepted Doubt Exchange solution", reply_id)
+    return {"success": True}
+
+
+def get_polls(user_id=''):
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM sv_polls WHERE status = 'active' ORDER BY created_at DESC LIMIT 12")
+        polls = []
+        for r in cur.fetchall():
+            d = dict(r)
+            d['options'] = _safe_json_list(d.get('options_json'))
+            d['user_vote'] = None
+            if user_id:
+                cur.execute("SELECT option_index FROM sv_poll_votes WHERE poll_id = ? AND user_id = ?", (d['id'], user_id))
+                vr = cur.fetchone()
+                if vr:
+                    d['user_vote'] = int(vr['option_index'])
+            d.pop('options_json', None)
+            polls.append(d)
+        return polls
+    finally:
+        conn.close()
+
+
+def create_poll(user, data):
+    question = _sanitize_text(data.get('question'), 180)
+    raw_opts = data.get('options') or []
+    opts = [_sanitize_text(o, 60) for o in raw_opts if str(o).strip()][:5]
+    if len(question) < 8 or len(opts) < 2:
+        return {"success": False, "error": "Provide a question and at least 2 options."}
+    pid = f"poll_{uuid.uuid4().hex[:10]}"
+    options_json = json.dumps([{"label": o, "votes": 0} for o in opts])
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "INSERT INTO sv_polls (id, user_id, author_name, college, question, options_json, total_votes, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, 'active', ?)",
+            (pid, user.get('id'), user.get('name') or 'Student', _sanitize_text(user.get('college_name') or 'All Colleges', 100), question, options_json, _now_iso())
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    award_reputation(user.get('id'), 2, "Created campus poll", pid)
+    return {"success": True, "id": pid}
+
+
+def vote_poll(user_id, poll_id, option_index):
+    option_index = int(option_index)
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM sv_polls WHERE id = ?", (poll_id,))
+        poll = cur.fetchone()
+        if not poll:
+            return {"success": False, "error": "Poll not found."}
+        opts = _safe_json_list(poll['options_json'])
+        if option_index < 0 or option_index >= len(opts):
+            return {"success": False, "error": "Invalid option."}
+        cur.execute("SELECT id FROM sv_poll_votes WHERE poll_id = ? AND user_id = ?", (poll_id, user_id))
+        if cur.fetchone():
+            return {"success": False, "error": "You already voted on this poll."}
+        cur.execute("INSERT INTO sv_poll_votes (id, poll_id, user_id, option_index, created_at) VALUES (?, ?, ?, ?, ?)",
+                    (f"pv_{uuid.uuid4().hex[:12]}", poll_id, user_id, option_index, _now_iso()))
+        opts[option_index]['votes'] = int(opts[option_index].get('votes', 0)) + 1
+        cur.execute("UPDATE sv_polls SET options_json = ?, total_votes = total_votes + 1 WHERE id = ?",
+                    (json.dumps(opts), poll_id))
+        conn.commit()
+        return {"success": True, "options": opts, "total_votes": int(poll['total_votes'] or 0) + 1}
+    finally:
+        conn.close()
+
+
+def get_challenges(user_id=''):
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM sv_challenges WHERE status = 'active' ORDER BY created_at DESC LIMIT 10")
+        out = []
+        for r in cur.fetchall():
+            d = dict(r)
+            d['joined'] = False
+            if user_id:
+                cur.execute("SELECT id FROM sv_challenge_entries WHERE challenge_id = ? AND user_id = ?", (d['id'], user_id))
+                d['joined'] = bool(cur.fetchone())
+            out.append(d)
+        return out
+    finally:
+        conn.close()
+
+
+def join_challenge(user_id, challenge_id, note=''):
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT id, points_reward FROM sv_challenges WHERE id = ?", (challenge_id,))
+        ch = cur.fetchone()
+        if not ch:
+            return {"success": False, "error": "Challenge not found."}
+        cur.execute("SELECT id FROM sv_challenge_entries WHERE challenge_id = ? AND user_id = ?", (challenge_id, user_id))
+        if cur.fetchone():
+            return {"success": True, "already_joined": True}
+        cur.execute("INSERT INTO sv_challenge_entries (id, challenge_id, user_id, note, created_at) VALUES (?, ?, ?, ?, ?)",
+                    (f"ce_{uuid.uuid4().hex[:12]}", challenge_id, user_id, _sanitize_text(note, 280), _now_iso()))
+        cur.execute("UPDATE sv_challenges SET participant_count = participant_count + 1 WHERE id = ?", (challenge_id,))
+        conn.commit()
+    finally:
+        conn.close()
+    award_reputation(user_id, 3, "Joined weekly challenge", challenge_id)
+    return {"success": True, "already_joined": False}
+
+
+def get_people_directory(search='', limit=24):
+    limit = min(40, max(1, int(limit or 24)))
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        if search and search.strip():
+            q = f"%{search.strip().lower()}%"
+            cur.execute("""
+                SELECT id, name, avatar_url, avatar_preset, banner_url, tagline, bio,
+                       college_name, grad_year, branch, course, user_type, company_name,
+                       job_title, target_role, skills, streak_count, reputation_points, profile_verified
+                FROM users
+                WHERE LOWER(name) LIKE ? OR LOWER(college_name) LIKE ? OR LOWER(skills) LIKE ? OR LOWER(tagline) LIKE ?
+                ORDER BY COALESCE(reputation_points, 0) DESC, COALESCE(streak_count, 0) DESC
+                LIMIT ?
+            """, (q, q, q, q, limit))
+        else:
+            cur.execute("""
+                SELECT id, name, avatar_url, avatar_preset, banner_url, tagline, bio,
+                       college_name, grad_year, branch, course, user_type, company_name,
+                       job_title, target_role, skills, streak_count, reputation_points, profile_verified
+                FROM users
+                ORDER BY COALESCE(reputation_points, 0) DESC, COALESCE(streak_count, 0) DESC
+                LIMIT ?
+            """, (limit,))
+        return [_user_row_to_public_card(r) for r in cur.fetchall()]
+    finally:
+        conn.close()
+
+
+def get_trending_summary():
+    cached = _cache_get('trending_summary')
+    if cached:
+        return cached
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT tags, college FROM sv_posts WHERE status = 'published' ORDER BY created_at DESC LIMIT 120")
+        tag_counts = {}
+        college_counts = {}
+        for r in cur.fetchall():
+            for t in str(r['tags'] or '').split(','):
+                t = t.strip()
+                if t:
+                    tag_counts[t] = tag_counts.get(t, 0) + 1
+            col = str(r['college'] or '').strip()
+            if col and col.lower() not in ('all colleges', 'engineering institute'):
+                college_counts[col] = college_counts.get(col, 0) + 1
+
+        top_tags = [k for k, _ in sorted(tag_counts.items(), key=lambda x: -x[1])[:6]]
+        for default_tag in ('100DaysOfCode', 'Hackathon', 'WebDevelopment', 'DSA', 'Internships'):
+            if len(top_tags) >= 6:
+                break
+            if default_tag not in top_tags:
+                top_tags.append(default_tag)
+
+        top_colleges = [
+            {"college": k, "posts": v}
+            for k, v in sorted(college_counts.items(), key=lambda x: -x[1])[:6]
+        ]
+
+        summary = {
+            "tags": top_tags,
+            "colleges": top_colleges,
+            "updated_at": _now_iso(),
+        }
+        _cache_set('trending_summary', summary)
+        return summary
+    finally:
+        conn.close()

@@ -1081,8 +1081,7 @@
                     SELECTED_EVENT = match ? match.slug : (ALL_EVENTS[0]?.slug || '');
                 }
                 renderCampaignBanner();
-            } catch (err) {
-                console.warn('[ReferRank] loadEvents fallback:', err);
+            } catch (_) {
             }
         }
 
@@ -1358,8 +1357,7 @@
                         hideSignedInSection();
                     }
                     return data;
-                } catch (err) {
-                    console.warn('[ReferRank] loadMeAndInvite error:', err);
+                } catch (_) {
                     return null;
                 }
             })();

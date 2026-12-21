@@ -46,6 +46,7 @@ from auth import (
 import campus_service
 import dsa_service
 import gallery_service
+import studentverse_service
 import certificate_service
 import refer_rank_service
 import security_utils
@@ -1059,6 +1060,16 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             super().do_GET()
             return
 
+        if path in ('/settings',):
+            self.path = '/settings.html'
+            super().do_GET()
+            return
+
+        if path in ('/studentverse', '/campus-buzz', '/buzz'):
+            self.path = '/studentverse.html'
+            super().do_GET()
+            return
+
         if path == '/robots.txt':
             self.send_response(200)
             self.send_header('Content-Type', 'text/plain; charset=utf-8')
@@ -1409,6 +1420,61 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         # Check if static file exists, else serve custom 404
         clean_path = urllib.parse.unquote(path.lstrip('/'))
         file_path = os.path.join(DIRECTORY, clean_path)
+        # --- STUDENTVERSE (CAMPUS BUZZ) & LINKEDIN-STYLE PUBLIC PROFILES ---
+        if path.startswith('/api/public-profile/'):
+            target_uid = path[len('/api/public-profile/'):].strip('/')
+            prof = studentverse_service.get_public_profile(target_uid)
+            if not prof:
+                self.send_json({"error": "Profile not found"}, 404)
+                return
+            self.send_json({"success": True, "profile": prof})
+            return
+
+        if path == '/api/user/settings':
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Login required"}, 401)
+                return
+            prof = studentverse_service.get_public_profile(user['id'])
+            self.send_json({"success": True, "profile": prof, "email": user.get('email'), "avatar_presets": studentverse_service.DEFAULT_AVATAR_PRESETS})
+            return
+
+        if path == '/api/studentverse/trending':
+            self.send_json({"success": True, **studentverse_service.get_trending_summary()})
+            return
+
+        if path == '/api/studentverse/feed':
+            user = self.get_current_user()
+            post_type = (query.get('type', ['all'])[0] or 'all').strip()
+            college = (query.get('college', [''])[0] or '').strip()
+            tag = (query.get('tag', [''])[0] or '').strip()
+            limit = int((query.get('limit', ['20'])[0] or '20'))
+            offset = int((query.get('offset', ['0'])[0] or '0'))
+            posts = studentverse_service.get_feed(post_type=post_type, college=college, tag=tag, limit=limit, offset=offset, user_id=(user['id'] if user else ''))
+            self.send_json({"success": True, "posts": posts})
+            return
+
+        if path.startswith('/api/studentverse/posts/') and path.endswith('/replies'):
+            pid = path[len('/api/studentverse/posts/'):-len('/replies')].strip('/')
+            self.send_json({"success": True, "replies": studentverse_service.get_replies(pid)})
+            return
+
+        if path == '/api/studentverse/polls':
+            user = self.get_current_user()
+            self.send_json({"success": True, "polls": studentverse_service.get_polls(user_id=(user['id'] if user else ''))})
+            return
+
+        if path == '/api/studentverse/challenges':
+            user = self.get_current_user()
+            self.send_json({"success": True, "challenges": studentverse_service.get_challenges(user_id=(user['id'] if user else ''))})
+            return
+
+        if path == '/api/studentverse/people':
+            q = (query.get('q', [''])[0] or '').strip()
+            limit = int((query.get('limit', ['24'])[0] or '24'))
+            self.send_json({"success": True, "people": studentverse_service.get_people_directory(search=q, limit=limit)})
+            return
+
         if clean_path and not os.path.exists(file_path) and not path.startswith('/api/'):
             not_found_file = os.path.join(DIRECTORY, '404.html')
             if os.path.exists(not_found_file):
@@ -1759,6 +1825,135 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 return
             proj_id = match_comment.group(1)
             self.handle_community_project_comment_create(proj_id, user)
+            return
+
+        # --- STUDENTVERSE (CAMPUS BUZZ), RICH SETTINGS & PASSWORD CHANGE ---
+        if path == '/api/user/settings':
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Login required"}, 401)
+                return
+            data = self.read_json_body() or {}
+            res = studentverse_service.update_rich_profile(user['id'], data)
+            if not res.get('success'):
+                self.send_json(res, 400)
+                return
+            invalidate_public_api_cache()
+            self.send_json(res)
+            return
+
+        if path == '/api/auth/change-password':
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Login required"}, 401)
+                return
+            client_ip = self.get_client_ip()
+            if is_rate_limited(f"chpw:{client_ip}", limit=10, window_sec=300):
+                self.send_json({"error": "Too many attempts. Please wait a few minutes."}, 429)
+                return
+            data = self.read_json_body() or {}
+            current_pw = str(data.get('current_password') or '')
+            new_pw = str(data.get('new_password') or '')
+            if len(new_pw) < 8:
+                self.send_json({"error": "New password must be at least 8 characters."}, 400)
+                return
+            from db import get_connection as _gc
+            from auth import hash_password as _hp, verify_password as _vp
+            conn = _gc()
+            try:
+                cur = conn.cursor()
+                cur.execute("SELECT password_hash, salt FROM users WHERE id = ?", (user['id'],))
+                urow = cur.fetchone()
+                if not urow:
+                    self.send_json({"error": "Account not found."}, 404)
+                    return
+                if not _vp(current_pw, urow['password_hash'], urow['salt']):
+                    self.send_json({"error": "Current password is incorrect."}, 403)
+                    return
+                new_hash, new_salt = _hp(new_pw)
+                cur.execute("UPDATE users SET password_hash = ?, salt = ? WHERE id = ?", (new_hash, new_salt, user['id']))
+                conn.commit()
+            finally:
+                conn.close()
+            self.send_json({"success": True, "message": "Password updated successfully."})
+            return
+
+        if path == '/api/studentverse/posts':
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Login required to post in StudentVerse"}, 401)
+                return
+            client_ip = self.get_client_ip()
+            if is_rate_limited(f"sv_post:{user['id']}", limit=15, window_sec=300):
+                self.send_json({"error": "Slow down a bit before posting again."}, 429)
+                return
+            data = self.read_json_body() or {}
+            res = studentverse_service.create_post(user, data)
+            self.send_json(res, 200 if res.get('success') else 400)
+            return
+
+        m_sv_reply = re.match(r'^/api/studentverse/posts/([a-zA-Z0-9_\-]+)/replies$', path)
+        if m_sv_reply:
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Login required to reply"}, 401)
+                return
+            data = self.read_json_body() or {}
+            res = studentverse_service.create_reply(user, m_sv_reply.group(1), data.get('body', ''))
+            self.send_json(res, 200 if res.get('success') else 400)
+            return
+
+        if path == '/api/studentverse/helpful':
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Login required"}, 401)
+                return
+            data = self.read_json_body() or {}
+            res = studentverse_service.toggle_helpful(user['id'], data.get('target_type', 'post'), data.get('target_id', ''))
+            self.send_json(res, 200 if res.get('success') else 400)
+            return
+
+        m_sv_accept = re.match(r'^/api/studentverse/posts/([a-zA-Z0-9_\-]+)/accept$', path)
+        if m_sv_accept:
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Login required"}, 401)
+                return
+            data = self.read_json_body() or {}
+            res = studentverse_service.accept_reply(user['id'], m_sv_accept.group(1), data.get('reply_id', ''))
+            self.send_json(res, 200 if res.get('success') else 400)
+            return
+
+        if path == '/api/studentverse/polls':
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Login required to create a poll"}, 401)
+                return
+            data = self.read_json_body() or {}
+            res = studentverse_service.create_poll(user, data)
+            self.send_json(res, 200 if res.get('success') else 400)
+            return
+
+        m_sv_vote = re.match(r'^/api/studentverse/polls/([a-zA-Z0-9_\-]+)/vote$', path)
+        if m_sv_vote:
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Login required to vote"}, 401)
+                return
+            data = self.read_json_body() or {}
+            res = studentverse_service.vote_poll(user['id'], m_sv_vote.group(1), data.get('option_index', -1))
+            self.send_json(res, 200 if res.get('success') else 400)
+            return
+
+        m_sv_join = re.match(r'^/api/studentverse/challenges/([a-zA-Z0-9_\-]+)/join$', path)
+        if m_sv_join:
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Login required to join challenges"}, 401)
+                return
+            data = self.read_json_body() or {}
+            res = studentverse_service.join_challenge(user['id'], m_sv_join.group(1), data.get('note', ''))
+            self.send_json(res, 200 if res.get('success') else 400)
             return
 
         # 27. User / Admin: Gallery Image Upload (with crop support)
@@ -4467,6 +4662,7 @@ def ensure_initial_setup():
 
     try:
         gallery_service.init_gallery_tables()
+        studentverse_service.init_studentverse_tables()
     except Exception as e:
         print(f"[Gallery Init] Error initializing gallery tables: {e}")
 

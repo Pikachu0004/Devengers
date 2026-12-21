@@ -133,6 +133,13 @@
     <priority>0.50</priority>
   </url>
 
+  <url>
+    <loc>https://www.devengers.org/studentverse</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+  </url>
+
   <!-- Auth Entrypoints (lower sitelink priority than core product pages) -->
   <url>
     <loc>https://www.devengers.org/login</loc>

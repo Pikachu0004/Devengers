@@ -568,6 +568,19 @@ window.DevengersAuth = {
             el => el.closest('nav') || el.closest('footer') || el.classList.contains('nav-auth-link')
         );
 
+        // Inject StudentVerse (Campus Buzz) link right before About on desktop navbars if missing
+        document.querySelectorAll('nav').forEach(navEl => {
+            if (navEl.querySelector('a[href="/studentverse"], a[href="studentverse.html"]')) return;
+            const aboutLink = navEl.querySelector('a[href="/about"], a[href="about.html"]');
+            if (!aboutLink || !aboutLink.parentElement) return;
+            const svLink = document.createElement('a');
+            svLink.href = '/studentverse';
+            svLink.textContent = 'StudentVerse';
+            svLink.className = (aboutLink.className || 'nav-link').replace(/\bactive\b/g, '').trim();
+            svLink.setAttribute('title', 'StudentVerse — Campus Buzz');
+            aboutLink.parentElement.insertBefore(svLink, aboutLink);
+        });
+
         // Set active state on current page link consistently (handles clean URLs and .html)
         const normalizeNavKey = (raw) => {
             const base = String(raw || '').split(/[?#]/)[0].replace(/^\//, '').replace(/\.html$/i, '').toLowerCase();
@@ -640,15 +653,17 @@ window.DevengersAuth = {
                 btn.appendChild(inner);
             });
 
-            // Replace Login with Logout
+            // Hide Login/Logout button from top navbar when logged in (keeps only profile avatar ring; Logout lives in /settings)
             loginLinks.forEach(link => {
-                link.innerHTML = 'LOGOUT';
-                link.href = '#';
-                link.setAttribute('title', `Logged in as ${user.email} (${user.role || 'member'})`);
-                link.onclick = (e) => {
-                    e.preventDefault();
-                    this.logout();
-                };
+                if (link.closest('nav')) {
+                    link.classList.add('hidden', 'nav-auth-hidden');
+                    link.style.setProperty('display', 'none', 'important');
+                    link.onclick = null;
+                } else {
+                    link.innerHTML = 'MY PROFILE';
+                    link.href = '/profile';
+                    link.onclick = null;
+                }
             });
 
             // Force-hide Sign Up button when logged in (overrides Tailwind .flex load order)
@@ -676,6 +691,8 @@ window.DevengersAuth = {
             });
 
             loginLinks.forEach(link => {
+                link.classList.remove('hidden', 'nav-auth-hidden');
+                link.style.removeProperty('display');
                 link.innerHTML = 'LOGIN';
                 link.href = '/login';
                 link.onclick = null;
@@ -765,6 +782,7 @@ window.DevengersAuth = {
             { label: 'Gallery', href: '/gallery', icon: svgIcon('<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>') },
             { label: 'Certificates', href: '/certificates', icon: svgIcon('<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>') },
             { label: 'Refer Rank', href: '/refer-rank', icon: svgIcon('<path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>') },
+            { label: 'StudentVerse', href: '/studentverse', icon: svgIcon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>') },
             { label: 'About', href: '/about', icon: svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>') },
         ];
 
@@ -782,39 +800,42 @@ window.DevengersAuth = {
             return `<a href="${l.href}" class="mobile-drawer-link ${isActive}" onclick="window.DevengersAuth.closeMobileDrawer()"><span class="flex items-center gap-3">${l.icon}<span>${l.label}</span></span><svg class="w-3.5 h-3.5 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg></a>`;
         }).join('');
 
+        const settingsGearSvg = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
         let authSectionHtml = '';
         if (user) {
             const rawDrawerUrl = (user.avatar_url || '').trim();
             const drawerAvatarSrc = rawDrawerUrl ? ((rawDrawerUrl.startsWith('http') || rawDrawerUrl.startsWith('/') || rawDrawerUrl.startsWith('data:')) ? rawDrawerUrl : '/' + rawDrawerUrl) : null;
             const drawerAvatarHtml = drawerAvatarSrc
-                ? `<img src="${drawerAvatarSrc}" alt="Avatar" class="w-6 h-6 rounded-full object-cover border border-[#CDFF29]/50 shrink-0">`
-                : `<span class="w-6 h-6 rounded-full bg-[#7B42F6] text-white flex items-center justify-center text-[11px] font-black shrink-0">${this.escape((user.name || user.email || 'D').charAt(0).toUpperCase())}</span>`;
+                ? `<img src="${drawerAvatarSrc}" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-[#CDFF29]/60 shrink-0">`
+                : `<span class="w-8 h-8 rounded-full bg-[#7B42F6] text-white flex items-center justify-center text-xs font-black shrink-0">${this.escape((user.name || user.email || 'D').charAt(0).toUpperCase())}</span>`;
 
             authSectionHtml = `
                 <div class="mobile-sidebar-footer">
-                    <a href="/profile" class="mobile-sidebar-profile-card" onclick="window.DevengersAuth.closeMobileDrawer()">
-                        <div class="flex items-center gap-2.5 truncate">
-                            ${drawerAvatarHtml}
-                            <div class="min-w-0">
-                                <div class="text-xs font-bold truncate">${this.escape(user.name || user.email)}</div>
-                                <div class="text-[10px] font-mono opacity-65">My Profile &rarr;</div>
+                    <div class="flex items-center gap-2">
+                        <a href="/profile" class="mobile-sidebar-profile-card flex-1 min-w-0" onclick="window.DevengersAuth.closeMobileDrawer()">
+                            <div class="flex items-center gap-2.5 truncate">
+                                ${drawerAvatarHtml}
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold truncate">${this.escape(user.name || user.email)}</div>
+                                    <div class="text-[10px] font-mono opacity-65">Public Profile &rarr;</div>
+                                </div>
                             </div>
-                        </div>
-                    </a>
-                    <button type="button" onclick="window.DevengersAuth.logout()" class="w-full py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer text-center">
-                        Logout
-                    </button>
+                        </a>
+                        <a href="/settings" onclick="window.DevengersAuth.closeMobileDrawer()" aria-label="Settings" title="Settings" class="w-11 h-11 rounded-xl bg-white/10 hover:bg-[#CDFF29] hover:text-black border border-white/15 flex items-center justify-center transition-colors shrink-0">
+                            ${settingsGearSvg}
+                        </a>
+                    </div>
                 </div>
             `;
         } else {
             authSectionHtml = `
                 <div class="mobile-sidebar-footer">
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <a href="/login" class="mobile-sidebar-login-btn text-center py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors">
-                            Login
+                    <div class="flex items-center gap-2">
+                        <a href="/login" class="flex-1 text-center py-2.5 rounded-xl bg-[#CDFF29] text-black border border-black text-xs font-black uppercase tracking-wider hover:bg-white transition-colors shadow-sm" onclick="window.DevengersAuth.closeMobileDrawer()">
+                            Profile / Sign In
                         </a>
-                        <a href="/register" class="text-center py-2.5 rounded-xl bg-[#CDFF29] text-black border border-black text-xs font-black uppercase tracking-wider hover:bg-white transition-colors shadow-sm">
-                            Sign Up
+                        <a href="/settings" onclick="window.DevengersAuth.closeMobileDrawer()" aria-label="Settings" title="Settings" class="w-11 h-11 rounded-xl bg-white/10 hover:bg-[#CDFF29] hover:text-black border border-white/15 flex items-center justify-center transition-colors shrink-0">
+                            ${settingsGearSvg}
                         </a>
                     </div>
                 </div>

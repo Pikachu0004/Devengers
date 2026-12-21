@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Account & Profile Settings | Devengers</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    .settings-card { background: #14141c; border: 1px solid rgba(255,255,255,0.1); border-radius: 1.25rem; padding: 1.25rem; }
+    .settings-input { width: 100%; background: #0c0c12; border: 1px solid rgba(255,255,255,0.14); color: #fff; border-radius: 0.75rem; padding: 0.7rem 0.9rem; font-size: 0.9rem; outline: none; transition: border-color .15s; }
+    .settings-input:focus { border-color: #CDFF29; }
+    .avatar-preset-btn { border: 2px solid transparent; border-radius: 9999px; padding: 3px; transition: transform .15s, border-color .15s; }
+    .avatar-preset-btn.selected { border-color: #CDFF29; transform: scale(1.06); background: rgba(205,255,41,0.12); }
+    html[data-theme="peach"] .settings-card { background: #ffffff; border-color: rgba(15,23,42,0.1); box-shadow: 0 6px 24px rgba(15,23,42,0.06); }
+    html[data-theme="peach"] .settings-input { background: #f8fafc; border-color: rgba(15,23,42,0.16); color: #0f172a; }
+    html[data-theme="peach"] .settings-muted { color: #475569 !important; }
+    html[data-theme="peach"] h1, html[data-theme="peach"] h2, html[data-theme="peach"] h3, html[data-theme="peach"] label { color: #0f172a !important; }
+    .toast-bar { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; padding: 0.75rem 1.25rem; border-radius: 9999px; font-weight: 700; font-size: 0.82rem; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
+  </style>
+</head>
+<body class="bg-[#09090d] text-white min-h-screen overflow-x-hidden">
+  <!-- Standard Devengers Navbar -->
+  <nav class="devengers-navbar-fixed fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[96%] max-w-[1260px]">
+    <div class="devengers-navbar-notch flex items-center justify-between px-3 md:px-5 py-2 rounded-full bg-[#7B42F6] border-2 border-black shadow-brutal-sm">
+      <a href="/" class="flex items-center gap-2 shrink-0">
+        <span class="font-black text-lg md:text-xl tracking-tight uppercase" style="-webkit-text-stroke: 1.5px black; color: #CDFF29; text-shadow: 2px 2px 0 #000;">DEVENGERS</span>
+      </a>
+      <div class="hidden md:flex items-center gap-4 text-[12px] font-bold uppercase tracking-wide text-white">
+        <a href="/events" class="nav-link hover:text-[#CDFF29]">Events</a>
+        <a href="/learn" class="nav-link hover:text-[#CDFF29]">Learn</a>
+        <a href="/campus" class="nav-link hover:text-[#CDFF29]">Campus</a>
+        <a href="/dsa" class="nav-link hover:text-[#CDFF29]">DSA</a>
+        <a href="/gallery" class="nav-link hover:text-[#CDFF29]">Gallery</a>
+        <a href="/studentverse" class="nav-link hover:text-[#CDFF29]">StudentVerse</a>
+        <a href="/about" class="nav-link hover:text-[#CDFF29]">About</a>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="/login" class="nav-auth-link hidden md:inline-flex px-3 py-1.5 rounded-full bg-black text-white text-xs font-bold uppercase">Login</a>
+        <a href="/profile" class="nav-profile-btn" title="My Profile"><span class="sr-only">Profile</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-3xl mx-auto px-4 pt-24 pb-20 space-y-5">
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Settings</h1>
+        <p class="settings-muted text-xs sm:text-sm text-zinc-400 mt-0.5">Manage your LinkedIn-style StudentVerse profile, avatars, bio &amp; account security.</p>
+      </div>
+      <a href="/profile" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-[#CDFF29] hover:text-black text-xs font-bold transition-colors border border-white/15">
+        ← View Public Profile
+      </a>
+    </div>
+
+    <!-- 1. Avatar & Banner -->
+    <section class="settings-card space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold">Profile Photo &amp; Default Avatars</h2>
+        <span class="text-[11px] font-semibold text-[#CDFF29] bg-[#CDFF29]/10 px-2.5 py-0.5 rounded-full">Instant Sync</span>
+      </div>
+
+      <div class="flex items-center gap-4 flex-wrap">
+        <img id="avatar-preview" src="Assets/avatars/boy-coder.svg" alt="Avatar preview" class="w-16 h-16 rounded-full object-cover border-2 border-[#CDFF29] bg-black shrink-0" />
+        <div class="flex-1 min-w-[200px] space-y-2">
+          <label class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold cursor-pointer hover:bg-white transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload Real Photo
+            <input id="avatar-file" type="file" accept="image/*" class="hidden" onchange="uploadMedia(this, 'avatar')" />
+          </label>
+          <p class="settings-muted text-[11px] text-zinc-400">Or pick a built-in boy / girl avatar below:</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 pt-1">
+        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1" data-preset="boy-pro" onclick="selectPreset('boy-pro')">
+          <img src="Assets/avatars/boy-pro.svg" alt="Boy Professional" class="w-12 h-12 rounded-full" />
+          <span class="settings-muted text-[10px] font-semibold text-zinc-300">Boy Pro</span>
+        </button>
+        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1" data-preset="boy-gamer" onclick="selectPreset('boy-gamer')">
+          <img src="Assets/avatars/boy-gamer.svg" alt="Boy Gamer" class="w-12 h-12 rounded-full" />
+          <span class="settings-muted text-[10px] font-semibold text-zinc-300">Boy Gamer</span>
+        </button>
+        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1" data-preset="boy-coder" onclick="selectPreset('boy-coder')">
+          <img src="Assets/avatars/boy-coder.svg" alt="Boy Coder" class="w-12 h-12 rounded-full" />
+          <span class="settings-muted text-[10px] font-semibold text-zinc-300">Boy Coder</span>
+        </button>
+        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1" data-preset="girl-pro" onclick="selectPreset('girl-pro')">
+          <img src="Assets/avatars/girl-pro.svg" alt="Girl Professional" class="w-12 h-12 rounded-full" />
+          <span class="settings-muted text-[10px] font-semibold text-zinc-300">Girl Pro</span>
+        </button>
+        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1" data-preset="girl-gamer" onclick="selectPreset('girl-gamer')">
+          <img src="Assets/avatars/girl-gamer.svg" alt="Girl Gamer" class="w-12 h-12 rounded-full" />
+          <span class="settings-muted text-[10px] font-semibold text-zinc-300">Girl Gamer</span>
+        </button>
+        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1" data-preset="girl-coder" onclick="selectPreset('girl-coder')">
+          <img src="Assets/avatars/girl-coder.svg" alt="Girl Coder" class="w-12 h-12 rounded-full" />
+          <span class="settings-muted text-[10px] font-semibold text-zinc-300">Girl Coder</span>
+        </button>
+      </div>
+
+      <div class="pt-2 border-t border-white/10 space-y-2">
+        <label class="block text-xs font-bold">Profile Cover Banner</label>
+        <div class="flex gap-2 items-center flex-wrap">
+          <input id="banner-url" type="url" class="settings-input flex-1 min-w-[200px]" placeholder="https://... or upload cover photo" />
+          <label class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer shrink-0">
+            Upload Banner
+            <input type="file" accept="image/*" class="hidden" onchange="uploadMedia(this, 'banner')" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Identity & Verified 170–250 Word Bio -->
+    <section class="settings-card space-y-4">
+      <h2 class="text-base font-extrabold">Public Identity</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">Full Name</label>
+          <input id="f-name" type="text" class="settings-input" placeholder="Your full name" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Tagline / Headline</label>
+          <input id="f-tagline" type="text" class="settings-input" placeholder="e.g. Full-Stack Dev • Hackathon Winner" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">College / Institute</label>
+          <input id="f-college" type="text" class="settings-input" placeholder="Your college or university" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Graduation Year</label>
+          <input id="f-grad" type="text" class="settings-input" placeholder="e.g. 2027" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Course / Degree</label>
+          <input id="f-course" type="text" class="settings-input" placeholder="e.g. B.Tech" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Branch / Stream</label>
+          <input id="f-branch" type="text" class="settings-input" placeholder="e.g. Computer Science" />
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <label class="block text-xs font-bold">About Description <span class="text-[#CDFF29]">(Meta-Verified: 170–250 words)</span></label>
+          <span id="bio-word-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-zinc-300">0 / 170–250 words</span>
+        </div>
+        <textarea id="f-bio" rows="6" class="settings-input leading-relaxed" placeholder="Write a concise 170–250 word bio about your journey, skills, projects, and goals. Leaving it blank is okay; filling 170–250 words unlocks your Verified Profile badge in StudentVerse." oninput="updateWordCount()"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold mb-1">Skills (comma separated)</label>
+        <input id="f-skills" type="text" class="settings-input" placeholder="Python, JavaScript, React, DSA, Cloud, UI/UX" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input id="f-github" type="text" class="settings-input" placeholder="GitHub username or URL" />
+        <input id="f-linkedin" type="text" class="settings-input" placeholder="LinkedIn profile URL" />
+        <input id="f-leetcode" type="text" class="settings-input" placeholder="LeetCode username" />
+        <input id="f-portfolio" type="text" class="settings-input" placeholder="Portfolio website URL" />
+      </div>
+    </section>
+
+    <!-- 3. Experience, Education, Achievements & Certifications -->
+    <section class="settings-card space-y-5">
+      <h2 class="text-base font-extrabold">LinkedIn Profile Highlights</h2>
+      <div id="list-editors" class="space-y-5"></div>
+    </section>
+
+    <div class="flex justify-end">
+      <button type="button" id="save-profile-btn" onclick="saveSettings()" class="w-full sm:w-auto px-8 py-3 rounded-full bg-[#CDFF29] text-black font-extrabold text-sm hover:bg-white transition-colors shadow-brutal-sm cursor-pointer">
+        Save Profile Changes
+      </button>
+    </div>
+
+    <!-- 4. Account Security & Logout -->
+    <section class="settings-card space-y-4 border-red-500/20">
+      <h2 class="text-base font-extrabold">Security &amp; Account</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input id="pw-current" type="password" class="settings-input" placeholder="Current password" autocomplete="current-password" />
+        <input id="pw-new" type="password" class="settings-input" placeholder="New password (8+ chars)" autocomplete="new-password" />
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" onclick="changePassword()" class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">
+          Update Password
+        </button>
+        <button type="button" onclick="if(window.DevengersAuth) window.DevengersAuth.logout();" class="px-5 py-2.5 rounded-full bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs font-extrabold uppercase tracking-wider cursor-pointer ml-auto">
+          Logout
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    let selectedPreset = '';
+    let avatarUrl = '';
+    const lists = {
+      experience: { label: 'Experience', keys: ['role', 'org', 'period', 'desc'], placeholders: ['Role (e.g. Frontend Intern)', 'Organization', 'Period (e.g. Summer 2026)', 'Short highlight'], items: [] },
+      education: { label: 'Education', keys: ['degree', 'school', 'period', 'desc'], placeholders: ['Degree (e.g. B.Tech CSE)', 'College / School', 'Years (e.g. 2023–2027)', 'CGPA / Focus'], items: [] },
+      achievements: { label: 'Achievements', keys: ['title', 'issuer', 'date', 'desc'], placeholders: ['Achievement title', 'Event / Issuer', 'Date', 'Short note'], items: [] },
+      certifications: { label: 'Certifications', keys: ['title', 'issuer', 'date', 'url'], placeholders: ['Certificate name', 'Issued by', 'Date', 'Credential URL'], items: [] }
+    };
+
+    function toast(msg, isErr) {
+      const old = document.getElementById('sv-toast');
+      if (old) old.remove();
+      const el = document.createElement('div');
+      el.id = 'sv-toast';
+      el.className = 'toast-bar ' + (isErr ? 'bg-red-600 text-white' : 'bg-[#CDFF29] text-black');
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function updateWordCount() {
+      const text = (document.getElementById('f-bio').value || '').trim();
+      const wc = text ? text.split(/\s+/).length : 0;
+      const badge = document.getElementById('bio-word-badge');
+      badge.textContent = `${wc} / 170–250 words`;
+      if (wc === 0) {
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-zinc-300';
+      } else if (wc >= 170 && wc <= 250) {
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        badge.textContent = `✓ ${wc} words (Verified)`;
+      } else {
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      }
+    }
+
+    function selectPreset(preset) {
+      selectedPreset = preset;
+      avatarUrl = `Assets/avatars/${preset}.svg`;
+      document.getElementById('avatar-preview').src = avatarUrl;
+      document.querySelectorAll('.avatar-preset-btn').forEach(b => b.classList.toggle('selected', b.dataset.preset === preset));
+    }
+
+    async function uploadMedia(input, kind) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('type', kind);
+      toast('Uploading image...');
+      try {
+        const res = await fetch('/api/user/upload-media', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.success && data.url) {
+          if (kind === 'avatar') {
+            avatarUrl = data.url;
+            selectedPreset = '';
+            document.getElementById('avatar-preview').src = avatarUrl;
+            document.querySelectorAll('.avatar-preset-btn').forEach(b => b.classList.remove('selected'));
+          } else {
+            document.getElementById('banner-url').value = data.url;
+          }
+          toast('Image uploaded! Click Save Profile Changes.');
+        } else {
+          toast(data.error || 'Upload failed', true);
+        }
+      } catch (e) {
+        toast('Upload failed. Please try again.', true);
+      }
+    }
+
+    function renderListEditors() {
+      const wrap = document.getElementById('list-editors');
+      wrap.innerHTML = Object.entries(lists).map(([group, cfg]) => `
+        <div class="space-y-2 border-t border-white/10 pt-3 first:border-t-0 first:pt-0">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">${cfg.label}</h3>
+            <button type="button" onclick="addListItem('${group}')" class="text-[11px] font-bold text-[#CDFF29] hover:underline cursor-pointer">+ Add ${cfg.label.slice(0,-1)}</button>
+          </div>
+          <div class="space-y-2">
+            ${cfg.items.map((item, idx) => `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-xl bg-black/25 border border-white/10 relative">
+                ${cfg.keys.map((k, ki) => `<input type="text" class="settings-input text-xs py-2" placeholder="${cfg.placeholders[ki]}" value="${(item[k] || '').replace(/"/g, '&quot;')}" oninput="lists['${group}'].items[${idx}]['${k}']=this.value" />`).join('')}
+                <button type="button" onclick="removeListItem('${group}', ${idx})" class="text-[11px] text-red-400 hover:underline sm:col-span-2 text-right cursor-pointer">Remove</button>
+              </div>
+            `).join('') || `<p class="settings-muted text-xs text-zinc-500">No ${cfg.label.toLowerCase()} added yet.</p>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addListItem(group) {
+      const obj = {};
+      lists[group].keys.forEach(k => obj[k] = '');
+      lists[group].items.push(obj);
+      renderListEditors();
+    }
+
+    function removeListItem(group, idx) {
+      lists[group].items.splice(idx, 1);
+      renderListEditors();
+    }
+
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/user/settings', { cache: 'no-store' });
+        if (res.status === 401) {
+          window.location.replace('/login?redirect=/settings');
+          return;
+        }
+        const data = await res.json();
+        const p = data.profile || {};
+        document.getElementById('f-name').value = p.name || '';
+        document.getElementById('f-tagline').value = p.tagline || '';
+        document.getElementById('f-college').value = p.college_name || '';
+        document.getElementById('f-grad').value = p.grad_year || '';
+        document.getElementById('f-course').value = p.course || '';
+        document.getElementById('f-branch').value = p.branch || '';
+        document.getElementById('f-bio').value = p.bio || '';
+        document.getElementById('f-skills').value = (p.skills || []).join(', ');
+        document.getElementById('f-github').value = p.github_handle || '';
+        document.getElementById('f-linkedin').value = p.linkedin_url || '';
+        document.getElementById('f-leetcode').value = p.leetcode_handle || '';
+        document.getElementById('f-portfolio').value = p.portfolio_url || '';
+        document.getElementById('banner-url').value = p.banner_url || '';
+        avatarUrl = p.avatar_url || '';
+        selectedPreset = p.avatar_preset || '';
+        if (avatarUrl) document.getElementById('avatar-preview').src = avatarUrl;
+        if (selectedPreset) document.querySelectorAll('.avatar-preset-btn').forEach(b => b.classList.toggle('selected', b.dataset.preset === selectedPreset));
+        lists.experience.items = Array.isArray(p.experience) ? p.experience : [];
+        lists.education.items = Array.isArray(p.education) ? p.education : [];
+        lists.achievements.items = Array.isArray(p.achievements) ? p.achievements : [];
+        lists.certifications.items = Array.isArray(p.certifications) ? p.certifications : [];
+        updateWordCount();
+        renderListEditors();
+      } catch (e) {
+        toast('Unable to load settings.', true);
+      }
+    }
+
+    async function saveSettings() {
+      const btn = document.getElementById('save-profile-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      const payload = {
+        name: document.getElementById('f-name').value,
+        tagline: document.getElementById('f-tagline').value,
+        college_name: document.getElementById('f-college').value,
+        grad_year: document.getElementById('f-grad').value,
+        course: document.getElementById('f-course').value,
+        branch: document.getElementById('f-branch').value,
+        bio: document.getElementById('f-bio').value,
+        skills: document.getElementById('f-skills').value,
+        github_handle: document.getElementById('f-github').value,
+        linkedin_url: document.getElementById('f-linkedin').value,
+        leetcode_handle: document.getElementById('f-leetcode').value,
+        portfolio_url: document.getElementById('f-portfolio').value,
+        banner_url: document.getElementById('banner-url').value,
+        avatar_preset: selectedPreset,
+        avatar_url: avatarUrl,
+        experience: lists.experience.items,
+        education: lists.education.items,
+        achievements: lists.achievements.items,
+        certifications: lists.certifications.items,
+      };
+      try {
+        const res = await fetch('/api/user/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.success) {
+          toast(data.error || 'Could not save settings.', true);
+        } else {
+          toast('Profile saved! Syncing everywhere.');
+          try {
+            const cached = JSON.parse(localStorage.getItem('devengers_user') || '{}');
+            cached.name = data.profile.name;
+            cached.avatar_url = data.profile.avatar_url;
+            localStorage.setItem('devengers_user', JSON.stringify(cached));
+            if (window.DevengersAuth) window.DevengersAuth.updateNavbar(cached);
+          } catch (_) {}
+        }
+      } catch (e) {
+        toast('Network error while saving.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Profile Changes';
+      }
+    }
+
+    async function changePassword() {
+      const current_password = document.getElementById('pw-current').value;
+      const new_password = document.getElementById('pw-new').value;
+      if (new_password.length < 8) return toast('New password must be at least 8 characters.', true);
+      try {
+        const res = await fetch('/api/auth/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ current_password, new_password })
+        });
+        const data = await res.json();
+        if (!data.success) return toast(data.error || 'Password update failed.', true);
+        document.getElementById('pw-current').value = '';
+        document.getElementById('pw-new').value = '';
+        toast('Password updated successfully!');
+      } catch (e) {
+        toast('Unable to update password.', true);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadSettings);
+  </script>
+</body>
+</html>
