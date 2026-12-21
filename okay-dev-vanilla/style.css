@@ -1580,16 +1580,36 @@ html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(m
     color: #52525B !important;
 }
 
-/* Global Light Mode fix: darken bright neon lime/green text everywhere it touches light/white backgrounds */
-html[data-theme="peach"] :is(
-    .text-\[\#CDFF29\], .text-\[\#D4FF3A\], .text-\[\#c6ff00\], .text-\[\#a3e635\],
-    .text-lime-300, .text-lime-400, .text-lime-500,
-    .text-green-300, .text-green-400
-):not(.bg-black):not(.bg-black *):not(.bg-zinc-900):not(.bg-zinc-900 *):not(.bg-\[\#141418\]):not(.bg-\[\#141418\] *):not(.bg-\[\#111\]):not(.bg-\[\#111\] *):not(.bg-\[\#09090d\]):not(.bg-\[\#09090d\] *):not(.bg-\[\#0a0a0d\]):not(.bg-\[\#0a0a0d\] *):not(.bg-\[\#7B42F6\]):not(.bg-\[\#7B42F6\] *):not(.devengers-navbar-notch *):not(#ad-carousel-track *):not(.cert-canvas-frame *):not(#site-footer *) {
+/* Global Light Mode fix: darken bright neon lime/green text (ultra-fast O(1) CSS, zero :not(*) storms) */
+html[data-theme="peach"] .text-\[\#CDFF29\],
+html[data-theme="peach"] .text-\[\#D4FF3A\],
+html[data-theme="peach"] .text-\[\#c6ff00\],
+html[data-theme="peach"] .text-\[\#a3e635\],
+html[data-theme="peach"] .text-lime-300,
+html[data-theme="peach"] .text-lime-400,
+html[data-theme="peach"] .text-lime-500,
+html[data-theme="peach"] .text-green-300,
+html[data-theme="peach"] .text-green-400 {
     color: #365314 !important;
 }
 
-/* Ensure lime text inside bg-[#CDFF29] buttons/badges is never invisible */
+/* Keep bright lime inside solid dark/purple containers */
+html[data-theme="peach"] .bg-black.text-\[\#CDFF29\],
+html[data-theme="peach"] .bg-black .text-\[\#CDFF29\],
+html[data-theme="peach"] .bg-zinc-900 .text-\[\#CDFF29\],
+html[data-theme="peach"] .bg-\[\#141418\] .text-\[\#CDFF29\],
+html[data-theme="peach"] .bg-\[\#111\] .text-\[\#CDFF29\],
+html[data-theme="peach"] .bg-\[\#09090d\] .text-\[\#CDFF29\],
+html[data-theme="peach"] .bg-\[\#0a0a0d\] .text-\[\#CDFF29\],
+html[data-theme="peach"] .bg-\[\#7B42F6\] .text-\[\#CDFF29\],
+html[data-theme="peach"] .devengers-navbar-notch .text-\[\#CDFF29\],
+html[data-theme="peach"] #ad-carousel-track .text-\[\#CDFF29\],
+html[data-theme="peach"] .cert-canvas-frame .text-\[\#CDFF29\],
+html[data-theme="peach"] #site-footer .text-\[\#CDFF29\] {
+    color: #CDFF29 !important;
+}
+
+/* Ensure text inside bg-[#CDFF29] buttons/badges is crisp dark ink */
 html[data-theme="peach"] .bg-\[\#CDFF29\]:not(.text-white) {
     color: #09090b !important;
 }
