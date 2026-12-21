@@ -1711,10 +1711,10 @@ html[data-theme="peach"] .rr-prize-tier-card .rr-prize-sub {
     }
 }
 
-/* Light Mode contrast for dark-styled contact social pills */
+/* Light Mode contrast for dark-styled contact social pills (their bg turns white in Light Mode) */
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-\[\#1e1e1e\],
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-\[\#1e1e1e\] span {
-    color: #F4F4F5 !important;
+    color: #18181B !important;
 }
 /* Light Mode: keep muted white/80 text readable when container turns white */
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.text-white\/80, .text-white\/70, .text-white\/90) {
