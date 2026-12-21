@@ -1585,7 +1585,13 @@
                 const tag = potd.tagline || '';
                 document.getElementById('potd-card-tagline').textContent = tag ? `• ${tag}` : '';
                 document.getElementById('potd-card-tagline-mob').textContent = tag;
-                document.getElementById('potd-card-author').textContent = potd.author_name ? `by ${potd.author_name}` : '';
+                const potdAuthorEl = document.getElementById('potd-card-author');
+                if (potd.author_name && potd.user_id) {
+                    const potdUrl = `/profile?u=${encodeURIComponent(potd.user_id)}`;
+                    potdAuthorEl.innerHTML = `<a href="${potdUrl}" onclick="event.stopPropagation()" title="View ${esc(potd.author_name)}'s public profile" class="hover:text-[#CDFF29] hover:underline transition-colors cursor-pointer">by ${esc(potd.author_name)}</a>`;
+                } else {
+                    potdAuthorEl.textContent = potd.author_name ? `by ${potd.author_name}` : '';
+                }
                 const card = document.getElementById('potd-banner-card');
                 card.onclick = () => openProjectViewModal(potd.id);
                 const shareBtn = document.getElementById('potd-share-btn');
@@ -1861,10 +1867,18 @@
                         </div>
 
                         <div class="flex items-center justify-between pt-2 sm:pt-3 border-t border-zinc-800 mt-auto gap-1 sm:gap-2">
+                            ${p.user_id ? `
+                            <a href="/profile?u=${encodeURIComponent(p.user_id)}"
+                               onclick="event.stopPropagation()"
+                               title="View ${authorName}'s public profile"
+                               class="flex items-center gap-1.5 sm:gap-2 min-w-0 group/author hover:opacity-90 transition-opacity cursor-pointer">
+                                ${authorBadge}
+                                <span class="text-[10px] sm:text-xs font-bold text-gray-200 group-hover/author:text-[#CDFF29] group-hover/author:underline truncate transition-colors">${authorName}</span>
+                            </a>` : `
                             <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                                 ${authorBadge}
                                 <span class="text-[10px] sm:text-xs font-bold text-gray-200 truncate">${authorName}</span>
-                            </div>
+                            </div>`}
                             <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                                 <button type="button"
                                         onclick="toggleProjectLike(event, '${esc(p.id)}')"
