@@ -537,18 +537,18 @@ def extract_flash_event(url: str, selected_category: str = 'Hackathons', base_di
     # Logo fallback
     if not logo_url or 'devengers' in logo_url.lower():
         if 'unstop' in domain:
-            logo_url = 'Assets/unstop-logo.png'
+            logo_url = 'Assets/unstop-logo.webp'
         elif 'devfolio' in domain:
-            logo_url = 'Assets/devfolio-logo.png'
+            logo_url = 'Assets/devfolio-logo.webp'
         else:
             logo_url = f"https://www.google.com/s2/favicons?domain={domain}&sz=128"
 
     # Banner fallback (Ensure 16:9 full banner graphic)
     if not banner_url or 'unstop-logo.png' in banner_url:
         if 'devfolio' in domain:
-            banner_url = 'Assets/devfolio-logo.png'
+            banner_url = 'Assets/devfolio-logo.webp'
         else:
-            banner_url = 'Assets/images Homepage/1.png' if category == 'Hackathons' else 'Assets/images Homepage/2.png'
+            banner_url = 'Assets/images Homepage/1.webp' if category == 'Hackathons' else 'Assets/images Homepage/2.webp'
 
     # Action Label
     if 'unstop' in domain:

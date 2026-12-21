@@ -32,19 +32,19 @@ _EVENTS_ASSET_DIR = os.path.join(_ROOT_DIR, "okay-dev-vanilla", "Assets", "event
 
 # Known verified 16:9 local artwork keyed by Unstop opportunity ID or normalized title tokens
 LOCAL_POSTER_BY_UNSTOP_ID = {
-    "1857389": "Assets/events/hack-devengers-30.png",
-    "1774613": "Assets/events/dsa-war-2026-16x9.jpg",
-    "1774177": "Assets/events/chatgpt-ai-quizoff-16x9.jpg",
-    "1760867": "Assets/events/gemini-quizwar-2026-16x9.jpg",
-    "1749441": "Assets/events/hack-devengers-20.png",
-    "1735538": "Assets/events/codecraft-2026-16x9.jpg",
-    "1740270": "Assets/events/eureka-devengers-16x9.jpg",
-    "493535": "Assets/events/know-your-india-2026-16x9.jpg",
-    "1720006": "Assets/events/hack-devengers-10-16x9.jpg",
-    "488378": "Assets/events/hack-devengers-10-16x9.jpg",
-    "1715305": "Assets/events/devquest-20-16x9.jpg",
-    "1709488": "Assets/events/promptwars-2026-16x9.jpg",
-    "1695445": "Assets/events/devquest-2026-16x9.jpg",
+    "1857389": "Assets/events/hack-devengers-30.webp",
+    "1774613": "Assets/events/dsa-war-2026-16x9.webp",
+    "1774177": "Assets/events/chatgpt-ai-quizoff-16x9.webp",
+    "1760867": "Assets/events/gemini-quizwar-2026-16x9.webp",
+    "1749441": "Assets/events/hack-devengers-20.webp",
+    "1735538": "Assets/events/codecraft-2026-16x9.webp",
+    "1740270": "Assets/events/eureka-devengers-16x9.webp",
+    "493535": "Assets/events/know-your-india-2026-16x9.webp",
+    "1720006": "Assets/events/hack-devengers-10-16x9.webp",
+    "488378": "Assets/events/hack-devengers-10-16x9.webp",
+    "1715305": "Assets/events/devquest-20-16x9.webp",
+    "1709488": "Assets/events/promptwars-2026-16x9.webp",
+    "1695445": "Assets/events/devquest-2026-16x9.webp",
 }
 
 

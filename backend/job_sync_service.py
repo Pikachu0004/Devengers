@@ -68,7 +68,7 @@ LOCAL_BRAND_LOGOS = {
     'razorpay': 'Assets/logos/razorpay.svg',
     'cred': 'Assets/logos/cred.svg',
     'zomato': 'Assets/logos/zomato.svg',
-    'unstop': 'Assets/unstop-logo.png',
+    'unstop': 'Assets/unstop-logo.webp',
 }
 
 NON_TECH_ROLE_KEYWORDS = (
@@ -311,8 +311,8 @@ def get_curated_tech_opportunities():
             'organizer': 'Unstop',
             'category': 'Internships',
             'destination_url': 'https://unstop.com/internships',
-            'org_logo': 'Assets/unstop-logo.png',
-            'thumbnail': 'Assets/unstop-logo.png',
+            'org_logo': 'Assets/unstop-logo.webp',
+            'thumbnail': 'Assets/unstop-logo.webp',
             'banner_fit': 'cover',
             'location': 'Delhi NCR (Hybrid) / Remote',
             'job_type': 'Internship',
@@ -619,7 +619,7 @@ def fetch_unstop_hackathons_and_quizzes():
                     logo = it.get('logoUrl2')
                 logo = get_best_logo_for_company(org_name, logo)
                 if logo == 'Assets/company-default-logo.svg':
-                    logo = 'Assets/unstop-logo.png'
+                    logo = 'Assets/unstop-logo.webp'
 
                 reg_req = it.get('regnRequirements') or {}
                 raw_end = reg_req.get('end_regn_dt') or it.get('end_date')
@@ -796,7 +796,7 @@ def fetch_devfolio_hackathons():
             raw_logo = setting.get('logo') or src.get('cover_img')
             logo = get_best_logo_for_company(org_name, raw_logo if (raw_logo and str(raw_logo).startswith('http')) else None)
             if logo == 'Assets/company-default-logo.svg':
-                logo = 'Assets/devfolio-logo.png'
+                logo = 'Assets/devfolio-logo.webp'
 
             is_online = bool(src.get('is_online'))
             city = src.get('city') or ''
@@ -993,7 +993,7 @@ def _is_high_quality_event(item, now_utc=None):
 def _build_sync_item_row(item, new_id, admin_id, now_iso):
     """Normalizes and validates a synced opportunity/event row for insertion."""
     is_job_or_intern = item['category'] in ('Jobs', 'Internships')
-    safe_thumbnail = item.get('thumbnail') or ('Assets/company-default-logo.svg' if is_job_or_intern else 'Assets/unstop-logo.png')
+    safe_thumbnail = item.get('thumbnail') or ('Assets/company-default-logo.svg' if is_job_or_intern else 'Assets/unstop-logo.webp')
     if 'devengers' in safe_thumbnail.lower() and item.get('source', '').startswith('auto-sync'):
         safe_thumbnail = 'Assets/company-default-logo.svg'
 
@@ -1061,7 +1061,7 @@ def cleanup_off_topic_and_branding(conn):
         new_logo = logo
         clean_org = org.lower()
         for brand, local_path in LOCAL_BRAND_LOGOS.items():
-            if brand in clean_org and not logo.startswith('Assets/logos/') and logo != 'Assets/unstop-logo.png':
+            if brand in clean_org and not logo.startswith('Assets/logos/') and logo != 'Assets/unstop-logo.webp':
                 new_logo = local_path
                 break
 

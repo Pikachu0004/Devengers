@@ -476,8 +476,8 @@
                         <div class="flex items-center gap-2">
                             <!-- Preset Selector -->
                             <select id="template-preset" class="form-input px-2.5 py-1 rounded-lg text-xs font-mono" onchange="handleTemplatePresetChange(this.value)">
-                                <option value="Assets/uploads/cert_template_gold_luxury.jpg">Preset: Obsidian Gold Luxury</option>
-                                <option value="Assets/uploads/cert_template_achievement.jpg">Preset: Deep Navy Achievement</option>
+                                <option value="Assets/uploads/cert_template_gold_luxury.webp">Preset: Obsidian Gold Luxury</option>
+                                <option value="Assets/uploads/cert_template_achievement.webp">Preset: Deep Navy Achievement</option>
                                 <option value="custom">Upload Custom Template...</option>
                             </select>
 
@@ -535,7 +535,7 @@
                         <div id="cert-canvas-stage" class="cert-canvas-container rounded-xl w-full aspect-[16/9] relative select-none cursor-crosshair">
                             
                             <!-- Template Background Image -->
-                            <img id="stage-template-img" src="Assets/uploads/cert_template_gold_luxury.jpg"
+                            <img id="stage-template-img" src="Assets/uploads/cert_template_gold_luxury.webp"
                                  alt="Certificate Template"
                                  class="w-full h-full object-contain pointer-events-none select-none"
                                  onload="onTemplateLoaded()">
@@ -582,7 +582,7 @@
                     </div>
 
                     <!-- Hidden Template URL Holder -->
-                    <input type="hidden" id="current-template-url" value="Assets/uploads/cert_template_gold_luxury.jpg">
+                    <input type="hidden" id="current-template-url" value="Assets/uploads/cert_template_gold_luxury.webp">
 
                 </div>
 
@@ -1357,7 +1357,7 @@
 
             // Reset Anchor defaults
             anchorConfigs = DEFAULT_ANCHORS();
-            setTemplateUrl("Assets/uploads/cert_template_gold_luxury.jpg");
+            setTemplateUrl("Assets/uploads/cert_template_gold_luxury.webp");
             selectActiveField('name');
 
             document.getElementById('cert-editor-modal').classList.remove('hidden');
@@ -1422,7 +1422,7 @@
                 }
             };
 
-            setTemplateUrl(comp.template_url || "Assets/uploads/cert_template_gold_luxury.jpg");
+            setTemplateUrl(comp.template_url || "Assets/uploads/cert_template_gold_luxury.webp");
             selectActiveField('name');
 
             document.getElementById('cert-editor-modal').classList.remove('hidden');

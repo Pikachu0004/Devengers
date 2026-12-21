@@ -309,7 +309,7 @@
         const projEl = document.getElementById('p-projects');
         projEl.innerHTML = (p.projects || []).map(pr => `
           <a href="/gallery?project=${encodeURIComponent(pr.id)}" class="li-item-card flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
-            <img src="${esc(pr.thumbnail_url || 'Assets/hub/poster-hackathons.jpg')}" alt="${esc(pr.title)}" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-black" />
+            <img src="${esc(pr.thumbnail_url || 'Assets/hub/poster-hackathons.webp')}" alt="${esc(pr.title)}" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-black" />
             <div class="min-w-0">
               <div class="text-sm font-bold truncate">${esc(pr.title)}</div>
               <div class="li-muted text-[11px] text-zinc-400 truncate">${esc(pr.tagline || pr.category || 'Community Build')}</div>

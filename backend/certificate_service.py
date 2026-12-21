@@ -420,7 +420,7 @@ def save_competition(data, user_id=None):
     cert_type = data.get("certificate_type", "Certificate of Participation")
     issue_date = data.get("issue_date") or datetime.now().strftime("%B %d, %Y")
     desc = data.get("description", "")
-    template_url = data.get("template_url") or "Assets/uploads/cert_template_gold_luxury.jpg"
+    template_url = data.get("template_url") or "Assets/uploads/cert_template_gold_luxury.webp"
     template_w = int(data.get("template_width") or 1920)
     template_h = int(data.get("template_height") or 1080)
 

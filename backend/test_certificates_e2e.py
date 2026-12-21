@@ -164,7 +164,7 @@ def run_certificate_e2e_tests():
         "certificate_type": "Certificate of Achievement",
         "issue_date": "November 10, 2026",
         "description": "National AI & Agentic coding hackathon challenge.",
-        "template_url": "Assets/uploads/cert_template_gold_luxury.jpg",
+        "template_url": "Assets/uploads/cert_template_gold_luxury.webp",
         "name_x": 50.0,
         "name_y": 49.5,
         "name_font": "Playfair Display",

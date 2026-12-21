@@ -2868,7 +2868,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
     def _resolve_valid_asset_or_url(self, media_val, category, organizer, source):
         val = (media_val or '').strip()
         is_job = category in ('Jobs', 'Internships')
-        default_asset = 'Assets/company-default-logo.svg' if is_job else ('Assets/unstop-logo.png' if 'unstop' in (source or '').lower() else 'Assets/devengers-logo.png')
+        default_asset = 'Assets/company-default-logo.svg' if is_job else ('Assets/unstop-logo.webp' if 'unstop' in (source or '').lower() else 'Assets/devengers-logo.png')
         if not val:
             return default_asset
         if 'devengers' in val.lower() and (source or '').startswith('auto-sync'):

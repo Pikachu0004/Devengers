@@ -524,7 +524,7 @@
                  class="gal-card group cursor-pointer bg-[#141418] border-2 border-[#CDFF29]/80 hover:border-[#CDFF29] rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-brutal-sm transition-all flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0 flex-1">
                     <div class="w-11 h-11 sm:w-14 sm:h-10 rounded-xl overflow-hidden bg-black border border-zinc-700 shrink-0">
-                        <img id="potd-card-thumb" src="Assets/hub/hero-showcase.jpg" alt="Project of the Day" class="w-full h-full object-cover">
+                        <img id="potd-card-thumb" src="Assets/hub/hero-showcase.webp" alt="Project of the Day" class="w-full h-full object-cover">
                     </div>
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2 flex-wrap">
@@ -908,14 +908,14 @@
                         <span class="text-xs text-gray-500 font-mono">or paste an image URL:</span>
                     </div>
                     <input type="url" id="up-thumb-url" placeholder="Optional — leave blank to auto-capture Live Demo or GitHub README preview"
-                           oninput="document.getElementById('up-thumb-preview').src = this.value || 'Assets/hub/hero-showcase.jpg'"
+                           oninput="document.getElementById('up-thumb-preview').src = this.value || 'Assets/hub/hero-showcase.webp'"
                            class="form-input w-full px-3.5 py-2 rounded-xl text-xs font-mono bg-zinc-900 border-2 border-zinc-700 text-white focus:border-[#CDFF29] outline-none">
                     <p class="text-[11px] font-mono text-gray-400 mt-1.5">
                         Leave blank to automatically snapshot your Live Demo homepage (or GitHub README image) when publishing.
                     </p>
                     
                     <div class="mt-2 aspect-video bg-black rounded-xl overflow-hidden border border-zinc-800 max-w-sm">
-                        <img id="up-thumb-preview" src="Assets/hub/hero-showcase.jpg"
+                        <img id="up-thumb-preview" src="Assets/hub/hero-showcase.webp"
                              alt="Thumbnail Preview" class="w-full h-full object-cover">
                     </div>
                 </div>
@@ -1148,7 +1148,7 @@
         let activeModalProject = null;
         let editingProjectId = null;
         let currentUser = null;
-        const DEFAULT_PROJECT_THUMB = 'Assets/hub/hero-showcase.jpg';
+        const DEFAULT_PROJECT_THUMB = 'Assets/hub/hero-showcase.webp';
         const GALLERY_SHARE_SVG = '<svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
         const GALLERY_HEART_SVG = '<svg class="w-3.5 h-3.5 pointer-events-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
         let memberProfileIndex = {};
