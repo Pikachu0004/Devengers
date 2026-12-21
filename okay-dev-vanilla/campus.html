@@ -897,7 +897,7 @@
                     CATALOG = await fallback.json();
                 }
             } catch (e) {
-                console.warn('API fetch error, falling back to static JSON catalog:', e);
+                
                 const fallback = await fetch('/Assets/pyqs/pyqs_catalog.json');
                 CATALOG = await fallback.json();
             }

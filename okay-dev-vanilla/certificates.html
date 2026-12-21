@@ -1134,10 +1134,21 @@ For inquiries or discrepancy resolutions: support@devengers.org
                 }
 
             } catch (err) {
-                alert("ZIP export error: " + err.message);
+                showToast("ZIP export error: " + err.message, true);
             } finally {
                 spinner.classList.add('hidden');
             }
+        }
+
+        function showToast(msg, isErr = false) {
+            const old = document.getElementById('cert-toast-pill');
+            if (old) old.remove();
+            const el = document.createElement('div');
+            el.id = 'cert-toast-pill';
+            el.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[9999] px-5 py-2.5 rounded-full text-xs font-extrabold shadow-2xl border ' + (isErr ? 'bg-red-600 text-white border-red-800' : 'bg-[#CDFF29] text-black border-black');
+            el.textContent = msg;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 3200);
         }
 
         function copyVerificationLink() {
@@ -1146,7 +1157,7 @@ For inquiries or discrepancy resolutions: support@devengers.org
             const c = verifiedRecord.competition;
             const url = `${window.location.origin}/certificates?comp=${c.id}&q=${encodeURIComponent(p.email || p.name)}`;
             navigator.clipboard.writeText(url).then(() => {
-                alert("Verification link copied to clipboard:\n" + url);
+                showToast("Verification link copied to clipboard!");
             });
         }
 
@@ -1210,11 +1221,11 @@ Thank you,
 ${pName}`);
 
                 closeRaiseIssueModal();
-                alert(`Your ticket #${ticketId} has been registered! Opening your email client to send to support@devengers.org.`);
+                showToast(`Ticket #${ticketId} registered! Opening email client…`);
                 window.location.href = `mailto:${supportEmail}?subject=${subject}&body=${body}`;
 
             } catch (err) {
-                alert("Error submitting issue: " + err.message);
+                showToast("Error submitting issue: " + err.message, true);
             }
         }
     </script>

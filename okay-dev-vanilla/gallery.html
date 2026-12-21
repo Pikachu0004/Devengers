@@ -1592,7 +1592,7 @@
                 shareBtn.onclick = (e) => shareProjectById(e, potd.id, potd.title);
                 sec.classList.remove('hidden');
             } catch (err) {
-                console.warn('Could not load Project of the Day:', err);
+                
             }
         }
 
@@ -2182,7 +2182,13 @@
         }
 
         async function deleteProject(projectId) {
-            if (!confirm('Delete this project from the Community Showcase?')) return;
+            if (!window._delProjArmed || window._delProjArmed !== projectId) {
+                window._delProjArmed = projectId;
+                showToast('Click Delete again to confirm removing this project.', true);
+                setTimeout(() => { if (window._delProjArmed === projectId) window._delProjArmed = null; }, 5000);
+                return;
+            }
+            window._delProjArmed = null;
             try {
                 const res = await fetch(`/api/community/projects/${encodeURIComponent(projectId)}`, {
                     method: 'DELETE',

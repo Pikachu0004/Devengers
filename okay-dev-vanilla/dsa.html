@@ -1415,7 +1415,7 @@
                     updateCounters();
                 }
             } catch (err) {
-                console.warn("Backend sync failed, state preserved:", err);
+                
             }
         }
 
@@ -1448,7 +1448,7 @@
             } catch (err) {
                 isDsaAuthenticated = false;
                 if (authBar) authBar.classList.remove('hidden');
-                console.warn("Could not fetch remote progress:", err);
+                
             }
         }
 
