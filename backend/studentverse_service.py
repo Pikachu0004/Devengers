@@ -25,12 +25,12 @@ _BAD_WORDS = (
 )
 
 DEFAULT_AVATAR_PRESETS = {
-    'boy-pro': 'Assets/avatars/boy-pro.svg',
-    'boy-gamer': 'Assets/avatars/boy-gamer.svg',
-    'boy-coder': 'Assets/avatars/boy-coder.svg',
-    'girl-pro': 'Assets/avatars/girl-pro.svg',
-    'girl-gamer': 'Assets/avatars/girl-gamer.svg',
-    'girl-coder': 'Assets/avatars/girl-coder.svg',
+    'boy-pro': 'Assets/avatars/boy-pro.webp',
+    'boy-gamer': 'Assets/avatars/boy-gamer.webp',
+    'boy-coder': 'Assets/avatars/boy-coder.webp',
+    'girl-pro': 'Assets/avatars/girl-pro.webp',
+    'girl-gamer': 'Assets/avatars/girl-gamer.webp',
+    'girl-coder': 'Assets/avatars/girl-coder.webp',
 }
 
 
@@ -353,7 +353,7 @@ def _user_row_to_public_card(r):
         "skills": [s.strip() for s in str(d.get('skills') or '').split(',') if s.strip()][:12],
         "streak_count": int(d.get('streak_count') or 0),
         "reputation_points": int(d.get('reputation_points') or 0),
-        "profile_verified": bool(d.get('profile_verified')) or (170 <= word_count <= 250),
+        "profile_verified": bool(d.get('profile_verified')) or (0 < word_count <= 170),
     }
 
 
@@ -434,7 +434,7 @@ def get_public_profile(user_id):
             "streak_count": int(d.get('streak_count') or 0),
             "questions_solved_total": int(d.get('questions_solved_total') or 0),
             "reputation_points": int(d.get('reputation_points') or 0),
-            "profile_verified": bool(d.get('profile_verified')) or (170 <= wc <= 250),
+            "profile_verified": bool(d.get('profile_verified')) or (0 < wc <= 170),
             "experience": _safe_json_list(d.get('experience_json')),
             "education": _safe_json_list(d.get('education_json')),
             "achievements": _safe_json_list(d.get('achievements_json')),
@@ -455,16 +455,16 @@ def get_public_profile(user_id):
 
 
 def update_rich_profile(user_id, data):
-    """Updates LinkedIn-style profile fields from /settings with bio 170-250 word validation."""
+    """Updates LinkedIn-style profile fields from /settings with bio max 170 words validation."""
     bio = _sanitize_text(data.get('bio'), 4000)
     wc = _count_words(bio)
-    if bio and (wc < 170 or wc > 250):
+    if wc > 170:
         return {
             "success": False,
-            "error": f"Your profile description must be between 170 and 250 words (currently {wc} words)."
+            "error": f"Your profile description must be 170 words or fewer (currently {wc} words)."
         }
 
-    verified = 1 if (170 <= wc <= 250) else 0
+    verified = 1 if (0 < wc <= 170) else 0
     preset = _sanitize_text(data.get('avatar_preset'), 32)
     avatar_url = _sanitize_text(data.get('avatar_url'), 600)
     if not avatar_url and preset in DEFAULT_AVATAR_PRESETS:

@@ -93,52 +93,60 @@
       </div>
 
       <div class="flex items-center gap-4 flex-wrap">
-        <img id="avatar-preview" src="Assets/avatars/boy-coder.svg" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='Assets/avatars/boy-coder.svg';" alt="Avatar preview" class="w-16 h-16 rounded-full object-cover border-2 border-[#CDFF29] bg-[#1e1b4b] shrink-0" />
+        <img id="avatar-preview" src="Assets/avatars/boy-coder.webp" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='Assets/avatars/boy-coder.svg';" alt="Avatar preview" class="w-16 h-16 rounded-full object-cover border-2 border-[#CDFF29] bg-[#1e1b4b] shrink-0" />
         <div class="flex-1 min-w-[200px] space-y-2">
-          <label class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold cursor-pointer hover:bg-white transition-colors">
+          <label class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#CDFF29] text-black border border-black text-xs font-extrabold cursor-pointer hover:bg-white transition-colors">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            Upload Real Photo
-            <input id="avatar-file" type="file" accept="image/*" class="hidden" onchange="uploadMedia(this, 'avatar')" />
+            Upload &amp; Crop Photo (1:1)
+            <input id="avatar-file" type="file" accept="image/*" class="hidden" onchange="openCropper(this, 'avatar')" />
           </label>
-          <p class="settings-muted text-[11px] text-zinc-400">Or pick a built-in boy / girl avatar below:</p>
+          <p class="settings-muted text-[11px] text-zinc-400">Or pick a studio boy / girl default avatar below:</p>
         </div>
       </div>
 
       <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 pt-1">
-        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1" data-preset="boy-pro" onclick="selectPreset('boy-pro')">
-          <img src="Assets/avatars/boy-pro.svg" alt="Boy Professional" class="w-12 h-12 rounded-full" />
+        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1 cursor-pointer" data-preset="boy-pro" onclick="selectPreset('boy-pro')">
+          <img src="Assets/avatars/boy-pro.webp" onerror="this.onerror=null;this.src='Assets/avatars/boy-pro.svg';" alt="Boy Professional" class="w-14 h-14 rounded-full object-cover" />
           <span class="settings-muted text-[10px] font-semibold text-zinc-300">Boy Pro</span>
         </button>
-        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1" data-preset="boy-gamer" onclick="selectPreset('boy-gamer')">
-          <img src="Assets/avatars/boy-gamer.svg" alt="Boy Gamer" class="w-12 h-12 rounded-full" />
+        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1 cursor-pointer" data-preset="boy-gamer" onclick="selectPreset('boy-gamer')">
+          <img src="Assets/avatars/boy-gamer.webp" onerror="this.onerror=null;this.src='Assets/avatars/boy-gamer.svg';" alt="Boy Gamer" class="w-14 h-14 rounded-full object-cover" />
           <span class="settings-muted text-[10px] font-semibold text-zinc-300">Boy Gamer</span>
         </button>
-        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1" data-preset="boy-coder" onclick="selectPreset('boy-coder')">
-          <img src="Assets/avatars/boy-coder.svg" alt="Boy Coder" class="w-12 h-12 rounded-full" />
+        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1 cursor-pointer" data-preset="boy-coder" onclick="selectPreset('boy-coder')">
+          <img src="Assets/avatars/boy-coder.webp" onerror="this.onerror=null;this.src='Assets/avatars/boy-coder.svg';" alt="Boy Coder" class="w-14 h-14 rounded-full object-cover" />
           <span class="settings-muted text-[10px] font-semibold text-zinc-300">Boy Coder</span>
         </button>
-        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1" data-preset="girl-pro" onclick="selectPreset('girl-pro')">
-          <img src="Assets/avatars/girl-pro.svg" alt="Girl Professional" class="w-12 h-12 rounded-full" />
+        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1 cursor-pointer" data-preset="girl-pro" onclick="selectPreset('girl-pro')">
+          <img src="Assets/avatars/girl-pro.webp" onerror="this.onerror=null;this.src='Assets/avatars/girl-pro.svg';" alt="Girl Professional" class="w-14 h-14 rounded-full object-cover" />
           <span class="settings-muted text-[10px] font-semibold text-zinc-300">Girl Pro</span>
         </button>
-        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1" data-preset="girl-gamer" onclick="selectPreset('girl-gamer')">
-          <img src="Assets/avatars/girl-gamer.svg" alt="Girl Gamer" class="w-12 h-12 rounded-full" />
+        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1 cursor-pointer" data-preset="girl-gamer" onclick="selectPreset('girl-gamer')">
+          <img src="Assets/avatars/girl-gamer.webp" onerror="this.onerror=null;this.src='Assets/avatars/girl-gamer.svg';" alt="Girl Gamer" class="w-14 h-14 rounded-full object-cover" />
           <span class="settings-muted text-[10px] font-semibold text-zinc-300">Girl Gamer</span>
         </button>
-        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1" data-preset="girl-coder" onclick="selectPreset('girl-coder')">
-          <img src="Assets/avatars/girl-coder.svg" alt="Girl Coder" class="w-12 h-12 rounded-full" />
+        <button type="button" class="avatar-preset-btn flex flex-col items-center gap-1 cursor-pointer" data-preset="girl-coder" onclick="selectPreset('girl-coder')">
+          <img src="Assets/avatars/girl-coder.webp" onerror="this.onerror=null;this.src='Assets/avatars/girl-coder.svg';" alt="Girl Coder" class="w-14 h-14 rounded-full object-cover" />
           <span class="settings-muted text-[10px] font-semibold text-zinc-300">Girl Coder</span>
         </button>
       </div>
 
-      <div class="pt-2 border-t border-white/10 space-y-2">
-        <label class="block text-xs font-bold">Profile Cover Banner</label>
-        <div class="flex gap-2 items-center flex-wrap">
-          <input id="banner-url" type="url" class="settings-input flex-1 min-w-[200px]" placeholder="https://... or upload cover photo" />
-          <label class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer shrink-0">
-            Upload Banner
-            <input type="file" accept="image/*" class="hidden" onchange="uploadMedia(this, 'banner')" />
+      <div class="pt-3 border-t border-white/10 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <label class="block text-xs font-bold">Profile Cover Banner <span class="settings-muted font-normal text-zinc-400">(Fixed 4:1 LinkedIn size)</span></label>
+          <label class="px-3.5 py-1.5 rounded-full bg-[#CDFF29] text-black border border-black text-[11px] font-extrabold cursor-pointer hover:bg-white transition-colors shrink-0">
+            Upload &amp; Crop Banner (4:1)
+            <input id="banner-file" type="file" accept="image/*" class="hidden" onchange="openCropper(this, 'banner')" />
           </label>
+        </div>
+        <div id="banner-preview-box" class="w-full h-24 sm:h-28 rounded-xl border border-white/15 bg-gradient-to-r from-[#4c1d95] via-[#7B42F6] to-[#0f766e] bg-cover bg-center"></div>
+        <input id="banner-url" type="url" class="settings-input text-xs py-2" placeholder="Or paste a banner image URL..." oninput="updateBannerPreview(this.value)" />
+        <p class="settings-muted text-[11px] text-zinc-400">Or pick a default LinkedIn-style cover banner:</p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" onclick="selectBannerPreset('Assets/banners/banner-aurora.webp')" class="h-12 rounded-lg border-2 border-white/15 hover:border-[#CDFF29] bg-cover bg-center cursor-pointer transition-all" style="background-image:url('Assets/banners/banner-aurora.webp')" title="Aurora Wave"></button>
+          <button type="button" onclick="selectBannerPreset('Assets/banners/banner-grid.webp')" class="h-12 rounded-lg border-2 border-white/15 hover:border-[#CDFF29] bg-cover bg-center cursor-pointer transition-all" style="background-image:url('Assets/banners/banner-grid.webp')" title="Minimal Grid"></button>
+          <button type="button" onclick="selectBannerPreset('Assets/banners/banner-sunset.webp')" class="h-12 rounded-lg border-2 border-white/15 hover:border-[#CDFF29] bg-cover bg-center cursor-pointer transition-all" style="background-image:url('Assets/banners/banner-sunset.webp')" title="Sunset Horizon"></button>
+          <button type="button" onclick="selectBannerPreset('Assets/banners/banner-studio.webp')" class="h-12 rounded-lg border-2 border-white/15 hover:border-[#CDFF29] bg-cover bg-center cursor-pointer transition-all" style="background-image:url('Assets/banners/banner-studio.webp')" title="Studio Ribbon"></button>
         </div>
       </div>
     </section>
@@ -175,10 +183,10 @@
 
       <div>
         <div class="flex items-center justify-between gap-2 mb-1">
-          <label class="block text-xs font-bold">About Description <span class="text-[#CDFF29]">(Meta-Verified: 170–250 words)</span></label>
-          <span id="bio-word-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-zinc-300">0 / 170–250 words</span>
+          <label class="block text-xs font-bold">About Description <span class="text-[#CDFF29]">(Max 170 words)</span></label>
+          <span id="bio-word-badge" class="settings-btn-soft text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-zinc-300">0 / 170 words</span>
         </div>
-        <textarea id="f-bio" rows="6" class="settings-input leading-relaxed" placeholder="Write a concise 170–250 word bio about your journey, skills, projects, and goals. Leaving it blank is okay; filling 170–250 words unlocks your Verified Profile badge in DevCircle." oninput="updateWordCount()"></textarea>
+        <textarea id="f-bio" rows="5" class="settings-input leading-relaxed" placeholder="Write a concise intro about your journey, skills, projects, and goals (up to 170 words — shorter is totally fine!)." oninput="updateWordCount()"></textarea>
       </div>
 
       <div>
@@ -241,6 +249,28 @@
     <p class="mt-2 opacity-75">© 2026 Devengers</p>
   </footer>
 
+  <!-- Interactive LinkedIn-Style Fixed Cropper Modal -->
+  <div id="crop-modal" class="hidden fixed inset-0 z-[10000] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-[#14141c] border border-white/15 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="crop-modal-title" class="text-base font-extrabold text-white">Adjust Image</h3>
+        <button type="button" onclick="closeCropper()" class="w-8 h-8 rounded-full bg-white/10 text-white hover:bg-white/20 cursor-pointer font-bold">×</button>
+      </div>
+      <p class="text-[11px] text-zinc-400">Drag to reposition and use the slider to zoom. Output is cropped to exact LinkedIn proportions &amp; compressed to WebP.</p>
+      <div class="flex items-center justify-center bg-black/60 rounded-xl p-4 overflow-hidden">
+        <canvas id="crop-canvas" class="rounded-lg border-2 border-[#CDFF29] cursor-grab active:cursor-grabbing touch-none max-w-full"></canvas>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-bold text-zinc-300">Zoom</span>
+        <input id="crop-zoom" type="range" min="1" max="3" step="0.02" value="1" class="flex-1 accent-[#CDFF29]" oninput="setCropZoom(this.value)" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeCropper()" class="px-4 py-2 rounded-full bg-white/10 text-white text-xs font-bold cursor-pointer">Cancel</button>
+        <button type="button" id="crop-apply-btn" onclick="applyCropAndUpload()" class="px-5 py-2 rounded-full bg-[#CDFF29] text-black border border-black text-xs font-extrabold cursor-pointer">Crop &amp; Upload</button>
+      </div>
+    </div>
+  </div>
+
   <script src="auth.js"></script>
   <script>
     let selectedPreset = '';
@@ -267,22 +297,165 @@
       const text = (document.getElementById('f-bio').value || '').trim();
       const wc = text ? text.split(/\s+/).length : 0;
       const badge = document.getElementById('bio-word-badge');
-      badge.textContent = `${wc} / 170–250 words`;
+      badge.textContent = `${wc} / 170 words`;
       if (wc === 0) {
         badge.className = 'settings-btn-soft text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-zinc-300';
-      } else if (wc >= 170 && wc <= 250) {
+      } else if (wc <= 170) {
         badge.className = 'is-ok text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        badge.textContent = `✓ ${wc} words (Verified)`;
+        badge.textContent = `✓ ${wc} / 170 words`;
       } else {
-        badge.className = 'is-warn text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        badge.className = 'is-warn text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/40';
+        badge.textContent = `${wc} / 170 words (too long)`;
       }
+    }
+
+    function updateBannerPreview(url) {
+      const box = document.getElementById('banner-preview-box');
+      if (!box) return;
+      const clean = String(url || '').trim();
+      box.style.backgroundImage = clean ? `url("${encodeURI(clean)}")` : '';
+    }
+
+    function selectBannerPreset(url) {
+      document.getElementById('banner-url').value = url;
+      updateBannerPreview(url);
+      toast('Default banner selected! Click Save Profile Changes.');
     }
 
     function selectPreset(preset) {
       selectedPreset = preset;
-      avatarUrl = `Assets/avatars/${preset}.svg`;
+      avatarUrl = `Assets/avatars/${preset}.webp`;
       document.getElementById('avatar-preview').src = avatarUrl;
       document.querySelectorAll('.avatar-preset-btn').forEach(b => b.classList.toggle('selected', b.dataset.preset === preset));
+    }
+
+    // --- LinkedIn-Style Fixed Interactive Cropper (1:1 Avatar / 4:1 Banner) ---
+    let cropState = { kind: 'avatar', img: null, zoom: 1, offX: 0, offY: 0, dragging: false, lastX: 0, lastY: 0, outW: 512, outH: 512, viewW: 280, viewH: 280 };
+
+    function openCropper(input, kind) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      input.value = '';
+      const readerUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(readerUrl);
+        const isAv = kind === 'avatar';
+        cropState = {
+          kind, img, zoom: 1, offX: 0, offY: 0, dragging: false, lastX: 0, lastY: 0,
+          outW: isAv ? 512 : 1280, outH: isAv ? 512 : 320,
+          viewW: isAv ? 260 : 440, viewH: isAv ? 260 : 110
+        };
+        document.getElementById('crop-modal-title').textContent = isAv ? 'Crop Profile Picture (1:1)' : 'Adjust Cover Banner (4:1)';
+        document.getElementById('crop-zoom').value = '1';
+        const cv = document.getElementById('crop-canvas');
+        cv.width = cropState.viewW;
+        cv.height = cropState.viewH;
+        cv.style.borderRadius = isAv ? '9999px' : '0.75rem';
+        document.getElementById('crop-modal').classList.remove('hidden');
+        drawCropCanvas();
+      };
+      img.onerror = () => { URL.revokeObjectURL(readerUrl); toast('Could not load image.', true); };
+      img.src = readerUrl;
+    }
+
+    function closeCropper() {
+      document.getElementById('crop-modal').classList.add('hidden');
+    }
+
+    function setCropZoom(v) {
+      cropState.zoom = parseFloat(v) || 1;
+      drawCropCanvas();
+    }
+
+    function _cropDrawMetrics(tw, th) {
+      const im = cropState.img;
+      const baseScale = Math.max(tw / im.width, th / im.height);
+      const scale = baseScale * cropState.zoom;
+      const dw = im.width * scale;
+      const dh = im.height * scale;
+      const maxX = Math.max(0, (dw - tw) / 2);
+      const maxY = Math.max(0, (dh - th) / 2);
+      const rx = tw / cropState.viewW;
+      const ox = Math.max(-maxX, Math.min(maxX, cropState.offX * rx));
+      const oy = Math.max(-maxY, Math.min(maxY, cropState.offY * rx));
+      if (tw === cropState.viewW) { cropState.offX = ox; cropState.offY = oy; }
+      return { x: (tw - dw) / 2 + ox, y: (th - dh) / 2 + oy, w: dw, h: dh };
+    }
+
+    function drawCropCanvas() {
+      if (!cropState.img) return;
+      const cv = document.getElementById('crop-canvas');
+      const ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const m = _cropDrawMetrics(cv.width, cv.height);
+      ctx.drawImage(cropState.img, m.x, m.y, m.w, m.h);
+    }
+
+    (function bindCropDrag() {
+      const cv = document.getElementById('crop-canvas');
+      if (!cv) return;
+      const start = (x, y) => { cropState.dragging = true; cropState.lastX = x; cropState.lastY = y; };
+      const move = (x, y) => {
+        if (!cropState.dragging) return;
+        cropState.offX += (x - cropState.lastX);
+        cropState.offY += (y - cropState.lastY);
+        cropState.lastX = x; cropState.lastY = y;
+        drawCropCanvas();
+      };
+      const end = () => { cropState.dragging = false; };
+      cv.addEventListener('mousedown', e => start(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+      window.addEventListener('mouseup', end);
+      cv.addEventListener('touchstart', e => { if (e.touches[0]) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      cv.addEventListener('touchmove', e => { if (e.touches[0]) { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+      cv.addEventListener('touchend', end);
+    })();
+
+    async function applyCropAndUpload() {
+      if (!cropState.img) return;
+      const btn = document.getElementById('crop-apply-btn');
+      btn.disabled = true; btn.textContent = 'Uploading...';
+      try {
+        const out = document.createElement('canvas');
+        out.width = cropState.outW; out.height = cropState.outH;
+        const m = _cropDrawMetrics(out.width, out.height);
+        out.getContext('2d').drawImage(cropState.img, m.x, m.y, m.w, m.h);
+        const blob = await new Promise(res => out.toBlob(res, 'image/webp', 0.84));
+        const file = new File([blob], `${cropState.kind}.webp`, { type: 'image/webp' });
+        const fd = new FormData();
+        fd.append('media_type', cropState.kind);
+        fd.append('file', file);
+        const res = await fetch('/api/user/upload-media', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.success && data.url) {
+          if (cropState.kind === 'avatar') {
+            avatarUrl = data.url;
+            selectedPreset = '';
+            document.getElementById('avatar-preview').src = avatarUrl;
+            document.querySelectorAll('.avatar-preset-btn').forEach(b => b.classList.remove('selected'));
+            // Live instant sync across navbar + mobile sidebar!
+            try {
+              const cached = JSON.parse(localStorage.getItem('devengers_user') || '{}');
+              cached.avatar_url = avatarUrl;
+              localStorage.setItem('devengers_user', JSON.stringify(cached));
+              localStorage.removeItem('devengers_avatar_thumb_v1');
+              if (window.DevengersAuth) window.DevengersAuth.updateNavbar(cached);
+            } catch (_) {}
+          } else {
+            document.getElementById('banner-url').value = data.url;
+            updateBannerPreview(data.url);
+          }
+          closeCropper();
+          toast('Uploaded & synced! Click Save Profile Changes.');
+        } else {
+          toast(data.error || 'Upload failed.', true);
+        }
+      } catch (_) {
+        toast('Upload failed. Please try again.', true);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Crop & Upload';
+      }
     }
 
     function compressToWebPBlob(file, maxWidth, quality) {
@@ -394,6 +567,7 @@
         document.getElementById('f-leetcode').value = p.leetcode_handle || '';
         document.getElementById('f-portfolio').value = p.portfolio_url || '';
         document.getElementById('banner-url').value = p.banner_url || '';
+        updateBannerPreview(p.banner_url || '');
         avatarUrl = p.avatar_url || '';
         selectedPreset = p.avatar_preset || '';
         const avPrev = document.getElementById('avatar-preview');
@@ -455,6 +629,7 @@
             cached.name = data.profile.name;
             cached.avatar_url = data.profile.avatar_url;
             localStorage.setItem('devengers_user', JSON.stringify(cached));
+            localStorage.removeItem('devengers_avatar_thumb_v1');
             if (window.DevengersAuth) window.DevengersAuth.updateNavbar(cached);
           } catch (_) {}
         }

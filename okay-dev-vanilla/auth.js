@@ -801,13 +801,20 @@ window.DevengersAuth = {
         }).join('');
 
         const settingsGearSvg = `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
+        let cachedSidebarUser = null;
+        try {
+            const rawCU = localStorage.getItem('devengers_user');
+            if (rawCU) cachedSidebarUser = JSON.parse(rawCU);
+        } catch (_) {}
+        const effectiveUser = user || (document.documentElement.classList.contains('devengers-logged-in') ? (cachedSidebarUser || { name: 'My Account' }) : null);
         let authSectionHtml = '';
-        if (user) {
-            const rawDrawerUrl = (user.avatar_url || '').trim();
-            const drawerAvatarSrc = rawDrawerUrl ? ((rawDrawerUrl.startsWith('http') || rawDrawerUrl.startsWith('/') || rawDrawerUrl.startsWith('data:')) ? rawDrawerUrl : '/' + rawDrawerUrl) : null;
+        if (effectiveUser) {
+            const rawDrawerUrl = (effectiveUser.avatar_url || '').trim();
+            const drawerCachedThumb = rawDrawerUrl ? this.getCachedAvatarThumb(rawDrawerUrl) : '';
+            const drawerAvatarSrc = drawerCachedThumb || (rawDrawerUrl ? ((rawDrawerUrl.startsWith('http') || rawDrawerUrl.startsWith('/') || rawDrawerUrl.startsWith('data:')) ? rawDrawerUrl : '/' + rawDrawerUrl) : null);
             const drawerAvatarHtml = drawerAvatarSrc
-                ? `<img src="${drawerAvatarSrc}" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-[#CDFF29]/60 shrink-0">`
-                : `<span class="w-8 h-8 rounded-full bg-[#7B42F6] text-white flex items-center justify-center text-xs font-black shrink-0">${this.escape((user.name || user.email || 'D').charAt(0).toUpperCase())}</span>`;
+                ? `<img src="${drawerAvatarSrc}" referrerpolicy="no-referrer" alt="Avatar" class="w-8 h-8 rounded-full object-cover border border-[#CDFF29]/60 shrink-0">`
+                : `<span class="w-8 h-8 rounded-full bg-[#7B42F6] text-white flex items-center justify-center text-xs font-black shrink-0">${this.escape((effectiveUser.name || effectiveUser.email || 'D').charAt(0).toUpperCase())}</span>`;
 
             authSectionHtml = `
                 <div class="mobile-sidebar-footer">
@@ -816,13 +823,14 @@ window.DevengersAuth = {
                             <div class="flex items-center gap-2.5 truncate">
                                 ${drawerAvatarHtml}
                                 <div class="min-w-0">
-                                    <div class="text-xs font-bold truncate">${this.escape(user.name || user.email)}</div>
+                                    <div class="text-xs font-bold truncate">${this.escape(effectiveUser.name || effectiveUser.email || 'My Profile')}</div>
                                     <div class="text-[10px] font-mono opacity-65">Public Profile &rarr;</div>
                                 </div>
                             </div>
                         </a>
-                        <a href="/settings" onclick="window.DevengersAuth.closeMobileDrawer()" aria-label="Settings" title="Settings" class="w-11 h-11 rounded-xl bg-white/10 hover:bg-[#CDFF29] hover:text-black border border-white/15 flex items-center justify-center transition-colors shrink-0">
+                        <a href="/settings" onclick="window.DevengersAuth.closeMobileDrawer()" aria-label="Settings" title="Settings" class="px-3.5 h-11 rounded-xl bg-[#CDFF29] text-black border border-black flex items-center justify-center gap-1.5 text-[11px] font-black uppercase tracking-wide shrink-0 shadow-sm">
                             ${settingsGearSvg}
+                            <span>Settings</span>
                         </a>
                     </div>
                 </div>
