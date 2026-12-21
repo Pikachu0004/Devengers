@@ -1731,6 +1731,43 @@
             display: block;
             background: #0b0b0d;
         }
+        /* Keep Flex Card modal ALWAYS crisp dark-card colors even in Light Mode (peach) */
+        #dv-flex-card-modal,
+        html[data-theme="peach"] #dv-flex-card-modal,
+        html[data-theme="peach"] body #dv-flex-card-modal {
+            color: #FFFFFF !important;
+        }
+        html[data-theme="peach"] #dv-flex-card-modal :is(#dv-welcome-name, #dv-card-name, #dv-card-uid, #dv-card-meta-uid, .text-white, button),
+        #dv-flex-card-modal :is(#dv-welcome-name, #dv-card-name, #dv-card-uid, #dv-card-meta-uid) {
+            color: #FFFFFF !important;
+        }
+        html[data-theme="peach"] #dv-flex-card-modal :is(#dv-card-college, .text-slate-300, .text-slate-300\/90) {
+            color: #E2E8F0 !important;
+        }
+        html[data-theme="peach"] #dv-flex-card-modal .text-slate-400 {
+            color: #CBD5E1 !important;
+        }
+        #dv-card-brand,
+        html[data-theme="peach"] #dv-card-brand,
+        html[data-theme="peach"] #dv-flex-card-modal #dv-card-brand {
+            color: #CDFF29 !important;
+            text-shadow: 0 0 12px rgba(205, 255, 41, 0.45), 0 2px 6px rgba(0, 0, 0, 0.75) !important;
+        }
+        html[data-theme="peach"] #dv-flex-card-modal .text-sky-300 {
+            color: #7DD3FC !important;
+        }
+        html[data-theme="peach"] #dv-flex-card-modal .text-\[\#FF5A36\] {
+            color: #FF5A36 !important;
+        }
+        .dv-guilloche {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.38;
+        }
     </style>
 
     <div id="dv-flex-card-modal" class="hidden fixed inset-0 z-[10050] flex items-center justify-center p-4 overflow-y-auto">
@@ -1750,9 +1787,32 @@
                 <div id="dv-card-slot"></div>
                 <div id="dv-card-stage">
                     <div id="dv-metal-card" class="p-5 flex flex-col justify-between text-left">
+                        <!-- Luxury curly guilloché wave lines pattern -->
+                        <svg class="dv-guilloche" viewBox="0 0 360 228" preserveAspectRatio="none" aria-hidden="true">
+                            <g fill="none" stroke="url(#dvGoldLime)" stroke-width="0.85">
+                                <path d="M-20,175 C55,105 120,215 195,145 C265,80 310,165 390,95"/>
+                                <path d="M-20,187 C55,117 120,227 195,157 C265,92 310,177 390,107"/>
+                                <path d="M-20,199 C55,129 120,239 195,169 C265,104 310,189 390,119"/>
+                                <path d="M-20,163 C55,93 120,203 195,133 C265,68 310,153 390,83"/>
+                                <path d="M-20,151 C55,81 120,191 195,121 C265,56 310,141 390,71"/>
+                                <path d="M180,-20 C235,35 280,20 385,75" opacity="0.65"/>
+                                <path d="M168,-20 C223,47 272,30 385,87" opacity="0.5"/>
+                                <path d="M192,-20 C247,23 290,10 385,63" opacity="0.5"/>
+                                <circle cx="305" cy="175" r="78" opacity="0.35"/>
+                                <circle cx="305" cy="175" r="64" opacity="0.3"/>
+                                <circle cx="305" cy="175" r="50" opacity="0.25"/>
+                            </g>
+                            <defs>
+                                <linearGradient id="dvGoldLime" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.25"/>
+                                    <stop offset="55%" stop-color="#CDFF29" stop-opacity="0.55"/>
+                                    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
                         <div id="dv-card-glare"></div>
                         <div class="relative z-[1] flex items-center justify-between gap-2">
-                            <span class="font-black text-base tracking-tight text-[#CDFF29]" style="text-shadow: 0 2px 6px rgba(0,0,0,0.6);">DEVENGERS</span>
+                            <span id="dv-card-brand" class="font-black text-base tracking-tight text-[#CDFF29]">DEVENGERS</span>
                             <span class="text-[11px] font-semibold text-slate-300 tracking-wide">Ambassador</span>
                         </div>
                         <div class="relative z-[1] space-y-0.5 my-auto pt-2">
