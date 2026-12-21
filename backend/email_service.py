@@ -166,6 +166,109 @@ def _send_via_brevo(api_key: str, from_name: str, from_email: str, to_addr: str,
         body = resp.read().decode("utf-8")
         return json.loads(body) if body else {"success": True}
 
+def send_broadcast_email(recipients: list, title: str, message: str, link_url: str = "") -> dict:
+    """
+    Sends a branded announcement email to a list of member email addresses on a background thread.
+    Reuses ZeptoMail / Resend / Brevo / SMTP configuration from env.
+    """
+    import html as _html
+    import time as _time
+    import threading as _threading
+
+    _load_env()
+    clean_recipients = []
+    seen = set()
+    for r in (recipients or []):
+        em = str(r or "").strip().lower()
+        if em and "@" in em and em not in seen:
+            seen.add(em)
+            clean_recipients.append(em)
+
+    if not clean_recipients:
+        return {"queued": 0, "provider": "none"}
+
+    safe_title = _html.escape(str(title or "Devengers Update").strip())
+    safe_msg = _html.escape(str(message or "").strip()).replace("\n", "<br>")
+    safe_link = str(link_url or "").strip()
+    if safe_link and not (safe_link.startswith("http://") or safe_link.startswith("https://")):
+        safe_link = f"https://www.devengers.org/{safe_link.lstrip('/')}"
+    elif not safe_link or safe_link == "#":
+        safe_link = "https://www.devengers.org/"
+    safe_link_attr = _html.escape(safe_link, quote=True)
+
+    subject = str(title or "Devengers Update").strip()
+    text_body = f"{subject}\n\n{message}\n\nOpen: {safe_link}\n\n— Devengers Team"
+    html_body = f"""<!DOCTYPE html>
+<html lang="en"><body style="margin:0;padding:0;background:#0b0c10;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#ffffff;">
+  <table role="presentation" width="100%" style="background:#0b0c10;padding:24px 12px;"><tr><td align="center">
+    <table role="presentation" width="100%" style="max-width:560px;background:#141418;border-radius:16px;border:2px solid #24242c;overflow:hidden;">
+      <tr><td align="center" style="background:#7B42F6;padding:20px 24px;border-bottom:3px solid #000;">
+        <span style="font-size:22px;font-weight:900;color:#CDFF29;letter-spacing:-0.5px;text-transform:uppercase;">DEVENGERS</span>
+      </td></tr>
+      <tr><td style="padding:28px 24px;">
+        <h2 style="margin:0 0 12px;font-size:20px;color:#ffffff;">{safe_title}</h2>
+        <p style="margin:0 0 22px;font-size:14px;line-height:1.6;color:#d4d4d8;">{safe_msg}</p>
+        <a href="{safe_link_attr}" style="display:inline-block;background:#CDFF29;color:#000000;font-weight:900;font-size:13px;text-decoration:none;padding:12px 24px;border-radius:9999px;border:2px solid #000;">Open on Devengers &rarr;</a>
+      </td></tr>
+      <tr><td style="padding:16px 24px;border-top:1px solid #27272a;font-size:11px;color:#71717a;text-align:center;">
+        You received this announcement because you signed up on devengers.org.
+      </td></tr>
+    </table>
+  </td></tr></table>
+</body></html>"""
+
+    host, port, user, password, from_email, dev_mode = get_smtp_config()
+    from_name = os.environ.get("DEVENGERS_FROM_NAME", "Devengers Community").strip() or "Devengers Community"
+    zepto_token = os.environ.get("ZEPTOMAIL_TOKEN", "").strip() or os.environ.get("DEVENGERS_ZEPTOMAIL_TOKEN", "").strip()
+    zepto_region = os.environ.get("ZEPTOMAIL_REGION", "").strip() or os.environ.get("DEVENGERS_ZEPTOMAIL_REGION", "in").strip()
+    resend_key = os.environ.get("RESEND_API_KEY", "").strip() or os.environ.get("DEVENGERS_RESEND_API_KEY", "").strip()
+    brevo_key = os.environ.get("BREVO_API_KEY", "").strip() or os.environ.get("DEVENGERS_BREVO_API_KEY", "").strip()
+
+    provider = "zeptomail" if zepto_token else ("resend" if resend_key else ("brevo" if brevo_key else ("smtp" if (host and user and password) else "none")))
+
+    def _worker():
+        sent = 0
+        failed = 0
+        for em in clean_recipients:
+            try:
+                if zepto_token:
+                    _send_via_zeptomail(zepto_token, from_name, from_email, em, subject, html_body, text_body, region=zepto_region)
+                elif resend_key:
+                    _send_via_resend(resend_key, f"{from_name} <{from_email}>", em, subject, html_body, text_body)
+                elif brevo_key:
+                    _send_via_brevo(brevo_key, from_name, from_email, em, subject, html_body, text_body)
+                elif host and user and password:
+                    msg = MIMEMultipart("alternative")
+                    msg["Subject"] = subject
+                    msg["From"] = f"{from_name} <{from_email}>"
+                    msg["To"] = em
+                    msg.attach(MIMEText(text_body, "plain"))
+                    msg.attach(MIMEText(html_body, "html"))
+                    if int(port) == 465:
+                        with smtplib.SMTP_SSL(host, int(port), timeout=12) as srv:
+                            srv.login(user, password)
+                            srv.sendmail(from_email, [em], msg.as_string())
+                    else:
+                        with smtplib.SMTP(host, int(port), timeout=12) as srv:
+                            srv.starttls()
+                            srv.login(user, password)
+                            srv.sendmail(from_email, [em], msg.as_string())
+                else:
+                    return
+                sent += 1
+            except Exception as e:
+                failed += 1
+                print(f"[BROADCAST EMAIL] Failed for {em}: {e}")
+            _time.sleep(0.15)
+        print(f"[BROADCAST EMAIL] Done via {provider}: sent={sent}, failed={failed}")
+
+    if provider == "none":
+        return {"queued": 0, "provider": "none", "warning": "No email provider configured."}
+
+    _threading.Thread(target=_worker, daemon=True).start()
+    return {"queued": len(clean_recipients), "provider": provider}
+
+
 def send_otp_email(to_email: str, otp: str, purpose: str = "Sign Up Verification", async_dispatch: bool = False) -> dict:
     """
     Sends a 6-digit OTP email engineered to land in the Primary Inbox, not Spam.

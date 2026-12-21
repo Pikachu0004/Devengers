@@ -125,6 +125,13 @@
 
             <!-- Creation & Notification Options -->
             <div class="flex items-center gap-3 flex-wrap">
+                <!-- Option 4: 👥 SIGNED-UP MEMBERS -->
+                <button type="button" id="open-members-modal-btn" onclick="openMembersModal()"
+                        class="bg-zinc-900 hover:bg-white text-white hover:text-black font-black uppercase tracking-wider text-xs md:text-sm px-5 py-3.5 rounded-full border-2 border-black shadow-brutal hover:translate-x-0.5 hover:translate-y-0.5 transition-all flex items-center gap-2 cursor-pointer group">
+                    <span class="text-base group-hover:scale-125 transition-transform">👥</span>
+                    <span>MEMBERS (<span id="admin-members-count-badge">–</span>)</span>
+                </button>
+
                 <!-- Option 3: 📢 PUSH NOTIFICATION -->
                 <button type="button" id="open-notif-modal-btn" onclick="openNotifModal()"
                         class="bg-[#7B42F6] hover:bg-white text-white hover:text-black font-black uppercase tracking-wider text-xs md:text-sm px-5 py-3.5 rounded-full border-2 border-black shadow-brutal hover:translate-x-0.5 hover:translate-y-0.5 transition-all flex items-center gap-2 cursor-pointer group">
@@ -956,6 +963,38 @@
     </div>
 
     <!-- BROADCAST NOTIFICATIONS MODAL -->
+    <!-- Signed-Up Members Modal (Strictly Admin-Only) -->
+    <div id="members-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-4xl bg-[#0e0e14] border-2 border-[#CDFF29]/50 rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-black text-white flex items-center gap-2">👥 Signed-Up Members</h2>
+                    <p id="members-modal-total" class="text-xs font-mono text-gray-400 mt-1">Loading count...</p>
+                </div>
+                <button type="button" onclick="closeMembersModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl font-bold cursor-pointer">&times;</button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <input type="text" id="members-search-input" oninput="loadAdminMembers(this.value)" placeholder="Search by name, email, or college..."
+                       class="flex-1 bg-[#18181b] border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm outline-none focus:border-[#CDFF29]">
+                <button type="button" onclick="exportMembersCsv()" class="bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase px-5 py-2.5 rounded-xl border-2 border-black cursor-pointer whitespace-nowrap">Export CSV</button>
+            </div>
+            <div class="overflow-x-auto max-h-[55vh] rounded-xl border border-gray-800">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-[#18181b] sticky top-0 text-[10px] font-mono uppercase text-gray-400">
+                        <tr>
+                            <th class="py-2.5 px-3">Name</th>
+                            <th class="py-2.5 px-3">Email</th>
+                            <th class="py-2.5 px-3">College</th>
+                            <th class="py-2.5 px-3">Role</th>
+                            <th class="py-2.5 px-3">Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody id="members-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <div id="notif-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-[#121216] border-2 border-[#7B42F6] rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl relative my-8">
             <!-- Header -->
@@ -1014,6 +1053,11 @@
                             </select>
                         </div>
                     </div>
+
+                    <label class="flex items-center gap-2.5 bg-[#18181b] border border-gray-700 rounded-xl px-4 py-3 cursor-pointer select-none">
+                        <input type="checkbox" id="notif-input-send-email" class="w-4 h-4 accent-[#CDFF29]">
+                        <span class="text-xs font-mono text-gray-200 font-bold">Also send this announcement via <span class="text-[#CDFF29]">Email</span> to all signed-up members</span>
+                    </label>
 
                     <div class="flex items-center justify-end gap-3 pt-2">
                         <button type="submit" id="btn-push-notif"
@@ -1581,16 +1625,18 @@
             const message = document.getElementById('notif-input-message').value.trim();
             const link_url = document.getElementById('notif-input-link').value.trim();
             const type = document.getElementById('notif-input-type').value;
+            const send_email = !!document.getElementById('notif-input-send-email')?.checked;
 
             try {
                 const res = await fetch('/api/admin/notifications/push', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ title, message, link_url, type })
+                    body: JSON.stringify({ title, message, link_url, type, send_email })
                 });
                 const data = await res.json();
                 if (res.ok && data.success) {
-                    alert('🎉 Notification broadcast pushed successfully to all users!');
+                    const extra = (send_email && data.email) ? `\n📧 Emails queued: ${data.email.queued || 0} (${data.email.provider || 'unknown'})` : '';
+                    alert('🎉 Notification broadcast pushed successfully to all users!' + extra);
                     document.getElementById('notif-broadcast-form').reset();
                     loadBroadcastNotifications();
                 } else {
@@ -1603,6 +1649,76 @@
                 btn.innerHTML = origHtml;
             }
         }
+
+        // ---- Admin Signed-Up Members Directory ----
+        let _cachedMembers = [];
+        async function fetchAdminMembersCount() {
+            try {
+                const res = await fetch('/api/admin/members?limit=1');
+                if (!res.ok) return;
+                const d = await res.json();
+                const el = document.getElementById('admin-members-count-badge');
+                if (el && d.success) el.textContent = d.grand_total ?? d.total ?? 0;
+            } catch (_) {}
+        }
+        function openMembersModal() {
+            document.getElementById('members-modal').classList.remove('hidden');
+            loadAdminMembers('');
+        }
+        function closeMembersModal() {
+            document.getElementById('members-modal').classList.add('hidden');
+        }
+        function _escM(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+        async function loadAdminMembers(query) {
+            const tbody = document.getElementById('members-table-body');
+            const totalEl = document.getElementById('members-modal-total');
+            tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-gray-500 font-mono text-xs">Loading members...</td></tr>';
+            try {
+                const res = await fetch('/api/admin/members?limit=1000&q=' + encodeURIComponent(query || ''));
+                const d = await res.json();
+                if (!res.ok || !d.success) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-red-400 font-mono text-xs">Failed to load members.</td></tr>';
+                    return;
+                }
+                _cachedMembers = d.members || [];
+                const badge = document.getElementById('admin-members-count-badge');
+                if (badge) badge.textContent = d.grand_total ?? d.total ?? _cachedMembers.length;
+                if (totalEl) totalEl.textContent = `${d.total ?? _cachedMembers.length} shown • ${d.grand_total ?? _cachedMembers.length} total signed up`;
+                if (!_cachedMembers.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-gray-500 font-mono text-xs">No matching members found.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = _cachedMembers.map(m => {
+                    const joined = m.created_at ? String(m.created_at).slice(0, 10) : '–';
+                    const roleBadge = m.role === 'admin'
+                        ? '<span class="px-2 py-0.5 rounded bg-[#CDFF29] text-black text-[10px] font-black uppercase">admin</span>'
+                        : '<span class="px-2 py-0.5 rounded bg-zinc-800 text-gray-300 text-[10px] font-bold uppercase">member</span>';
+                    return `<tr class="border-b border-gray-800/80 hover:bg-white/5">
+                        <td class="py-2.5 px-3 font-bold text-white text-xs">${_escM(m.name || 'Unnamed')}</td>
+                        <td class="py-2.5 px-3 font-mono text-gray-300 text-xs">${_escM(m.email)}</td>
+                        <td class="py-2.5 px-3 text-gray-400 text-xs">${_escM(m.college_name || '—')}</td>
+                        <td class="py-2.5 px-3">${roleBadge}</td>
+                        <td class="py-2.5 px-3 font-mono text-gray-400 text-xs whitespace-nowrap">${_escM(joined)}</td>
+                    </tr>`;
+                }).join('');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-red-400 font-mono text-xs">Network error loading members.</td></tr>';
+            }
+        }
+        function exportMembersCsv() {
+            if (!_cachedMembers.length) return;
+            const escCsv = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+            const rows = [['Name','Email','College','Role','Streak','Joined'].join(',')];
+            _cachedMembers.forEach(m => rows.push([escCsv(m.name), escCsv(m.email), escCsv(m.college_name), escCsv(m.role), escCsv(m.streak_count), escCsv(String(m.created_at||'').slice(0,10))].join(',')));
+            const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'devengers-members.csv';
+            a.click();
+        }
+        document.addEventListener('DOMContentLoaded', fetchAdminMembersCount);
 
         async function deleteBroadcastNotification(id) {
             if (!confirm('Are you sure you want to delete this broadcast notification?')) return;

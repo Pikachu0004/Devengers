@@ -1142,6 +1142,25 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"success": True, "notifications": items})
             return
 
+        # 4c5. Admin API: Signed-up members list & live count (strictly admin-only)
+        if path == '/api/admin/members':
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            search = (qs.get('q', [''])[0] or '').strip()
+            try:
+                limit = int(qs.get('limit', ['500'])[0])
+            except (ValueError, TypeError):
+                limit = 500
+            try:
+                offset = int(qs.get('offset', ['0'])[0])
+            except (ValueError, TypeError):
+                offset = 0
+            result = db.get_all_members(search=search, limit=limit, offset=offset)
+            self.send_json({"success": True, **result})
+            return
+
 
         # 4d. Admin API: Certificate Competitions
         if path == '/api/admin/certificates':
@@ -2017,11 +2036,27 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             message = body.get('message', '').strip()
             link_url = body.get('link_url', '#').strip()
             n_type = body.get('type', 'announcement').strip()
+            send_email = bool(body.get('send_email', False))
             if not title or not message:
                 self.send_json({"error": "Title and message are required"}, 400)
                 return
             nid = db.create_notification(title, message, link_url, n_type=n_type, user_id=None)
-            self.send_json({"success": True, "notification_id": nid, "message": "Notification broadcast dispatched successfully!"})
+            email_info = {"queued": 0, "provider": "skipped"}
+            if send_email:
+                try:
+                    import email_service
+                    all_m = db.get_all_members(limit=1000, offset=0)
+                    emails = [m.get('email') for m in all_m.get('members', []) if m.get('email')]
+                    email_info = email_service.send_broadcast_email(emails, title, message, link_url)
+                except Exception as e:
+                    print(f"[ADMIN BROADCAST EMAIL] Error: {e}")
+                    email_info = {"queued": 0, "provider": "error", "warning": str(e)}
+            self.send_json({
+                "success": True,
+                "notification_id": nid,
+                "email": email_info,
+                "message": "Notification broadcast dispatched successfully!" + (f" Email queued for {email_info.get('queued', 0)} members." if send_email else "")
+            })
             return
 
         # 29d. Notifications: Admin Delete Notification

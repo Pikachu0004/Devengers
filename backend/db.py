@@ -1620,7 +1620,8 @@ def ensure_daily_engagement_notifications():
     cursor = conn.cursor()
     now_iso = datetime.now(timezone.utc).isoformat()
     try:
-        # Remove older auto daily notifications (> 3 days back) to keep feed clean
+        # Remove older auto daily notifications & legacy 61d-ago welcome seeds so the feed stays crisp
+        cursor.execute("DELETE FROM notifications WHERE id IN ('notif_init_1', 'notif_init_2')")
         cursor.execute("DELETE FROM notifications WHERE id LIKE 'notif_daily_%' AND id NOT LIKE ?", (f"notif_daily_{today_str}%",))
         for i, item in enumerate((p1, p2), 1):
             nid = f"notif_daily_{today_str}_{i}"
@@ -1647,17 +1648,12 @@ def get_notifications_for_user(user_id=None, limit=25):
     conn = get_connection()
     cursor = conn.cursor()
 
-    # Seed welcome notification if none exist
-    cursor.execute("SELECT COUNT(*) FROM notifications")
-    if cursor.fetchone()[0] == 0:
-        now_iso = datetime.now(timezone.utc).isoformat()
-        cursor.execute("""
-            INSERT INTO notifications (id, user_id, title, message, type, link_url, created_at)
-            VALUES 
-            ('notif_init_1', NULL, '🚀 Welcome to Devengers v2026', 'Explore developer profiles, coding practice heatmaps, and official certificates.', 'announcement', 'events.html', ?),
-            ('notif_init_2', NULL, '🏆 Certificate Verification Studio', 'Real-time credentials lookup and high-DPI export are live in Certificates.', 'system', 'certificates.html', ?)
-        """, (now_iso, now_iso))
+    # Purge legacy welcome seeds if still present
+    try:
+        cursor.execute("DELETE FROM notifications WHERE id IN ('notif_init_1', 'notif_init_2')")
         conn.commit()
+    except Exception:
+        pass
 
     if user_id:
         cursor.execute("""
@@ -1765,6 +1761,52 @@ def delete_notification(notification_id):
     conn.commit()
     conn.close()
     return deleted
+
+
+def get_all_members(search: str = '', limit: int = 500, offset: int = 0) -> dict:
+    """Admin-only helper returning signed-up member count and safe profile rows (no password hashes)."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    try:
+        q = (search or '').strip()
+        try:
+            safe_limit = max(1, min(int(limit or 500), 1000))
+        except (ValueError, TypeError):
+            safe_limit = 500
+        try:
+            safe_offset = max(0, int(offset or 0))
+        except (ValueError, TypeError):
+            safe_offset = 0
+        if q:
+            like = f"%{q}%"
+            cursor.execute("SELECT COUNT(*) FROM users WHERE name LIKE ? OR email LIKE ? OR COALESCE(college_name,'') LIKE ?", (like, like, like))
+            total = cursor.fetchone()[0] or 0
+            cursor.execute("""
+                SELECT id, name, email, role, COALESCE(college_name,'') AS college_name,
+                       COALESCE(streak_count, 0) AS streak_count, COALESCE(avatar_url,'') AS avatar_url,
+                       created_at
+                FROM users
+                WHERE name LIKE ? OR email LIKE ? OR COALESCE(college_name,'') LIKE ?
+                ORDER BY created_at DESC
+                LIMIT ? OFFSET ?
+            """, (like, like, like, safe_limit, safe_offset))
+        else:
+            cursor.execute("SELECT COUNT(*) FROM users")
+            total = cursor.fetchone()[0] or 0
+            cursor.execute("""
+                SELECT id, name, email, role, COALESCE(college_name,'') AS college_name,
+                       COALESCE(streak_count, 0) AS streak_count, COALESCE(avatar_url,'') AS avatar_url,
+                       created_at
+                FROM users
+                ORDER BY created_at DESC
+                LIMIT ? OFFSET ?
+            """, (safe_limit, safe_offset))
+        rows = [dict(r) for r in cursor.fetchall()]
+        cursor.execute("SELECT COUNT(*) FROM users")
+        grand_total = cursor.fetchone()[0] or total
+        return {"total": total, "grand_total": grand_total, "members": rows}
+    finally:
+        conn.close()
 
 
 def delete_user_account(user_id: str) -> bool:

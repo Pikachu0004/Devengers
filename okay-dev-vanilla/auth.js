@@ -1532,3 +1532,77 @@ document.addEventListener('error', function(e) {
         img.src = raw.replace(/\.(?:png|jpe?g)(\?.*)?$/i, '.webp$1');
     }
 }, true);
+
+// 60-second Guest "Sign Up for Free" popup (never shown to logged-in users or on auth pages)
+(function initGuestSignupPopup() {
+    const DISMISS_KEY = 'devengers_signup_popup_dismissed';
+    const DELAY_MS = 60000;
+    const path = (window.location.pathname || '').toLowerCase();
+    if (/^\/(login|register|forgot-password|reset-password|404|500)/.test(path)) return;
+
+    function isSignedInNow() {
+        try {
+            if (document.documentElement.classList.contains('devengers-logged-in')) return true;
+            if (window.DevengersAuth && window.DevengersAuth.currentUser) return true;
+            if (localStorage.getItem('devengers_token')) return true;
+            const s = localStorage.getItem('devengers_user_session');
+            if (s && s !== 'null') return true;
+        } catch (_) {}
+        return false;
+    }
+
+    try {
+        if (sessionStorage.getItem(DISMISS_KEY) === '1') return;
+    } catch (_) {}
+    if (isSignedInNow()) return;
+
+    function showPopup() {
+        if (isSignedInNow()) return;
+        if (document.getElementById('dv-guest-signup-popup')) return;
+        try { if (sessionStorage.getItem(DISMISS_KEY) === '1') return; } catch (_) {}
+
+        const isLight = document.documentElement.getAttribute('data-theme') === 'peach';
+        const wrap = document.createElement('div');
+        wrap.id = 'dv-guest-signup-popup';
+        wrap.setAttribute('role', 'dialog');
+        wrap.setAttribute('aria-modal', 'true');
+        wrap.setAttribute('aria-label', 'Sign up free to unlock all features');
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,0.68);backdrop-filter:blur(6px);';
+
+        const cardBg = isLight ? '#FFFFFF' : '#14141c';
+        const cardInk = isLight ? '#111827' : '#FFFFFF';
+        const subInk = isLight ? '#4B5563' : '#A1A1AA';
+        const borderCol = isLight ? '#111827' : 'rgba(205,255,41,0.45)';
+        const secBg = isLight ? '#F3F4F6' : 'rgba(255,255,255,0.08)';
+        const secInk = isLight ? '#111827' : '#E4E4E7';
+
+        wrap.innerHTML = `
+            <div style="position:relative;width:100%;max-width:420px;background:${cardBg};color:${cardInk};border:2px solid ${borderCol};border-radius:22px;padding:28px 24px 24px;box-shadow:0 24px 60px rgba(0,0,0,0.45);text-align:center;font-family:inherit;">
+                <button type="button" id="dv-gsp-close" aria-label="Close popup" style="position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:9999px;border:none;background:${secBg};color:${secInk};font-size:20px;font-weight:700;cursor:pointer;line-height:1;">&times;</button>
+                <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:9999px;background:#7B42F6;color:#FFFFFF;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:14px;">Unlock Everything Free</div>
+                <h2 style="margin:0 0 8px;font-size:24px;font-weight:900;letter-spacing:-0.02em;line-height:1.15;color:${cardInk};">Join Devengers for Free</h2>
+                <p style="margin:0 0 20px;font-size:13.5px;line-height:1.5;color:${subInk};">Create your free account to track your DSA streak, share projects, post on DevCircle, earn referral rewards &amp; grab your official Ambassador card.</p>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    <a href="/register" id="dv-gsp-cta" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 18px;border-radius:9999px;background:#CDFF29;color:#000000;border:2px solid #000000;font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;text-decoration:none;">Sign Up Free &rarr;</a>
+                    <div style="display:flex;gap:8px;">
+                        <a href="/login" style="flex:1;padding:10px 14px;border-radius:9999px;background:${secBg};color:${secInk};font-weight:700;font-size:12px;text-decoration:none;border:1px solid rgba(148,163,184,0.3);">Login</a>
+                        <button type="button" id="dv-gsp-later" style="flex:1;padding:10px 14px;border-radius:9999px;background:transparent;color:${subInk};font-weight:700;font-size:12px;cursor:pointer;border:1px solid rgba(148,163,184,0.3);">Maybe Later</button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        const dismiss = () => {
+            try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch (_) {}
+            wrap.remove();
+        };
+        document.body.appendChild(wrap);
+        wrap.addEventListener('click', (e) => { if (e.target === wrap) dismiss(); });
+        const closeBtn = document.getElementById('dv-gsp-close');
+        const laterBtn = document.getElementById('dv-gsp-later');
+        if (closeBtn) closeBtn.addEventListener('click', dismiss);
+        if (laterBtn) laterBtn.addEventListener('click', dismiss);
+    }
+
+    setTimeout(showPopup, DELAY_MS);
+})();
