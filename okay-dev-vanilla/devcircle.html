@@ -24,7 +24,7 @@
     body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
     .dc-card { background: #14141c; border: 1px solid rgba(255,255,255,0.1); border-radius: 1.15rem; contain: layout style; }
     .dc-hero { background: linear-gradient(135deg, rgba(123,66,246,0.28) 0%, #14141c 58%, #0d0d14 100%); }
-    .dc-tab { white-space: nowrap; flex-shrink: 0; font-size: 0.78rem; font-weight: 700; padding: 0.5rem 0.9rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #d4d4d8; cursor: pointer; transition: background-color .12s, color .12s, border-color .12s; }
+    .dc-tab { white-space: nowrap; flex-shrink: 0; font-size: 0.74rem; font-weight: 700; padding: 0.42rem 0.72rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #d4d4d8; cursor: pointer; transition: background-color .12s, color .12s, border-color .12s; }
     .dc-tab.active { background: #CDFF29; color: #000; border-color: #000; font-weight: 800; }
     .dc-input { width: 100%; background: #0c0c12; border: 1px solid rgba(255,255,255,0.14); color: #fff; border-radius: 0.85rem; padding: 0.65rem 0.9rem; font-size: 0.88rem; outline: none; transition: border-color .12s; }
     .dc-input:focus { border-color: #CDFF29; }
@@ -104,10 +104,10 @@
     </div>
   </nav>
 
-  <main class="max-w-7xl mx-auto px-3.5 sm:px-5 pt-24 pb-14">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+  <main class="max-w-[1440px] mx-auto px-3.5 sm:px-5 pt-24 pb-14">
+    <div class="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_265px] gap-4 items-start">
       <!-- LEFT SIDEBAR (LinkedIn Mini Profile + Dashboard + Quick Links) -->
-      <aside class="lg:col-span-3 space-y-4">
+      <aside class="space-y-4">
         <!-- Mini Profile Card -->
         <div class="dc-card overflow-hidden">
           <div id="dc-me-banner" class="h-16 bg-gradient-to-r from-[#4c1d95] via-[#7B42F6] to-[#0f766e] bg-cover bg-center"></div>
@@ -164,7 +164,7 @@
       </aside>
 
       <!-- CENTER COLUMN (Feed + Composer + Tabs) -->
-      <div class="lg:col-span-6 space-y-4 min-w-0">
+      <div class="space-y-4 min-w-0">
         <!-- LinkedIn-style Top Feed Tabs -->
         <div class="dc-card p-1.5 flex items-center gap-1" role="tablist" aria-label="Feed ranking">
           <button type="button" id="sort-top-btn" onclick="setSortMode('top')" class="dc-sort-btn active flex-1 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-colors">For You (Top)</button>
@@ -197,7 +197,7 @@
         </section>
 
         <!-- Primary Category Tabs -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" role="tablist" aria-label="DevCircle sections">
+        <div class="flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible no-scrollbar py-0.5" role="tablist" aria-label="DevCircle sections">
           <button type="button" role="tab" aria-selected="true" class="dc-tab active" data-tab="feed" onclick="switchTab('feed')">Home Feed</button>
           <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="progress" onclick="switchTab('progress')">Daily Progress</button>
           <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="doubts" onclick="switchTab('doubts')">Doubts</button>
@@ -227,7 +227,7 @@
       </div>
 
       <!-- RIGHT SIDEBAR (LinkedIn News / Trending + Challenges + Reputation) -->
-      <aside class="lg:col-span-3 space-y-4">
+      <aside class="space-y-4">
         <div class="dc-card p-4 space-y-3">
           <h2 class="text-sm font-extrabold">DevCircle Trending</h2>
           <div id="trending-strip" class="flex flex-wrap gap-1.5 pb-2 border-b border-white/10">
