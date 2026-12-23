@@ -1662,7 +1662,7 @@
 
         /* ===== CARD 1 MODAL: Obsidian + Devengers Yellow (#FCE205) + Crisp White ===== */
         #dv-flex-card-modal {
-            background: #0a0a0c url('Assets/id-avatars/card-hex-bg.webp') center / cover no-repeat;
+            background: #140307 url('Assets/id-avatars/card-crimson-bg.webp') center / cover no-repeat;
         }
         #dv-notch-shadow {
             position: fixed;
@@ -2352,9 +2352,9 @@
                 const cv = document.getElementById('dv-share-canvas');
                 const ctx = cv.getContext('2d');
                 const W = 1200, H = 920;
-                ctx.fillStyle = '#0a0a0c'; ctx.fillRect(0, 0, W, H);
-                const hexBg = await loadImg('Assets/id-avatars/card-hex-bg.webp');
-                if (hexBg) { ctx.drawImage(hexBg, 0, 0, W, H); }
+                ctx.fillStyle = '#140307'; ctx.fillRect(0, 0, W, H);
+                const crimsonBg = await loadImg('Assets/id-avatars/card-crimson-bg.webp');
+                if (crimsonBg) { ctx.drawImage(crimsonBg, 0, 0, W, H); }
                 const logo = await loadImg('Assets/devengers-logo.png');
 
                 const cw = 640, ch = 403, cx = (W - cw) / 2;
