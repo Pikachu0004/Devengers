@@ -229,6 +229,30 @@ def init_refer_rank_tables():
                 (datetime.now(timezone.utc).isoformat(),)
             )
 
+        # Backfill any existing participants stuck with placeholder names like "Devengers Builder"
+        cursor.execute("SELECT value FROM refer_rank_meta WHERE key = 'backfill_placeholder_names_v1'")
+        if not cursor.fetchone():
+            cursor.execute("""
+                SELECT p.id, p.display_name, p.email, u.name AS u_name, u.email AS u_email
+                FROM refer_rank_participants p
+                LEFT JOIN users u ON u.id = p.user_id
+                WHERE TRIM(COALESCE(p.display_name, '')) = ''
+                   OR LOWER(TRIM(p.display_name)) IN ('devengers builder', 'devengers member', 'unknown', 'user', 'null', 'none', 'n/a')
+            """)
+            bad_rows = cursor.fetchall()
+            now_iso = datetime.now(timezone.utc).isoformat()
+            updates = []
+            for br in bad_rows:
+                fixed = _resolve_display_name(br["display_name"] or "", br["u_name"] or "", br["email"] or br["u_email"] or "")
+                if fixed and fixed.lower() not in _PLACEHOLDER_NAMES:
+                    updates.append(("UPDATE refer_rank_participants SET display_name = ?, updated_at = ? WHERE id = ?", (fixed, now_iso, br["id"])))
+            if updates:
+                _exec_write_batch(conn, cursor, updates, chunk_size=100)
+            cursor.execute(
+                "INSERT OR REPLACE INTO refer_rank_meta (key, value) VALUES ('backfill_placeholder_names_v1', ?)",
+                (now_iso,)
+            )
+
         conn.commit()
     finally:
         conn.close()
@@ -273,6 +297,40 @@ def seed_default_refer_rank_event():
                 conn.commit()
     finally:
         conn.close()
+
+
+_PLACEHOLDER_NAMES = {
+    "", "devengers builder", "devengers member", "unknown", "user", "null", "none", "n/a", "na"
+}
+
+
+def _humanize_email_name(email: str) -> str:
+    """Derives a clean, readable display name from an email's local part (never exposes the domain)."""
+    local = (email or "").strip().split("@")[0]
+    if not local:
+        return ""
+    cleaned = re.sub(r'[._\-+]+', ' ', local).strip()
+    no_digits = re.sub(r'\s*\d+$', '', cleaned).strip()
+    if len(re.sub(r'[^a-zA-Z]', '', no_digits)) >= 3:
+        cleaned = no_digits
+    cleaned = re.sub(r'\s+', ' ', cleaned)
+    if not cleaned:
+        return ""
+    return " ".join(part.capitalize() for part in cleaned.split(" "))
+
+
+def _resolve_display_name(primary_name: str = "", user_name: str = "", email: str = "") -> str:
+    """Returns the best real display name, avoiding 'Devengers Builder' placeholders whenever possible."""
+    p = (primary_name or "").strip()
+    if p.lower() not in _PLACEHOLDER_NAMES:
+        return p
+    u = (user_name or "").strip()
+    if u.lower() not in _PLACEHOLDER_NAMES:
+        return u
+    e_name = _humanize_email_name(email)
+    if e_name:
+        return e_name
+    return "Devengers Builder"
 
 
 def _slugify(text: str) -> str:
@@ -366,10 +424,18 @@ def sync_registered_users_to_event(cursor, event_id: str) -> int:
             cursor.execute("UPDATE users SET referral_uid = ? WHERE id = ?", (uid_code, u_id))
 
         cursor.execute(
-            "SELECT id FROM refer_rank_participants WHERE event_id = ? AND (user_id = ? OR uid_code = ?) LIMIT 1",
+            "SELECT id, display_name FROM refer_rank_participants WHERE event_id = ? AND (user_id = ? OR uid_code = ?) LIMIT 1",
             (event_id, u_id, uid_code)
         )
-        if cursor.fetchone():
+        existing_row = cursor.fetchone()
+        resolved_name = _resolve_display_name(u["name"] or "", "", u["email"] or "")
+        if existing_row:
+            cur_name = (existing_row["display_name"] or "").strip()
+            if cur_name.lower() in _PLACEHOLDER_NAMES and resolved_name.lower() not in _PLACEHOLDER_NAMES:
+                cursor.execute(
+                    "UPDATE refer_rank_participants SET display_name = ?, updated_at = ? WHERE id = ?",
+                    (resolved_name, now_iso, existing_row["id"])
+                )
             continue
 
         cursor.execute("""
@@ -383,7 +449,7 @@ def sync_registered_users_to_event(cursor, event_id: str) -> int:
             event_id,
             u_id,
             uid_code,
-            (u["name"] or "").strip() or "Devengers Builder",
+            resolved_name,
             (u["email"] or "").strip().lower(),
             u["avatar_url"] or "",
             u["created_at"] or now_iso,
@@ -408,12 +474,20 @@ def ensure_user_enrolled_in_active_events(user: dict) -> None:
         cursor.execute("SELECT id FROM refer_rank_events WHERE status = 'Active'")
         events = cursor.fetchall()
         inserted_any = False
+        resolved_name = _resolve_display_name(user.get("name") or "", "", email_lower)
         for ev in events:
             cursor.execute(
-                "SELECT id FROM refer_rank_participants WHERE event_id = ? AND (user_id = ? OR uid_code = ?) LIMIT 1",
+                "SELECT id, display_name FROM refer_rank_participants WHERE event_id = ? AND (user_id = ? OR uid_code = ?) LIMIT 1",
                 (ev["id"], user["id"], uid_code)
             )
-            if cursor.fetchone():
+            existing_ev = cursor.fetchone()
+            if existing_ev:
+                if (existing_ev["display_name"] or "").strip().lower() in _PLACEHOLDER_NAMES and resolved_name.lower() not in _PLACEHOLDER_NAMES:
+                    cursor.execute(
+                        "UPDATE refer_rank_participants SET display_name = ?, updated_at = ? WHERE id = ?",
+                        (resolved_name, now_iso, existing_ev["id"])
+                    )
+                    inserted_any = True
                 continue
             cursor.execute("""
                 INSERT OR IGNORE INTO refer_rank_participants (
@@ -426,7 +500,7 @@ def ensure_user_enrolled_in_active_events(user: dict) -> None:
                 ev["id"],
                 user["id"],
                 uid_code,
-                (user.get("name") or "").strip() or "Devengers Builder",
+                resolved_name,
                 email_lower,
                 user.get("avatar_url") or "",
                 now_iso,
@@ -676,7 +750,7 @@ def _apply_aggregated_ref_counts(conn, cursor, evt, counts_map: dict, now_iso: s
                 or any(u_low in rk or compact_u in rk for rk in ref_keys)
             ):
                 new_pid = f"rrp_{uuid.uuid4().hex[:10]}"
-                disp_name = u["name"] or "Devengers Member"
+                disp_name = _resolve_display_name(u["name"] or "", "", u["email"] or "")
                 u_email = (u["email"] or "").lower()
                 u_avatar = u["avatar_url"] or ""
                 write_queries.append((
@@ -810,8 +884,8 @@ def enroll_user_in_event(user: dict, event_id_or_slug: str, user_unstop_link: st
 
         cursor.execute("SELECT name, email, avatar_url FROM users WHERE id = ?", (user_id,))
         u_row = cursor.fetchone()
-        display_name = ((u_row["name"] if u_row else user.get("name")) or "").strip() or "Devengers Builder"
         email = ((u_row["email"] if u_row else user.get("email")) or "").strip().lower()
+        display_name = _resolve_display_name(u_row["name"] if u_row else "", user.get("name") or "", email)
         avatar_url = (u_row["avatar_url"] if u_row else "") or ""
 
         cursor.execute("""
@@ -897,7 +971,11 @@ def get_user_refer_status(user: dict | None, event_id_or_slug: str = "") -> dict
         uid_code = get_or_create_user_uid(user_id)
         cursor.execute("SELECT name, email, avatar_url FROM users WHERE id = ?", (user_id,))
         u_row = cursor.fetchone()
-        display_name = ((u_row["name"] if u_row else user.get("name")) or "").strip() or "Devengers Builder"
+        display_name = _resolve_display_name(
+            u_row["name"] if u_row else "",
+            user.get("name") or "",
+            (u_row["email"] if u_row else user.get("email")) or "",
+        )
 
         cursor.execute("""
             SELECT user_unstop_link FROM refer_rank_participants
@@ -1173,18 +1251,29 @@ def get_public_leaderboard(event_id_or_slug: str = "") -> dict:
         if not evt:
             return {"event": None, "leaderboard": []}
 
-        cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
+        cursor.execute("""
+            SELECT p.*, u.name AS _u_name, u.email AS _u_email, u.avatar_url AS _u_avatar
+            FROM refer_rank_participants p
+            LEFT JOIN users u ON u.id = p.user_id
+            WHERE p.event_id = ?
+        """, (evt["id"],))
         rows = cursor.fetchall()
         ranked = _compute_ranked_entries(rows)
 
         public_rows = []
         for item in ranked:
             r = item["entry"]
+            r_keys = r.keys()
+            resolved_name = _resolve_display_name(
+                r["display_name"] or "",
+                r["_u_name"] if "_u_name" in r_keys and r["_u_name"] else "",
+                (r["email"] or "") or (r["_u_email"] if "_u_email" in r_keys and r["_u_email"] else ""),
+            )
             public_rows.append({
                 "rank": item["rank"],
                 "uid_code": r["uid_code"],
-                "display_name": r["display_name"],
-                "avatar_url": r["avatar_url"] or "",
+                "display_name": resolved_name,
+                "avatar_url": (r["avatar_url"] or "") or (r["_u_avatar"] if "_u_avatar" in r_keys and r["_u_avatar"] else ""),
                 "registrations": item["effective_score"],
                 "joined_at": r["created_at"],
             })
@@ -1224,19 +1313,30 @@ def admin_list_participants(event_id_or_slug: str = "") -> dict:
         if not evt:
             return {"event": None, "participants": []}
 
-        cursor.execute("SELECT * FROM refer_rank_participants WHERE event_id = ?", (evt["id"],))
+        cursor.execute("""
+            SELECT p.*, u.name AS _u_name, u.email AS _u_email
+            FROM refer_rank_participants p
+            LEFT JOIN users u ON u.id = p.user_id
+            WHERE p.event_id = ?
+        """, (evt["id"],))
         rows = cursor.fetchall()
         ranked = _compute_ranked_entries(rows)
 
         items = []
         for item in ranked:
             r = item["entry"]
+            r_keys = r.keys()
+            resolved_name = _resolve_display_name(
+                r["display_name"] or "",
+                r["_u_name"] if "_u_name" in r_keys and r["_u_name"] else "",
+                (r["email"] or "") or (r["_u_email"] if "_u_email" in r_keys and r["_u_email"] else ""),
+            )
             items.append({
                 "id": r["id"],
                 "rank": item["rank"],
                 "uid_code": r["uid_code"],
-                "display_name": r["display_name"],
-                "email": r["email"] or "",
+                "display_name": resolved_name,
+                "email": r["email"] or (r["_u_email"] if "_u_email" in r_keys and r["_u_email"] else ""),
                 "user_unstop_link": r["user_unstop_link"] or "",
                 "custom_ref_tag": r["custom_ref_tag"] if "custom_ref_tag" in r.keys() else "",
                 "external_bi_count": int(r["external_bi_count"] or 0) if "external_bi_count" in r.keys() else 0,
