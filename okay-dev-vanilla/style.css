@@ -1722,6 +1722,42 @@ html[data-theme="peach"] .rr-prize-tier-card .rr-prize-sub {
     }
 }
 
+/* Global Light Mode fix: keep text crisp WHITE inside dark popup modals everywhere */
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(
+    #dv-guest-card-modal,
+    #dv-gift-teaser-modal,
+    #dv-gift-modal,
+    #dv-flex-card-modal,
+    #dv-export-panel,
+    #forgot-password-modal,
+    .bg-\[\#111216\],
+    .bg-\[\#18181c\],
+    .bg-\[\#0e0e14\]
+) :is(h1, h2, h3, h4, .text-white, a.text-white, button.text-white) {
+    color: #FFFFFF !important;
+}
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(
+    #dv-guest-card-modal,
+    #dv-gift-teaser-modal,
+    #dv-gift-modal,
+    #dv-flex-card-modal,
+    #dv-export-panel,
+    #forgot-password-modal,
+    .bg-\[\#111216\],
+    .bg-\[\#18181c\],
+    .bg-\[\#0e0e14\]
+) :is(.text-white\/95, .text-white\/90, .text-white\/80, .text-slate-200, .text-slate-300, .text-gray-300) {
+    color: #E2E8F0 !important;
+}
+html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(
+    #dv-guest-card-modal,
+    #dv-gift-teaser-modal,
+    #dv-gift-modal,
+    #dv-flex-card-modal
+) :is(.bg-\[\#FCE205\], .bg-\[\#CDFF29\]) {
+    color: #0A0B0D !important;
+}
+
 /* Light Mode contrast for dark-styled contact social pills (their bg turns white in Light Mode) */
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-\[\#1e1e1e\],
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) .bg-\[\#1e1e1e\] span {
