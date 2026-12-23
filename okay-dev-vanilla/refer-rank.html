@@ -1205,7 +1205,8 @@
                 document.getElementById('rr-inline-whatsapp-btn').href = waHref;
                 const vidBtn = document.getElementById('rr-verified-id-btn');
                 if (vidBtn) {
-                    if (Number(regCount) >= 1) vidBtn.classList.remove('hidden');
+                    const isAdm = (data && data.role === 'admin') || (ME_DATA && ME_DATA.user && ME_DATA.user.role === 'admin');
+                    if (Number(regCount) >= 1 || isAdm) vidBtn.classList.remove('hidden');
                     else vidBtn.classList.add('hidden');
                 }
             }
@@ -2115,31 +2116,42 @@
                                 </div>
                             </div>
 
-                            <!-- BACK: Solid Acid Lime + Bold Black Devengers Mark & Terms -->
-                            <div class="dv-id-face dv-id-back flex flex-col justify-between p-5 text-left text-[#0B0C0E]">
-                                <div class="flex flex-col items-center text-center pt-4">
-                                    <div class="w-14 h-14 rounded-full p-1 bg-[#0B0C0E] shadow-lg mb-2">
+                            <!-- BACK: Premium 50/50 Vertical Split (Jet Black Left + Yellow Right + Crisp White Triangles) -->
+                            <div class="dv-id-face dv-id-back relative flex flex-col justify-between p-4 text-left overflow-hidden" style="background:#0B0C0E;">
+                                <svg class="absolute inset-0 w-full h-full" viewBox="0 0 248 396" preserveAspectRatio="none" aria-hidden="true">
+                                    <rect x="0" y="0" width="124" height="396" fill="#0B0C0E"/>
+                                    <rect x="124" y="0" width="124" height="396" fill="#FCE205"/>
+                                    <!-- Crisp white geometric triangles on the black side -->
+                                    <polygon points="0,0 56,0 0,68" fill="#FFFFFF" opacity="0.92"/>
+                                    <polygon points="0,128 34,158 0,188" fill="#FFFFFF" opacity="0.22"/>
+                                    <polygon points="0,330 62,396 0,396" fill="#FFFFFF" opacity="0.88"/>
+                                    <!-- Subtle dark triangle accent on right yellow side -->
+                                    <polygon points="248,0 248,54 198,0" fill="#0B0C0E" opacity="0.9"/>
+                                    <polygon points="248,342 248,396 200,396" fill="#0B0C0E" opacity="0.9"/>
+                                </svg>
+                                <div class="relative z-[1] flex flex-col items-center text-center pt-5">
+                                    <div class="w-14 h-14 rounded-full p-1 bg-[#FCE205] border-2 border-[#0B0C0E] shadow-xl mb-2">
                                         <img src="Assets/devengers-logo.png" alt="Devengers" class="w-full h-full rounded-full object-cover bg-black"/>
                                     </div>
-                                    <div class="font-black text-xl tracking-tight text-[#0B0C0E]">DEVENGERS</div>
-                                    <div class="text-[8.5px] font-mono uppercase tracking-[0.18em] font-bold text-black/75">Hack Devengers 3.0</div>
+                                    <div class="font-black text-base tracking-tight px-2.5 py-0.5 rounded bg-[#0B0C0E] dv-force-yellow shadow">DEVENGERS</div>
+                                    <div class="text-[7.5px] font-mono uppercase tracking-[0.16em] font-bold text-white bg-black/75 px-2 py-0.5 rounded mt-1">Hack Devengers 3.0</div>
                                 </div>
-                                <div class="space-y-2 text-[9px] text-black/85 font-semibold leading-snug">
-                                    <div class="text-[10.5px] font-black uppercase border-b border-black/25 pb-1">Verified Promotion Card</div>
-                                    <p>&bull; Official ambassador credential issued for verified Hack Devengers 3.0 promotion.</p>
+                                <div class="relative z-[1] bg-[#0B0C0E]/90 border border-[#FCE205]/45 rounded-xl p-2.5 text-[8.5px] text-slate-200 space-y-1.5 leading-snug backdrop-blur-sm">
+                                    <div class="text-[9.5px] font-black uppercase dv-force-yellow border-b border-[#FCE205]/35 pb-1">Verified Promotion Card</div>
+                                    <p>&bull; Official ambassador credential for verified Hack Devengers 3.0 promotion.</p>
                                     <p>&bull; Valid strictly till 25 Jan 2027. Non-transferable.</p>
                                 </div>
-                                <div class="flex items-end justify-between border-t border-black/25 pt-2.5">
-                                    <div class="text-[8.5px] font-mono font-bold text-black/90">
-                                        <div>www.devengers.org</div>
-                                        <div>event@devengers.org</div>
+                                <div class="relative z-[1] flex items-end justify-between bg-[#0B0C0E]/90 rounded-lg px-2.5 py-2 border border-white/15">
+                                    <div class="text-[8px] font-mono font-bold text-white leading-tight">
+                                        <div class="dv-force-yellow">www.devengers.org</div>
+                                        <div class="text-slate-300">event@devengers.org</div>
                                     </div>
                                     <div class="text-right">
-                                        <svg viewBox="0 0 90 26" class="w-11 h-3.5 ml-auto" aria-hidden="true">
-                                            <path fill="none" stroke="#0B0C0E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                                        <svg viewBox="0 0 90 26" class="w-10 h-3.5 ml-auto" aria-hidden="true">
+                                            <path fill="none" stroke="#FCE205" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
                                                   d="M5,20 C8,8 12,4 14,5 C12,12 10,16 9,19 C15,12 20,7 24,6 C19,11 14,14 12,16 C18,19 25,18 32,14 C37,11 41,16 46,15 C52,14 58,9 63,11 C66,13 71,14 82,11"/>
                                         </svg>
-                                        <div class="text-[5.5px] font-mono uppercase font-bold text-black/70">Auth. Sign</div>
+                                        <div class="text-[5.5px] font-mono uppercase font-bold text-slate-300">Auth. Sign</div>
                                     </div>
                                 </div>
                             </div>
@@ -2155,6 +2167,51 @@
                     <button type="button" onclick="shareVerifiedIdLinkedIn()" class="py-2.5 px-3 rounded-full bg-[#0A66C2] dv-force-white font-black text-xs uppercase cursor-pointer">Share LinkedIn</button>
                 </div>
                 <canvas id="dv-id-share-canvas" width="1200" height="860" class="hidden"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Guest One-Time Popup: Get Your Official Ambassador Card -->
+    <div id="dv-guest-card-modal" class="hidden fixed inset-0 z-[10052] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="relative w-full max-w-sm rounded-3xl bg-[#111216] border-2 border-[#FCE205] p-6 text-center shadow-2xl space-y-4">
+            <button type="button" onclick="dismissGuestCardModal()" aria-label="Close" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl font-bold cursor-pointer">&times;</button>
+            <div class="w-16 h-16 mx-auto rounded-full p-1 bg-[#FCE205] shadow-lg">
+                <img src="Assets/devengers-logo.png" alt="Devengers" class="w-full h-full rounded-full object-cover bg-black"/>
+            </div>
+            <div class="space-y-1">
+                <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-[#FCE205] font-bold">Hack Devengers 3.0</span>
+                <h3 class="dv-royal-font text-2xl font-black text-white">Get Your Official Ambassador Card</h3>
+                <p class="text-xs text-slate-300 leading-relaxed">Sign up free to unlock your official Ambassador Card, personal referral UID, and start climbing Refer Rank for Mac gadgets &amp; goodies!</p>
+            </div>
+            <div class="space-y-2">
+                <a href="/register?redirect=/refer-rank" class="block w-full py-3 rounded-full bg-[#FCE205] hover:bg-white text-black font-black text-xs uppercase tracking-wider border-2 border-black shadow-lg">Get My Ambassador Card &rarr;</a>
+                <a href="/login?redirect=/refer-rank" class="block w-full py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/15">Already have an account? Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Locked Gift Box Teaser Popup (For 0 Verified Registrations) -->
+    <div id="dv-gift-teaser-modal" class="hidden fixed inset-0 z-[10054] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="relative w-full max-w-sm rounded-3xl bg-[#111216] border-2 border-[#FCE205] p-6 text-center shadow-2xl space-y-4">
+            <button type="button" onclick="dismissGiftTeaser()" aria-label="Close" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl font-bold cursor-pointer">&times;</button>
+            <div id="dv-teaser-ask" class="space-y-3">
+                <div class="text-6xl dv-gift-bounce select-none">🎁</div>
+                <h3 class="dv-royal-font text-2xl font-black text-white">Want a Verified Lanyard ID Card?</h3>
+                <p class="text-xs text-slate-300">Unlock your exclusive Hack Devengers 3.0 Hanging ID Card with custom avatar &amp; LinkedIn poster!</p>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="showGiftTeaserRule()" class="py-2.5 rounded-full bg-[#FCE205] hover:bg-white text-black font-black text-xs uppercase cursor-pointer">Yes, I Want It!</button>
+                    <button type="button" onclick="dismissGiftTeaser()" class="py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/15 cursor-pointer">Maybe Later</button>
+                </div>
+            </div>
+            <div id="dv-teaser-rule" class="hidden space-y-3">
+                <div class="text-xs font-mono uppercase tracking-[0.2em] text-[#FCE205] font-bold">How to Unlock</div>
+                <h3 class="dv-royal-font text-2xl font-black text-white leading-snug">Get at Least 1 Verified Registration</h3>
+                <p class="text-sm font-bold text-white/95 leading-relaxed">Copy &amp; share your referral link with friends. As soon as 1 friend registers through your UID, your Verified Lanyard ID Card unlocks automatically!</p>
+                <div class="rounded-xl bg-black/70 border border-[#FCE205]/50 px-3 py-2 flex items-center justify-between gap-2">
+                    <span class="font-mono text-xs font-black text-[#FCE205]" id="dv-teaser-uid">DEV-XXXXXX</span>
+                    <button type="button" onclick="copyInlineShareUrl && copyInlineShareUrl()" class="px-3 py-1 rounded-lg bg-[#FCE205] text-black font-black text-[10px] uppercase cursor-pointer">Copy Link</button>
+                </div>
+                <button type="button" onclick="dismissGiftTeaser()" class="w-full py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/15 cursor-pointer">Got It</button>
             </div>
         </div>
     </div>
@@ -2353,14 +2410,40 @@
                 if (typeof showToast === 'function') showToast('Ambassador Card PNG (Front + Back) downloaded!');
             };
 
+            async function shareCanvasToLinkedIn(canvasId, filename, caption, shareUrl) {
+                try { await navigator.clipboard.writeText(caption); } catch (_) {}
+                const cv = document.getElementById(canvasId);
+                // On mobile / supported browsers, open native share sheet WITH the PNG file attached so picking LinkedIn attaches it automatically!
+                if (cv && navigator.canShare) {
+                    try {
+                        const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+                        if (blob) {
+                            const file = new File([blob], filename, { type: 'image/png' });
+                            if (navigator.canShare({ files: [file] })) {
+                                await navigator.share({ title: 'Devengers Official Card', text: caption, files: [file] });
+                                return;
+                            }
+                        }
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return;
+                    }
+                }
+                // Desktop fallback: download PNG + copy caption + open LinkedIn composer
+                if (cv) {
+                    const a = document.createElement('a');
+                    a.download = filename;
+                    a.href = cv.toDataURL('image/png');
+                    a.click();
+                }
+                window.open(`https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(caption)}`, '_blank', 'noopener,noreferrer');
+                if (typeof showToast === 'function') showToast('Caption copied + Card PNG downloaded! Attach image & tap Post on LinkedIn.');
+            }
+
             window.shareFlexCardLinkedIn = async function() {
                 await renderCard1Canvas();
                 const d = activeData;
                 const caption = `Proud to be an Official Devengers Ambassador for Hack Devengers 3.0! 🚀\n\nOfficial Devengers Crew Member • Pass ID: ${d.uid}\nValid till 25 Jan 2027\n\nJoin now: ${d.shareUrl}\n\n#Devengers #HackDevengers #Hackathon #Developers`;
-                try { await navigator.clipboard.writeText(caption); } catch (_) {}
-                window.downloadFlexCardPng();
-                window.open(`https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(caption)}`, '_blank', 'noopener,noreferrer');
-                if (typeof showToast === 'function') showToast('Caption copied + Card PNG downloaded! Paste & tap Post on LinkedIn.');
+                await shareCanvasToLinkedIn('dv-share-canvas', `Devengers-Ambassador-Card-${d.uid}.png`, caption, d.shareUrl);
             };
 
             // ===== CARD 2: GIFT BOX -> AVATAR PICKER -> VERTICAL HANGING LANYARD ID CARD =====
@@ -2619,10 +2702,7 @@
                 await renderVerifiedIdCanvas();
                 const d = activeData;
                 const caption = `Excited to unlock my Official Verified Promotion ID Card for Hack Devengers 3.0! 🎁\n\nOfficial Devengers Ambassador • ID: ${d.uid}\nValid till 25 Jan 2027\n\nJoin now: ${d.shareUrl}\n\n#Devengers #HackDevengers #Ambassador #Developers`;
-                try { await navigator.clipboard.writeText(caption); } catch (_) {}
-                window.downloadVerifiedIdPng();
-                window.open(`https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(caption)}`, '_blank', 'noopener,noreferrer');
-                if (typeof showToast === 'function') showToast('Caption copied + ID Card downloaded! Attach & tap Post on LinkedIn.');
+                await shareCanvasToLinkedIn('dv-id-share-canvas', `Devengers-Verified-ID-${d.uid}.png`, caption, d.shareUrl);
             };
 
             // Auto-open live animated ID card when someone scans the QR code (?view_id=1&name=...&uid=...&av=...)
@@ -2657,15 +2737,98 @@
                 } catch (_) {}
             });
 
-            // Auto-show flash card on launch for signed-in members
+            const GUEST_KEY = 'dv_guest_card_seen_v1';
+            const CARD1_KEY = 'dv_card1_seen_v1';
+            const TEASER_KEY = 'dv_gift_teaser_seen_v1';
+            const GIFT_SEEN_KEY = 'dv_gift_claimed_seen_v1';
+
+            function isAdminUser() {
+                try {
+                    const raw = localStorage.getItem('devengers_user_session');
+                    const parsed = raw ? JSON.parse(raw) : null;
+                    const u = parsed && (parsed.user || parsed);
+                    return !!(u && u.role === 'admin');
+                } catch (_) { return false; }
+            }
+
+            window.dismissGuestCardModal = function() {
+                try { localStorage.setItem(GUEST_KEY, '1'); } catch (_) {}
+                document.getElementById('dv-guest-card-modal')?.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            };
+            window.showGiftTeaserRule = function() {
+                const d = readCardData();
+                document.getElementById('dv-teaser-uid').textContent = d.uid;
+                document.getElementById('dv-teaser-ask').classList.add('hidden');
+                document.getElementById('dv-teaser-rule').classList.remove('hidden');
+            };
+            window.dismissGiftTeaser = function() {
+                try { localStorage.setItem(TEASER_KEY, '1'); } catch (_) {}
+                document.getElementById('dv-gift-teaser-modal')?.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            };
+            window.openGiftTeaser = function() {
+                const d = readCardData();
+                document.getElementById('dv-teaser-uid').textContent = d.uid;
+                document.getElementById('dv-teaser-ask').classList.remove('hidden');
+                document.getElementById('dv-teaser-rule').classList.add('hidden');
+                document.getElementById('dv-gift-teaser-modal').classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            };
+
+            // Override closeFlexCardModal to chain Scenario B (0 regs -> one-time teaser) or Scenario C (>=1 reg / admin -> gift box)
+            window.closeFlexCardModal = function() {
+                document.getElementById('dv-flex-card-modal').classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+                try { localStorage.setItem(CARD1_KEY, '1'); } catch (_) {}
+                const d = readCardData();
+                if (d.regs >= 1 || isAdminUser()) {
+                    try {
+                        if (localStorage.getItem(GIFT_SEEN_KEY) !== '1' || isAdminUser()) {
+                            setTimeout(() => window.openGiftBoxOrIdCard(), 350);
+                        }
+                    } catch (_) {}
+                } else {
+                    try {
+                        if (localStorage.getItem(TEASER_KEY) !== '1') {
+                            setTimeout(() => window.openGiftTeaser(), 350);
+                        }
+                    } catch (_) {}
+                }
+            };
+
+            const origCloseGift = window.closeGiftModal;
+            window.closeGiftModal = function() {
+                try { localStorage.setItem(GIFT_SEEN_KEY, '1'); } catch (_) {}
+                if (typeof origCloseGift === 'function') origCloseGift();
+            };
+
+            // Auto-show strictly ONCE per scenario (never nags again after dismissed)
             document.addEventListener('DOMContentLoaded', () => {
                 setTimeout(() => {
-                    if (Date.now() < LAUNCH_MS) return;
-                    if (sessionStorage.getItem(DISMISS_KEY) === '1') return;
+                    try {
+                        const sp = new URLSearchParams(window.location.search);
+                        if (sp.get('view_id') === '1') return;
+                    } catch (_) {}
                     const signedInEl = document.getElementById('rr-my-link-signed-in');
                     const isSignedIn = document.documentElement.classList.contains('devengers-logged-in') || (signedInEl && !signedInEl.classList.contains('hidden'));
-                    if (isSignedIn) window.openFlexCardModal({ replay: true });
-                }, 1400);
+                    if (!isSignedIn) {
+                        if (localStorage.getItem(GUEST_KEY) !== '1') {
+                            document.getElementById('dv-guest-card-modal')?.classList.remove('hidden');
+                            document.body.classList.add('overflow-hidden');
+                        }
+                        return;
+                    }
+                    const d = readCardData();
+                    if (isAdminUser()) {
+                        document.getElementById('rr-verified-id-btn')?.classList.remove('hidden');
+                    }
+                    if (localStorage.getItem(CARD1_KEY) !== '1') {
+                        window.openFlexCardModal({ replay: true });
+                    } else if ((d.regs >= 1 || isAdminUser()) && localStorage.getItem(GIFT_SEEN_KEY) !== '1') {
+                        window.openGiftBoxOrIdCard();
+                    }
+                }, 1500);
             });
         })();
     </script>
