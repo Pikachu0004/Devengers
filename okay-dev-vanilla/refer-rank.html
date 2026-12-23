@@ -1907,70 +1907,70 @@
             <div id="dv-card-stage">
                 <div id="dv-card-drop-wrap">
                     <div id="dv-card-flipper" onclick="toggleFlexCardFlip()">
-                        <!-- FRONT (Inspired by Reference #1: Dark Obsidian Left + Curved Yellow/White Right) -->
-                        <div class="dv-card-face dv-card-front text-left">
-                            <!-- Dark curved left shape + Devengers yellow swoop -->
+                        <!-- FRONT (Crow-style Bold Devengers Yellow + Jet Black Rails + Triple Diagonal Stripes) -->
+                        <div class="dv-card-face dv-card-front text-left" style="background:#FCE205;">
                             <svg class="absolute inset-0 w-full h-full" viewBox="0 0 400 247" preserveAspectRatio="none" aria-hidden="true">
-                                <rect x="0" y="0" width="400" height="247" fill="#FAF9F5"/>
-                                <!-- Right top dark name band -->
-                                <path d="M180,0 L400,0 L400,56 L175,56 Z" fill="#101218"/>
-                                <!-- Right bottom yellow wave -->
-                                <path d="M165,247 C185,175 235,160 285,195 C330,225 365,205 400,190 L400,247 Z" fill="#FCE205"/>
-                                <path d="M158,247 C180,165 236,148 289,186 C332,216 367,196 400,180 L400,192 C365,207 330,227 285,196 C235,161 187,178 168,247 Z" fill="#101218"/>
-                                <!-- Left dark obsidian curved panel -->
-                                <path d="M0,0 L196,0 C176,48 205,90 178,138 C162,168 182,210 170,247 L0,247 Z" fill="#101218"/>
-                                <!-- Yellow accent crescent -->
-                                <path d="M166,142 C188,158 192,192 173,214 C168,195 162,166 166,142 Z" fill="#FCE205"/>
+                                <rect width="400" height="247" fill="#FCE205"/>
+                                <!-- Top jet-black angled rail + triple diagonal stripes -->
+                                <path d="M0,0 L400,0 L400,22 L292,22 L274,40 L196,40 L178,22 L0,22 Z" fill="#0A0B0D"/>
+                                <polygon points="204,22 216,22 204,36 192,36" fill="#FCE205"/>
+                                <polygon points="222,22 234,22 222,36 210,36" fill="#FCE205"/>
+                                <polygon points="240,22 252,22 240,36 228,36" fill="#FCE205"/>
+                                <!-- Bottom jet-black angled rail + triple diagonal stripes -->
+                                <path d="M0,224 L112,224 L132,204 L216,204 L236,224 L400,224 L400,247 L0,247 Z" fill="#0A0B0D"/>
+                                <polygon points="140,224 152,224 164,210 152,210" fill="#FCE205"/>
+                                <polygon points="158,224 170,224 182,210 170,210" fill="#FCE205"/>
+                                <polygon points="176,224 188,224 200,210 188,210" fill="#FCE205"/>
+                                <!-- Left black spine strip -->
+                                <rect x="0" y="0" width="14" height="247" fill="#0A0B0D"/>
                             </svg>
 
-                            <div class="relative z-[1] h-full grid grid-cols-12">
-                                <!-- Left dark side: Logo & Brand -->
-                                <div class="col-span-5 p-3.5 sm:p-4 flex flex-col justify-between">
-                                    <div class="flex flex-col items-center text-center my-auto space-y-1.5">
-                                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full p-1 bg-[#FCE205] shadow-lg">
-                                            <img src="Assets/devengers-logo.png" alt="Devengers" class="w-full h-full rounded-full object-cover bg-black"/>
-                                        </div>
-                                        <div class="font-black text-xs sm:text-sm tracking-tight dv-force-white leading-none">
-                                            DEV<span class="dv-force-yellow">ENGERS</span>
-                                        </div>
-                                        <div class="text-[7.5px] sm:text-[8px] font-mono uppercase tracking-wider dv-force-muted">
-                                            Hack Devengers 3.0
-                                        </div>
+                            <div class="relative z-[1] h-full grid grid-cols-12 items-center px-5 pt-7 pb-7">
+                                <!-- Left Details on Bright Yellow -->
+                                <div class="col-span-7 flex flex-col justify-center space-y-1.5 pr-1">
+                                    <div>
+                                        <div id="dv-card-name" class="dv-royal-font dv-force-dark text-lg sm:text-xl font-black leading-tight truncate">Builder</div>
+                                        <div class="text-[8.5px] font-mono uppercase tracking-wider font-extrabold text-black/80">Official Ambassador</div>
                                     </div>
-                                    <div class="text-center">
-                                        <div class="text-[7px] font-mono uppercase tracking-widest dv-force-yellow">Official Pass</div>
-                                        <div id="dv-card-uid" class="text-[10.5px] font-mono font-black dv-force-white">DEV-XXXXXX</div>
-                                    </div>
+                                    <div class="h-[2px] w-16 bg-[#0A0B0D]"></div>
+                                    <div class="text-[8.5px] sm:text-[9.5px] font-extrabold dv-force-dark leading-tight">Official Devengers Crew Member</div>
+                                    <div class="text-[8px] font-mono font-bold text-black/80 leading-none">Hack Devengers 3.0</div>
+                                    <div class="inline-block w-fit text-[8px] font-mono font-black bg-[#0A0B0D] dv-force-yellow px-2 py-0.5 rounded leading-none">Valid till 25 Jan 2027</div>
+                                    <div class="text-[8px] font-mono font-bold dv-force-dark leading-none pt-0.5">ID: <span id="dv-card-uid">DEV-XXXXXX</span></div>
                                 </div>
 
-                                <!-- Right white side: Royal White Name on dark top band + details -->
-                                <div class="col-span-7 flex flex-col justify-between h-full">
-                                    <div class="h-[22.5%] px-3 flex flex-col justify-center items-end text-right">
-                                        <div id="dv-card-name" class="dv-royal-font dv-force-white text-[14px] sm:text-[17px] font-extrabold leading-none truncate max-w-full">Builder</div>
-                                        <div class="text-[7px] sm:text-[8px] font-mono uppercase tracking-wider dv-force-yellow font-bold mt-0.5 leading-none">Official Ambassador</div>
+                                <!-- Right Bold Emblem on Bright Yellow -->
+                                <div class="col-span-5 flex flex-col items-center justify-center text-center space-y-1.5">
+                                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-[#0A0B0D] shadow-xl">
+                                        <img src="Assets/devengers-logo.png" alt="Devengers" class="w-full h-full rounded-full object-cover bg-black"/>
                                     </div>
-                                    <div class="px-3 pt-2 pb-[28%] flex flex-col items-end justify-center text-right space-y-1">
-                                        <div class="text-[9px] sm:text-[10px] font-extrabold dv-force-dark leading-tight">Official Devengers Crew Member</div>
-                                        <div class="text-[8px] sm:text-[9px] font-mono font-bold dv-force-slate leading-none">Hack Devengers 3.0</div>
-                                        <div class="text-[8px] sm:text-[9px] font-mono font-bold dv-force-dark bg-[#FCE205]/35 px-2 py-0.5 rounded leading-none">Valid till 25 Jan 2027</div>
-                                        <div class="text-[7.5px] font-mono dv-force-slate leading-none">www.devengers.org</div>
-                                    </div>
+                                    <div class="font-black text-xs sm:text-sm tracking-tight dv-force-dark leading-none">DEVENGERS</div>
+                                    <div class="text-[7px] font-mono font-bold text-black/75 tracking-widest uppercase">devengers.org</div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- BACK (Inspired by Reference #1: Clean Dark Obsidian + Yellow Bottom Strip) -->
-                        <div class="dv-card-face dv-card-back">
-                            <div class="flex flex-col items-center text-center space-y-2 pb-5 px-4">
-                                <div class="w-16 h-16 rounded-full p-1 bg-[#FCE205] shadow-xl">
-                                    <img src="Assets/devengers-logo.png" alt="Devengers" class="w-full h-full rounded-full object-cover bg-black"/>
+                        <!-- BACK (Crow-style Solid Jet Black + Bold Yellow Bottom Bar + Triple Stripes) -->
+                        <div class="dv-card-face dv-card-back" style="background:#0A0B0D;">
+                            <svg class="absolute inset-0 w-full h-full" viewBox="0 0 400 247" preserveAspectRatio="none" aria-hidden="true">
+                                <rect width="400" height="247" fill="#0A0B0D"/>
+                                <!-- Bottom bold yellow bar -->
+                                <path d="M0,192 L400,192 L400,247 L0,247 Z" fill="#FCE205"/>
+                                <polygon points="168,192 184,192 168,214 152,214" fill="#0A0B0D"/>
+                                <polygon points="190,192 206,192 190,214 174,214" fill="#0A0B0D"/>
+                                <polygon points="212,192 228,192 212,214 196,214" fill="#0A0B0D"/>
+                            </svg>
+                            <div class="relative z-[1] flex flex-col items-center text-center pb-12 px-6 space-y-2">
+                                <div class="font-black text-3xl sm:text-4xl tracking-tight dv-force-yellow leading-none">DEVENGERS</div>
+                                <div class="flex items-center gap-2 w-48 justify-center">
+                                    <span class="h-[2px] flex-1 bg-[#FCE205]"></span>
+                                    <span class="text-[8.5px] font-mono uppercase tracking-[0.18em] dv-force-yellow font-bold">3.0</span>
+                                    <span class="h-[2px] flex-1 bg-[#FCE205]"></span>
                                 </div>
-                                <div class="font-black text-xl tracking-tight dv-force-white">DEV<span class="dv-force-yellow">ENGERS</span></div>
-                                <div class="text-[9.5px] font-mono uppercase tracking-[0.18em] dv-force-muted">Hack Devengers 3.0 &bull; Ambassador</div>
-                                <div class="text-[9px] font-mono dv-force-yellow">Valid till 25 Jan 2027</div>
+                                <div class="text-[9.5px] font-mono dv-force-muted leading-snug">Official Devengers Crew Member &bull; Valid till 25 Jan 2027</div>
                             </div>
-                            <div class="absolute bottom-0 inset-x-0 h-8 bg-[#FCE205] flex items-center justify-center">
-                                <span class="dv-force-dark font-mono font-black text-[10px] tracking-[0.16em] uppercase">www.devengers.org</span>
+                            <div class="absolute bottom-2 inset-x-0 flex items-center justify-center">
+                                <span class="dv-force-dark font-mono font-black text-[10px] tracking-[0.18em] uppercase">WWW.DEVENGERS.ORG</span>
                             </div>
                         </div>
                     </div>
@@ -2058,7 +2058,7 @@
             <div id="dv-gift-step-card" class="hidden w-full flex flex-col items-center space-y-3">
                 <div id="dv-id-hanging-wrap" class="flex flex-col items-center">
                     <div class="dv-lanyard-strap" aria-hidden="true"><span>DEVENGERS &#10037; DEVENGERS</span></div>
-                    <div class="dv-lanyard-clip" aria-hidden="true"></div>
+                    <img src="Assets/id-avatars/lanyard-hook.png" alt="" aria-hidden="true" class="w-11 h-auto -mt-3 -mb-4 relative z-[6] pointer-events-none select-none drop-shadow-xl"/>
                     <div class="dv-id-stack">
                         <!-- Tilted Acid-Lime Back Layer -->
                         <div class="dv-id-peek-card" aria-hidden="true">
@@ -2068,42 +2068,51 @@
                         </div>
 
                         <div id="dv-id-flipper" onclick="toggleIdCardFlip()">
-                            <!-- FRONT: Matte Jet Black + Acid Lime Square Photo + Bold Divider Rows + Lime Barcode -->
-                            <div class="dv-id-face relative flex flex-col text-left px-3.5 pt-2.5 pb-3.5">
-                                <div class="flex items-center justify-between text-[10px] font-mono text-white/45 mb-1.5">
-                                    <span>+</span>
-                                    <span class="w-9 h-2 rounded-full bg-[#161718] border border-white/15"></span>
-                                    <span>+</span>
-                                </div>
-                                <!-- Acid-Lime square photo frame holding selected anime avatar -->
-                                <div class="w-full h-[182px] bg-[#D9F53A] rounded-md overflow-hidden mb-3 flex items-end justify-center relative">
-                                    <img id="dv-id-avatar-img" src="Assets/id-avatars/anime-girl.webp" alt="ID Avatar" class="w-full h-full object-cover"/>
-                                </div>
+                            <!-- FRONT: Inverted Black Card + White & Yellow Geometric Pattern + Circular Avatar Ring -->
+                            <div class="dv-id-face relative flex flex-col items-center text-center" style="background:#0B0C0E;">
+                                <svg class="absolute inset-0 w-full h-full" viewBox="0 0 256 396" preserveAspectRatio="none" aria-hidden="true">
+                                    <rect width="256" height="396" fill="#0B0C0E"/>
+                                    <!-- Diagonal yellow ribbon (top-left) -->
+                                    <polygon points="18,0 74,0 132,126 78,126" fill="#FCE205"/>
+                                    <!-- Inverted white geometric shard (top-right, was black) -->
+                                    <polygon points="256,12 256,114 184,128" fill="#FFFFFF"/>
+                                    <!-- Small yellow slash -->
+                                    <polygon points="196,138 226,186 218,191 188,143" fill="#FCE205"/>
+                                    <!-- Inverted white shard (bottom-left, was black) -->
+                                    <polygon points="0,285 68,396 0,396" fill="#FFFFFF"/>
+                                    <polygon points="0,335 42,396 22,396 0,360" fill="#FCE205"/>
+                                    <rect x="0" y="388" width="256" height="8" fill="#FCE205"/>
+                                </svg>
+                                <div class="relative z-[1] w-full flex flex-col items-center pt-5 px-4 h-full">
+                                    <div class="w-10 h-2 rounded-full bg-white/15 border border-white/25 mb-3"></div>
+                                    <!-- Circular Avatar with crisp Yellow + Black double ring -->
+                                    <div class="w-32 h-32 rounded-full p-1.5 bg-[#FCE205] border-[3px] border-[#0B0C0E] shadow-2xl overflow-hidden mb-3">
+                                        <img id="dv-id-avatar-img" src="Assets/id-avatars/anime-girl.webp" alt="ID Avatar" class="w-full h-full rounded-full object-cover border-2 border-[#0B0C0E]"/>
+                                    </div>
+                                    <div id="dv-id-name" class="dv-royal-font dv-force-white text-xl font-black leading-tight">BUILDER</div>
+                                    <div class="text-[8.5px] font-mono uppercase tracking-[0.12em] font-extrabold dv-force-yellow mt-0.5">Verified Promotion Card</div>
+                                    <div class="text-[8.5px] font-bold text-slate-300 mt-0.5">Hack Devengers 3.0 Ambassador</div>
 
-                                <!-- Minimalist label/value divider rows -->
-                                <div class="space-y-1.5 flex-1">
-                                    <div class="border-b border-[#D9F53A]/35 pb-1">
-                                        <div class="text-[7px] font-mono text-white/55 leading-none mb-0.5">Name</div>
-                                        <div id="dv-id-name" class="dv-force-yellow text-[13.5px] font-black uppercase tracking-tight leading-tight truncate">BUILDER</div>
+                                    <div class="mt-2.5 text-[9px] font-mono text-slate-200 space-y-0.5 leading-snug">
+                                        <div><strong class="dv-force-yellow">ID:</strong> <span id="dv-id-uid">DEV-XXXXXX</span></div>
+                                        <div><strong class="dv-force-yellow">Valid till:</strong> 25 Jan 2027</div>
                                     </div>
-                                    <div class="border-b border-[#D9F53A]/35 pb-1">
-                                        <div class="text-[7px] font-mono text-white/55 leading-none mb-0.5">Role</div>
-                                        <div class="dv-force-yellow text-[10.5px] font-black uppercase leading-tight">VERIFIED AMBASSADOR &bull; HD 3.0</div>
-                                    </div>
-                                    <div class="flex items-end justify-between gap-2 pb-1">
-                                        <div>
-                                            <div class="text-[7px] font-mono text-white/55 leading-none mb-0.5">System ID &bull; Valid till 25 Jan 2027</div>
-                                            <div id="dv-id-uid" class="dv-force-yellow text-[12px] font-mono font-black tracking-wider leading-tight">DEV-XXXXXX</div>
+
+                                    <!-- Yellow Barcode + Small Corner Signature -->
+                                    <div class="mt-auto pb-4 w-full flex items-end justify-between gap-2">
+                                        <div class="flex-1 flex flex-col items-center">
+                                            <div class="h-6 w-28" style="background:repeating-linear-gradient(90deg,#FCE205 0,#FCE205 2px,transparent 2px,transparent 4px,#FCE205 4px,#FCE205 5px,transparent 5px,transparent 8px);"></div>
+                                            <span class="text-[7.5px] font-mono font-bold text-slate-300 mt-0.5">devengers.org</span>
                                         </div>
-                                        <svg viewBox="0 0 90 26" class="w-11 h-3.5 shrink-0 opacity-90" aria-hidden="true">
-                                            <path fill="none" stroke="#D9F53A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
-                                                  d="M5,20 C8,8 12,4 14,5 C12,12 10,16 9,19 C15,12 20,7 24,6 C19,11 14,14 12,16 C18,19 25,18 32,14 C37,11 41,16 46,15 C52,14 58,9 63,11 C66,13 71,14 82,11"/>
-                                        </svg>
+                                        <div class="text-right shrink-0 pr-0.5">
+                                            <svg viewBox="0 0 90 26" class="w-11 h-3.5 ml-auto" aria-hidden="true">
+                                                <path fill="none" stroke="#FCE205" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+                                                      d="M5,20 C8,8 12,4 14,5 C12,12 10,16 9,19 C15,12 20,7 24,6 C19,11 14,14 12,16 C18,19 25,18 32,14 C37,11 41,16 46,15 C52,14 58,9 63,11 C66,13 71,14 82,11"/>
+                                            </svg>
+                                            <div class="text-[5.5px] font-mono uppercase text-slate-300 leading-none">Auth. Sign</div>
+                                        </div>
                                     </div>
                                 </div>
-
-                                <!-- Bold Acid-Lime Barcode -->
-                                <div class="h-8 w-full mt-auto rounded-[2px]" style="background:repeating-linear-gradient(90deg,#D9F53A 0,#D9F53A 2.5px,transparent 2.5px,transparent 5px,#D9F53A 5px,#D9F53A 6.5px,transparent 6.5px,transparent 10px,#D9F53A 10px,#D9F53A 14px,transparent 14px,transparent 16px);"></div>
                             </div>
 
                             <!-- BACK: Solid Acid Lime + Bold Black Devengers Mark & Terms -->
@@ -2260,66 +2269,71 @@
                 const cv = document.getElementById('dv-share-canvas');
                 const ctx = cv.getContext('2d');
                 const W = 1200, H = 920;
-                ctx.fillStyle = '#181920'; ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#18191D'; ctx.fillRect(0, 0, W, H);
                 const logo = await loadImg('Assets/devengers-logo.png');
 
                 const cw = 820, ch = 400, cx = (W - cw) / 2;
-                // FRONT CARD (top)
+                // FRONT CARD (Crow-style Yellow + Jet Black Rails + Triple Stripes)
                 const fy = 44;
                 ctx.save();
-                ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 32; ctx.shadowOffsetY = 14;
+                ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 34; ctx.shadowOffsetY = 14;
                 drawRoundRect(ctx, cx, fy, cw, ch, 26);
-                ctx.fillStyle = '#FAF9F5'; ctx.fill();
+                ctx.fillStyle = '#FCE205'; ctx.fill();
                 ctx.shadowColor = 'transparent';
                 ctx.clip();
-                ctx.fillStyle = '#101218'; ctx.fillRect(cx + 360, fy, cw - 360, 92);
-                ctx.beginPath(); ctx.moveTo(cx + 335, fy + ch); ctx.bezierCurveTo(cx + 390, fy + 260, cx + 520, fy + 250, cx + 610, fy + 315);
-                ctx.bezierCurveTo(cx + 700, fy + 360, cx + 760, fy + 320, cx + cw, fy + 295); ctx.lineTo(cx + cw, fy + ch); ctx.closePath();
-                ctx.fillStyle = '#FCE205'; ctx.fill();
-                ctx.beginPath(); ctx.moveTo(cx, fy); ctx.lineTo(cx + 400, fy);
-                ctx.bezierCurveTo(cx + 355, fy + 90, cx + 415, fy + 160, cx + 365, fy + 240);
-                ctx.bezierCurveTo(cx + 330, fy + 295, cx + 375, fy + 355, cx + 348, fy + ch); ctx.lineTo(cx, fy + ch); ctx.closePath();
-                ctx.fillStyle = '#101218'; ctx.fill();
+                ctx.fillStyle = '#0A0B0D'; ctx.fillRect(cx, fy, 24, ch);
+                ctx.fillRect(cx, fy, cw, 38);
+                ctx.fillRect(cx, fy + ch - 40, cw, 40);
+                // Top & bottom triple diagonal yellow stripes
+                ctx.fillStyle = '#FCE205';
+                for (let k = 0; k < 3; k++) {
+                    const sx = cx + 380 + k * 28;
+                    ctx.beginPath(); ctx.moveTo(sx, fy + 8); ctx.lineTo(sx + 16, fy + 8); ctx.lineTo(sx + 4, fy + 38); ctx.lineTo(sx - 12, fy + 38); ctx.closePath(); ctx.fill();
+                    const bx = cx + 280 + k * 28;
+                    ctx.beginPath(); ctx.moveTo(bx, fy + ch - 40); ctx.lineTo(bx + 16, fy + ch - 40); ctx.lineTo(bx + 28, fy + ch - 10); ctx.lineTo(bx + 12, fy + ch - 10); ctx.closePath(); ctx.fill();
+                }
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#0A0B0D'; ctx.font = '900 42px Georgia,serif'; ctx.fillText(d.name.slice(0, 20), cx + 56, fy + 118);
+                ctx.font = '800 17px monospace'; ctx.fillText('OFFICIAL AMBASSADOR', cx + 56, fy + 148);
+                ctx.fillRect(cx + 56, fy + 166, 120, 4);
+                ctx.font = '800 22px system-ui,sans-serif'; ctx.fillText('Official Devengers Crew Member', cx + 56, fy + 210);
+                ctx.font = '700 18px monospace'; ctx.fillText('Hack Devengers 3.0', cx + 56, fy + 244);
+                drawRoundRect(ctx, cx + 56, fy + 266, 255, 36, 8);
+                ctx.fillStyle = '#0A0B0D'; ctx.fill();
+                ctx.fillStyle = '#FCE205'; ctx.font = '800 16px monospace'; ctx.fillText('Valid till 25 Jan 2027', cx + 74, fy + 290);
+                ctx.fillStyle = '#0A0B0D'; ctx.font = '800 16px monospace'; ctx.fillText('PASS ID: ' + d.uid, cx + 56, fy + 332);
 
                 if (logo) {
-                    const lx = cx + 180, ly = fy + 150, lr = 56;
-                    ctx.beginPath(); ctx.arc(lx, ly, lr + 5, 0, Math.PI * 2); ctx.fillStyle = '#FCE205'; ctx.fill();
+                    const lx = cx + cw - 160, ly = fy + 178, lr = 78;
+                    ctx.beginPath(); ctx.arc(lx, ly, lr + 8, 0, Math.PI * 2); ctx.fillStyle = '#0A0B0D'; ctx.fill();
                     ctx.save(); ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.clip();
                     ctx.drawImage(logo, lx - lr, ly - lr, lr * 2, lr * 2); ctx.restore();
                 }
                 ctx.textAlign = 'center';
-                ctx.fillStyle = '#FFFFFF'; ctx.font = '900 32px system-ui,sans-serif'; ctx.fillText('DEVENGERS', cx + 180, fy + 248);
-                ctx.fillStyle = '#CBD5E1'; ctx.font = '700 15px monospace'; ctx.fillText('HACK DEVENGERS 3.0', cx + 180, fy + 276);
-                ctx.fillStyle = '#FCE205'; ctx.font = '700 13px monospace'; ctx.fillText('PASS ID: ' + d.uid, cx + 180, fy + 348);
-
-                ctx.textAlign = 'right';
-                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 34px Georgia,serif'; ctx.fillText(d.name.slice(0, 22), cx + cw - 36, fy + 46);
-                ctx.fillStyle = '#FCE205'; ctx.font = '700 14px monospace'; ctx.fillText('OFFICIAL AMBASSADOR', cx + cw - 36, fy + 74);
-                ctx.fillStyle = '#0F1117'; ctx.font = '700 20px system-ui,sans-serif'; ctx.fillText('Official Devengers Crew Member', cx + cw - 36, fy + 168);
-                ctx.fillStyle = '#334155'; ctx.font = '700 17px monospace'; ctx.fillText('Hack Devengers 3.0', cx + cw - 36, fy + 204);
-                ctx.fillStyle = '#0F1117'; ctx.font = '800 17px monospace'; ctx.fillText('Valid till 25 Jan 2027', cx + cw - 36, fy + 242);
-                ctx.fillStyle = '#334155'; ctx.font = '600 15px monospace'; ctx.fillText('www.devengers.org', cx + cw - 36, fy + 276);
+                ctx.fillStyle = '#0A0B0D'; ctx.font = '900 26px system-ui,sans-serif'; ctx.fillText('DEVENGERS', cx + cw - 160, fy + 298);
+                ctx.font = '700 14px monospace'; ctx.fillText('www.devengers.org', cx + cw - 160, fy + 324);
                 ctx.restore();
 
-                // BACK CARD (bottom)
+                // BACK CARD (Solid Jet Black + Bold Yellow Bottom Bar + Triple Stripes)
                 const by = 478;
                 ctx.save();
-                ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 32; ctx.shadowOffsetY = 14;
+                ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 34; ctx.shadowOffsetY = 14;
                 drawRoundRect(ctx, cx, by, cw, ch, 26);
-                ctx.fillStyle = '#101218'; ctx.fill();
+                ctx.fillStyle = '#0A0B0D'; ctx.fill();
                 ctx.shadowColor = 'transparent';
                 ctx.clip();
-                if (logo) {
-                    const lx = cx + cw / 2, ly = by + 135, lr = 58;
-                    ctx.beginPath(); ctx.arc(lx, ly, lr + 5, 0, Math.PI * 2); ctx.fillStyle = '#FCE205'; ctx.fill();
-                    ctx.save(); ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.clip();
-                    ctx.drawImage(logo, lx - lr, ly - lr, lr * 2, lr * 2); ctx.restore();
-                }
                 ctx.textAlign = 'center';
-                ctx.fillStyle = '#FFFFFF'; ctx.font = '900 42px system-ui,sans-serif'; ctx.fillText('DEVENGERS', cx + cw / 2, by + 248);
-                ctx.fillStyle = '#CBD5E1'; ctx.font = '700 18px monospace'; ctx.fillText('HACK DEVENGERS 3.0  •  OFFICIAL AMBASSADOR', cx + cw / 2, by + 284);
-                ctx.fillStyle = '#FCE205'; ctx.fillRect(cx, by + ch - 56, cw, 56);
-                ctx.fillStyle = '#0F1117'; ctx.font = '900 19px monospace'; ctx.fillText('WWW.DEVENGERS.ORG', cx + cw / 2, by + ch - 21);
+                ctx.fillStyle = '#FCE205'; ctx.font = '900 84px system-ui,sans-serif'; ctx.fillText('DEVENGERS', cx + cw / 2, by + 178);
+                ctx.fillRect(cx + 180, by + 206, cw - 360, 4);
+                ctx.fillStyle = '#CBD5E1'; ctx.font = '700 19px monospace';
+                ctx.fillText('HACK DEVENGERS 3.0  •  OFFICIAL AMBASSADOR', cx + cw / 2, by + 244);
+                ctx.fillStyle = '#FCE205'; ctx.fillRect(cx, by + ch - 84, cw, 84);
+                ctx.fillStyle = '#0A0B0D';
+                for (let k = 0; k < 3; k++) {
+                    const bx2 = cx + cw/2 - 48 + k * 34;
+                    ctx.beginPath(); ctx.moveTo(bx2, by + ch - 84); ctx.lineTo(bx2 + 20, by + ch - 84); ctx.lineTo(bx2 + 6, by + ch - 52); ctx.lineTo(bx2 - 14, by + ch - 52); ctx.closePath(); ctx.fill();
+                }
+                ctx.font = '900 20px monospace'; ctx.fillText('WWW.DEVENGERS.ORG', cx + cw / 2, by + ch - 20);
                 ctx.restore();
             }
 
@@ -2468,10 +2482,13 @@
                 ctx.fillStyle = '#101218'; ctx.font = '900 18px system-ui,sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText('HACK DEVENGERS 3.0', 0, 5); ctx.restore();
 
-                // Black buckle + silver metal clasp ring
-                ctx.fillStyle = '#101218'; drawRoundRect(ctx, cx - 28, 302, 56, 62, 10); ctx.fill();
-                ctx.beginPath(); ctx.arc(cx, 376, 18, 0, Math.PI * 2);
-                ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 6; ctx.stroke();
+                // Real extracted chrome swivel lobster clasp hook
+                const hookImg = await loadImg('Assets/id-avatars/lanyard-hook.png');
+                if (hookImg) {
+                    ctx.drawImage(hookImg, cx - 34, 294, 68, 152);
+                } else {
+                    ctx.fillStyle = '#101218'; drawRoundRect(ctx, cx - 28, 302, 56, 62, 10); ctx.fill();
+                }
 
                 // Large Razor-Sharp Hanging Matte Jet-Black ID Card (front face, easy to read!)
                 const idW = 390, idH = 576, idX = cx - idW / 2, idY = 386;
@@ -2483,20 +2500,31 @@
                 ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2; ctx.stroke();
                 ctx.clip();
 
-                // Crosshairs + lanyard slot
-                ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.font = '600 17px monospace'; ctx.textAlign = 'left';
-                ctx.fillText('+', idX + 16, idY + 26); ctx.fillText('+', idX + idW - 28, idY + 26);
+                // Inverted Black Card + White & Yellow diagonal geometric shards
+                ctx.fillStyle = '#0B0C0E'; ctx.fillRect(idX, idY, idW, idH);
+                ctx.fillStyle = '#FCE205';
+                ctx.beginPath(); ctx.moveTo(idX+28, idY); ctx.lineTo(idX+114, idY); ctx.lineTo(idX+202, idY+188); ctx.lineTo(idX+118, idY+188); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath(); ctx.moveTo(idX+idW, idY+18); ctx.lineTo(idX+idW, idY+170); ctx.lineTo(idX+280, idY+192); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#FCE205';
+                ctx.beginPath(); ctx.moveTo(idX+298, idY+205); ctx.lineTo(idX+344, idY+278); ctx.lineTo(idX+332, idY+286); ctx.lineTo(idX+286, idY+212); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath(); ctx.moveTo(idX, idY+518); ctx.lineTo(idX+58, idY+idH); ctx.lineTo(idX, idY+idH); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#FCE205';
+                ctx.beginPath(); ctx.moveTo(idX, idY+548); ctx.lineTo(idX+34, idY+idH); ctx.lineTo(idX+18, idY+idH); ctx.lineTo(idX, idY+564); ctx.closePath(); ctx.fill();
+                // Lanyard slot
                 drawRoundRect(ctx, cx - 32, idY + 14, 64, 15, 7);
                 ctx.fillStyle = '#18191A'; ctx.fill();
 
-                // Acid-lime square avatar frame
-                const px = idX + 22, py = idY + 42, pw = idW - 44, ph = 266;
-                drawRoundRect(ctx, px, py, pw, ph, 12);
-                ctx.fillStyle = '#D9F53A'; ctx.fill();
+                // Circular Avatar Frame (Yellow + Black ring)
+                const ax = cx, ay = idY + 186, ar = 104;
+                ctx.beginPath(); ctx.arc(ax, ay, ar + 10, 0, Math.PI * 2); ctx.fillStyle = '#0B0C0E'; ctx.fill();
+                ctx.beginPath(); ctx.arc(ax, ay, ar + 6, 0, Math.PI * 2); ctx.fillStyle = '#FCE205'; ctx.fill();
                 if (av) {
-                    ctx.save(); drawRoundRect(ctx, px, py, pw, ph, 12); ctx.clip();
-                    ctx.drawImage(av, px, py, pw, ph); ctx.restore();
+                    ctx.save(); ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.clip();
+                    ctx.drawImage(av, ax - ar, ay - ar, ar * 2, ar * 2); ctx.restore();
                 }
+                const px = idX + 26, py = idY + 42, pw = idW - 52, ph = 266;
 
                 // Clear, large, readable details
                 ctx.textAlign = 'left';
