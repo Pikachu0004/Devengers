@@ -2392,126 +2392,190 @@
             async function renderVerifiedIdCanvas() {
                 const d = readCardData();
                 const cv = document.getElementById('dv-id-share-canvas');
+                cv.width = 1200;
+                cv.height = 1000;
                 const ctx = cv.getContext('2d');
-                const W = 1200, H = 860;
-                // Matte charcoal asphalt stippled texture
-                ctx.fillStyle = '#18191A'; ctx.fillRect(0, 0, W, H);
-                for (let i = 0; i < 16000; i++) {
-                    const nx = (i * 7919) % W, ny = (i * 6271) % H;
-                    ctx.fillStyle = (i % 3 === 0) ? 'rgba(255,255,255,0.038)' : 'rgba(0,0,0,0.22)';
+                const W = 1200, H = 1000;
+
+                // 50/50 Split Background: Left Matte Textured Charcoal + Right Golden Devengers Yellow
+                ctx.fillStyle = '#18191A'; ctx.fillRect(0, 0, W / 2, H);
+                const yg = ctx.createLinearGradient(W / 2, 0, W, H);
+                yg.addColorStop(0, '#FCE205'); yg.addColorStop(1, '#EAB308');
+                ctx.fillStyle = yg; ctx.fillRect(W / 2, 0, W / 2, H);
+
+                // Fine grain texture across left dark side + subtle sheen on yellow side
+                for (let i = 0; i < 12000; i++) {
+                    const nx = (i * 7919) % (W / 2), ny = (i * 6271) % H;
+                    ctx.fillStyle = (i % 3 === 0) ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.22)';
                     ctx.fillRect(nx, ny, 2, 2);
                 }
+                for (let i = 0; i < 5000; i++) {
+                    const nx = W / 2 + ((i * 5413) % (W / 2)), ny = (i * 4211) % H;
+                    ctx.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
+                    ctx.fillRect(nx, ny, 2, 2);
+                }
+
+                // Huge vertical bold typography on Left Dark Panel
+                ctx.save();
+                ctx.translate(142, H / 2);
+                ctx.rotate(-Math.PI / 2);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#FCE205'; ctx.font = '900 132px system-ui, -apple-system, sans-serif';
+                ctx.fillText('DEVENGERS', 0, 0);
+                ctx.restore();
+
+                ctx.save();
+                ctx.translate(226, H / 2);
+                ctx.rotate(-Math.PI / 2);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#FFFFFF'; ctx.font = '800 42px system-ui, -apple-system, sans-serif';
+                ctx.fillText('VERIFIED AMBASSADOR', 0, 0);
+                ctx.restore();
+
                 const av = await loadImg(selectedAvatar);
                 const logo = await loadImg('Assets/devengers-logo.png');
 
-                const cw = 390, ch = 620, fy = 175, fx = 165, bx = 665;
-                // Acid-lime vertical lanyard straps + gunmetal rings
-                [fx, bx].forEach(x => {
-                    ctx.fillStyle = '#D9F53A'; ctx.fillRect(x + cw/2 - 26, 0, 52, fy - 14);
-                    ctx.save(); ctx.translate(x + cw/2 + 6, 86); ctx.rotate(-Math.PI/2);
-                    ctx.fillStyle = '#0B0C0E'; ctx.font = '900 16px system-ui,sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText('DEVENGERS  ✹  DEVENGERS', 0, 0); ctx.restore();
-                    ctx.beginPath(); ctx.arc(x + cw/2, fy - 12, 20, 0, Math.PI * 2);
-                    ctx.strokeStyle = '#3c3f44'; ctx.lineWidth = 7; ctx.stroke();
-                });
-
-                // Tilted Acid-Lime Back Layer behind FRONT card
+                // V-Shaped Woven Lanyard Strap bridging the 50/50 split
+                const cx = W / 2;
                 ctx.save();
-                ctx.translate(fx + 100, fy + ch/2 + 6);
-                ctx.rotate(-0.18);
-                ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 32;
-                drawRoundRect(ctx, -165, -300, 290, 595, 24);
-                ctx.fillStyle = '#D9F53A'; ctx.fill();
-                ctx.shadowColor = 'transparent';
-                ctx.save(); ctx.translate(-92, 10); ctx.rotate(-Math.PI/2);
-                ctx.fillStyle = '#0B0C0E'; ctx.font = '900 58px system-ui,sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText('DEVENGERS', 0, 0); ctx.restore();
-                ctx.fillStyle = '#0B0C0E'; ctx.font = '800 14px system-ui,sans-serif';
-                ctx.fillText('Hack Devengers 3.0', -140, 266);
+                ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
+                // Left strap arm
+                ctx.strokeStyle = '#101218'; ctx.lineWidth = 54; ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+                ctx.beginPath(); ctx.moveTo(cx - 128, 72); ctx.lineTo(cx - 10, 326); ctx.stroke();
+                ctx.strokeStyle = '#FCE205'; ctx.lineWidth = 42;
+                ctx.beginPath(); ctx.moveTo(cx - 128, 72); ctx.lineTo(cx - 10, 326); ctx.stroke();
+                // Right strap arm
+                ctx.strokeStyle = '#101218'; ctx.lineWidth = 54;
+                ctx.beginPath(); ctx.moveTo(cx + 128, 72); ctx.lineTo(cx + 10, 326); ctx.stroke();
+                ctx.strokeStyle = '#FCE205'; ctx.lineWidth = 42;
+                ctx.beginPath(); ctx.moveTo(cx + 128, 72); ctx.lineTo(cx + 10, 326); ctx.stroke();
+                // Top neck band
+                ctx.fillStyle = '#101218'; drawRoundRect(ctx, cx - 150, 48, 300, 48, 12); ctx.fill();
                 ctx.restore();
 
-                // FRONT CARD (Matte Jet Black + Lime Square Photo + Bold Dividers + Lime Barcode)
+                // Small logo emblem on neck band
+                if (logo) {
+                    ctx.beginPath(); ctx.arc(cx, 72, 18, 0, Math.PI * 2); ctx.fillStyle = '#FCE205'; ctx.fill();
+                    ctx.save(); ctx.beginPath(); ctx.arc(cx, 72, 15, 0, Math.PI * 2); ctx.clip();
+                    ctx.drawImage(logo, cx - 15, 72 - 15, 30, 30); ctx.restore();
+                }
+
+                // Vertical labels printed along lanyard arms
+                ctx.save(); ctx.translate(cx - 72, 200); ctx.rotate(1.13);
+                ctx.fillStyle = '#101218'; ctx.font = '900 18px system-ui,sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('HACK DEVENGERS 3.0', 0, 5); ctx.restore();
+                ctx.save(); ctx.translate(cx + 72, 200); ctx.rotate(-1.13);
+                ctx.fillStyle = '#101218'; ctx.font = '900 18px system-ui,sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('HACK DEVENGERS 3.0', 0, 5); ctx.restore();
+
+                // Black buckle + silver metal clasp ring
+                ctx.fillStyle = '#101218'; drawRoundRect(ctx, cx - 28, 302, 56, 62, 10); ctx.fill();
+                ctx.beginPath(); ctx.arc(cx, 376, 18, 0, Math.PI * 2);
+                ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 6; ctx.stroke();
+
+                // Large Razor-Sharp Hanging Matte Jet-Black ID Card (front face, easy to read!)
+                const idW = 390, idH = 576, idX = cx - idW / 2, idY = 386;
                 ctx.save();
-                ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 42; ctx.shadowOffsetY = 18;
-                drawRoundRect(ctx, fx, fy, cw, ch, 24);
+                ctx.shadowColor = 'rgba(0,0,0,0.68)'; ctx.shadowBlur = 42; ctx.shadowOffsetY = 20;
+                drawRoundRect(ctx, idX, idY, idW, idH, 24);
                 ctx.fillStyle = '#0C0D0F'; ctx.fill();
                 ctx.shadowColor = 'transparent';
-                ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2; ctx.stroke();
                 ctx.clip();
-                ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.font = '600 18px monospace';
-                ctx.fillText('+', fx + 18, fy + 30); ctx.fillText('+', fx + cw - 30, fy + 30);
-                // Slot
-                drawRoundRect(ctx, fx + cw/2 - 34, fy + 16, 68, 16, 8);
+
+                // Crosshairs + lanyard slot
+                ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.font = '600 17px monospace'; ctx.textAlign = 'left';
+                ctx.fillText('+', idX + 16, idY + 26); ctx.fillText('+', idX + idW - 28, idY + 26);
+                drawRoundRect(ctx, cx - 32, idY + 14, 64, 15, 7);
                 ctx.fillStyle = '#18191A'; ctx.fill();
-                // Lime square photo frame
-                const px = fx + 22, py = fy + 46, pw = cw - 44, ph = 290;
-                drawRoundRect(ctx, px, py, pw, ph, 10);
+
+                // Acid-lime square avatar frame
+                const px = idX + 22, py = idY + 42, pw = idW - 44, ph = 266;
+                drawRoundRect(ctx, px, py, pw, ph, 12);
                 ctx.fillStyle = '#D9F53A'; ctx.fill();
                 if (av) {
-                    ctx.save(); drawRoundRect(ctx, px, py, pw, ph, 10); ctx.clip();
+                    ctx.save(); drawRoundRect(ctx, px, py, pw, ph, 12); ctx.clip();
                     ctx.drawImage(av, px, py, pw, ph); ctx.restore();
                 }
-                // Divider rows
-                ctx.textAlign = 'left';
-                ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = '600 12px monospace';
-                ctx.fillText('Name', px, py + ph + 28);
-                ctx.fillStyle = '#D9F53A'; ctx.font = '900 24px system-ui,sans-serif';
-                ctx.fillText(d.name.toUpperCase().slice(0, 20), px, py + ph + 54);
-                ctx.fillStyle = 'rgba(217,245,58,0.35)'; ctx.fillRect(px, py + ph + 66, pw, 1);
 
-                ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = '600 12px monospace';
+                // Clear, large, readable details
+                ctx.textAlign = 'left';
+                ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = '600 12px monospace';
+                ctx.fillText('Name', px, py + ph + 28);
+                ctx.fillStyle = '#D9F53A'; ctx.font = '900 28px system-ui,sans-serif';
+                ctx.fillText(d.name.toUpperCase().slice(0, 18), px, py + ph + 56);
+                ctx.fillStyle = 'rgba(217,245,58,0.38)'; ctx.fillRect(px, py + ph + 68, pw, 1);
+
+                ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = '600 12px monospace';
                 ctx.fillText('Role', px, py + ph + 90);
                 ctx.fillStyle = '#D9F53A'; ctx.font = '900 18px system-ui,sans-serif';
                 ctx.fillText('VERIFIED AMBASSADOR • HD 3.0', px, py + ph + 114);
-                ctx.fillStyle = 'rgba(217,245,58,0.35)'; ctx.fillRect(px, py + ph + 126, pw, 1);
+                ctx.fillStyle = 'rgba(217,245,58,0.38)'; ctx.fillRect(px, py + ph + 126, pw, 1);
 
-                ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = '600 12px monospace';
-                ctx.fillText('System ID  •  Valid till 25 Jan 2027', px, py + ph + 150);
-                ctx.fillStyle = '#D9F53A'; ctx.font = '900 20px monospace';
+                ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = '600 12px monospace';
+                ctx.fillText('System ID  •  Valid till 25 Jan 2027', px, py + ph + 148);
+                ctx.fillStyle = '#D9F53A'; ctx.font = '900 21px monospace';
                 ctx.fillText(d.uid, px, py + ph + 174);
-                // Small corner signature
-                ctx.save(); ctx.translate(fx + cw - 110, py + ph + 150); ctx.scale(0.9, 0.9);
-                ctx.strokeStyle = '#D9F53A'; ctx.lineWidth = 2; ctx.stroke(new Path2D('M5,20 C8,8 12,4 14,5 C12,12 10,16 9,19 C15,12 20,7 24,6 C19,11 14,14 12,16 C18,19 25,18 32,14 C37,11 41,16 46,15 C52,14 58,9 63,11 C66,13 71,14 82,11'));
+
+                // Small subtle founder signature
+                ctx.save(); ctx.translate(idX + idW - 108, py + ph + 150); ctx.scale(0.88, 0.88);
+                ctx.strokeStyle = '#D9F53A'; ctx.lineWidth = 2;
+                ctx.stroke(new Path2D('M5,20 C8,8 12,4 14,5 C12,12 10,16 9,19 C15,12 20,7 24,6 C19,11 14,14 12,16 C18,19 25,18 32,14 C37,11 41,16 46,15 C52,14 58,9 63,11 C66,13 71,14 82,11'));
                 ctx.restore();
-                // Lime barcode
+
+                // Bold acid-lime barcode
                 for (let bx2 = px, k = 0; bx2 < px + pw - 4; k++) {
                     const bw = (k % 4 === 0) ? 5 : ((k % 3 === 0) ? 2 : 3);
-                    ctx.fillStyle = '#D9F53A'; ctx.fillRect(bx2, fy + ch - 76, bw, 52);
+                    ctx.fillStyle = '#D9F53A'; ctx.fillRect(bx2, idY + idH - 64, bw, 44);
                     bx2 += bw + ((k % 2 === 0) ? 4 : 6);
                 }
                 ctx.restore();
 
-                // BACK CARD (Solid Acid Lime + Bold Black Devengers Mark & Terms)
+                // RIGHT YELLOW PANEL: Scannable QR Code -> Opens Live Animated ID Card Reveal!
+                const avSlug = selectedAvatar.split('/').pop() || 'anime-girl.webp';
+                const scanUrl = `https://www.devengers.org/refer-rank?view_id=1&name=${encodeURIComponent(d.name)}&uid=${encodeURIComponent(d.uid)}&av=${encodeURIComponent(avSlug)}`;
+                const qSize = 210, qx = W - qSize - 95, qy = 350;
+
                 ctx.save();
-                ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 38; ctx.shadowOffsetY = 18;
-                drawRoundRect(ctx, bx, fy, cw, ch, 24);
-                ctx.fillStyle = '#D9F53A'; ctx.fill();
+                ctx.shadowColor = 'rgba(0,0,0,0.22)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+                drawRoundRect(ctx, qx - 18, qy - 18, qSize + 36, qSize + 96, 22);
+                ctx.fillStyle = '#101218'; ctx.fill();
                 ctx.shadowColor = 'transparent';
-                ctx.clip();
-                if (logo) {
-                    const lx = bx + cw/2, ly = fy + 135, lr = 52;
-                    ctx.beginPath(); ctx.arc(lx, ly, lr + 5, 0, Math.PI * 2); ctx.fillStyle = '#0B0C0E'; ctx.fill();
-                    ctx.save(); ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.clip();
-                    ctx.drawImage(logo, lx - lr, ly - lr, lr * 2, lr * 2); ctx.restore();
-                }
+
+                const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(scanUrl)}`;
+                await new Promise(resolve => {
+                    const qi = new Image();
+                    qi.crossOrigin = 'anonymous';
+                    qi.onload = () => {
+                        drawRoundRect(ctx, qx, qy, qSize, qSize, 12);
+                        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+                        ctx.drawImage(qi, qx, qy, qSize, qSize);
+                        resolve();
+                    };
+                    qi.onerror = () => {
+                        drawRoundRect(ctx, qx, qy, qSize, qSize, 12);
+                        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+                        ctx.fillStyle = '#101218'; ctx.font = '800 18px sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText('SCAN LIVE ID', qx + qSize / 2, qy + qSize / 2);
+                        resolve();
+                    };
+                    qi.src = qrUrl;
+                });
+
                 ctx.textAlign = 'center';
-                ctx.fillStyle = '#0B0C0E'; ctx.font = '900 30px system-ui,sans-serif'; ctx.fillText('DEVENGERS', bx + cw/2, fy + 228);
-                ctx.font = '700 13px monospace'; ctx.fillText('HACK DEVENGERS 3.0', bx + cw/2, fy + 252);
+                ctx.fillStyle = '#FCE205'; ctx.font = '900 17px system-ui,sans-serif';
+                ctx.fillText('SCAN FOR LIVE 3D ID', qx + qSize / 2, qy + qSize + 34);
+                ctx.fillStyle = '#CBD5E1'; ctx.font = '600 12.5px monospace';
+                ctx.fillText('devengers.org/refer-rank', qx + qSize / 2, qy + qSize + 58);
+                ctx.restore();
+
+                // Top-right crisp Devengers badge on yellow side
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#101218'; ctx.font = '900 22px system-ui,sans-serif';
+                ctx.fillText('DEVENGERS', W - 56, 72);
+                ctx.font = '700 13px monospace';
+                ctx.fillText('HACK DEVENGERS 3.0  •  2027', W - 56, 94);
                 ctx.textAlign = 'left';
-                ctx.font = '900 18px system-ui,sans-serif'; ctx.fillText('VERIFIED PROMOTION CARD', bx + 38, fy + 330);
-                ctx.fillRect(bx + 38, fy + 340, cw - 76, 2);
-                ctx.font = '600 15px system-ui,sans-serif';
-                ctx.fillText('• Official ambassador credential for', bx + 38, fy + 378);
-                ctx.fillText('  verified Hack Devengers 3.0 promotion.', bx + 38, fy + 402);
-                ctx.fillText('• Valid strictly till 25 Jan 2027.', bx + 38, fy + 438);
-                ctx.fillRect(bx + 38, fy + 516, cw - 76, 2);
-                ctx.font = '700 14px monospace';
-                ctx.fillText('www.devengers.org', bx + 38, fy + 548);
-                ctx.fillText('event@devengers.org', bx + 38, fy + 572);
-                ctx.save(); ctx.translate(bx + cw - 118, fy + 544); ctx.scale(0.95, 0.95);
-                ctx.strokeStyle = '#0B0C0E'; ctx.lineWidth = 2.1; ctx.stroke(new Path2D('M5,20 C8,8 12,4 14,5 C12,12 10,16 9,19 C15,12 20,7 24,6 C19,11 14,14 12,16 C18,19 25,18 32,14 C37,11 41,16 46,15 C52,14 58,9 63,11 C66,13 71,14 82,11'));
-                ctx.restore();
-                ctx.restore();
             }
 
             window.downloadVerifiedIdPng = async function() {
@@ -2532,6 +2596,38 @@
                 window.open(`https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(caption)}`, '_blank', 'noopener,noreferrer');
                 if (typeof showToast === 'function') showToast('Caption copied + ID Card downloaded! Attach & tap Post on LinkedIn.');
             };
+
+            // Auto-open live animated ID card when someone scans the QR code (?view_id=1&name=...&uid=...&av=...)
+            document.addEventListener('DOMContentLoaded', () => {
+                try {
+                    const sp = new URLSearchParams(window.location.search);
+                    if (sp.get('view_id') === '1') {
+                        const qName = (sp.get('name') || 'Devengers Builder').slice(0, 40);
+                        const qUid = (sp.get('uid') || 'DEV-MEMBER').slice(0, 20);
+                        const allowedAvs = ['anime-girl.webp', 'anime-boy.webp', 'meme-cap.webp', 'cute-bear.webp'];
+                        const rawAv = sp.get('av') || '';
+                        if (allowedAvs.includes(rawAv)) {
+                            selectedAvatar = 'Assets/id-avatars/' + rawAv;
+                        }
+                        setTimeout(() => {
+                            document.getElementById('dv-gift-modal').classList.remove('hidden');
+                            document.body.classList.add('overflow-hidden');
+                            document.getElementById('dv-gift-step-box').classList.add('hidden');
+                            document.getElementById('dv-gift-step-avatar').classList.add('hidden');
+                            document.getElementById('dv-gift-step-card').classList.remove('hidden');
+                            document.getElementById('dv-id-avatar-img').src = selectedAvatar;
+                            document.getElementById('dv-id-name').textContent = qName;
+                            document.getElementById('dv-id-uid').textContent = qUid;
+                            activeData = { name: qName, uid: qUid, regs: 1, shareUrl: 'https://www.devengers.org/refer-rank' };
+                            const hw = document.getElementById('dv-id-hanging-wrap');
+                            hw.classList.remove('dv-lanyard-drop');
+                            void hw.offsetWidth;
+                            hw.classList.add('dv-lanyard-drop');
+                        }, 300);
+                        return;
+                    }
+                } catch (_) {}
+            });
 
             // Auto-show flash card on launch for signed-in members
             document.addEventListener('DOMContentLoaded', () => {
