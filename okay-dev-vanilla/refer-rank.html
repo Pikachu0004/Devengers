@@ -1690,28 +1690,29 @@
             padding: 16px 8px;
         }
         #dv-card-drop-wrap {
-            width: min(370px, 90vw);
+            width: min(332px, 86vw);
             transform-style: preserve-3d;
+            transition: transform 0.16s ease-out;
+            touch-action: pan-y;
         }
-        /* Top-notch drop -> surface hit bounce -> rise up -> full 360 flip (Front -> Back -> Front) */
+        /* Top-notch drop -> surface hit bounce -> rise up -> settle cleanly in place */
         #dv-card-drop-wrap.dv-drop-anim {
-            animation: dvNotchDrop 2.45s cubic-bezier(0.22, 0.9, 0.3, 1) forwards;
+            animation: dvNotchDrop 1.45s cubic-bezier(0.22, 0.9, 0.3, 1) forwards;
         }
         @keyframes dvNotchDrop {
-            0%   { transform: translateY(-115vh) scale(0.84) rotateZ(-4deg); opacity: 0.9; }
-            28%  { transform: translateY(42px) scale(1.02) rotateZ(2deg); opacity: 1; }
-            36%  { transform: translateY(-14px) scale(0.99) rotateZ(-1deg); }
-            43%  { transform: translateY(10px) scale(1) rotateZ(0.5deg); }
-            52%  { transform: translateY(0) scale(1) rotateZ(0deg) rotateY(0deg); }
-            72%  { transform: translateY(-6px) scale(1.03) rotateY(180deg); }
-            84%  { transform: translateY(-6px) scale(1.03) rotateY(180deg); }
-            100% { transform: translateY(0) scale(1) rotateY(360deg); }
+            0%   { transform: translateY(-95vh) scale(0.86) rotateZ(-3deg); opacity: 0.9; }
+            42%  { transform: translateY(34px) scale(1.02) rotateZ(1.5deg); opacity: 1; }
+            58%  { transform: translateY(-12px) scale(0.99) rotateZ(-1deg); }
+            74%  { transform: translateY(8px) scale(1) rotateZ(0.4deg); }
+            100% { transform: translateY(0) scale(1) rotateZ(0deg); opacity: 1; }
         }
+        /* Real ISO/CR80 standard card ratio (85.6mm x 53.98mm = 1.586:1) */
         #dv-card-flipper {
             position: relative;
             width: 100%;
-            aspect-ratio: 1.62 / 1;
+            aspect-ratio: 1.586 / 1;
             transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
             transition: transform 0.65s cubic-bezier(0.22, 0.9, 0.32, 1);
             cursor: pointer;
         }
@@ -1719,26 +1720,38 @@
             transform: rotateY(180deg);
         }
         .dv-card-face {
-            position: absolute;
-            inset: 0;
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
-            border-radius: 16px;
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            backface-visibility: hidden !important;
+            -webkit-backface-visibility: hidden !important;
+            border-radius: 15px;
             overflow: hidden;
-            box-shadow: 0 28px 65px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255,255,255,0.16);
+            box-shadow: 0 26px 58px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255,255,255,0.16);
+        }
+        .dv-card-front {
+            transform: rotateY(0deg) translateZ(1px);
+            background: #FCE205;
         }
         .dv-card-back {
-            transform: rotateY(180deg);
-            background: #101218;
+            transform: rotateY(180deg) translateZ(1px);
+            background: #0A0B0D;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            position: relative;
         }
-        .dv-card-front {
-            background: #FAF9F5;
-            position: relative;
+        /* Keep Export Panel dark & text crisp even in Light Mode (peach) */
+        #dv-export-panel,
+        html[data-theme="peach"] #dv-export-panel {
+            background: rgba(12, 13, 18, 0.94) !important;
+            border-color: rgba(252, 226, 5, 0.45) !important;
+            color: #E2E8F0 !important;
+        }
+        #dv-export-panel p,
+        html[data-theme="peach"] #dv-export-panel p {
+            color: #CBD5E1 !important;
         }
 
         /* Lock dark-surface text crisp in Light Mode */
@@ -1949,11 +1962,11 @@
                         <div class="dv-card-face dv-card-back" style="background:#0A0B0D;">
                             <svg class="absolute inset-0 w-full h-full" viewBox="0 0 400 247" preserveAspectRatio="none" aria-hidden="true">
                                 <rect width="400" height="247" fill="#0A0B0D"/>
-                                <!-- Bottom bold yellow bar -->
+                                <!-- Bottom bold yellow bar with triple stripes tucked neatly on upper edge -->
                                 <path d="M0,192 L400,192 L400,247 L0,247 Z" fill="#FCE205"/>
-                                <polygon points="168,192 184,192 168,214 152,214" fill="#0A0B0D"/>
-                                <polygon points="190,192 206,192 190,214 174,214" fill="#0A0B0D"/>
-                                <polygon points="212,192 228,192 212,214 196,214" fill="#0A0B0D"/>
+                                <polygon points="172,192 186,192 176,207 162,207" fill="#0A0B0D"/>
+                                <polygon points="193,192 207,192 197,207 183,207" fill="#0A0B0D"/>
+                                <polygon points="214,192 228,192 218,207 204,207" fill="#0A0B0D"/>
                             </svg>
                             <div class="relative z-[1] flex flex-col items-center text-center pb-12 px-6 space-y-2">
                                 <div class="font-black text-3xl sm:text-4xl tracking-tight dv-force-yellow leading-none">DEVENGERS</div>
@@ -2259,6 +2272,28 @@
                 } catch (_) {}
             }
 
+            function bindCard1Tilt() {
+                const wrap = document.getElementById('dv-card-drop-wrap');
+                if (!wrap || wrap.dataset.tilt3d) return;
+                wrap.dataset.tilt3d = '1';
+                const apply = (clientX, clientY) => {
+                    const r = wrap.getBoundingClientRect();
+                    const px = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+                    const py = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
+                    const rx = (0.5 - py) * 18;
+                    const ry = (px - 0.5) * 20;
+                    wrap.classList.remove('dv-drop-anim');
+                    wrap.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+                };
+                const reset = () => { wrap.style.transform = 'rotateX(0deg) rotateY(0deg)'; };
+                wrap.addEventListener('mousemove', e => apply(e.clientX, e.clientY));
+                wrap.addEventListener('mouseleave', reset);
+                wrap.addEventListener('touchmove', e => {
+                    if (e.touches && e.touches[0]) apply(e.touches[0].clientX, e.touches[0].clientY);
+                }, { passive: true });
+                wrap.addEventListener('touchend', reset);
+            }
+
             window.openFlexCardModal = function(opts = {}) {
                 const d = readCardData();
                 document.getElementById('dv-card-name').textContent = d.name;
@@ -2267,6 +2302,7 @@
                 document.getElementById('dv-export-panel').classList.add('hidden');
                 document.getElementById('dv-flex-card-modal').classList.remove('hidden');
                 document.body.classList.add('overflow-hidden');
+                bindCard1Tilt();
                 if (opts.replay !== false) window.replayFlexCardReveal();
             };
 
@@ -2320,10 +2356,12 @@
                 const cv = document.getElementById('dv-share-canvas');
                 const ctx = cv.getContext('2d');
                 const W = 1200, H = 920;
-                ctx.fillStyle = '#18191D'; ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#0a0a0c'; ctx.fillRect(0, 0, W, H);
+                const hexBg = await loadImg('Assets/id-avatars/card-hex-bg.webp');
+                if (hexBg) { ctx.drawImage(hexBg, 0, 0, W, H); }
                 const logo = await loadImg('Assets/devengers-logo.png');
 
-                const cw = 820, ch = 400, cx = (W - cw) / 2;
+                const cw = 640, ch = 403, cx = (W - cw) / 2;
                 // FRONT CARD (Crow-style Yellow + Jet Black Rails + Triple Stripes)
                 const fy = 44;
                 ctx.save();
@@ -2347,22 +2385,22 @@
                 ctx.fillStyle = '#0A0B0D'; ctx.font = '900 42px Georgia,serif'; ctx.fillText(d.name.slice(0, 20), cx + 56, fy + 118);
                 ctx.font = '800 17px monospace'; ctx.fillText('OFFICIAL AMBASSADOR', cx + 56, fy + 148);
                 ctx.fillRect(cx + 56, fy + 166, 120, 4);
-                ctx.font = '800 22px system-ui,sans-serif'; ctx.fillText('Official Devengers Crew Member', cx + 56, fy + 210);
-                ctx.font = '700 18px monospace'; ctx.fillText('Hack Devengers 3.0', cx + 56, fy + 244);
-                drawRoundRect(ctx, cx + 56, fy + 266, 255, 36, 8);
+                ctx.font = '800 18px system-ui,sans-serif'; ctx.fillText('Official Devengers Crew Member', cx + 48, fy + 210);
+                ctx.font = '700 17px monospace'; ctx.fillText('Hack Devengers 3.0', cx + 48, fy + 244);
+                drawRoundRect(ctx, cx + 48, fy + 266, 240, 36, 8);
                 ctx.fillStyle = '#0A0B0D'; ctx.fill();
-                ctx.fillStyle = '#FCE205'; ctx.font = '800 16px monospace'; ctx.fillText('Valid till 25 Jan 2027', cx + 74, fy + 290);
-                ctx.fillStyle = '#0A0B0D'; ctx.font = '800 16px monospace'; ctx.fillText('PASS ID: ' + d.uid, cx + 56, fy + 332);
+                ctx.fillStyle = '#FCE205'; ctx.font = '800 15px monospace'; ctx.fillText('Valid till 25 Jan 2027', cx + 66, fy + 290);
+                ctx.fillStyle = '#0A0B0D'; ctx.font = '800 15px monospace'; ctx.fillText('PASS ID: ' + d.uid, cx + 48, fy + 332);
 
                 if (logo) {
-                    const lx = cx + cw - 160, ly = fy + 178, lr = 78;
-                    ctx.beginPath(); ctx.arc(lx, ly, lr + 8, 0, Math.PI * 2); ctx.fillStyle = '#0A0B0D'; ctx.fill();
+                    const lx = cx + cw - 122, ly = fy + 178, lr = 66;
+                    ctx.beginPath(); ctx.arc(lx, ly, lr + 7, 0, Math.PI * 2); ctx.fillStyle = '#0A0B0D'; ctx.fill();
                     ctx.save(); ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.clip();
                     ctx.drawImage(logo, lx - lr, ly - lr, lr * 2, lr * 2); ctx.restore();
                 }
                 ctx.textAlign = 'center';
-                ctx.fillStyle = '#0A0B0D'; ctx.font = '900 26px system-ui,sans-serif'; ctx.fillText('DEVENGERS', cx + cw - 160, fy + 298);
-                ctx.font = '700 14px monospace'; ctx.fillText('www.devengers.org', cx + cw - 160, fy + 324);
+                ctx.fillStyle = '#0A0B0D'; ctx.font = '900 22px system-ui,sans-serif'; ctx.fillText('DEVENGERS', cx + cw - 122, fy + 286);
+                ctx.font = '700 13px monospace'; ctx.fillText('www.devengers.org', cx + cw - 122, fy + 310);
                 ctx.restore();
 
                 // BACK CARD (Solid Jet Black + Bold Yellow Bottom Bar + Triple Stripes)
@@ -2381,10 +2419,10 @@
                 ctx.fillStyle = '#FCE205'; ctx.fillRect(cx, by + ch - 84, cw, 84);
                 ctx.fillStyle = '#0A0B0D';
                 for (let k = 0; k < 3; k++) {
-                    const bx2 = cx + cw/2 - 48 + k * 34;
-                    ctx.beginPath(); ctx.moveTo(bx2, by + ch - 84); ctx.lineTo(bx2 + 20, by + ch - 84); ctx.lineTo(bx2 + 6, by + ch - 52); ctx.lineTo(bx2 - 14, by + ch - 52); ctx.closePath(); ctx.fill();
+                    const bx2 = cx + cw/2 - 44 + k * 32;
+                    ctx.beginPath(); ctx.moveTo(bx2, by + ch - 84); ctx.lineTo(bx2 + 18, by + ch - 84); ctx.lineTo(bx2 + 6, by + ch - 60); ctx.lineTo(bx2 - 12, by + ch - 60); ctx.closePath(); ctx.fill();
                 }
-                ctx.font = '900 20px monospace'; ctx.fillText('WWW.DEVENGERS.ORG', cx + cw / 2, by + ch - 20);
+                ctx.font = '900 20px monospace'; ctx.fillText('WWW.DEVENGERS.ORG', cx + cw / 2, by + ch - 22);
                 ctx.restore();
             }
 
