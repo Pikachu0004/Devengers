@@ -1632,47 +1632,137 @@
             initPage();
         });
     </script>
-    <!-- Devengers Ambassador Welcome Card Reveal & Social Flex Modal (Active from 22 Dec 2026 1:00 AM IST + on-demand via "Flex My Card") -->
+    <!-- Devengers Exclusive Cinematic Founder Pass Modal (Original Obsidian, Electric Violet & Champagne Gold Theme) -->
     <style>
         #dv-flex-card-modal {
             background:
-                radial-gradient(circle at 18% 88%, rgba(255,90,54,0.28) 0%, transparent 42%),
-                radial-gradient(circle at 14% 18%, rgba(96,125,180,0.24) 0%, transparent 46%),
-                radial-gradient(circle at 50% 42%, rgba(20,38,38,0.25) 0%, rgba(5,10,12,0.82) 78%),
-                repeating-conic-gradient(from -4deg at 50% 42%, rgba(160,196,200,0.085) 0deg 7deg, transparent 7deg 15deg),
-                linear-gradient(135deg, #0b161b 0%, #071113 55%, #0c0c10 100%);
+                radial-gradient(ellipse 65% 55% at 50% 42%, rgba(123, 66, 246, 0.34) 0%, rgba(45, 21, 92, 0.20) 42%, transparent 72%),
+                radial-gradient(circle at 82% 18%, rgba(245, 212, 135, 0.16) 0%, transparent 38%),
+                radial-gradient(circle at 18% 84%, rgba(205, 255, 41, 0.10) 0%, transparent 40%),
+                linear-gradient(160deg, #06040D 0%, #0E091E 52%, #05040A 100%);
+            overflow-x: hidden;
         }
-        #dv-card-slot {
-            width: min(360px, 88vw);
-            height: 10px;
-            border-radius: 9999px;
-            background: linear-gradient(180deg, #000 0%, #1c2430 60%, #05070a 100%);
-            box-shadow: 0 0 0 1px rgba(255,255,255,0.14), 0 8px 24px rgba(0,0,0,0.65);
-            position: relative;
-            z-index: 3;
+        /* Subtle animated perspective floor grid & floating cinema vignette */
+        #dv-cinema-aura {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(167, 139, 250, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(167, 139, 250, 0.06) 1px, transparent 1px);
+            background-size: 46px 46px;
+            mask-image: radial-gradient(circle at 50% 45%, rgba(0,0,0,0.85) 0%, transparent 72%);
+            -webkit-mask-image: radial-gradient(circle at 50% 45%, rgba(0,0,0,0.85) 0%, transparent 72%);
         }
         #dv-card-stage {
-            perspective: 1100px;
-            margin-top: -5px;
-            overflow: hidden;
-            padding: 0 14px 18px;
+            position: relative;
+            perspective: 1400px;
+            padding: 18px 16px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* Expanding shockwave ring during movie reveal */
+        #dv-shockwave {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 9999px;
+            border: 2px solid rgba(245, 212, 135, 0.85);
+            box-shadow: 0 0 36px rgba(123, 66, 246, 0.7), inset 0 0 24px rgba(245, 212, 135, 0.35);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        #dv-flex-card-modal.dv-movie-play #dv-shockwave {
+            animation: dvShockwave 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes dvShockwave {
+            0%   { transform: scale(0.3); opacity: 0; }
+            18%  { opacity: 0.95; }
+            100% { transform: scale(3.8); opacity: 0; }
         }
         #dv-metal-card {
-            width: min(336px, 82vw);
-            aspect-ratio: 1.58 / 1;
-            border-radius: 18px;
+            width: min(358px, 88vw);
+            aspect-ratio: 1.586 / 1;
+            border-radius: 20px;
             position: relative;
+            z-index: 2;
             transform-style: preserve-3d;
             background:
-                linear-gradient(125deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.02) 32%, rgba(0,0,0,0.28) 65%, rgba(255,255,255,0.09) 100%),
-                repeating-linear-gradient(90deg, rgba(255,255,255,0.024) 0px, rgba(255,255,255,0.024) 1px, transparent 1px, transparent 3px),
-                linear-gradient(145deg, #27303c 0%, #131820 55%, #0c1016 100%);
-            border: 1px solid rgba(255,255,255,0.22);
-            box-shadow: 0 28px 60px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.28);
+                radial-gradient(circle at 18% 12%, rgba(123, 66, 246, 0.32) 0%, transparent 48%),
+                radial-gradient(circle at 86% 88%, rgba(245, 212, 135, 0.16) 0%, transparent 44%),
+                linear-gradient(135deg, #1B1531 0%, #0D0A18 48%, #1A1230 100%);
+            border: 1.5px solid rgba(245, 212, 135, 0.55);
+            box-shadow:
+                0 30px 70px rgba(0, 0, 0, 0.82),
+                0 0 42px rgba(123, 66, 246, 0.32),
+                inset 0 1px 0 rgba(255, 243, 204, 0.45),
+                inset 0 0 0 4px rgba(12, 10, 22, 0.6),
+                inset 0 0 0 5px rgba(245, 212, 135, 0.18);
             transition: transform 0.14s ease-out;
             cursor: grab;
             user-select: none;
             overflow: hidden;
+        }
+        /* Holographic diagonal foil sweep */
+        #dv-foil-sweep {
+            position: absolute;
+            top: -40%;
+            left: -65%;
+            width: 55%;
+            height: 180%;
+            transform: rotate(24deg);
+            background: linear-gradient(90deg, transparent 0%, rgba(245, 212, 135, 0.28) 38%, rgba(255, 255, 255, 0.48) 50%, rgba(167, 139, 250, 0.26) 64%, transparent 100%);
+            pointer-events: none;
+            z-index: 3;
+            opacity: 0;
+        }
+        #dv-metal-card.dv-card-cinema-in #dv-foil-sweep {
+            animation: dvFoilSweep 1.1s 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes dvFoilSweep {
+            0%   { left: -65%; opacity: 0; }
+            20%  { opacity: 1; }
+            80%  { opacity: 1; }
+            100% { left: 135%; opacity: 0; }
+        }
+        /* Cinematic 3D zoom + flip movie entrance */
+        #dv-metal-card.dv-card-cinema-in {
+            animation: dvMovieReveal 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes dvMovieReveal {
+            0%   { opacity: 0; transform: translateZ(-260px) scale(0.32) rotateY(-195deg) rotateX(28deg); filter: brightness(2.1) blur(6px); }
+            35%  { opacity: 1; filter: brightness(1.35) blur(1px); }
+            72%  { transform: translateZ(20px) scale(1.04) rotateY(10deg) rotateX(-4deg); filter: brightness(1.08) blur(0); }
+            100% { opacity: 1; transform: translateZ(0) scale(1) rotateY(0deg) rotateX(0deg); filter: brightness(1) blur(0); }
+        }
+        /* Self-drawing founder autograph */
+        .dv-sign-path {
+            stroke-dasharray: 420;
+            stroke-dashoffset: 0;
+        }
+        #dv-metal-card.dv-card-cinema-in .dv-sign-path {
+            stroke-dashoffset: 420;
+            animation: dvDrawSign 1.15s 1.25s cubic-bezier(0.42, 0, 0.25, 1) forwards;
+        }
+        @keyframes dvDrawSign {
+            to { stroke-dashoffset: 0; }
+        }
+        /* Header & actions glide in like movie end-titles */
+        #dv-flex-card-modal.dv-movie-play .dv-cinema-head {
+            animation: dvGlideDown 0.8s 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        #dv-flex-card-modal.dv-movie-play .dv-cinema-actions {
+            animation: dvGlideUp 0.85s 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes dvGlideDown {
+            from { opacity: 0; transform: translateY(-18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes dvGlideUp {
+            from { opacity: 0; transform: translateY(22px); }
+            to   { opacity: 1; transform: translateY(0); }
         }
         /* Instagram-themed "Flex My Card" bar: white border in Dark Mode, black border in Light Mode */
         .dv-ig-flex-bar {
@@ -1686,37 +1776,21 @@
             color: #FFFFFF !important;
             box-shadow: 3px 3px 0px #000000;
         }
-        #dv-metal-card.dv-card-slide-in {
-            animation: dvCardEject 1.85s ease-in-out forwards;
-        }
-        /* Real step-by-step mechanical card printer ratchet feed */
-        @keyframes dvCardEject {
-            0%   { transform: translateY(-102%); opacity: 0.4; }
-            12%  { transform: translateY(-76%);  opacity: 0.9; }
-            20%  { transform: translateY(-76%);  opacity: 0.95; }
-            34%  { transform: translateY(-50%);  opacity: 1; }
-            42%  { transform: translateY(-50%);  opacity: 1; }
-            56%  { transform: translateY(-24%);  opacity: 1; }
-            64%  { transform: translateY(-24%);  opacity: 1; }
-            80%  { transform: translateY(-4%);   opacity: 1; }
-            88%  { transform: translateY(-4%);   opacity: 1; }
-            95%  { transform: translateY(2%);    opacity: 1; }
-            100% { transform: translateY(0%);    opacity: 1; }
-        }
         #dv-card-glare {
             position: absolute;
             inset: 0;
             pointer-events: none;
-            background: radial-gradient(circle at var(--gx, 30%) var(--gy, 25%), rgba(255,255,255,0.22) 0%, transparent 56%);
+            z-index: 2;
+            background: radial-gradient(circle at var(--gx, 32%) var(--gy, 22%), rgba(245, 212, 135, 0.22) 0%, rgba(167, 139, 250, 0.08) 28%, transparent 58%);
             transition: background 0.08s linear;
         }
         .dv-coin {
-            width: 48px;
-            height: 48px;
+            width: 46px;
+            height: 46px;
             border-radius: 9999px;
-            padding: 3px;
-            background: radial-gradient(circle at 30% 30%, #f8fafc 0%, #cbd5e1 42%, #64748b 82%, #1e293b 100%);
-            box-shadow: inset 0 2px 4px rgba(255,255,255,0.85), inset 0 -3px 6px rgba(0,0,0,0.45), 0 6px 16px rgba(0,0,0,0.6);
+            padding: 2.5px;
+            background: conic-gradient(from 45deg, #F5D487, #FFF6D6, #B88A38, #F5D487, #8A611E, #F5D487);
+            box-shadow: 0 0 18px rgba(245, 212, 135, 0.32), 0 6px 14px rgba(0,0,0,0.65);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1729,35 +1803,7 @@
             border-radius: 9999px;
             object-fit: cover;
             display: block;
-            background: #0b0b0d;
-        }
-        /* Keep Flex Card modal ALWAYS crisp dark-card colors even in Light Mode (peach) */
-        #dv-flex-card-modal,
-        html[data-theme="peach"] #dv-flex-card-modal,
-        html[data-theme="peach"] body #dv-flex-card-modal {
-            color: #FFFFFF !important;
-        }
-        html[data-theme="peach"] #dv-flex-card-modal :is(#dv-welcome-name, #dv-card-name, #dv-card-uid, #dv-card-meta-uid, .text-white, button),
-        #dv-flex-card-modal :is(#dv-welcome-name, #dv-card-name, #dv-card-uid, #dv-card-meta-uid) {
-            color: #FFFFFF !important;
-        }
-        html[data-theme="peach"] #dv-flex-card-modal :is(#dv-card-college, .text-slate-300, .text-slate-300\/90) {
-            color: #E2E8F0 !important;
-        }
-        html[data-theme="peach"] #dv-flex-card-modal .text-slate-400 {
-            color: #CBD5E1 !important;
-        }
-        #dv-card-brand,
-        html[data-theme="peach"] #dv-card-brand,
-        html[data-theme="peach"] #dv-flex-card-modal #dv-card-brand {
-            color: #CDFF29 !important;
-            text-shadow: 0 0 12px rgba(205, 255, 41, 0.45), 0 2px 6px rgba(0, 0, 0, 0.75) !important;
-        }
-        html[data-theme="peach"] #dv-flex-card-modal .text-sky-300 {
-            color: #7DD3FC !important;
-        }
-        html[data-theme="peach"] #dv-flex-card-modal .text-\[\#FF5A36\] {
-            color: #FF5A36 !important;
+            background: #0b0914;
         }
         .dv-guilloche {
             position: absolute;
@@ -1766,103 +1812,168 @@
             height: 100%;
             pointer-events: none;
             z-index: 0;
-            opacity: 0.38;
+            opacity: 0.42;
+        }
+        .dv-pass-cta {
+            background: linear-gradient(100deg, #F5D487 0%, #FFEFA8 48%, #CDFF29 100%) !important;
+            color: #090612 !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.7) !important;
+            box-shadow: 0 10px 30px rgba(245, 212, 135, 0.28), 0 0 24px rgba(123, 66, 246, 0.25);
+        }
+        /* Keep Founder Pass modal ALWAYS crisp regardless of site Light/Dark mode */
+        #dv-flex-card-modal,
+        html[data-theme="peach"] #dv-flex-card-modal,
+        html[data-theme="peach"] body #dv-flex-card-modal {
+            color: #FFFFFF !important;
+        }
+        html[data-theme="peach"] #dv-flex-card-modal :is(#dv-welcome-name, #dv-card-name, #dv-card-uid, #dv-card-meta-uid, .text-white, .dv-sec-btn, #dv-close-pass-btn),
+        #dv-flex-card-modal :is(#dv-welcome-name, #dv-card-name, #dv-card-uid, #dv-card-meta-uid) {
+            color: #FFFFFF !important;
+        }
+        #dv-flex-card-modal .dv-pass-cta,
+        html[data-theme="peach"] #dv-flex-card-modal .dv-pass-cta {
+            color: #090612 !important;
+        }
+        #dv-card-brand,
+        html[data-theme="peach"] #dv-card-brand,
+        html[data-theme="peach"] #dv-flex-card-modal #dv-card-brand {
+            color: #CDFF29 !important;
+            text-shadow: 0 0 14px rgba(205, 255, 41, 0.5), 0 2px 6px rgba(0, 0, 0, 0.8) !important;
+        }
+        #dv-flex-card-modal .dv-gold-txt,
+        html[data-theme="peach"] #dv-flex-card-modal .dv-gold-txt {
+            color: #F5D487 !important;
+        }
+        html[data-theme="peach"] #dv-flex-card-modal .text-slate-300,
+        html[data-theme="peach"] #dv-flex-card-modal .text-slate-400 {
+            color: #CBD5E1 !important;
         }
     </style>
 
     <div id="dv-flex-card-modal" class="hidden fixed inset-0 z-[10050] flex items-center justify-center p-4 overflow-y-auto">
-        <button type="button" onclick="closeFlexCardModal()" aria-label="Close card"
-                class="fixed top-4 right-4 z-[10060] w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 text-white border border-white/25 text-xl font-bold flex items-center justify-center cursor-pointer transition-colors">
+        <div id="dv-cinema-aura" aria-hidden="true"></div>
+        <button type="button" id="dv-close-pass-btn" onclick="closeFlexCardModal()" aria-label="Close card"
+                class="fixed top-4 right-4 z-[10060] w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 text-white border border-amber-200/35 text-xl font-bold flex items-center justify-center cursor-pointer transition-colors backdrop-blur-sm">
             &times;
         </button>
 
-        <div class="w-full max-w-md mx-auto flex flex-col items-center text-center py-6 space-y-4">
-            <div class="space-y-1">
-                <p class="text-xs sm:text-sm font-semibold text-sky-300 tracking-wide">Welcome to the crew,</p>
-                <h2 id="dv-welcome-name" class="text-3xl sm:text-4xl font-black text-white tracking-tight">Builder<span class="text-[#FF5A36]">.</span></h2>
+        <div class="relative z-[2] w-full max-w-md mx-auto flex flex-col items-center text-center py-6 space-y-3.5">
+            <div class="dv-cinema-head space-y-1">
+                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-violet-500/20 border border-[#F5D487]/40 text-[10px] font-mono uppercase tracking-[0.2em] dv-gold-txt font-bold">
+                    &#10022; Official Builders Pass
+                </span>
+                <h2 id="dv-welcome-name" class="text-3xl sm:text-4xl font-black text-white tracking-tight pt-1">Builder<span class="dv-gold-txt">.</span></h2>
             </div>
 
-            <!-- Metallic Slot + Sliding 3D Card -->
-            <div class="flex flex-col items-center w-full">
-                <div id="dv-card-slot"></div>
-                <div id="dv-card-stage">
-                    <div id="dv-metal-card" class="p-5 flex flex-col justify-between text-left">
-                        <!-- Luxury curly guilloché wave lines pattern -->
-                        <svg class="dv-guilloche" viewBox="0 0 360 228" preserveAspectRatio="none" aria-hidden="true">
-                            <g fill="none" stroke="url(#dvGoldLime)" stroke-width="0.85">
-                                <path d="M-20,175 C55,105 120,215 195,145 C265,80 310,165 390,95"/>
-                                <path d="M-20,187 C55,117 120,227 195,157 C265,92 310,177 390,107"/>
-                                <path d="M-20,199 C55,129 120,239 195,169 C265,104 310,189 390,119"/>
-                                <path d="M-20,163 C55,93 120,203 195,133 C265,68 310,153 390,83"/>
-                                <path d="M-20,151 C55,81 120,191 195,121 C265,56 310,141 390,71"/>
-                                <path d="M180,-20 C235,35 280,20 385,75" opacity="0.65"/>
-                                <path d="M168,-20 C223,47 272,30 385,87" opacity="0.5"/>
-                                <path d="M192,-20 C247,23 290,10 385,63" opacity="0.5"/>
-                                <circle cx="305" cy="175" r="78" opacity="0.35"/>
-                                <circle cx="305" cy="175" r="64" opacity="0.3"/>
-                                <circle cx="305" cy="175" r="50" opacity="0.25"/>
-                            </g>
-                            <defs>
-                                <linearGradient id="dvGoldLime" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.25"/>
-                                    <stop offset="55%" stop-color="#CDFF29" stop-opacity="0.55"/>
-                                    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.18"/>
-                                </linearGradient>
-                            </defs>
-                        </svg>
-                        <div id="dv-card-glare"></div>
-                        <div class="relative z-[1] flex items-center justify-between gap-2">
-                            <span id="dv-card-brand" class="font-black text-base tracking-tight text-[#CDFF29]">DEVENGERS</span>
-                            <span class="text-[11px] font-semibold text-slate-300 tracking-wide">Ambassador</span>
+            <!-- Cinematic 3D Stage (Zero slot, movie flip-zoom entrance!) -->
+            <div id="dv-card-stage" class="w-full">
+                <div id="dv-shockwave" aria-hidden="true"></div>
+                <div id="dv-metal-card" class="p-4 sm:p-5 flex flex-col justify-between text-left">
+                    <!-- Luxury champagne-gold & violet curly guilloché wave lines -->
+                    <svg class="dv-guilloche" viewBox="0 0 360 228" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="dvGoldViolet" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.35"/>
+                                <stop offset="50%" stop-color="#F5D487" stop-opacity="0.62"/>
+                                <stop offset="100%" stop-color="#CDFF29" stop-opacity="0.28"/>
+                            </linearGradient>
+                        </defs>
+                        <g fill="none" stroke="url(#dvGoldViolet)" stroke-width="0.85">
+                            <path d="M-20,168 C55,95 125,215 205,138 C275,72 315,155 390,82"/>
+                            <path d="M-20,180 C55,107 125,227 205,150 C275,84 315,167 390,94"/>
+                            <path d="M-20,192 C55,119 125,239 205,162 C275,96 315,179 390,106"/>
+                            <path d="M-20,156 C55,83 125,203 205,126 C275,60 315,143 390,70"/>
+                            <circle cx="315" cy="175" r="72" opacity="0.32"/>
+                            <circle cx="315" cy="175" r="56" opacity="0.25"/>
+                            <path d="M165,-16 C225,40 285,18 390,72" opacity="0.45"/>
+                            <path d="M182,-16 C242,26 296,6 390,56" opacity="0.38"/>
+                        </g>
+                    </svg>
+                    <div id="dv-card-glare"></div>
+                    <div id="dv-foil-sweep"></div>
+
+                    <!-- Top Row -->
+                    <div class="relative z-[1] flex items-center justify-between gap-2">
+                        <span id="dv-card-brand" class="font-black text-base tracking-tight">DEVENGERS</span>
+                        <span class="px-2 py-0.5 rounded-full bg-[#F5D487]/12 border border-[#F5D487]/45 text-[9px] font-mono uppercase tracking-[0.14em] dv-gold-txt font-bold">
+                            Verified Builder
+                        </span>
+                    </div>
+
+                    <!-- Middle Row: Pure White Name + Unified Verified Quote (Zero College Name) -->
+                    <div class="relative z-[1] space-y-1 my-auto pt-1">
+                        <div id="dv-card-name" class="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight truncate">Builder</div>
+                        <div id="dv-card-quote" class="text-[10.5px] dv-gold-txt font-semibold tracking-wide opacity-90">
+                            Verified Builder &bull; Official Devengers Crew
                         </div>
-                        <div class="relative z-[1] space-y-0.5 my-auto pt-2">
-                            <div id="dv-card-name" class="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight truncate">Builder</div>
-                            <div id="dv-card-college" class="text-[11px] text-slate-300/90 font-medium truncate hidden"></div>
+                    </div>
+
+                    <!-- Bottom Row: UID + Founder & CEO Handwritten Autograph + Gold Coin Logo -->
+                    <div class="relative z-[1] flex items-end justify-between gap-2 pt-1">
+                        <div class="shrink-0 pr-1">
+                            <div class="text-[8px] font-mono uppercase tracking-[0.18em] text-slate-400">Pass ID</div>
+                            <div id="dv-card-uid" class="text-[12.5px] sm:text-base font-mono font-black text-white tracking-wide leading-tight">DEV-XXXXXX</div>
                         </div>
-                        <div class="relative z-[1] flex items-end justify-between gap-2">
-                            <div>
-                                <div class="text-[9px] font-mono uppercase tracking-[0.18em] text-slate-400">UID</div>
-                                <div id="dv-card-uid" class="text-lg font-mono font-black text-white tracking-wider">DEV-XXXXXX</div>
+
+                        <!-- Kishan Nishad Handwritten Cursive Signature -->
+                        <div class="flex flex-col items-center justify-end min-w-0 px-0.5 pb-0.5">
+                            <svg viewBox="0 0 180 46" class="w-20 sm:w-28 h-6 sm:h-7 overflow-visible" aria-label="Kishan Nishad Signature">
+                                <defs>
+                                    <linearGradient id="dvSignInk" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#FFF7DC"/>
+                                        <stop offset="55%" stop-color="#F5D487"/>
+                                        <stop offset="100%" stop-color="#D6A954"/>
+                                    </linearGradient>
+                                </defs>
+                                <!-- Stylish K + cursive ishan + N + flourish -->
+                                <path class="dv-sign-path" fill="none" stroke="url(#dvSignInk)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
+                                      d="M12,35 C15,19 20,10 24,8 C21,18 18,27 16,32 C24,22 33,14 39,12 C32,19 24,23 21,25 C28,27 33,34 41,29 C45,26 48,19 52,20 C54,21 50,30 55,29 C60,28 63,21 67,22 C70,23 68,29 73,28 C78,27 83,13 86,10 C82,21 80,29 85,29 C90,29 94,21 98,22 C102,23 101,30 107,28 C113,26 118,16 123,12 C121,21 120,28 124,29 C129,30 135,19 140,14 C138,22 138,29 144,28 C151,27 160,20 168,18 M20,40 C66,36 120,33 172,35"/>
+                            </svg>
+                            <div class="text-[6px] sm:text-[7px] font-mono uppercase tracking-[0.08em] sm:tracking-[0.12em] text-slate-300/90 leading-none mt-0.5 whitespace-nowrap">
+                                Kishan Nishad &bull; Founder &amp; CEO
                             </div>
-                            <div class="dv-coin">
-                                <img src="Assets/devengers-logo.png" alt="Devengers" />
-                            </div>
+                        </div>
+
+                        <div class="dv-coin">
+                            <img src="Assets/devengers-logo.png" alt="Devengers" />
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="text-[11px] font-mono text-slate-400 space-y-1">
-                <div>Card no. <strong id="dv-card-meta-uid" class="text-white">DEV-XXXXXX</strong> &nbsp;•&nbsp; Issued <span id="dv-card-issued">22 Dec 2026</span></div>
-                <div class="opacity-75">Move your mouse or finger over the card</div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="w-full max-w-[320px] space-y-2.5 pt-1">
-                <button type="button" id="dv-flex-share-btn" onclick="openFlexExportPanel()"
-                        class="w-full py-3 px-5 rounded-full bg-gradient-to-r from-[#FF5A36] to-[#FF3B1F] hover:opacity-95 text-white font-black text-sm shadow-lg cursor-pointer inline-flex items-center justify-center gap-2 transition-transform active:scale-95">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-                    <span>Flex my card</span>
-                </button>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="copyFlexUid()" class="py-2.5 px-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/15 cursor-pointer">Copy UID</button>
-                    <button type="button" onclick="replayFlexCardReveal()" class="py-2.5 px-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/15 cursor-pointer">Replay reveal</button>
+            <div class="dv-cinema-actions w-full flex flex-col items-center space-y-3">
+                <div class="text-[11px] font-mono text-slate-400 space-y-0.5">
+                    <div>Pass <strong id="dv-card-meta-uid" class="text-white">DEV-XXXXXX</strong> &nbsp;&bull;&nbsp; Issued <span id="dv-card-issued">22 Dec 2026</span></div>
+                    <div class="opacity-75">Tilt your card with mouse or finger</div>
                 </div>
-                <button type="button" onclick="closeFlexCardModal()"
-                        class="w-full py-2.5 px-5 rounded-full bg-white/5 hover:bg-white/15 text-white font-bold text-xs border border-white/15 cursor-pointer">
-                    Let's go
-                </button>
-            </div>
 
-            <!-- Export / LinkedIn Share Panel with QR Canvas -->
-            <div id="dv-export-panel" class="hidden w-full rounded-2xl bg-black/55 border border-white/15 p-3.5 space-y-3">
-                <canvas id="dv-share-canvas" width="1200" height="630" class="w-full rounded-xl border border-white/15 bg-[#070b10]"></canvas>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <button type="button" onclick="downloadFlexCardPng()" class="py-2 px-3 rounded-xl bg-[#CDFF29] text-black font-black text-[11px] uppercase cursor-pointer">Download PNG</button>
-                    <button type="button" onclick="shareFlexCardLinkedIn()" class="py-2 px-3 rounded-xl bg-[#0A66C2] text-white font-black text-[11px] uppercase cursor-pointer">Share LinkedIn</button>
-                    <button type="button" onclick="nativeShareFlexCard()" class="py-2 px-3 rounded-xl bg-white/15 text-white font-black text-[11px] uppercase cursor-pointer border border-white/20">Share App</button>
+                <!-- Action Buttons -->
+                <div class="w-full max-w-[330px] space-y-2.5">
+                    <button type="button" id="dv-flex-share-btn" onclick="openFlexExportPanel()"
+                            class="dv-pass-cta w-full py-3 px-5 rounded-full font-black text-sm cursor-pointer inline-flex items-center justify-center gap-2 transition-transform active:scale-95 hover:brightness-105">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                        <span>Share My Pass</span>
+                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="copyFlexUid()" class="dv-sec-btn py-2.5 px-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-[#F5D487]/30 cursor-pointer">Copy UID</button>
+                        <button type="button" onclick="replayFlexCardReveal()" class="dv-sec-btn py-2.5 px-3 rounded-full bg-violet-500/20 hover:bg-violet-500/35 text-white font-bold text-xs border border-violet-300/35 cursor-pointer">&#9654; Replay Cinema</button>
+                    </div>
+                    <button type="button" onclick="closeFlexCardModal()"
+                            class="dv-sec-btn w-full py-2.5 px-5 rounded-full bg-white/5 hover:bg-white/15 text-white font-bold text-xs border border-white/15 cursor-pointer">
+                        Enter Arena &rarr;
+                    </button>
                 </div>
-                <p class="text-[10px] font-mono text-slate-400">QR code links directly to your Refer &amp; Earn page — "Scan to earn goodies"!</p>
+
+                <!-- Export / LinkedIn Share Panel with QR Canvas -->
+                <div id="dv-export-panel" class="hidden w-full rounded-2xl bg-black/65 border border-[#F5D487]/35 p-3.5 space-y-3">
+                    <canvas id="dv-share-canvas" width="1200" height="630" class="w-full rounded-xl border border-[#F5D487]/30 bg-[#06040D]"></canvas>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button type="button" onclick="downloadFlexCardPng()" class="py-2 px-3 rounded-xl bg-[#CDFF29] text-black font-black text-[11px] uppercase cursor-pointer">Download PNG</button>
+                        <button type="button" onclick="shareFlexCardLinkedIn()" class="py-2 px-3 rounded-xl bg-[#0A66C2] text-white font-black text-[11px] uppercase cursor-pointer">Share LinkedIn</button>
+                        <button type="button" onclick="nativeShareFlexCard()" class="py-2 px-3 rounded-xl bg-white/15 text-white font-black text-[11px] uppercase cursor-pointer border border-white/20">Share App</button>
+                    </div>
+                    <p class="text-[10px] font-mono text-slate-400">QR code links directly to your Refer &amp; Earn page — &ldquo;Scan to earn goodies&rdquo;!</p>
+                </div>
             </div>
         </div>
     </div>
@@ -1904,7 +2015,7 @@
                     const py = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
                     const rx = (0.5 - py) * 20;
                     const ry = (px - 0.5) * 22;
-                    card.classList.remove('dv-card-slide-in');
+                    card.classList.remove('dv-card-cinema-in');
                     card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
                     if (glare) {
                         glare.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
@@ -1926,35 +2037,40 @@
             window.openFlexCardModal = function(opts = {}) {
                 const d = readCardDataFromDomOrUser();
                 const firstName = (d.name || 'Builder').split(' ')[0];
-                document.getElementById('dv-welcome-name').innerHTML = `${firstName.replace(/[&<>"']/g, '')}<span class="text-[#FF5A36]">.</span>`;
+                document.getElementById('dv-welcome-name').innerHTML = `${firstName.replace(/[&<>"']/g, '')}<span class="dv-gold-txt">.</span>`;
                 document.getElementById('dv-card-name').textContent = d.name;
-                const colEl = document.getElementById('dv-card-college');
-                const subNote = d.college ? d.college : 'Verified Builder • Official Devengers Crew';
-                colEl.textContent = subNote;
-                colEl.classList.remove('hidden');
+                // Unified elite quote for every member — never displays college name
+                const quoteEl = document.getElementById('dv-card-quote');
+                if (quoteEl) quoteEl.textContent = 'Verified Builder • Official Devengers Crew';
                 document.getElementById('dv-card-uid').textContent = d.uid;
                 document.getElementById('dv-card-meta-uid').textContent = d.uid;
                 document.getElementById('dv-card-issued').textContent = d.issued;
                 document.getElementById('dv-export-panel').classList.add('hidden');
-                document.getElementById('dv-flex-card-modal').classList.remove('hidden');
+                const modal = document.getElementById('dv-flex-card-modal');
+                modal.classList.remove('hidden');
                 document.body.classList.add('overflow-hidden');
                 bindCardTilt();
                 if (opts.replay !== false) window.replayFlexCardReveal();
             };
 
             window.closeFlexCardModal = function() {
-                document.getElementById('dv-flex-card-modal').classList.add('hidden');
+                const modal = document.getElementById('dv-flex-card-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('dv-movie-play');
                 document.body.classList.remove('overflow-hidden');
                 try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch (_) {}
             };
 
             window.replayFlexCardReveal = function() {
+                const modal = document.getElementById('dv-flex-card-modal');
                 const card = document.getElementById('dv-metal-card');
-                if (!card) return;
+                if (!modal || !card) return;
                 card.style.transform = '';
-                card.classList.remove('dv-card-slide-in');
+                modal.classList.remove('dv-movie-play');
+                card.classList.remove('dv-card-cinema-in');
                 void card.offsetWidth;
-                card.classList.add('dv-card-slide-in');
+                modal.classList.add('dv-movie-play');
+                card.classList.add('dv-card-cinema-in');
             };
 
             window.copyFlexUid = function() {
@@ -1980,108 +2096,107 @@
                 const ctx = cv.getContext('2d');
                 const W = 1200, H = 630;
 
-                // Dark sunburst background
-                ctx.fillStyle = '#070b10';
+                // Royal obsidian + electric violet + champagne gold aurora background
+                ctx.fillStyle = '#06040D';
                 ctx.fillRect(0, 0, W, H);
-                const bgGlow = ctx.createRadialGradient(W * 0.38, H * 0.5, 40, W * 0.38, H * 0.5, 620);
-                bgGlow.addColorStop(0, '#1e293b');
-                bgGlow.addColorStop(1, '#05070b');
-                ctx.fillStyle = bgGlow;
-                ctx.fillRect(0, 0, W, H);
+                const bgViolet = ctx.createRadialGradient(W * 0.36, H * 0.48, 30, W * 0.36, H * 0.48, 600);
+                bgViolet.addColorStop(0, 'rgba(123,66,246,0.42)');
+                bgViolet.addColorStop(0.55, 'rgba(45,21,92,0.18)');
+                bgViolet.addColorStop(1, 'transparent');
+                ctx.fillStyle = bgViolet; ctx.fillRect(0, 0, W, H);
 
-                // Crisp sunburst rays matching live modal
-                ctx.save();
-                ctx.translate(W * 0.38, H * 0.5);
-                for (let i = 0; i < 24; i++) {
-                    ctx.rotate(Math.PI / 12);
-                    ctx.fillStyle = 'rgba(160,196,200,0.08)';
-                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(820, -30); ctx.lineTo(820, 30); ctx.closePath(); ctx.fill();
-                }
-                ctx.restore();
+                const bgGold = ctx.createRadialGradient(W * 0.85, H * 0.14, 20, W * 0.85, H * 0.14, 420);
+                bgGold.addColorStop(0, 'rgba(245,212,135,0.22)');
+                bgGold.addColorStop(1, 'transparent');
+                ctx.fillStyle = bgGold; ctx.fillRect(0, 0, W, H);
 
-                // Warm accent glow bottom-left
-                const warm = ctx.createRadialGradient(140, H - 60, 20, 140, H - 60, 360);
-                warm.addColorStop(0, 'rgba(255,90,54,0.28)');
-                warm.addColorStop(1, 'transparent');
-                ctx.fillStyle = warm; ctx.fillRect(0, 0, W, H);
+                const bgLime = ctx.createRadialGradient(130, H - 50, 20, 130, H - 50, 340);
+                bgLime.addColorStop(0, 'rgba(205,255,41,0.12)');
+                bgLime.addColorStop(1, 'transparent');
+                ctx.fillStyle = bgLime; ctx.fillRect(0, 0, W, H);
+
+                // Subtle architectural grid
+                ctx.strokeStyle = 'rgba(167,139,250,0.06)'; ctx.lineWidth = 1;
+                for (let gx = 0; gx < W; gx += 48) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+                for (let gy = 0; gy < H; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
 
                 // Heading top-left
-                ctx.fillStyle = '#93c5fd';
-                ctx.font = '700 22px system-ui, -apple-system, sans-serif';
-                ctx.fillText('OFFICIAL DEVENGERS AMBASSADOR', 78, 92);
+                ctx.fillStyle = '#F5D487';
+                ctx.font = '800 20px system-ui, -apple-system, sans-serif';
+                ctx.fillText('✦  OFFICIAL DEVENGERS BUILDERS PASS', 76, 86);
 
-                // Metallic tilted card
+                // Tilted Royal Obsidian & Gold Foil card
                 ctx.save();
-                ctx.translate(410, 340);
-                ctx.rotate(-0.045);
-                const cw = 640, ch = 390, cx = -cw / 2, cy = -ch / 2;
-                ctx.shadowColor = 'rgba(0,0,0,0.72)'; ctx.shadowBlur = 46; ctx.shadowOffsetY = 26;
+                ctx.translate(415, 342);
+                ctx.rotate(-0.035);
+                const cw = 650, ch = 400, cx = -cw / 2, cy = -ch / 2;
+                ctx.shadowColor = 'rgba(0,0,0,0.82)'; ctx.shadowBlur = 52; ctx.shadowOffsetY = 28;
                 const cg = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
-                cg.addColorStop(0, '#3a4656');
-                cg.addColorStop(0.28, '#1b222c');
-                cg.addColorStop(0.54, '#2a3340');
-                cg.addColorStop(0.78, '#11161d');
-                cg.addColorStop(1, '#090c11');
+                cg.addColorStop(0, '#1D1635');
+                cg.addColorStop(0.5, '#0D0A18');
+                cg.addColorStop(1, '#1A1230');
                 drawRoundedRect(ctx, cx, cy, cw, ch, 30);
                 ctx.fillStyle = cg; ctx.fill();
                 ctx.shadowColor = 'transparent';
 
-                // Brushed metal micro-grain & diagonal specular sheen clipped to card
+                // Guilloché curved gold/violet waves clipped inside card
                 ctx.save();
                 drawRoundedRect(ctx, cx, cy, cw, ch, 30);
                 ctx.clip();
-                for (let gx = cx; gx < cx + cw; gx += 3) {
-                    ctx.fillStyle = (gx % 6 === 0) ? 'rgba(255,255,255,0.032)' : 'rgba(0,0,0,0.05)';
-                    ctx.fillRect(gx, cy, 1, ch);
+                ctx.strokeStyle = 'rgba(245,212,135,0.22)'; ctx.lineWidth = 1.4;
+                for (let i = 0; i < 4; i++) {
+                    const oy = i * 18;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 20, cy + 280 + oy);
+                    ctx.bezierCurveTo(cx + 120, cy + 165 + oy, cx + 280, cy + 350 + oy, cx + cw + 20, cy + 145 + oy);
+                    ctx.stroke();
                 }
-                const sheen = ctx.createLinearGradient(cx - 80, cy + 40, cx + cw * 0.72, cy + ch);
+                const sheen = ctx.createLinearGradient(cx - 80, cy + 20, cx + cw * 0.72, cy + ch);
                 sheen.addColorStop(0, 'rgba(255,255,255,0)');
-                sheen.addColorStop(0.45, 'rgba(255,255,255,0.13)');
-                sheen.addColorStop(0.56, 'rgba(255,255,255,0.03)');
-                sheen.addColorStop(1, 'rgba(255,255,255,0)');
-                ctx.fillStyle = sheen;
-                ctx.fillRect(cx, cy, cw, ch);
+                sheen.addColorStop(0.45, 'rgba(245,212,135,0.14)');
+                sheen.addColorStop(0.54, 'rgba(255,255,255,0.08)');
+                sheen.addColorStop(1, 'rgba(167,139,250,0)');
+                ctx.fillStyle = sheen; ctx.fillRect(cx, cy, cw, ch);
                 ctx.restore();
 
-                // Sharp double metallic rim bevel
+                // Champagne gold double rim
                 drawRoundedRect(ctx, cx, cy, cw, ch, 30);
-                ctx.strokeStyle = 'rgba(255,255,255,0.34)'; ctx.lineWidth = 2.5; ctx.stroke();
-                drawRoundedRect(ctx, cx + 4, cy + 4, cw - 8, ch - 8, 26);
-                ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1; ctx.stroke();
-
-                // Subtle titanium EMV-style chip accent
-                const chipX = cx + 44, chipY = cy + 102, chipW = 48, chipH = 34;
-                const chipG = ctx.createLinearGradient(chipX, chipY, chipX + chipW, chipY + chipH);
-                chipG.addColorStop(0, '#cbd5e1'); chipG.addColorStop(0.5, '#64748b'); chipG.addColorStop(1, '#e2e8f0');
-                drawRoundedRect(ctx, chipX, chipY, chipW, chipH, 6);
-                ctx.fillStyle = chipG; ctx.fill();
-                ctx.strokeStyle = 'rgba(15,23,42,0.55)'; ctx.lineWidth = 1; ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(chipX + chipW / 2, chipY); ctx.lineTo(chipX + chipW / 2, chipY + chipH);
-                ctx.moveTo(chipX, chipY + chipH / 2); ctx.lineTo(chipX + chipW, chipY + chipH / 2);
-                ctx.stroke();
+                ctx.strokeStyle = 'rgba(245,212,135,0.68)'; ctx.lineWidth = 2.6; ctx.stroke();
+                drawRoundedRect(ctx, cx + 8, cy + 8, cw - 16, ch - 16, 24);
+                ctx.strokeStyle = 'rgba(245,212,135,0.18)'; ctx.lineWidth = 1; ctx.stroke();
 
                 // Card content
                 ctx.fillStyle = '#CDFF29'; ctx.font = '900 32px system-ui, sans-serif';
-                ctx.fillText('DEVENGERS', cx + 44, cy + 68);
-                ctx.fillStyle = '#cbd5e1'; ctx.font = '600 22px system-ui, sans-serif';
-                ctx.textAlign = 'right'; ctx.fillText('Ambassador', cx + cw - 44, cy + 66);
+                ctx.fillText('DEVENGERS', cx + 44, cy + 72);
+                ctx.fillStyle = '#F5D487'; ctx.font = '700 16px monospace';
+                ctx.textAlign = 'right'; ctx.fillText('VERIFIED BUILDER', cx + cw - 44, cy + 68);
                 ctx.textAlign = 'left';
 
-                ctx.fillStyle = '#ffffff'; ctx.font = '900 48px system-ui, sans-serif';
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 46px system-ui, sans-serif';
                 ctx.fillText(d.name.slice(0, 22), cx + 44, cy + 195);
-                const canvasSubNote = d.college ? d.college.slice(0, 44) : 'Verified Builder • Official Devengers Crew';
-                ctx.fillStyle = '#cbd5e1'; ctx.font = '500 22px system-ui, sans-serif';
-                ctx.fillText(canvasSubNote, cx + 44, cy + 236);
-                ctx.fillStyle = '#94a3b8'; ctx.font = '700 18px monospace';
-                ctx.fillText('UID', cx + 44, cy + 305);
-                ctx.fillStyle = '#ffffff'; ctx.font = '900 34px monospace';
+                ctx.fillStyle = '#F5D487'; ctx.font = '600 21px system-ui, sans-serif';
+                ctx.fillText('Verified Builder • Official Devengers Crew', cx + 44, cy + 234);
+
+                ctx.fillStyle = '#94a3b8'; ctx.font = '700 15px monospace';
+                ctx.fillText('PASS ID', cx + 44, cy + 312);
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 29px monospace';
                 ctx.fillText(d.uid, cx + 44, cy + 348);
 
-                // Circular Devengers logo coin emblem
-                const coinCx = cx + cw - 82, coinCy = cy + 314, coinR = 44;
+                // Founder & CEO handwritten signature on share PNG
+                ctx.save();
+                ctx.translate(cx + 258, cy + 292);
+                ctx.scale(1.12, 1.12);
+                const sigPath = new Path2D('M12,35 C15,19 20,10 24,8 C21,18 18,27 16,32 C24,22 33,14 39,12 C32,19 24,23 21,25 C28,27 33,34 41,29 C45,26 48,19 52,20 C54,21 50,30 55,29 C60,28 63,21 67,22 C70,23 68,29 73,28 C78,27 83,13 86,10 C82,21 80,29 85,29 C90,29 94,21 98,22 C102,23 101,30 107,28 C113,26 118,16 123,12 C121,21 120,28 124,29 C129,30 135,19 140,14 C138,22 138,29 144,28 C151,27 160,20 168,18 M20,40 C66,36 120,33 172,35');
+                ctx.strokeStyle = '#F5D487'; ctx.lineWidth = 2.1; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                ctx.stroke(sigPath);
+                ctx.restore();
+                ctx.fillStyle = '#CBD5E1'; ctx.font = '600 12px monospace';
+                ctx.fillText('KISHAN NISHAD • FOUNDER & CEO', cx + 258, cy + 354);
+
+                // Circular Devengers logo champagne-gold coin emblem
+                const coinCx = cx + cw - 80, coinCy = cy + 318, coinR = 44;
                 const coinG = ctx.createRadialGradient(coinCx - 12, coinCy - 12, 8, coinCx, coinCy, coinR);
-                coinG.addColorStop(0, '#f8fafc'); coinG.addColorStop(0.55, '#cbd5e1'); coinG.addColorStop(1, '#334155');
+                coinG.addColorStop(0, '#FFF6D6'); coinG.addColorStop(0.55, '#F5D487'); coinG.addColorStop(1, '#8A611E');
                 ctx.beginPath(); ctx.arc(coinCx, coinCy, coinR, 0, Math.PI * 2);
                 ctx.fillStyle = coinG; ctx.fill();
                 await new Promise(resolve => {
@@ -2089,13 +2204,13 @@
                     li.onload = () => {
                         ctx.save();
                         ctx.beginPath(); ctx.arc(coinCx, coinCy, coinR - 4, 0, Math.PI * 2); ctx.clip();
-                        ctx.fillStyle = '#0b0b0d'; ctx.fillRect(coinCx - coinR, coinCy - coinR, coinR * 2, coinR * 2);
+                        ctx.fillStyle = '#0b0914'; ctx.fillRect(coinCx - coinR, coinCy - coinR, coinR * 2, coinR * 2);
                         ctx.drawImage(li, coinCx - (coinR - 4), coinCy - (coinR - 4), (coinR - 4) * 2, (coinR - 4) * 2);
                         ctx.restore();
                         resolve();
                     };
                     li.onerror = () => {
-                        ctx.fillStyle = '#0f172a'; ctx.font = '900 28px system-ui, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillStyle = '#090612'; ctx.font = '900 28px system-ui, sans-serif'; ctx.textAlign = 'center';
                         ctx.fillText('DV', coinCx, coinCy + 10);
                         ctx.textAlign = 'left';
                         resolve();
@@ -2105,10 +2220,10 @@
                 ctx.restore();
 
                 // Right QR panel ("Scan to earn goodies")
-                const qx = 855, qy = 148, qw = 278, qh = 342;
+                const qx = 858, qy = 148, qw = 278, qh = 342;
                 drawRoundedRect(ctx, qx, qy, qw, qh, 24);
-                ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fill();
-                ctx.strokeStyle = 'rgba(205,255,41,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = 'rgba(20,14,38,0.78)'; ctx.fill();
+                ctx.strokeStyle = 'rgba(245,212,135,0.52)'; ctx.lineWidth = 2; ctx.stroke();
 
                 const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(d.shareUrl)}`;
                 await new Promise(resolve => {
