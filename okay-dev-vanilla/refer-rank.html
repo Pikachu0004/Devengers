@@ -1666,10 +1666,7 @@
 
         /* ===== CARD 1 MODAL: Obsidian + Devengers Yellow (#FCE205) + Crisp White ===== */
         #dv-flex-card-modal {
-            background:
-                radial-gradient(ellipse 70% 55% at 50% 45%, rgba(252, 226, 5, 0.12) 0%, transparent 65%),
-                radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.08) 0%, transparent 35%),
-                linear-gradient(180deg, #0b0b0e 0%, #15161c 55%, #09090c 100%);
+            background: #0a0a0c url('Assets/id-avatars/card-hex-bg.webp') center / cover no-repeat;
         }
         #dv-notch-shadow {
             position: fixed;
@@ -1760,10 +1757,7 @@
 
         /* ===== CARD 2 MODAL: MATTE CHARCOAL ASPHALT + ACID LIME (#D9F53A) + JET BLACK ===== */
         #dv-gift-modal {
-            background-color: #161718;
-            background-image:
-                radial-gradient(ellipse 70% 55% at 50% 42%, rgba(255,255,255,0.06) 0%, transparent 65%),
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.26'/%3E%3C/svg%3E");
+            background: #0d0d0f url('Assets/id-avatars/id-stone-bg.webp') center / cover no-repeat;
         }
         #dv-gift-modal,
         html[data-theme="peach"] #dv-gift-modal { color: #FFFFFF !important; }
@@ -2059,7 +2053,7 @@
             <div id="dv-gift-step-card" class="hidden w-full flex flex-col items-center space-y-3">
                 <div id="dv-id-hanging-wrap" class="flex flex-col items-center">
                     <div class="dv-lanyard-strap" aria-hidden="true"><span>DEVENGERS &#10037; DEVENGERS</span></div>
-                    <img src="Assets/id-avatars/lanyard-hook.png" alt="" aria-hidden="true" class="w-11 h-auto -mt-3 -mb-4 relative z-[6] pointer-events-none select-none drop-shadow-xl"/>
+                    <img src="Assets/id-avatars/lanyard-hook-chrome.png" alt="" aria-hidden="true" class="w-9 h-auto -mt-2 -mb-5 relative z-[6] pointer-events-none select-none drop-shadow-xl"/>
                     <div class="dv-id-stack">
                         <!-- Tilted Acid-Lime Back Layer -->
                         <div class="dv-id-peek-card" aria-hidden="true">
@@ -2079,9 +2073,9 @@
                                     <polygon points="256,12 256,114 184,128" fill="#FFFFFF"/>
                                     <!-- Small yellow slash -->
                                     <polygon points="196,138 226,186 218,191 188,143" fill="#FCE205"/>
-                                    <!-- Inverted white shard (bottom-left, was black) -->
-                                    <polygon points="0,285 68,396 0,396" fill="#FFFFFF"/>
-                                    <polygon points="0,335 42,396 22,396 0,360" fill="#FCE205"/>
+                                    <!-- Inverted white shard (bottom-left, tucked neatly below UID & barcode) -->
+                                    <polygon points="0,362 34,396 0,396" fill="#FFFFFF"/>
+                                    <polygon points="0,378 18,396 8,396 0,388" fill="#FCE205"/>
                                     <rect x="0" y="388" width="256" height="8" fill="#FCE205"/>
                                 </svg>
                                 <div class="relative z-[1] w-full flex flex-col items-center pt-5 px-4 h-full">
@@ -2500,16 +2494,13 @@
                 yg.addColorStop(0, '#FCE205'); yg.addColorStop(1, '#EAB308');
                 ctx.fillStyle = yg; ctx.fillRect(W / 2, 0, W / 2, H);
 
-                // Fine grain texture across left dark side + subtle sheen on yellow side
-                for (let i = 0; i < 12000; i++) {
-                    const nx = (i * 7919) % (W / 2), ny = (i * 6271) % H;
-                    ctx.fillStyle = (i % 3 === 0) ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.22)';
-                    ctx.fillRect(nx, ny, 2, 2);
-                }
-                for (let i = 0; i < 5000; i++) {
-                    const nx = W / 2 + ((i * 5413) % (W / 2)), ny = (i * 4211) % H;
-                    ctx.fillStyle = (i % 2 === 0) ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
-                    ctx.fillRect(nx, ny, 2, 2);
+                // Draw real matte black stone texture on left half (instant GPU blit, zero lag!)
+                const stoneBg = await loadImg('Assets/id-avatars/id-stone-bg.webp');
+                if (stoneBg) {
+                    ctx.save();
+                    ctx.beginPath(); ctx.rect(0, 0, W / 2, H); ctx.clip();
+                    ctx.drawImage(stoneBg, 0, 0, W / 2, H);
+                    ctx.restore();
                 }
 
                 // Huge vertical bold typography on Left Dark Panel
@@ -2565,13 +2556,8 @@
                 ctx.fillStyle = '#101218'; ctx.font = '900 18px system-ui,sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText('HACK DEVENGERS 3.0', 0, 5); ctx.restore();
 
-                // Real extracted chrome swivel lobster clasp hook
-                const hookImg = await loadImg('Assets/id-avatars/lanyard-hook.png');
-                if (hookImg) {
-                    ctx.drawImage(hookImg, cx - 34, 294, 68, 152);
-                } else {
-                    ctx.fillStyle = '#101218'; drawRoundRect(ctx, cx - 28, 302, 56, 62, 10); ctx.fill();
-                }
+                // Black woven lanyard joiner sitting cleanly over strap tip
+                ctx.fillStyle = '#101218'; drawRoundRect(ctx, cx - 26, 298, 52, 42, 8); ctx.fill();
 
                 // Large Razor-Sharp Hanging Matte Jet-Black ID Card (front face, easy to read!)
                 const idW = 390, idH = 576, idX = cx - idW / 2, idY = 386;
@@ -2680,12 +2666,21 @@
                 ctx.fillText('devengers.org/refer-rank', qx + qSize / 2, qy + qSize + 58);
                 ctx.restore();
 
+                // Draw chrome swivel lobster clasp hook straight into the card top slot (zero gap!)
+                const hookChrome = await loadImg('Assets/id-avatars/lanyard-hook-chrome.png');
+                if (hookChrome) {
+                    ctx.drawImage(hookChrome, cx - 29, 326, 58, 88);
+                }
+
                 // Top-right crisp Devengers badge on yellow side
                 ctx.textAlign = 'right';
                 ctx.fillStyle = '#101218'; ctx.font = '900 22px system-ui,sans-serif';
                 ctx.fillText('DEVENGERS', W - 56, 72);
                 ctx.font = '700 13px monospace';
                 ctx.fillText('HACK DEVENGERS 3.0  •  2027', W - 56, 94);
+                // Small black www.devengers.org in bottom-right corner
+                ctx.fillStyle = '#0B0C0E'; ctx.font = '700 15px monospace';
+                ctx.fillText('www.devengers.org', W - 36, H - 30);
                 ctx.textAlign = 'left';
             }
 
