@@ -453,6 +453,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header('Connection', 'close')
         self.send_header('Vary', 'Accept-Encoding')
         self.send_header('Cache-Control', 'public, max-age=30, s-maxage=90, stale-while-revalidate=300')
+        self._cache_header_sent = True
         self.end_headers()
         self.wfile.write(payload)
         return True
@@ -516,6 +517,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
             self.send_header('Pragma', 'no-cache')
             self.send_header('Expires', '0')
+        self._cache_header_sent = True
         if extra_headers:
             for k, v in extra_headers.items():
                 self.send_header(k, v)
@@ -667,7 +669,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-cache, no-store, must-revalidate')
         elif is_cacheable_asset:
             self.send_header('Cache-Control', 'public, max-age=86400, stale-while-revalidate=3600')
-        else:
+        elif not getattr(self, '_cache_header_sent', False):
             self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
             self.send_header('Pragma', 'no-cache')
             self.send_header('Expires', '0')
