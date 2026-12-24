@@ -451,7 +451,8 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header('X-Cache', 'HIT')
         self.apply_cors_headers()
         self.send_header('Connection', 'close')
-        self.send_header('Cache-Control', 'public, max-age=20, stale-while-revalidate=90')
+        self.send_header('Vary', 'Accept-Encoding')
+        self.send_header('Cache-Control', 'public, max-age=30, s-maxage=90, stale-while-revalidate=300')
         self.end_headers()
         self.wfile.write(payload)
         return True
@@ -509,7 +510,8 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header('Connection', 'close')
         if is_public_cached:
             self.send_header('X-Cache', 'MISS')
-            self.send_header('Cache-Control', 'public, max-age=20, stale-while-revalidate=90')
+            self.send_header('Vary', 'Accept-Encoding')
+            self.send_header('Cache-Control', 'public, max-age=30, s-maxage=90, stale-while-revalidate=300')
         else:
             self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
             self.send_header('Pragma', 'no-cache')
