@@ -172,7 +172,7 @@
     <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css?v=20261225i">
+    <link rel="stylesheet" href="style.css?v=20261225j">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
 
@@ -859,16 +859,16 @@
             </div>
         </section>
 
-        <!-- 3. FEATURED CAROUSEL (Live Events First + Separate 9:16 Subsection Posters + Auto-Swipe) -->
+        <!-- 3. FEATURED PAGES CAROUSEL (Pure A4 Portrait Posters • No Text Overlays) -->
         <section id="featured-section" class="space-y-4" aria-roledescription="carousel"
-            aria-label="Featured Events and Platform Subsections">
+            aria-label="Featured Pages">
             <div class="flex items-center justify-between gap-4">
                 <div class="space-y-1">
                     <span class="sec-pill bg-violet-100 text-violet-700 border border-violet-200">★ Handpicked
                         Spotlight</span>
-                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Featured</h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Live featured events first, followed by Hackathons,
-                        Quizzes, Internships, Jobs, DSA, Campus PYQs &amp; Free Courses</p>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Featured Pages</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">All Events, Free Courses, Campus PYQs, DevCircle,
+                        Project Gallery &amp; Daily DSA</p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <a href="/events"
@@ -876,12 +876,12 @@
                         View All &rarr;
                     </a>
                     <button type="button" onclick="scrollCarousel('featured-carousel-track', -1)"
-                        aria-label="Previous featured poster"
+                        aria-label="Previous featured page"
                         class="w-9 h-9 rounded-full bg-white hover:bg-violet-600 text-slate-700 hover:text-white border border-slate-200 shadow-sm flex items-center justify-center font-bold cursor-pointer transition-colors">
                         &lsaquo;
                     </button>
                     <button type="button" onclick="scrollCarousel('featured-carousel-track', 1)"
-                        aria-label="Next featured poster"
+                        aria-label="Next featured page"
                         class="w-9 h-9 rounded-full bg-white hover:bg-violet-600 text-slate-700 hover:text-white border border-slate-200 shadow-sm flex items-center justify-center font-bold cursor-pointer transition-colors">
                         &rsaquo;
                     </button>
@@ -889,70 +889,70 @@
             </div>
 
             <div id="featured-carousel-track" class="carousel-track pb-3" tabindex="0" role="group"
-                aria-label="Featured 9:16 poster slides">
-                <article class="min-w-[235px] sm:min-w-[250px] flex flex-col gap-2.5 group">
-                    <a href="/refer-rank"
-                        class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-violet-900 via-purple-800 to-indigo-950 p-4 flex flex-col justify-between text-white">
-                        <span
-                            class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">🏆
-                            Refer Rank Live</span>
-                        <div class="space-y-2">
-                            <h3 class="font-black text-xl leading-tight">Refer &amp; Rank • Apple Rewards</h3>
-                            <p class="text-xs text-white/85">Participate in official Devengers contests, generate your
-                                UID referral link, and climb the live standings.</p>
-                            <span
-                                class="inline-flex items-center px-3 py-1 rounded-full bg-[#CDFF29] text-black text-[11px] font-black">Participate
-                                &rarr;</span>
-                        </div>
+                aria-label="Featured A4 page poster slides">
+                <article class="hub-card min-w-[218px] sm:min-w-[238px] max-w-[252px] flex flex-col gap-2.5 group">
+                    <a href="/events" class="block relative aspect-[210/297] w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/90 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.16)] group-hover:-translate-y-1.5 group-hover:shadow-[0_20px_38px_-10px_rgba(123,66,246,0.26)] transition-all duration-300">
+                        <img src="Assets/hub/featured-a4-01-all-events.webp?v=1" alt="All Events" width="707" height="1000" loading="eager" fetchpriority="high" decoding="async" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
                     </a>
+                    <div class="px-0.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">Online</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">Zero Fee</span>
+                            </div>
+                        </div>
+                        <h3 class="text-sm font-black text-slate-900 leading-snug line-clamp-2">
+                            <a href="/events" class="hover:text-violet-700">All Events, Hackathons &amp; Jobs</a>
+                        </h3>
+                    </div>
                 </article>
-                <article class="min-w-[235px] sm:min-w-[250px] flex flex-col gap-2.5 group">
-                    <a href="/events?cat=Hackathons"
-                        class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-slate-900 via-zinc-800 to-violet-950 p-4 flex flex-col justify-between text-white">
-                        <span
-                            class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">⚡
-                            Free Contests</span>
-                        <div class="space-y-2">
-                            <h3 class="font-black text-xl leading-tight">National Coding &amp; AI Hackathons</h3>
-                            <p class="text-xs text-white/85">Explore verified zero-fee developer hackathons, prize
-                                pools, and campus innovation challenges.</p>
-                            <span
-                                class="inline-flex items-center px-3 py-1 rounded-full bg-white text-slate-950 text-[11px] font-black">Browse
-                                Events &rarr;</span>
-                        </div>
+                <article class="hub-card min-w-[218px] sm:min-w-[238px] max-w-[252px] flex flex-col gap-2.5 group">
+                    <a href="/learn" class="block relative aspect-[210/297] w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/90 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.16)] group-hover:-translate-y-1.5 group-hover:shadow-[0_20px_38px_-10px_rgba(123,66,246,0.26)] transition-all duration-300">
+                        <img src="Assets/hub/featured-a4-02-learn.webp?v=1" alt="Learn" width="707" height="1000" loading="eager" fetchpriority="high" decoding="async" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
                     </a>
+                    <div class="px-0.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">Self-Paced</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">Free</span>
+                            </div>
+                        </div>
+                        <h3 class="text-sm font-black text-slate-900 leading-snug line-clamp-2">
+                            <a href="/learn" class="hover:text-violet-700">Weekly Authentic Free Courses</a>
+                        </h3>
+                    </div>
                 </article>
-                <article class="min-w-[235px] sm:min-w-[250px] flex flex-col gap-2.5 group">
-                    <a href="/dsa"
-                        class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-orange-600 via-rose-600 to-pink-700 p-4 flex flex-col justify-between text-white">
-                        <span
-                            class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">🔥
-                            Daily Streak</span>
-                        <div class="space-y-2">
-                            <h3 class="font-black text-xl leading-tight">500+ DSA Sheet &amp; Daily POTD</h3>
-                            <p class="text-xs text-white/85">Master Arrays, Graphs, Trees, and Dynamic Programming with
-                                daily tracked coding streaks.</p>
-                            <span
-                                class="inline-flex items-center px-3 py-1 rounded-full bg-white text-slate-950 text-[11px] font-black">Start
-                                Solving &rarr;</span>
-                        </div>
+                <article class="hub-card min-w-[218px] sm:min-w-[238px] max-w-[252px] flex flex-col gap-2.5 group">
+                    <a href="/campus" class="block relative aspect-[210/297] w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/90 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.16)] group-hover:-translate-y-1.5 group-hover:shadow-[0_20px_38px_-10px_rgba(123,66,246,0.26)] transition-all duration-300">
+                        <img src="Assets/hub/featured-a4-03-campus.webp?v=1" alt="Campus Resources" width="707" height="1000" loading="eager" decoding="async" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
                     </a>
+                    <div class="px-0.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">IITs &amp; NITs</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">Free PDF</span>
+                            </div>
+                        </div>
+                        <h3 class="text-sm font-black text-slate-900 leading-snug line-clamp-2">
+                            <a href="/campus" class="hover:text-violet-700">Campus PYQs &amp; Resources</a>
+                        </h3>
+                    </div>
                 </article>
-                <article class="min-w-[235px] sm:min-w-[250px] flex flex-col gap-2.5 group">
-                    <a href="/campus"
-                        class="block relative aspect-[9/16] rounded-2xl overflow-hidden border border-slate-200 bg-gradient-to-br from-cyan-700 via-sky-700 to-blue-900 p-4 flex flex-col justify-between text-white">
-                        <span
-                            class="self-start px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-black uppercase">🏛️
-                            Campus PYQs</span>
-                        <div class="space-y-2">
-                            <h3 class="font-black text-xl leading-tight">IIT, NIT &amp; University Exam Papers</h3>
-                            <p class="text-xs text-white/85">Download verified semester B.Tech question papers, syllabus
-                                guides, and curated notes.</p>
-                            <span
-                                class="inline-flex items-center px-3 py-1 rounded-full bg-white text-slate-950 text-[11px] font-black">Explore
-                                PYQs &rarr;</span>
-                        </div>
+                <article class="hub-card min-w-[218px] sm:min-w-[238px] max-w-[252px] flex flex-col gap-2.5 group">
+                    <a href="/devcircle" class="block relative aspect-[210/297] w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/90 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.16)] group-hover:-translate-y-1.5 group-hover:shadow-[0_20px_38px_-10px_rgba(123,66,246,0.26)] transition-all duration-300">
+                        <img src="Assets/hub/featured-a4-04-devcircle.webp?v=1" alt="DevCircle" width="707" height="1000" loading="eager" decoding="async" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
                     </a>
+                    <div class="px-0.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">Community</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">Live</span>
+                            </div>
+                        </div>
+                        <h3 class="text-sm font-black text-slate-900 leading-snug line-clamp-2">
+                            <a href="/devcircle" class="hover:text-violet-700">DevCircle Builder Feed</a>
+                        </h3>
+                    </div>
                 </article>
             </div>
         </section>
@@ -2134,221 +2134,134 @@
             } catch (e) { }
         }
 
+        const FEATURED_PAGE_LIKES_KEY = 'devengers_featured_page_likes_v1';
+        let featuredPageLikes = new Set();
+        try {
+            const rawLikes = localStorage.getItem(FEATURED_PAGE_LIKES_KEY);
+            if (rawLikes) featuredPageLikes = new Set(JSON.parse(rawLikes));
+        } catch (e) { }
+
+        function toggleFeaturedPageLike(pageId, e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            if (featuredPageLikes.has(pageId)) {
+                featuredPageLikes.delete(pageId);
+            } else {
+                featuredPageLikes.add(pageId);
+            }
+            try { localStorage.setItem(FEATURED_PAGE_LIKES_KEY, JSON.stringify([...featuredPageLikes])); } catch (err) { }
+            const btn = e && e.currentTarget;
+            if (btn) {
+                const liked = featuredPageLikes.has(pageId);
+                btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+                btn.classList.toggle('text-rose-500', liked);
+                btn.classList.toggle('border-rose-200', liked);
+                btn.classList.toggle('bg-rose-50', liked);
+                btn.classList.toggle('text-slate-600', !liked);
+                btn.classList.toggle('border-slate-200', !liked);
+                btn.classList.toggle('bg-white', !liked);
+                btn.innerHTML = liked ? '♥' : '♡';
+            }
+            showHubToast(featuredPageLikes.has(pageId) ? '♥ Added to favorites' : 'Removed from favorites');
+        }
+
+        function shareFeaturedPage(href, title, e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const shareUrl = `${window.location.origin}${href}`;
+            const fullTitle = `${title} • Devengers`;
+            if (navigator.share) {
+                navigator.share({ title: fullTitle, url: shareUrl }).catch((err) => {
+                    if (err && err.name === 'AbortError') return;
+                    copyHubUrl(shareUrl);
+                });
+                return;
+            }
+            copyHubUrl(shareUrl);
+        }
+
         async function loadHubFeatured() {
             const track = document.getElementById('featured-carousel-track');
-            const subsectionPosters = [
+            if (!track) return;
+
+            const featuredPages = [
                 {
-                    title: 'Free Hackathons & Coding Challenges',
-                    headline: 'HACKATHONS\n& BUILDERS',
-                    subline: 'Zero Entry Fee • Win Prizes & PPIs',
-                    badge: '⚡ HACKATHONS',
-                    cta: 'Join Hackathons →',
-                    pills: ['Online', '100% Free'],
-                    poster: 'Assets/hub/poster-hackathons.webp',
-                    href: '/events?cat=Hackathons',
-                    scrim: 'from-[#090D16]/95 via-[#090D16]/55 to-transparent',
-                    ctaClass: 'bg-[#CDFF29] text-slate-950'
-                },
-                {
-                    title: 'Tech Quizzes & Coding Contests',
-                    headline: 'QUIZZES &\nEXTRA ARENA',
-                    subline: 'Speed Coding, AI Quizzes & Competitions',
-                    badge: '🏆 QUIZ & EXTRA',
-                    cta: 'Enter Contest →',
+                    id: 'page-all-events',
+                    title: 'All Events, Hackathons & Jobs',
                     pills: ['Online', 'Zero Fee'],
-                    poster: 'Assets/hub/poster-quizzes.webp',
-                    href: '/events?cat=Quizzes',
-                    scrim: 'from-[#0B041A]/95 via-[#0B041A]/50 to-transparent',
-                    ctaClass: 'bg-amber-300 text-slate-950'
+                    poster: 'Assets/hub/featured-a4-01-all-events.webp?v=1',
+                    href: '/events'
                 },
                 {
-                    title: 'Engineering & Product Internships',
-                    headline: 'VERIFIED\nINTERNSHIPS',
-                    subline: 'Daily Synced Tech Roles with Stipends',
-                    badge: '💼 INTERNSHIPS',
-                    cta: 'Apply Internships →',
-                    pills: ['Remote & Onsite', 'Live Roles'],
-                    poster: 'Assets/hub/poster-internships.webp',
-                    href: '/events?cat=Internships',
-                    scrim: 'from-[#041029]/95 via-[#041029]/50 to-transparent',
-                    ctaClass: 'bg-sky-300 text-slate-950'
-                },
-                {
-                    title: 'Full-Time Developer & Fresher Jobs',
-                    headline: 'TECH & FRESHER\nJOBS HUB',
-                    subline: 'Backend, Full-Stack, Cloud & Hiring Drives',
-                    badge: '🚀 JOBS',
-                    cta: 'Explore Jobs →',
-                    pills: ['Full-Time', 'Fresher'],
-                    poster: 'Assets/hub/poster-jobs.webp',
-                    href: '/events?cat=Jobs',
-                    scrim: 'from-[#021712]/95 via-[#021712]/50 to-transparent',
-                    ctaClass: 'bg-emerald-300 text-slate-950'
-                },
-                {
-                    title: 'DSA Streak & Interview Prep',
-                    headline: 'DAILY DSA\nSTREAK',
-                    subline: 'Daily POTD • 500+ Coding Sheet',
-                    badge: '🔥 DAILY HABIT',
-                    cta: 'Solve Today →',
-                    pills: ['Online', 'Daily POTD'],
-                    poster: 'Assets/hub/poster-dsa.webp',
-                    href: '/dsa',
-                    scrim: 'from-[#0B0712]/95 via-[#0B0712]/55 to-transparent',
-                    ctaClass: 'bg-[#C2410C] text-white'
-                },
-                {
-                    title: 'Campus PYQs (2022–2026)',
-                    headline: 'REAL IIT & NIT\nEXAM PAPERS',
-                    subline: '90 Institutes • 470+ Official PDFs',
-                    badge: '🏛️ VERIFIED ARCHIVE',
-                    cta: 'Download PDFs →',
-                    pills: ['IITs & NITs', 'Free PDF'],
-                    poster: 'Assets/hub/poster-campus.webp',
-                    href: '/campus',
-                    scrim: 'from-[#061324]/95 via-[#061324]/55 to-transparent',
-                    ctaClass: 'bg-cyan-400 text-slate-950'
-                },
-                {
+                    id: 'page-learn',
                     title: 'Weekly Authentic Free Courses',
-                    headline: 'LEARN TECH\n100% FREE',
-                    subline: 'MIT, Harvard, Docs & Roadmaps',
-                    badge: '📚 WEEKLY SYNC',
-                    cta: 'Start Learning →',
                     pills: ['Self-Paced', 'Free'],
-                    poster: 'Assets/hub/poster-learn.webp',
-                    href: '/learn',
-                    scrim: 'from-[#14071F]/95 via-[#14071F]/55 to-transparent',
-                    ctaClass: 'bg-pink-400 text-slate-950'
+                    poster: 'Assets/hub/featured-a4-02-learn.webp?v=1',
+                    href: '/learn'
                 },
                 {
-                    title: 'Certificates & Community Gallery',
-                    headline: 'VERIFIED\nCREDENTIALS',
-                    subline: 'Instant Certificate Verification & Wins',
-                    badge: '📜 OFFICIAL ID',
-                    cta: 'Verify Now →',
-                    pills: ['Certificates', 'Gallery'],
-                    poster: 'Assets/hub/poster-certificates.webp',
-                    href: '/certificates',
-                    scrim: 'from-[#06121A]/95 via-[#06121A]/50 to-transparent',
-                    ctaClass: 'bg-amber-300 text-slate-950'
+                    id: 'page-campus',
+                    title: 'Campus PYQs & Resources',
+                    pills: ['IITs & NITs', 'Free PDF'],
+                    poster: 'Assets/hub/featured-a4-03-campus.webp?v=1',
+                    href: '/campus'
+                },
+                {
+                    id: 'page-devcircle',
+                    title: 'DevCircle Builder Feed',
+                    pills: ['Community', 'Live'],
+                    poster: 'Assets/hub/featured-a4-04-devcircle.webp?v=1',
+                    href: '/devcircle'
+                },
+                {
+                    id: 'page-gallery',
+                    title: 'Student Project Gallery',
+                    pills: ['Projects', 'Showcase'],
+                    poster: 'Assets/hub/featured-a4-05-gallery.webp?v=1',
+                    href: '/gallery'
+                },
+                {
+                    id: 'page-dsa',
+                    title: 'DSA Streak & Coding Sheet',
+                    pills: ['Online', 'Daily POTD'],
+                    poster: 'Assets/hub/featured-a4-06-dsa.webp?v=1',
+                    href: '/dsa'
                 }
             ];
 
-            let liveSlides = [];
-            try {
-                const res = await fetch('/api/events/featured');
-                const data = await res.json();
-                allHubFeatured = (res.ok && data.success) ? (data.featured || []) : [];
+            track.innerHTML = featuredPages.map((p, idx) => {
+                const liked = featuredPageLikes.has(p.id);
+                return `
+                <article role="group" aria-roledescription="slide" aria-label="${idx + 1} of ${featuredPages.length}"
+                         class="hub-card min-w-[218px] sm:min-w-[238px] max-w-[252px] flex flex-col gap-2.5 group">
+                    <!-- Pure A4 Portrait Poster (Zero text overlay) -->
+                    <a href="${esc(p.href)}"
+                       class="block relative aspect-[210/297] w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/90 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.16)] group-hover:-translate-y-1.5 group-hover:shadow-[0_20px_38px_-10px_rgba(123,66,246,0.26)] transition-all duration-300">
+                        <img src="${esc(p.poster)}" alt="${esc(p.title)}" width="707" height="1000" loading="${idx < 4 ? 'eager' : 'lazy'}" ${idx < 2 ? 'fetchpriority="high"' : ''} decoding="async"
+                             class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
+                    </a>
 
-                const eventPosterPool = [
-                    'Assets/hub/poster-devengers-live.webp',
-                    'Assets/hub/poster-internships.webp',
-                    'Assets/hub/poster-jobs.webp',
-                    'Assets/hub/poster-quizzes.webp'
-                ];
-                const eventScrimPool = [
-                    'from-[#050814]/95 via-[#050814]/50 to-transparent',
-                    'from-[#041029]/95 via-[#041029]/50 to-transparent',
-                    'from-[#021712]/95 via-[#021712]/50 to-transparent',
-                    'from-[#0B041A]/95 via-[#0B041A]/50 to-transparent'
-                ];
-
-                liveSlides = allHubFeatured.map((evt, idx) => {
-                    const dest = evt.id ? `/o/${encodeURIComponent(evt.id)}` : '/events';
-                    const logo = evt.org_logo || 'Assets/devengers-logo.png';
-                    const thumb = (evt.thumbnail || '').trim();
-                    const lower = thumb.toLowerCase();
-                    const isLogoLike = !thumb || lower.includes('logo') || lower.includes('favicon') || lower.includes('organisation_image') || lower.includes('avatar') || thumb === evt.org_logo;
-                    const poster = isLogoLike ? eventPosterPool[idx % eventPosterPool.length] : thumb;
-                    const isDev = ['devengers', 'devengers community', 'devengers club'].includes((evt.organizer || '').trim().toLowerCase());
-                    return {
-                        isLiveEvent: true,
-                        id: evt.id,
-                        title: evt.title,
-                        headline: evt.title,
-                        subline: evt.prize_description || evt.organizer || 'Free Community Registration',
-                        badge: isDev ? '⚡ DEVENGERS LIVE' : esc(evt.category),
-                        cta: evt.action_label || 'View on Devengers →',
-                        pills: [evt.location || 'Online', Number(evt.reg_fee || 0) <= 0 ? 'Free' : '₹' + evt.reg_fee],
-                        poster,
-                        logo,
-                        organizer: evt.organizer || 'Devengers',
-                        href: dest,
-                        external: false,
-                        scrim: eventScrimPool[idx % eventScrimPool.length],
-                        ctaClass: 'bg-[#CDFF29] text-slate-950'
-                    };
-                });
-            } catch (e) { }
-
-            // Live Featured Events always appear FIRST, followed by distinct 9:16 subsection cards
-            const slides = [...liveSlides, ...subsectionPosters];
-            track.innerHTML = slides.map((s, idx) => `
-                <article role="group" aria-roledescription="slide" aria-label="${idx + 1} of ${slides.length}"
-                         class="hub-card min-w-[235px] sm:min-w-[252px] max-w-[260px] flex flex-col gap-2.5 group">
-                    <!-- Tall Vertical 9:16 Poster Card -->
-                    <div class="relative aspect-[9/16] w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/90 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.16)] group-hover:-translate-y-1.5 group-hover:shadow-[0_20px_38px_-10px_rgba(123,66,246,0.28)] transition-all duration-300">
-                        <img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="${idx < 4 ? 'eager' : 'lazy'}" ${idx < 2 ? 'fetchpriority="high"' : ''} decoding="async"
-                             onerror="this.src='Assets/hub/poster-hackathons.webp'"
-                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t ${s.scrim}"></div>
-
-                        <!-- Top Poster Header Bar -->
-                        <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                            <span class="px-2.5 py-1 rounded-full bg-white/95 backdrop-blur text-slate-950 text-[10px] font-black uppercase tracking-wide shadow-sm truncate">
-                                ${s.badge}
-                            </span>
-                            ${s.isLiveEvent ? `
-                                <div class="w-8 h-8 rounded-lg bg-white p-1 border border-white/80 shadow-md shrink-0 flex items-center justify-center overflow-hidden">
-                                    <img src="${esc(s.logo)}" alt="${esc(s.organizer)}" class="w-full h-full object-contain" loading="lazy" onerror="this.src='Assets/devengers-logo.png'">
-                                </div>
-                            ` : `
-                                <span class="px-2 py-0.5 rounded-full bg-black/45 backdrop-blur border border-white/25 text-white text-[9px] font-extrabold uppercase">DEVENGERS</span>
-                            `}
-                        </div>
-
-                        <!-- Bottom Crisp Poster Typography + CTA -->
-                        <div class="absolute inset-x-0 bottom-0 p-4 space-y-2.5">
-                            <div class="text-white font-display font-black text-xl leading-[1.08] tracking-tight drop-shadow whitespace-pre-line line-clamp-3">
-                                ${esc(s.headline)}
-                            </div>
-                            <p class="text-[11px] font-semibold text-white/85 leading-snug line-clamp-2 drop-shadow">
-                                ${esc(s.subline)}
-                            </p>
-                            <div class="pt-0.5">
-                                <span class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full ${s.ctaClass} text-[11px] font-black shadow-md">
-                                    ${esc(s.cta)}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Below-Poster Clean Pills + Heart + Title -->
+                    <!-- Below-Poster Chips + Share + Like + Title -->
                     <div class="px-0.5 space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                ${s.pills.map(p => `<span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">${esc(p)}</span>`).join('')}
+                                ${p.pills.map(tag => `<span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">${esc(tag)}</span>`).join('')}
                             </div>
-                            ${s.isLiveEvent ? `
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" onclick="shareHubOpportunity('${esc(s.id)}', event)" title="Share Devengers link" aria-label="Share"
-                                            class="w-7 h-7 rounded-full bg-white hover:bg-slate-900 border border-slate-200 text-slate-700 hover:text-white flex items-center justify-center cursor-pointer transition-colors">
-                                        ${HUB_SHARE_SVG}
-                                    </button>
-                                    <button type="button" onclick="toggleHubTrack('${esc(s.id)}', event)" title="Save / Track Event"
-                                            class="w-7 h-7 rounded-full bg-white hover:bg-rose-50 border border-slate-200 text-rose-500 flex items-center justify-center text-xs cursor-pointer">
-                                        ${hubAppliedIds.has(s.id) ? '♥' : '♡'}
-                                    </button>
-                                </div>
-                            ` : ''}
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="shareFeaturedPage('${esc(p.href)}', '${esc(p.title)}', event)" title="Share page" aria-label="Share ${esc(p.title)}"
+                                        class="w-7 h-7 rounded-full bg-white hover:bg-slate-900 border border-slate-200 text-slate-700 hover:text-white flex items-center justify-center cursor-pointer transition-colors">
+                                    ${HUB_SHARE_SVG}
+                                </button>
+                                <button type="button" onclick="toggleFeaturedPageLike('${esc(p.id)}', event)" title="Like page" aria-label="Like ${esc(p.title)}" aria-pressed="${liked ? 'true' : 'false'}"
+                                        class="w-7 h-7 rounded-full ${liked ? 'bg-rose-50 border-rose-200 text-rose-500' : 'bg-white border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-500'} border flex items-center justify-center text-xs cursor-pointer transition-colors">
+                                    ${liked ? '♥' : '♡'}
+                                </button>
+                            </div>
                         </div>
                         <h3 class="text-sm font-black text-slate-900 leading-snug line-clamp-2">
-                            <a href="${esc(s.href)}" ${s.external ? 'target="_blank" rel="noopener noreferrer"' : ''} class="card-link hover:text-violet-700">${esc(s.title)}</a>
+                            <a href="${esc(p.href)}" class="hover:text-violet-700">${esc(p.title)}</a>
                         </h3>
                     </div>
-                </article>
-            `).join('');
+                </article>`;
+            }).join('');
 
             initFeaturedAutoSwipe();
         }

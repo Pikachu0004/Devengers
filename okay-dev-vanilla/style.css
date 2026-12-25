@@ -2414,7 +2414,7 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
     }
 
     /* Horizontal Carousel Cards (Competitions, Internships, Jobs) */
-    .carousel-track > article.hub-card:not(:has(.aspect-\[9\/16\])) {
+    .carousel-track > article.hub-card:not(:has(.aspect-\[9\/16\])):not(:has(.aspect-\[210\/297\])) {
         min-width: min(74vw, 256px) !important;
         max-width: 266px !important;
     }
