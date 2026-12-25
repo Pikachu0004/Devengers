@@ -1099,9 +1099,9 @@
                         </h1>
                     </div>
 
-                    <!-- Single-Row Pretty Filter Chips (Type, Experience, Location — zero scroll) -->
-                    <div class="grid grid-cols-3 sm:flex sm:flex-wrap md:flex-nowrap gap-1.5 sm:gap-3 mb-5 sm:mb-8 pb-1">
-                        <select id="sub-filter-type" aria-label="Filter by Type" onchange="this.classList.toggle('has-val', !!this.value); handleSubFilterChange()" class="job-filter-chip border border-gray-700 rounded-full pl-3 py-1.5 sm:py-2 bg-[#141414] text-gray-200 outline-none text-[11px] sm:text-xs font-bold w-full min-w-0 sm:w-auto sm:min-w-[130px] cursor-pointer hover:border-[#CDFF29] transition-all">
+                    <!-- Single-Row Pretty Filter Chips (Type, Experience, Location — zero scroll, proportional widths) -->
+                    <div class="grid grid-cols-[0.78fr_1.34fr_0.98fr] sm:flex sm:flex-wrap md:flex-nowrap gap-1.5 sm:gap-3 mb-5 sm:mb-8 pb-1">
+                        <select id="sub-filter-type" aria-label="Filter by Type" onchange="this.classList.toggle('has-val', !!this.value); handleSubFilterChange()" class="job-filter-chip border border-gray-700 rounded-full pl-2.5 sm:pl-3 py-1.5 sm:py-2 bg-[#141414] text-gray-200 outline-none text-[11px] sm:text-xs font-bold w-full min-w-0 sm:w-auto sm:min-w-[116px] cursor-pointer hover:border-[#CDFF29] transition-all">
                             <option value="">Type</option>
                             <option value="Full Time">Full Time</option>
                             <option value="Part Time">Part Time</option>
