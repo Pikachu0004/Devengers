@@ -544,6 +544,25 @@
             color: #FFFFFF !important;
             border-color: rgba(205, 255, 41, 0.28) !important;
         }
+        /* Fix .myopp-tabs-bar contrast in Dark Mode (prevent white text on white tabs) */
+        html:not([data-theme="peach"]) body.landing-white .myopp-tabs-bar {
+            background-color: rgba(255, 255, 255, 0.06) !important;
+            border-color: rgba(255, 255, 255, 0.14) !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white .myopp-tabs-bar > button:not(.bg-violet-600) {
+            background-color: rgba(255, 255, 255, 0.07) !important;
+            color: #E2E8F0 !important;
+            border-color: transparent !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white .myopp-tabs-bar > button:not(.bg-violet-600):hover {
+            background-color: rgba(255, 255, 255, 0.14) !important;
+            color: #FFFFFF !important;
+        }
+        html:not([data-theme="peach"]) body.landing-white .myopp-tabs-bar > button.bg-violet-600 {
+            background-color: #7B42F6 !important;
+            color: #FFFFFF !important;
+            border-color: #7B42F6 !important;
+        }
         html[data-theme="peach"] body.landing-white .myopp-track-banner .myopp-track-title,
         .myopp-track-banner .myopp-track-title {
             color: #FFFFFF !important;
