@@ -162,10 +162,11 @@
             box-shadow: 0 0 0 2px #CDFF29, 0 4px 10px rgba(0, 0, 0, 0.22) !important;
             transform: translateY(-1px);
         }
-        /* Keep mobile spacing tight with merged tiles + Featured panel */
+        /* Keep mobile spacing flush beneath fixed search bar + 5 square image tiles */
         @media (max-width: 767px) {
-            main.pt-\[122px\] { padding-top: 68px !important; }
+            main.pt-\[122px\] { padding-top: 130px; }
             #featured-events-list { gap: 0 !important; }
+            #events-subnav { padding-top: 8px !important; padding-bottom: 8px !important; }
         }
     </style>
     <link rel="manifest" href="/manifest.webmanifest">
@@ -266,6 +267,25 @@
                 </div>
             </div>
 
+            <!-- Mobile-Only 5 Square Category Image Tiles (Pinned right under Search Bar, zero scroll; scrolls over Featured!) -->
+            <div id="mobile-cat-tiles" class="grid md:hidden grid-cols-5 gap-1.5 w-full pt-1">
+                <button type="button" data-cat="" aria-label="All Events" class="m-cat-tile active aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
+                    <img src="Assets/events/mobile-cat-01-all.webp?v=1" alt="All Events" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
+                </button>
+                <button type="button" data-cat="Hackathons" aria-label="Hackathons" class="m-cat-tile aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
+                    <img src="Assets/events/mobile-cat-02-hackathon.webp?v=1" alt="Hackathons" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
+                </button>
+                <button type="button" data-cat="Quizzes" aria-label="Quiz" class="m-cat-tile aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
+                    <img src="Assets/events/mobile-cat-03-quiz.webp?v=1" alt="Quiz" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
+                </button>
+                <button type="button" data-cat="Internships" aria-label="Internships" class="m-cat-tile aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
+                    <img src="Assets/events/mobile-cat-04-internship.webp?v=1" alt="Internships" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
+                </button>
+                <button type="button" data-cat="Jobs" aria-label="Jobs" class="m-cat-tile aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
+                    <img src="Assets/events/mobile-cat-05-jobs.webp?v=1" alt="Jobs" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
+                </button>
+            </div>
+
             <!-- Desktop Category Pills Bar (Unchanged on Laptop >= 768px) -->
             <div class="hidden md:flex items-center gap-4 pb-0 w-auto" id="category-pills">
                 <button data-cat="" class="cat-pill active shrink-0 flex items-center justify-start gap-2 px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider font-bold bg-[#CDFF29] text-black border-2 border-black shadow-brutal-sm transition-all cursor-pointer">
@@ -341,27 +361,9 @@
                 </div>
             </div>
 
-            <!-- RIGHT SIDEBAR: FEATURED EVENTS PANEL (Merged with 5 mobile image category tiles on phone only!) -->
+            <!-- RIGHT SIDEBAR: FEATURED EVENTS PANEL (Scrolls cleanly underneath pinned mobile bar; right column on desktop) -->
             <aside id="featured-sidebar" class="order-first lg:order-last lg:col-span-4 xl:col-span-3 lg:sticky lg:top-44 w-full">
                 <div class="bg-[#151519] border border-gray-800 rounded-2xl p-3.5 sm:p-5 shadow-xl flex flex-col gap-3.5">
-                    <!-- Mobile-Only 5 Square Category Image Tiles (Merged right into Featured panel, 1 row, zero scroll) -->
-                    <div id="mobile-cat-tiles" class="grid md:hidden grid-cols-5 gap-1.5 w-full pb-2.5 border-b border-gray-800/70">
-                        <button type="button" data-cat="" aria-label="All Events" class="m-cat-tile active aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
-                            <img src="Assets/events/mobile-cat-01-all.webp?v=1" alt="All Events" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
-                        </button>
-                        <button type="button" data-cat="Hackathons" aria-label="Hackathons" class="m-cat-tile aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
-                            <img src="Assets/events/mobile-cat-02-hackathon.webp?v=1" alt="Hackathons" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
-                        </button>
-                        <button type="button" data-cat="Quizzes" aria-label="Quiz" class="m-cat-tile aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
-                            <img src="Assets/events/mobile-cat-03-quiz.webp?v=1" alt="Quiz" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
-                        </button>
-                        <button type="button" data-cat="Internships" aria-label="Internships" class="m-cat-tile aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
-                            <img src="Assets/events/mobile-cat-04-internship.webp?v=1" alt="Internships" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
-                        </button>
-                        <button type="button" data-cat="Jobs" aria-label="Jobs" class="m-cat-tile aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
-                            <img src="Assets/events/mobile-cat-05-jobs.webp?v=1" alt="Jobs" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
-                        </button>
-                    </div>
                     <div class="flex items-center justify-between gap-2 pb-3 border-b border-gray-800/80">
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-[#CDFF29]"></span>
@@ -495,10 +497,11 @@
             box-shadow: 0 0 0 2px #CDFF29, 0 4px 10px rgba(0, 0, 0, 0.22) !important;
             transform: translateY(-1px);
         }
-        /* Keep mobile spacing tight with merged tiles + Featured panel */
+        /* Keep mobile spacing flush beneath fixed search bar + 5 square image tiles */
         @media (max-width: 767px) {
-            main.pt-\[122px\] { padding-top: 68px !important; }
+            main.pt-\[122px\] { padding-top: 130px; }
             #featured-events-list { gap: 0 !important; }
+            #events-subnav { padding-top: 8px !important; padding-bottom: 8px !important; }
         }
     </style>
                         <text id="dvg-3d-wordmark" class="svg-devengers-text" x="0" y="0">DEVENGERS</text>
@@ -984,6 +987,21 @@
                     setActiveEventCategory(tile.getAttribute('data-cat') || '', true);
                 });
             });
+
+            // Keep mobile main content flush beneath fixed search bar + 5 image tiles (no gap, no overlap)
+            const syncMobileSubnavOffset = () => {
+                const mainEl = document.querySelector('main');
+                const subnav = document.getElementById('events-subnav');
+                if (!mainEl || !subnav) return;
+                if (window.innerWidth < 768) {
+                    mainEl.style.paddingTop = (subnav.offsetHeight + 10) + 'px';
+                } else {
+                    mainEl.style.paddingTop = '';
+                }
+            };
+            syncMobileSubnavOffset();
+            window.addEventListener('resize', syncMobileSubnavOffset);
+            setTimeout(syncMobileSubnavOffset, 150);
         }
 
         function setupSearchListener() {
