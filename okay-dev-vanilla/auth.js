@@ -1464,8 +1464,9 @@ window.DevengersNotifications = {
         window.DevengersAuth.checkSession();
         if (!window.DevengersNotifications.pollTimer) {
             window.DevengersNotifications.pollTimer = setInterval(() => {
+                if (document.hidden) return;
                 window.DevengersNotifications.fetchNotifications();
-            }, 25000);
+            }, 120000);
         }
     }
 
