@@ -36,6 +36,11 @@
       "src": "/api/(.*)",
       "dest": "https://devengers-api.onrender.com/api/$1"
     },
+    {
+      "src": "/o/([^/]+)/?",
+      "dest": "https://devengers-api.onrender.com/o/$1"
+    },
+    { "src": "/opportunity",     "dest": "/okay-dev-vanilla/opportunity.html" },
     { "src": "/login",           "dest": "/okay-dev-vanilla/login.html" },
     { "src": "/register",        "dest": "/okay-dev-vanilla/register.html" },
     { "src": "/about",           "dest": "/okay-dev-vanilla/about.html" },

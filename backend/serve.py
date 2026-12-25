@@ -511,11 +511,12 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header('Retry-After', '60')
         self.apply_cors_headers()
         self.send_header('Connection', 'close')
+        has_custom_cc = bool(extra_headers and any(k.lower() == 'cache-control' for k in extra_headers))
         if is_public_cached:
             self.send_header('X-Cache', 'MISS')
             self.send_header('Vary', 'Accept-Encoding')
             self.send_header('Cache-Control', 'public, max-age=30, s-maxage=90, stale-while-revalidate=300')
-        else:
+        elif not has_custom_cc:
             self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
             self.send_header('Pragma', 'no-cache')
             self.send_header('Expires', '0')
@@ -913,6 +914,20 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self._last_query = query
             self.handle_public_events(query)
             return
+
+        # 3a-single. Public API: Single Published Event Detail (includes full_description + related)
+        if path.startswith('/api/events/') and path not in ('/api/events/featured',):
+            evt_id = urllib.parse.unquote(path[len('/api/events/'):]).strip('/')
+            if evt_id and '/' not in evt_id:
+                self.handle_public_single_event(evt_id)
+                return
+
+        # 3a-og. Dynamic Opportunity Detail Page with Server-Side Open Graph Preview (/o/<id>)
+        if path.startswith('/o/'):
+            evt_id = urllib.parse.unquote(path[len('/o/'):]).strip('/')
+            if evt_id and '/' not in evt_id:
+                self.handle_opportunity_page_with_og(evt_id)
+                return
 
         # 3a. Public API: Featured Events Sidebar (Admin-curated or Auto Devengers fallback)
         if path == '/api/events/featured':
@@ -3153,6 +3168,125 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         if pag_meta:
             resp["pagination"] = pag_meta
         self.send_json(resp)
+
+    def _fetch_single_public_event_and_related(self, event_id: str):
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM events WHERE id = ? AND status = 'Published' LIMIT 1", (event_id,))
+        row = cursor.fetchone()
+        if not row:
+            conn.close()
+            return None, []
+        evt = dict(row)
+        evt.pop('created_by', None)
+        cat = evt.get('category') or ''
+        now_iso = datetime.now(timezone.utc).isoformat()
+        cursor.execute("""
+            SELECT id, title, organizer, org_logo, thumbnail, category, location,
+                   reg_deadline, reg_fee, prize_description, salary_stipend, experience_level
+            FROM events
+            WHERE status = 'Published' AND id != ? AND category = ?
+              AND (reg_deadline IS NULL OR reg_deadline = '' OR reg_deadline >= ?)
+            ORDER BY created_at DESC
+            LIMIT 6
+        """, (event_id, cat, now_iso))
+        related = [dict(r) for r in cursor.fetchall()]
+        conn.close()
+        return evt, related
+
+    def handle_public_single_event(self, event_id: str):
+        evt, related = self._fetch_single_public_event_and_related(event_id)
+        if not evt:
+            self.send_json({"success": False, "error": "Opportunity not found"}, 404)
+            return
+        self.send_json(
+            {"success": True, "event": evt, "related": related},
+            extra_headers={'Cache-Control': 'public, max-age=60, s-maxage=180, stale-while-revalidate=300', 'Vary': 'Accept-Encoding'}
+        )
+
+    def handle_opportunity_page_with_og(self, event_id: str):
+        import html as _html
+        tpl_path = os.path.join(BASE_DIR, 'okay-dev-vanilla', 'opportunity.html')
+        if not os.path.exists(tpl_path):
+            tpl_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'okay-dev-vanilla', 'opportunity.html')
+        try:
+            with open(tpl_path, 'r', encoding='utf-8') as f:
+                page_html = f.read()
+        except Exception:
+            self.send_json({"error": "Opportunity template unavailable"}, 500)
+            return
+
+        evt, related = self._fetch_single_public_event_and_related(event_id)
+        if evt:
+            title_raw = (evt.get('title') or 'Devengers Opportunity').strip()
+            org_raw = (evt.get('organizer') or 'Devengers').strip()
+            cat_raw = (evt.get('category') or 'Opportunity').strip()
+            desc_raw = (evt.get('short_description') or evt.get('prize_description') or f'Apply for {title_raw} organized by {org_raw} on Devengers.').strip()
+            desc_clean = re.sub(r'<[^>]+>', ' ', desc_raw)
+            desc_clean = re.sub(r'\s+', ' ', desc_clean).strip()[:200]
+
+            # Prefer real opportunity poster/thumbnail, then company logo, then Devengers default
+            thumb = (evt.get('thumbnail') or '').strip()
+            logo = (evt.get('org_logo') or '').strip()
+            og_img = 'https://www.devengers.org/og-image.jpg'
+            for cand in (thumb, logo):
+                if cand.startswith('https://') or cand.startswith('http://'):
+                    og_img = cand
+                    break
+
+            page_url = f"https://www.devengers.org/o/{urllib.parse.quote(event_id)}"
+            full_title = f"{title_raw} — {org_raw} | Devengers"
+
+            esc_title = _html.escape(full_title, quote=True)
+            esc_og_title = _html.escape(f"{title_raw} | {org_raw}", quote=True)
+            esc_desc = _html.escape(desc_clean, quote=True)
+            esc_img = _html.escape(og_img, quote=True)
+            esc_url = _html.escape(page_url, quote=True)
+
+            meta_block = (
+                f'<title>{esc_title}</title>\n'
+                f'    <meta name="description" content="{esc_desc}">\n'
+                f'    <link rel="canonical" href="{esc_url}">\n'
+                f'    <meta property="og:type" content="website">\n'
+                f'    <meta property="og:site_name" content="Devengers">\n'
+                f'    <meta property="og:title" content="{esc_og_title}">\n'
+                f'    <meta property="og:description" content="{esc_desc}">\n'
+                f'    <meta property="og:image" content="{esc_img}">\n'
+                f'    <meta property="og:url" content="{esc_url}">\n'
+                f'    <meta name="twitter:card" content="summary_large_image">\n'
+                f'    <meta name="twitter:title" content="{esc_og_title}">\n'
+                f'    <meta name="twitter:description" content="{esc_desc}">\n'
+                f'    <meta name="twitter:image" content="{esc_img}">'
+            )
+            page_html = page_html.replace('<!-- __OG_META_PLACEHOLDER__ -->', meta_block, 1)
+
+            boot_json = json.dumps({"event": evt, "related": related}).replace('</', '<\\/')
+            boot_script = f'<script>window.__INITIAL_OPPORTUNITY__ = {boot_json};</script>'
+            page_html = page_html.replace('<!-- __BOOT_DATA_PLACEHOLDER__ -->', boot_script, 1)
+        else:
+            fallback_meta = (
+                '<title>Opportunity | Devengers</title>\n'
+                '    <meta name="description" content="Explore hackathons, internships, jobs, and quizzes on Devengers.">\n'
+                '    <meta property="og:title" content="Devengers Opportunity">\n'
+                '    <meta property="og:image" content="https://www.devengers.org/og-image.jpg">'
+            )
+            page_html = page_html.replace('<!-- __OG_META_PLACEHOLDER__ -->', fallback_meta, 1)
+
+        raw_html = page_html.encode('utf-8')
+        accept_enc = (self.headers.get('Accept-Encoding') or '').lower()
+        use_gzip = 'gzip' in accept_enc
+        payload = gzip.compress(raw_html, compresslevel=5) if use_gzip else raw_html
+
+        self.send_response(200 if evt else 404)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        if use_gzip:
+            self.send_header('Content-Encoding', 'gzip')
+        self.send_header('Content-Length', str(len(payload)))
+        self.send_header('Vary', 'Accept-Encoding')
+        self.send_header('Cache-Control', 'public, max-age=60, s-maxage=180, stale-while-revalidate=300')
+        self._cache_header_sent = True
+        self.end_headers()
+        self.wfile.write(payload)
 
     def handle_featured_events(self):
         """

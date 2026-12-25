@@ -2029,7 +2029,7 @@
 
         function shareHubOpportunity(eventId, e) {
             if (e) { e.preventDefault(); e.stopPropagation(); }
-            const shareUrl = `${window.location.origin}/events?event=${encodeURIComponent(eventId)}`;
+            const shareUrl = `${window.location.origin}/o/${encodeURIComponent(eventId)}`;
             const matched = allHubEvents.find(x => x.id === eventId) || allHubFeatured.find(x => x.id === eventId);
             const title = matched ? `${matched.title} • Devengers` : 'Devengers Opportunity';
             if (navigator.share) {
@@ -2276,7 +2276,7 @@
                 ];
 
                 liveSlides = allHubFeatured.map((evt, idx) => {
-                    const dest = evt.id ? `/events?event=${encodeURIComponent(evt.id)}` : '/events';
+                    const dest = evt.id ? `/o/${encodeURIComponent(evt.id)}` : '/events';
                     const logo = evt.org_logo || 'Assets/devengers-logo.png';
                     const thumb = (evt.thumbnail || '').trim();
                     const lower = thumb.toLowerCase();
@@ -2400,7 +2400,7 @@
         }
 
         function renderOpportunityCard(evt, idx = 0, accentColor = 'text-emerald-700') {
-            const dest = evt.id ? `/events?event=${encodeURIComponent(evt.id)}` : '/events';
+            const dest = evt.id ? `/o/${encodeURIComponent(evt.id)}` : '/events';
             const isCareer = evt.category === 'Jobs' || evt.category === 'Internships';
             const logo = resolveHubBrandLogo(evt);
             const pastelGrad = SOFT_CARD_TINTS[idx % SOFT_CARD_TINTS.length];

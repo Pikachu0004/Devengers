@@ -40,6 +40,8 @@
     { "source": "/__/auth/:path*", "destination": "https://devengersbykishan.firebaseapp.com/__/auth/:path*" },
     { "source": "/__/firebase/:path*", "destination": "https://devengersbykishan.firebaseapp.com/__/firebase/:path*" },
     { "source": "/api/:path*", "destination": "https://devengers-api.onrender.com/api/:path*" },
+    { "source": "/o/:id", "destination": "https://devengers-api.onrender.com/o/:id" },
+    { "source": "/opportunity", "destination": "/opportunity.html" },
     { "source": "/dvg-studio-k9x2-:slug.html", "destination": "https://devengers-api.onrender.com/dvg-studio-k9x2-:slug" },
     { "source": "/dvg-studio-k9x2-:slug", "destination": "https://devengers-api.onrender.com/dvg-studio-k9x2-:slug" },
     { "source": "/reset-password", "destination": "/forgot-password" },
