@@ -123,7 +123,18 @@
         .shadow-brutal { box-shadow: 4px 4px 0px 0px rgba(0,0,0,1); }
         .shadow-brutal-sm { box-shadow: 2px 2px 0px 0px rgba(0,0,0,1); }
         .shadow-brutal-lime { box-shadow: 4px 4px 0px 0px #CDFF29; }
-        .ad-carousel-track { display: flex; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+        .ad-carousel-track { display: flex; transition: transform 0.55s cubic-bezier(0.25, 1, 0.5, 1); will-change: transform; }
+        .gallery-arrow-btn {
+            background-color: rgba(15, 15, 20, 0.84) !important;
+            color: #FFFFFF !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.42) !important;
+            transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease !important;
+        }
+        .gallery-arrow-btn:hover {
+            background-color: #CDFF29 !important;
+            color: #0A0B0D !important;
+            border-color: #0A0B0D !important;
+        }
         @keyframes autoSlideLeft { 0% { transform: translateX(0); } 100% { transform: translateX(calc(-100% / 2)); } }
         .carousel-marquee:hover { animation-play-state: paused; }
         .modal-glass { background-color: rgba(10, 10, 10, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
@@ -370,19 +381,31 @@
 
             <!-- Center Edge-to-Edge A4 Landscape Artwork Carousel (Instant Load, Zero Spinner, Zero Text Overlays) -->
             <div id="ad-carousel-viewport" class="flex-1 min-w-0 w-full aspect-[1200/848] bg-[#111] relative overflow-hidden flex items-stretch select-none group">
-                <!-- Static HTML Slides for Instant First Paint (Zero Loading Flash) -->
+                <!-- Static HTML Slides for Instant First Paint (10 Mixed A4 Landscape Posters) -->
                 <div id="ad-carousel-track" class="ad-carousel-track w-full h-full min-w-0 flex">
                     <a href="/events" aria-label="All Events" class="w-full h-full shrink-0 block overflow-hidden">
                         <img src="Assets/gallery/spotlight-01-all-events.webp?v=1" alt="All Events" width="1200" height="848" loading="eager" fetchpriority="high" decoding="async" class="w-full h-full object-cover block">
                     </a>
+                    <a href="/dsa" aria-label="Daily DSA Coding Challenge" class="w-full h-full shrink-0 block overflow-hidden">
+                        <img src="Assets/gallery/spotlight-07-dsa-potd.webp?v=1" alt="Daily DSA Coding Challenge" width="1200" height="848" loading="eager" decoding="async" class="w-full h-full object-cover block">
+                    </a>
                     <a href="/learn" aria-label="Learn Free" class="w-full h-full shrink-0 block overflow-hidden">
                         <img src="Assets/gallery/spotlight-02-learn.webp?v=1" alt="Learn Free" width="1200" height="848" loading="eager" decoding="async" class="w-full h-full object-cover block">
                     </a>
+                    <a href="/dsa" aria-label="Complete DSA Free 510 Sheet" class="w-full h-full shrink-0 block overflow-hidden">
+                        <img src="Assets/gallery/spotlight-08-dsa-sheet.webp?v=1" alt="Complete DSA Free 510 Sheet" width="1200" height="848" loading="lazy" decoding="async" class="w-full h-full object-cover block">
+                    </a>
                     <a href="/campus" aria-label="Campus Resources" class="w-full h-full shrink-0 block overflow-hidden">
-                        <img src="Assets/gallery/spotlight-03-campus.webp?v=1" alt="Campus Resources" width="1200" height="848" loading="eager" decoding="async" class="w-full h-full object-cover block">
+                        <img src="Assets/gallery/spotlight-03-campus.webp?v=1" alt="Campus Resources" width="1200" height="848" loading="lazy" decoding="async" class="w-full h-full object-cover block">
                     </a>
                     <a href="/devcircle" aria-label="DevCircle" class="w-full h-full shrink-0 block overflow-hidden">
                         <img src="Assets/gallery/spotlight-04-devcircle.webp?v=1" alt="DevCircle" width="1200" height="848" loading="lazy" decoding="async" class="w-full h-full object-cover block">
+                    </a>
+                    <a href="/learn" aria-label="Free Courses with Free Notes" class="w-full h-full shrink-0 block overflow-hidden">
+                        <img src="Assets/hub/free-courses-banner.webp?v=1" alt="Free Courses with Free Notes" width="1200" height="848" loading="lazy" decoding="async" class="w-full h-full object-cover block">
+                    </a>
+                    <a href="/profile" aria-label="52-Week Streak Profile" class="w-full h-full shrink-0 block overflow-hidden">
+                        <img src="Assets/gallery/spotlight-09-dsa-streak.webp?v=1" alt="52-Week Streak Profile" width="1200" height="848" loading="lazy" decoding="async" class="w-full h-full object-cover block">
                     </a>
                     <a href="/gallery" aria-label="Project Gallery" class="w-full h-full shrink-0 block overflow-hidden">
                         <img src="Assets/gallery/spotlight-05-gallery.webp?v=1" alt="Project Gallery" width="1200" height="848" loading="lazy" decoding="async" class="w-full h-full object-cover block">
@@ -390,18 +413,15 @@
                     <a href="/dsa" aria-label="DSA Streak" class="w-full h-full shrink-0 block overflow-hidden">
                         <img src="Assets/gallery/spotlight-06-dsa.webp?v=1" alt="DSA Streak" width="1200" height="848" loading="lazy" decoding="async" class="w-full h-full object-cover block">
                     </a>
-                    <a href="/learn" aria-label="Free Courses with Free Notes" class="w-full h-full shrink-0 block overflow-hidden">
-                        <img src="Assets/hub/free-courses-banner.webp?v=1" alt="Free Courses with Free Notes" width="1200" height="848" loading="lazy" decoding="async" class="w-full h-full object-cover block">
-                    </a>
                 </div>
 
-                <!-- Navigation Overlay Arrows -->
+                <!-- Navigation Overlay Arrows (High Contrast Light & Dark Mode, Zero Hover Jump) -->
                 <button type="button" onclick="prevPoster()" aria-label="Previous Poster"
-                        class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-8 sm:w-11 h-8 sm:h-11 rounded-full bg-black/75 hover:bg-[#CDFF29] text-white hover:text-black border border-white/25 transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 flex items-center justify-center font-bold text-sm sm:text-lg z-20 cursor-pointer shadow-brutal-sm">
+                        class="gallery-arrow-btn absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-8 sm:w-11 h-8 sm:h-11 rounded-full flex items-center justify-center font-bold text-sm sm:text-lg z-20 cursor-pointer shadow-md">
                     &larr;
                 </button>
                 <button type="button" onclick="nextPoster()" aria-label="Next Poster"
-                        class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 sm:w-11 h-8 sm:h-11 rounded-full bg-black/75 hover:bg-[#CDFF29] text-white hover:text-black border border-white/25 transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 flex items-center justify-center font-bold text-sm sm:text-lg z-20 cursor-pointer shadow-brutal-sm">
+                        class="gallery-arrow-btn absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 sm:w-11 h-8 sm:h-11 rounded-full flex items-center justify-center font-bold text-sm sm:text-lg z-20 cursor-pointer shadow-md">
                     &rarr;
                 </button>
 
@@ -1314,12 +1334,15 @@
         // -------------------------------------------------------------
         const GALLERY_CURATED_SLIDES = [
             { title: 'All Events', image_url: 'Assets/gallery/spotlight-01-all-events.webp?v=1', link_url: '/events' },
+            { title: 'Daily DSA Coding Challenge', image_url: 'Assets/gallery/spotlight-07-dsa-potd.webp?v=1', link_url: '/dsa' },
             { title: 'Learn Free', image_url: 'Assets/gallery/spotlight-02-learn.webp?v=1', link_url: '/learn' },
+            { title: 'Complete DSA Free 510 Sheet', image_url: 'Assets/gallery/spotlight-08-dsa-sheet.webp?v=1', link_url: '/dsa' },
             { title: 'Campus Resources', image_url: 'Assets/gallery/spotlight-03-campus.webp?v=1', link_url: '/campus' },
             { title: 'DevCircle', image_url: 'Assets/gallery/spotlight-04-devcircle.webp?v=1', link_url: '/devcircle' },
+            { title: 'Free Courses with Free Notes', image_url: 'Assets/hub/free-courses-banner.webp?v=1', link_url: '/learn' },
+            { title: '52-Week Streak Profile', image_url: 'Assets/gallery/spotlight-09-dsa-streak.webp?v=1', link_url: '/profile' },
             { title: 'Project Gallery', image_url: 'Assets/gallery/spotlight-05-gallery.webp?v=1', link_url: '/gallery' },
-            { title: 'DSA Streak', image_url: 'Assets/gallery/spotlight-06-dsa.webp?v=1', link_url: '/dsa' },
-            { title: 'Free Courses with Free Notes', image_url: 'Assets/hub/free-courses-banner.webp?v=1', link_url: '/learn' }
+            { title: 'DSA Streak', image_url: 'Assets/gallery/spotlight-06-dsa.webp?v=1', link_url: '/dsa' }
         ];
 
         async function loadPosters() {
