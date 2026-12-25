@@ -810,7 +810,7 @@
                 listEl.innerHTML = items.map(evt => {
                     const logoSrc = evt.org_logo || evt.thumbnail || 'Assets/devengers-logo.png';
                     const safeId = escapeHtml(evt.id || '');
-                    const devengersHref = `/events?event=${encodeURIComponent(evt.id || '')}`;
+                    const devengersHref = evt.id ? `/o/${encodeURIComponent(evt.id)}` : '/events';
                     const subText = evt.action_label || (evt.category === 'Quizzes' ? 'Competition' : (evt.category || 'Register Now'));
                     return `
                         <div class="py-3 flex items-center gap-2.5 group hover:bg-white/[0.03] -mx-2 px-2 rounded-xl transition-colors">
@@ -1578,7 +1578,7 @@
 
             return `
                 <div id="evt-card-${escapeHtml(evt.id)}" data-event-id="${escapeHtml(evt.id)}" class="job-row grid grid-cols-1 md:grid-cols-12 gap-6 py-6 md:py-7 px-6 border-b border-gray-800/80 items-center hover:bg-[#151515] hover:border-gray-700/80 transition-all rounded-2xl cursor-pointer group mb-2 bg-[#121212]/40"
-                     onclick="if (!event.target.closest('a, button')) window.open('${escapeHtml(destUrl)}', '_blank')">
+                     onclick="if (!event.target.closest('a, button')) window.location.href='/o/${escapeHtml(encodeURIComponent(evt.id))}'">
                     
                     <!-- 1. JOB / LOGO & TITLE (Col 4) -->
                     <div class="col-span-1 md:col-span-4 flex items-center gap-4 min-w-0 pr-2">
