@@ -172,7 +172,7 @@
     <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css?v=20261226b">
+    <link rel="stylesheet" href="style.css?v=20261226c">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
 
@@ -535,6 +535,27 @@
 
         [data-theme="peach"] .bg-flagship-canvas {
             background-color: #FAF9F6 !important;
+        }
+
+        /* Keep empty-state black Track banner crisp in both Light & Dark mode */
+        html[data-theme="peach"] body.landing-white .myopp-track-banner,
+        .myopp-track-banner {
+            background-color: #0B0F17 !important;
+            color: #FFFFFF !important;
+            border-color: rgba(205, 255, 41, 0.28) !important;
+        }
+        html[data-theme="peach"] body.landing-white .myopp-track-banner .myopp-track-title,
+        .myopp-track-banner .myopp-track-title {
+            color: #FFFFFF !important;
+        }
+        html[data-theme="peach"] body.landing-white .myopp-track-banner .myopp-track-sub,
+        .myopp-track-banner .myopp-track-sub {
+            color: rgba(226, 232, 240, 0.78) !important;
+        }
+        html[data-theme="peach"] body.landing-white .myopp-track-banner .myopp-track-lime,
+        .myopp-track-banner .myopp-track-lime {
+            background-color: #CDFF29 !important;
+            color: #090D16 !important;
         }
 
         /* Keep overlay captions inside 9:16 Featured cards white in both Dark & Bright mode */
@@ -976,18 +997,18 @@
                 </a>
             </div>
 
-            <div class="myopp-tabs-bar flex items-center gap-1.5 sm:gap-2 flex-nowrap">
+            <div class="myopp-tabs-bar grid grid-cols-3 sm:inline-flex items-center gap-1.5 sm:gap-2 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/90">
                 <button type="button" id="myopp-tab-devengers" onclick="switchMyOppTab('devengers')"
-                    class="px-2.5 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-extrabold border border-violet-600 bg-violet-600 text-white shadow-sm cursor-pointer transition-all whitespace-nowrap shrink-0">
-                    Devengers Live
+                    class="w-full sm:w-auto px-2 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold border border-violet-600 bg-violet-600 text-white shadow-sm cursor-pointer transition-all whitespace-nowrap text-center">
+                    <span class="sm:hidden">Live</span><span class="hidden sm:inline">Devengers Live</span>
                 </button>
                 <button type="button" id="myopp-tab-tracked" onclick="switchMyOppTab('tracked')"
-                    class="px-2.5 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:border-violet-400 hover:text-slate-900 cursor-pointer transition-all whitespace-nowrap shrink-0">
-                    📌 My Tracked (<span id="myopp-tracked-count">0</span>)
+                    class="w-full sm:w-auto px-2 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold border border-transparent bg-white/80 text-slate-700 hover:border-violet-300 hover:text-slate-900 cursor-pointer transition-all whitespace-nowrap text-center">
+                    <span class="sm:hidden">Tracked</span><span class="hidden sm:inline">My Tracked</span> (<span id="myopp-tracked-count">0</span>)
                 </button>
                 <button type="button" id="myopp-tab-recent" onclick="switchMyOppTab('recent')"
-                    class="px-2.5 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:border-violet-400 hover:text-slate-900 cursor-pointer transition-all whitespace-nowrap shrink-0">
-                    Recently Added
+                    class="w-full sm:w-auto px-2 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold border border-transparent bg-white/80 text-slate-700 hover:border-violet-300 hover:text-slate-900 cursor-pointer transition-all whitespace-nowrap text-center">
+                    <span class="sm:hidden">Recent</span><span class="hidden sm:inline">Recently Added</span>
                 </button>
             </div>
 
@@ -2385,8 +2406,8 @@
                 const btn = document.getElementById(`myopp-tab-${t}`);
                 if (!btn) return;
                 btn.className = t === tab
-                    ? 'px-4 py-2 rounded-full text-xs font-extrabold border border-violet-600 bg-violet-600 text-white shadow-sm cursor-pointer transition-all'
-                    : 'px-4 py-2 rounded-full text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:border-violet-400 hover:text-slate-900 cursor-pointer transition-all';
+                    ? 'w-full sm:w-auto px-2 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold border border-violet-600 bg-violet-600 text-white shadow-sm cursor-pointer transition-all whitespace-nowrap text-center'
+                    : 'w-full sm:w-auto px-2 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold border border-transparent bg-white/80 text-slate-700 hover:border-violet-300 hover:text-slate-900 cursor-pointer transition-all whitespace-nowrap text-center';
             });
             renderMyOpportunities();
         }
@@ -2405,9 +2426,15 @@
                 list = allHubEvents.filter(e => hubAppliedIds.has(e.id));
                 if (!list.length) {
                     grid.innerHTML = `
-                        <div class="col-span-full p-5 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-                            <span class="text-xs font-medium text-slate-600">No tracked opportunities yet. Click "+ Track" on any event or job to pin it here &amp; on your profile!</span>
-                            <a href="/events" class="px-4 py-2 rounded-full bg-violet-600 text-white text-xs font-bold shrink-0">Browse Events &rarr;</a>
+                        <div class="myopp-track-banner col-span-full p-4 sm:p-5 rounded-2xl border shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="myopp-track-lime px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black tracking-wide shrink-0 shadow-sm">+ Track</span>
+                                <div class="min-w-0">
+                                    <p class="myopp-track-title text-xs sm:text-sm font-black leading-snug">Save opportunities in one tap</p>
+                                    <p class="myopp-track-sub text-[11px] sm:text-xs leading-snug">Tap <strong class="text-[#CDFF29]">+ Track</strong> on any event to pin deadlines here.</p>
+                                </div>
+                            </div>
+                            <a href="/events" class="myopp-track-lime w-full sm:w-auto text-center px-4 py-2 rounded-xl text-xs font-black shrink-0 hover:opacity-90 transition-opacity">Browse Events &rarr;</a>
                         </div>`;
                     return;
                 }
