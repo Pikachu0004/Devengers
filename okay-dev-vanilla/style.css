@@ -2210,22 +2210,26 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
         background: linear-gradient(180deg, #7B42F6 0%, #2563EB 100%);
         flex-shrink: 0;
     }
-    /* My Opportunities tabs: equal 3-column rounded-rect segmented bar on mobile (no scrolling) */
+    /* My Opportunities tabs: compact equal 3-column bar on mobile (zero scroll) */
     .myopp-tabs-bar {
         display: grid !important;
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 0.4rem !important;
+        gap: 0.25rem !important;
+        width: 100% !important;
+        padding: 0.25rem !important;
         overflow: visible !important;
-        padding-bottom: 0 !important;
     }
     .myopp-tabs-bar > button {
         width: 100% !important;
         min-width: 0 !important;
-        padding: 0.5rem 0.35rem !important;
-        font-size: 0.7rem !important;
-        border-radius: 0.75rem !important;
+        padding: 0.35rem 0.2rem !important;
+        font-size: 0.66rem !important;
+        line-height: 1.2 !important;
+        border-radius: 0.55rem !important;
         text-align: center !important;
         white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
     }
     .hub-pyq-tabs-row {
         display: flex !important;
