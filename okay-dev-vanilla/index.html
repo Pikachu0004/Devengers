@@ -656,22 +656,23 @@
                     </h1>
                     <!-- Mobile-Only Synced Hero Quick Bar + Floating Apple Rewards (Hidden on Desktop) -->
                     <div class="md:hidden space-y-1.5">
-                        <div class="flex items-center gap-2.5">
-                            <!-- Left half: compact blue gradient bar + exact desktop-style black Participate & Win pill -->
+                        <div class="flex items-start gap-2.5">
+                            <!-- Left half: vibrant violet-blue + neon lime DevCircle card + black Participate & Win pill -->
                             <div class="w-[54%] min-w-0 flex flex-col gap-2">
                                 <a href="/devcircle"
-                                    class="mobile-hero-pill flex flex-col justify-between gap-1.5 p-2.5 rounded-2xl border border-[#60A5FA] shadow-sm transition-transform active:scale-95"
-                                    style="background: linear-gradient(135deg, #DBEAFE 0%, #BFDBFE 100%); color: #1E3A8A;">
+                                    class="mobile-hero-pill flex flex-col justify-between gap-1.5 p-2.5 rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600 text-white shadow-md transition-transform active:scale-95">
                                     <div class="flex items-center justify-between gap-1 w-full">
-                                        <span class="px-1.5 py-0.5 rounded bg-white text-[#1E3A8A] text-[8.5px] font-black uppercase tracking-wider shadow-xs">New</span>
-                                        <span class="text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border border-[#1E3A8A]/40">Live</span>
+                                        <span class="px-1.5 py-0.5 rounded-full bg-[#CDFF29] text-slate-950 text-[8.5px] font-black uppercase tracking-wider">New</span>
+                                        <span class="inline-flex items-center gap-1 text-[8.5px] font-black uppercase tracking-wider text-white/90">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-[#CDFF29] animate-pulse"></span>Live
+                                        </span>
                                     </div>
-                                    <div class="font-black uppercase tracking-tighter leading-none text-[20px]" style="font-family:'Space Grotesk',sans-serif; letter-spacing:-0.05em;">
+                                    <div class="font-black uppercase tracking-tighter leading-none text-[20px] text-white" style="font-family:'Space Grotesk',sans-serif; letter-spacing:-0.05em;">
                                         DEVCIRCLE
                                     </div>
                                     <div class="flex items-center justify-between gap-1 w-full pt-0.5">
-                                        <span class="text-[9px] font-bold opacity-80 truncate">Developer Feed</span>
-                                        <span class="text-[9.5px] font-black uppercase tracking-wider shrink-0">Open &rarr;</span>
+                                        <span class="text-[9px] font-bold text-white/85 truncate">Developer Feed</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-[#CDFF29] text-slate-950 text-[8.5px] font-black uppercase tracking-wider shrink-0">Open &rarr;</span>
                                     </div>
                                 </a>
                                 <a href="/refer-rank"
@@ -685,11 +686,12 @@
                                     </span>
                                 </a>
                             </div>
-                            <!-- Right half: floating Apple gadgets directly on page background (no white card box) -->
-                            <a href="/refer-rank" class="w-[46%] flex items-center justify-center shrink-0">
+                            <!-- Right half: floating Apple gadgets aligned to top with soft ground shadow -->
+                            <a href="/refer-rank" class="w-[46%] flex flex-col items-center justify-start -mt-1 shrink-0 relative">
                                 <img src="Assets/hub/hero-apple-gadgets.webp?v=7"
                                     alt="Participate and Win Apple Prizes on Devengers"
-                                    class="hero-apple-img w-full max-w-[175px] h-auto object-contain drop-shadow-[0_14px_22px_rgba(15,23,42,0.22)]">
+                                    class="hero-apple-img w-full max-w-[175px] h-auto object-contain relative z-10 drop-shadow-[0_10px_18px_rgba(15,23,42,0.18)]">
+                                <span aria-hidden="true" class="w-[82%] h-3 -mt-1.5 rounded-[100%] bg-slate-900/25 blur-[6px] pointer-events-none"></span>
                             </a>
                         </div>
                         <p class="text-[8.5px] text-slate-500 font-medium text-right leading-tight pr-0.5">*Illustrations only</p>
