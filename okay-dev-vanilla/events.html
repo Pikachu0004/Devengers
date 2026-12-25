@@ -162,6 +162,56 @@
             box-shadow: 0 0 0 2px #CDFF29, 0 4px 10px rgba(0, 0, 0, 0.22) !important;
             transform: translateY(-1px);
         }
+        /* Clean Pagination Bar (« ‹ 1 2 3 4 5 6 › ») — Light & Dark mode */
+        .dev-page-btn {
+            min-width: 34px;
+            height: 34px;
+            padding: 0 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #18181f;
+            color: #e2e8f0;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .dev-page-btn:hover:not(:disabled):not(.active) {
+            border-color: #CDFF29;
+            color: #FFFFFF;
+            background: #23232e;
+        }
+        .dev-page-btn.active {
+            background: #CDFF29 !important;
+            border-color: #CDFF29 !important;
+            color: #0A0B0D !important;
+            font-weight: 900;
+            box-shadow: 0 3px 10px rgba(205, 255, 41, 0.25);
+        }
+        .dev-page-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        html[data-theme="peach"] .dev-page-btn {
+            background: #FFFFFF;
+            border-color: rgba(15, 23, 42, 0.16);
+            color: #1E293B;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        html[data-theme="peach"] .dev-page-btn:hover:not(:disabled):not(.active) {
+            border-color: #0B2E59;
+            color: #0B2E59;
+            background: #F1F5F9;
+        }
+        html[data-theme="peach"] .dev-page-btn.active {
+            background: #0B2E59 !important;
+            border-color: #0B2E59 !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 3px 10px rgba(11, 46, 89, 0.24);
+        }
         /* Pretty 1-row Jobs/Internships filter chips (Type, Experience, Location) */
         .job-filter-chip {
             appearance: none;
@@ -507,6 +557,56 @@
             border-color: #0A0B0D !important;
             box-shadow: 0 0 0 2px #CDFF29, 0 4px 10px rgba(0, 0, 0, 0.22) !important;
             transform: translateY(-1px);
+        }
+        /* Clean Pagination Bar (« ‹ 1 2 3 4 5 6 › ») — Light & Dark mode */
+        .dev-page-btn {
+            min-width: 34px;
+            height: 34px;
+            padding: 0 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #18181f;
+            color: #e2e8f0;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .dev-page-btn:hover:not(:disabled):not(.active) {
+            border-color: #CDFF29;
+            color: #FFFFFF;
+            background: #23232e;
+        }
+        .dev-page-btn.active {
+            background: #CDFF29 !important;
+            border-color: #CDFF29 !important;
+            color: #0A0B0D !important;
+            font-weight: 900;
+            box-shadow: 0 3px 10px rgba(205, 255, 41, 0.25);
+        }
+        .dev-page-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        html[data-theme="peach"] .dev-page-btn {
+            background: #FFFFFF;
+            border-color: rgba(15, 23, 42, 0.16);
+            color: #1E293B;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        html[data-theme="peach"] .dev-page-btn:hover:not(:disabled):not(.active) {
+            border-color: #0B2E59;
+            color: #0B2E59;
+            background: #F1F5F9;
+        }
+        html[data-theme="peach"] .dev-page-btn.active {
+            background: #0B2E59 !important;
+            border-color: #0B2E59 !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 3px 10px rgba(11, 46, 89, 0.24);
         }
         /* Pretty 1-row Jobs/Internships filter chips (Type, Experience, Location) */
         .job-filter-chip {
@@ -975,8 +1075,12 @@
             fetchPublicEvents();
         }
 
+        const EVENTS_PER_PAGE = 10;
+        let currentEventsPage = 1;
+
         function setActiveEventCategory(catVal, shouldFetch = true) {
             const norm = (catVal || '').toLowerCase();
+            currentEventsPage = 1;
             if (shouldFetch) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
@@ -1066,6 +1170,7 @@
         }
 
         function handleSubFilterChange() {
+            currentEventsPage = 1;
             const typeEl = document.getElementById('sub-filter-type');
             const expEl = document.getElementById('sub-filter-exp');
             const locEl = document.getElementById('sub-filter-loc');
@@ -1494,6 +1599,47 @@
             if (e.key === 'Escape' && m && !m.classList.contains('hidden')) closeAllFiltersModal();
         });
 
+        function goToEventsPage(page) {
+            currentEventsPage = Math.max(1, page);
+            renderEventsBasedOnCategory(cachedEvents);
+            const target = document.getElementById('category-hero-container') || document.getElementById('events-feed-list');
+            if (target) {
+                const subnav = document.getElementById('events-subnav');
+                const offset = (window.innerWidth < 768 && subnav) ? (subnav.offsetHeight + 12) : 140;
+                const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
+                window.scrollTo({ top: y, behavior: 'smooth' });
+            }
+        }
+
+        function renderEventsPagination(totalItems, page, totalPages) {
+            if (totalPages <= 1) return '';
+            const maxVisible = window.innerWidth < 640 ? 5 : 6;
+            let start = Math.max(1, page - Math.floor(maxVisible / 2));
+            let end = Math.min(totalPages, start + maxVisible - 1);
+            if (end - start + 1 < maxVisible) start = Math.max(1, end - maxVisible + 1);
+
+            const fromIdx = (page - 1) * EVENTS_PER_PAGE + 1;
+            const toIdx = Math.min(totalItems, page * EVENTS_PER_PAGE);
+
+            let nums = '';
+            for (let i = start; i <= end; i++) {
+                nums += `<button type="button" onclick="goToEventsPage(${i})" aria-label="Page ${i}" aria-current="${i === page ? 'page' : 'false'}" class="dev-page-btn${i === page ? ' active' : ''}">${i}</button>`;
+            }
+
+            return `
+                <nav aria-label="Pagination" class="mt-6 pt-4 border-t border-gray-800/60 flex flex-col items-center gap-2.5">
+                    <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="goToEventsPage(1)" aria-label="First page" class="dev-page-btn" ${page === 1 ? 'disabled' : ''}>&laquo;</button>
+                        <button type="button" onclick="goToEventsPage(${page - 1})" aria-label="Previous page" class="dev-page-btn" ${page === 1 ? 'disabled' : ''}>&lsaquo;</button>
+                        ${nums}
+                        <button type="button" onclick="goToEventsPage(${page + 1})" aria-label="Next page" class="dev-page-btn" ${page === totalPages ? 'disabled' : ''}>&rsaquo;</button>
+                        <button type="button" onclick="goToEventsPage(${totalPages})" aria-label="Last page" class="dev-page-btn" ${page === totalPages ? 'disabled' : ''}>&raquo;</button>
+                    </div>
+                    <p class="text-[11px] font-mono text-gray-500">Showing ${fromIdx}&ndash;${toIdx} of ${totalItems} &bull; Page ${page} of ${totalPages}</p>
+                </nav>
+            `;
+        }
+
         function renderEventsBasedOnCategory(events) {
             const container = document.getElementById('events-feed-list');
             const heading = document.getElementById('feed-heading');
@@ -1513,17 +1659,25 @@
                 return;
             }
 
+            const totalPages = Math.max(1, Math.ceil(filtered.length / EVENTS_PER_PAGE));
+            if (currentEventsPage > totalPages) currentEventsPage = totalPages;
+            if (currentEventsPage < 1) currentEventsPage = 1;
+            const startIdx = (currentEventsPage - 1) * EVENTS_PER_PAGE;
+            const pageItems = filtered.slice(startIdx, startIdx + EVENTS_PER_PAGE);
+            const paginationHtml = renderEventsPagination(filtered.length, currentEventsPage, totalPages);
+
             if (isJob || isInternship) {
-                // Render as tabular rows
+                // Render 10 tabular rows per page
                 container.innerHTML = `
                     <div class="w-full flex flex-col">
-                        ${filtered.map(e => renderTabularRow(e, isJob)).join('')}
+                        ${pageItems.map(e => renderTabularRow(e, isJob)).join('')}
                     </div>
+                    ${paginationHtml}
                 `;
             } else if (currentCategory === '') {
-                // ALL EVENTS: separate or render Hackathons/Quizzes as cards, Jobs/Internships as Tabular rows
-                const cards = filtered.filter(e => e.category === 'Hackathons' || e.category === 'Quizzes');
-                const tabular = filtered.filter(e => e.category === 'Jobs' || e.category === 'Internships');
+                // ALL EVENTS: 10 items per page (Hackathons/Quizzes as cards, Jobs/Internships as tabular rows)
+                const cards = pageItems.filter(e => e.category === 'Hackathons' || e.category === 'Quizzes');
+                const tabular = pageItems.filter(e => e.category === 'Jobs' || e.category === 'Internships');
 
                 let html = '';
                 if (cards.length > 0) {
@@ -1538,7 +1692,7 @@
                         <div class="flex flex-col mt-8">
                             <div class="flex items-center justify-between border-b border-gray-800 pb-3 mb-2">
                                 <span class="text-xs font-mono font-bold uppercase tracking-widest text-[#CDFF29]">💼 CAREER &amp; INTERNSHIP OPPORTUNITIES</span>
-                                <span class="text-[11px] font-mono text-gray-500">${tabular.length} Listings</span>
+                                <span class="text-[11px] font-mono text-gray-500">${tabular.length} on this page</span>
                             </div>
                             <div class="hidden md:grid grid-cols-12 gap-6 pb-4 border-b border-gray-800 text-[11px] text-gray-400 font-mono uppercase tracking-widest px-6">
                                 <div class="col-span-4">OPPORTUNITY &amp; COMPANY</div>
@@ -1551,10 +1705,10 @@
                         </div>
                     `;
                 }
-                container.innerHTML = html;
+                container.innerHTML = html + paginationHtml;
             } else {
-                // Hackathons or Quizzes horizontal bars (logo only, no large banners)
-                container.innerHTML = `<div class="flex flex-col gap-3">${filtered.map(renderEventCard).join('')}</div>`;
+                // Hackathons or Quizzes: 10 compact cards per page
+                container.innerHTML = `<div class="flex flex-col gap-3">${pageItems.map(renderEventCard).join('')}</div>${paginationHtml}`;
             }
         }
 
