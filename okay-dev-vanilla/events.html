@@ -162,55 +162,74 @@
             box-shadow: 0 0 0 2px #CDFF29, 0 4px 10px rgba(0, 0, 0, 0.22) !important;
             transform: translateY(-1px);
         }
-        /* Clean Pagination Bar (« ‹ 1 2 3 4 5 6 › ») — Light & Dark mode */
+        /* Clean, High-Visibility Pagination Bar (« ‹ 1 2 3 4 5 6 › ») — Light & Dark mode */
+        .dev-page-card {
+            background: #16161d;
+            border: 1.5px solid rgba(205, 255, 41, 0.32);
+            box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.6);
+        }
+        html[data-theme="peach"] .dev-page-card {
+            background: #FFFFFF !important;
+            border: 1.5px solid rgba(11, 46, 89, 0.22) !important;
+            box-shadow: 0 10px 28px -8px rgba(11, 46, 89, 0.16) !important;
+        }
         .dev-page-btn {
-            min-width: 34px;
-            height: 34px;
-            padding: 0 8px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            background: #18181f;
-            color: #e2e8f0;
-            font-size: 13px;
-            font-weight: 700;
+            min-width: 38px;
+            height: 38px;
+            padding: 0 10px;
+            border-radius: 10px;
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            background: #1F1F29;
+            color: #F1F5F9;
+            font-size: 13.5px;
+            font-weight: 800;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            touch-action: manipulation;
             transition: all 0.16s ease;
         }
         .dev-page-btn:hover:not(:disabled):not(.active) {
             border-color: #CDFF29;
             color: #FFFFFF;
-            background: #23232e;
+            background: #2A2A38;
         }
         .dev-page-btn.active {
             background: #CDFF29 !important;
             border-color: #CDFF29 !important;
             color: #0A0B0D !important;
             font-weight: 900;
-            box-shadow: 0 3px 10px rgba(205, 255, 41, 0.25);
+            box-shadow: 0 4px 14px rgba(205, 255, 41, 0.38);
+            transform: scale(1.04);
         }
         .dev-page-btn:disabled {
             opacity: 0.35;
             cursor: not-allowed;
         }
         html[data-theme="peach"] .dev-page-btn {
-            background: #FFFFFF;
-            border-color: rgba(15, 23, 42, 0.16);
-            color: #1E293B;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            background: #F8FAFC;
+            border-color: rgba(15, 23, 42, 0.22);
+            color: #0F172A;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
         }
         html[data-theme="peach"] .dev-page-btn:hover:not(:disabled):not(.active) {
             border-color: #0B2E59;
             color: #0B2E59;
-            background: #F1F5F9;
+            background: #E2E8F0;
         }
         html[data-theme="peach"] .dev-page-btn.active {
             background: #0B2E59 !important;
             border-color: #0B2E59 !important;
             color: #FFFFFF !important;
-            box-shadow: 0 3px 10px rgba(11, 46, 89, 0.24);
+            box-shadow: 0 4px 14px rgba(11, 46, 89, 0.34);
+        }
+        /* Ensure single-tap instant response on mobile category bar */
+        #events-subnav,
+        #events-subnav button,
+        .m-cat-tile {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
         /* Pretty 1-row Jobs/Internships filter chips (Type, Experience, Location) */
         .job-filter-chip {
@@ -455,16 +474,6 @@
             </aside>
 
         </div>
-
-        <!-- Static Crawlable SEO Directory Summary for Search Engines (Hackathons, Quizzes, Internships & Jobs) -->
-        <section class="mt-10 bg-[#151519] border border-gray-800 rounded-2xl p-5 sm:p-6 space-y-3 text-gray-300">
-            <h2 class="text-base sm:text-lg font-black text-white uppercase tracking-tight">
-                Devengers Hackathons, Coding Quizzes, Internships &amp; Engineering Jobs Hub
-            </h2>
-            <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
-                Explore verified free national hackathons, Unstop challenges, engineering coding quizzes, student internships, and full-time software developer job openings updated daily on Devengers. Bookmark opportunities, apply directly on official registration pages, and climb the <a href="/refer-rank" class="text-[#CDFF29] underline font-bold">Refer Rank</a> leaderboard.
-            </p>
-        </section>
     </main>
 
     <!-- FEATURE YOUR EVENT EMAIL MODAL -->
@@ -558,55 +567,74 @@
             box-shadow: 0 0 0 2px #CDFF29, 0 4px 10px rgba(0, 0, 0, 0.22) !important;
             transform: translateY(-1px);
         }
-        /* Clean Pagination Bar (« ‹ 1 2 3 4 5 6 › ») — Light & Dark mode */
+        /* Clean, High-Visibility Pagination Bar (« ‹ 1 2 3 4 5 6 › ») — Light & Dark mode */
+        .dev-page-card {
+            background: #16161d;
+            border: 1.5px solid rgba(205, 255, 41, 0.32);
+            box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.6);
+        }
+        html[data-theme="peach"] .dev-page-card {
+            background: #FFFFFF !important;
+            border: 1.5px solid rgba(11, 46, 89, 0.22) !important;
+            box-shadow: 0 10px 28px -8px rgba(11, 46, 89, 0.16) !important;
+        }
         .dev-page-btn {
-            min-width: 34px;
-            height: 34px;
-            padding: 0 8px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            background: #18181f;
-            color: #e2e8f0;
-            font-size: 13px;
-            font-weight: 700;
+            min-width: 38px;
+            height: 38px;
+            padding: 0 10px;
+            border-radius: 10px;
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            background: #1F1F29;
+            color: #F1F5F9;
+            font-size: 13.5px;
+            font-weight: 800;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            touch-action: manipulation;
             transition: all 0.16s ease;
         }
         .dev-page-btn:hover:not(:disabled):not(.active) {
             border-color: #CDFF29;
             color: #FFFFFF;
-            background: #23232e;
+            background: #2A2A38;
         }
         .dev-page-btn.active {
             background: #CDFF29 !important;
             border-color: #CDFF29 !important;
             color: #0A0B0D !important;
             font-weight: 900;
-            box-shadow: 0 3px 10px rgba(205, 255, 41, 0.25);
+            box-shadow: 0 4px 14px rgba(205, 255, 41, 0.38);
+            transform: scale(1.04);
         }
         .dev-page-btn:disabled {
             opacity: 0.35;
             cursor: not-allowed;
         }
         html[data-theme="peach"] .dev-page-btn {
-            background: #FFFFFF;
-            border-color: rgba(15, 23, 42, 0.16);
-            color: #1E293B;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            background: #F8FAFC;
+            border-color: rgba(15, 23, 42, 0.22);
+            color: #0F172A;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
         }
         html[data-theme="peach"] .dev-page-btn:hover:not(:disabled):not(.active) {
             border-color: #0B2E59;
             color: #0B2E59;
-            background: #F1F5F9;
+            background: #E2E8F0;
         }
         html[data-theme="peach"] .dev-page-btn.active {
             background: #0B2E59 !important;
             border-color: #0B2E59 !important;
             color: #FFFFFF !important;
-            box-shadow: 0 3px 10px rgba(11, 46, 89, 0.24);
+            box-shadow: 0 4px 14px rgba(11, 46, 89, 0.34);
+        }
+        /* Ensure single-tap instant response on mobile category bar */
+        #events-subnav,
+        #events-subnav button,
+        .m-cat-tile {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
         /* Pretty 1-row Jobs/Internships filter chips (Type, Experience, Location) */
         .job-filter-chip {
@@ -1081,9 +1109,6 @@
         function setActiveEventCategory(catVal, shouldFetch = true) {
             const norm = (catVal || '').toLowerCase();
             currentEventsPage = 1;
-            if (shouldFetch) {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
             const pills = document.querySelectorAll('.cat-pill');
             const mobileTiles = document.querySelectorAll('.m-cat-tile');
             const baseCatClass = 'cat-pill shrink-0 flex items-center justify-start gap-2 px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider transition-all cursor-pointer';
@@ -1117,7 +1142,12 @@
             currentExpLevel = '';
             currentLocation = '';
             clearAllEventFilters(false);
-            if (shouldFetch) fetchPublicEvents();
+            if (shouldFetch) {
+                fetchPublicEvents();
+                requestAnimationFrame(() => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
         }
 
         function setupCategoryListeners() {
@@ -1627,15 +1657,18 @@
             }
 
             return `
-                <nav aria-label="Pagination" class="mt-6 pt-4 border-t border-gray-800/60 flex flex-col items-center gap-2.5">
-                    <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                <nav aria-label="Pagination" class="dev-page-card mt-8 rounded-2xl p-4 sm:p-5 flex flex-col items-center gap-3">
+                    <div class="flex items-center justify-center gap-2 text-xs font-extrabold uppercase tracking-wider">
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#CDFF29] text-black font-black">Page ${page} / ${totalPages}</span>
+                        <span class="text-gray-400">Showing ${fromIdx}&ndash;${toIdx} of ${totalItems}</span>
+                    </div>
+                    <div class="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
                         <button type="button" onclick="goToEventsPage(1)" aria-label="First page" class="dev-page-btn" ${page === 1 ? 'disabled' : ''}>&laquo;</button>
                         <button type="button" onclick="goToEventsPage(${page - 1})" aria-label="Previous page" class="dev-page-btn" ${page === 1 ? 'disabled' : ''}>&lsaquo;</button>
                         ${nums}
                         <button type="button" onclick="goToEventsPage(${page + 1})" aria-label="Next page" class="dev-page-btn" ${page === totalPages ? 'disabled' : ''}>&rsaquo;</button>
                         <button type="button" onclick="goToEventsPage(${totalPages})" aria-label="Last page" class="dev-page-btn" ${page === totalPages ? 'disabled' : ''}>&raquo;</button>
                     </div>
-                    <p class="text-[11px] font-mono text-gray-500">Showing ${fromIdx}&ndash;${toIdx} of ${totalItems} &bull; Page ${page} of ${totalPages}</p>
                 </nav>
             `;
         }
