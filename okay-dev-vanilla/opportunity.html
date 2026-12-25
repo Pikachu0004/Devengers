@@ -4,86 +4,213 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- __OG_META_PLACEHOLDER__ -->
-    <meta name="theme-color" content="#FFFFFF">
+    <meta name="theme-color" content="#F5F4F0">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=3">
     <link rel="apple-touch-icon" href="/Assets/app/icon-192.png?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/theme.js?v=20261221"></script>
     <script src="/auth.js?v=20261225b" defer></script>
-    <link rel="stylesheet" href="/style.css?v=20261223l">
     <!-- __BOOT_DATA_PLACEHOLDER__ -->
     <style>
+        /* Dedicated scoped design system — immune to global theme override conflicts */
+        :root {
+            --opp-bg: #f5f4f0;
+            --opp-grid: rgba(15, 23, 42, 0.055);
+            --opp-surface: #ffffff;
+            --opp-surface-soft: #faf9f6;
+            --opp-ink: #0a0b0d;
+            --opp-ink-muted: #52525b;
+            --opp-border: #e4e2dc;
+            --opp-border-strong: #0a0b0d;
+            --opp-lime: #d8f85a;
+            --opp-sky: #bae6fd;
+            --opp-coral: #ffa07a;
+            --opp-sage: #b7cbb4;
+            --opp-amber: #f6c885;
+            --opp-pill-bg: #0a0b0d;
+            --opp-pill-ink: #ffffff;
+        }
+        html[data-opp-theme="dark"] {
+            --opp-bg: #0b0c0f;
+            --opp-grid: rgba(255, 255, 255, 0.045);
+            --opp-surface: #14151a;
+            --opp-surface-soft: #1b1d24;
+            --opp-ink: #f8fafc;
+            --opp-ink-muted: #a1a1aa;
+            --opp-border: #272933;
+            --opp-border-strong: #f8fafc;
+            --opp-pill-bg: #d8f85a;
+            --opp-pill-ink: #0a0b0d;
+        }
+
+        * { box-sizing: border-box; }
         body {
+            margin: 0;
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background: #f5f7fb;
-            color: #0f172a;
+            background-color: var(--opp-bg);
+            background-image:
+                linear-gradient(to right, var(--opp-grid) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--opp-grid) 1px, transparent 1px);
+            background-size: 36px 36px;
+            color: var(--opp-ink);
+            -webkit-font-smoothing: antialiased;
         }
-        html[data-theme="dark"] body,
-        html:not([data-theme="peach"]) body.dark-mode-opp {
-            background: #0b0c10;
-            color: #f8fafc;
+        .opp-display {
+            font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+            letter-spacing: -0.03em;
         }
+
+        /* Floating Pill Navbar (Loopsii-inspired) */
+        .opp-nav-pill {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid var(--opp-border-strong);
+            border-radius: 9999px;
+            box-shadow: 0 8px 28px rgba(10, 11, 13, 0.06);
+        }
+        html[data-opp-theme="dark"] .opp-nav-pill {
+            background: rgba(20, 21, 26, 0.88);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Primary Pill CTA with circular arrow badge */
+        .opp-cta-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--opp-pill-bg);
+            color: var(--opp-pill-ink);
+            border-radius: 9999px;
+            font-weight: 700;
+            transition: transform 0.14s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+        }
+        .opp-cta-pill:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(10, 11, 13, 0.18);
+        }
+        .opp-cta-pill:active { transform: scale(0.985); }
+
+        .opp-cta-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            background: var(--opp-pill-bg);
+            color: var(--opp-pill-ink);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.18s ease;
+        }
+        .group:hover .opp-cta-circle { transform: rotate(45deg); }
+
+        /* Surface Cards */
         .opp-card {
-            background: #ffffff;
-            border: 1px solid #e5e9f2;
-            border-radius: 16px;
-            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+            background: var(--opp-surface);
+            border: 1px solid var(--opp-border);
+            border-radius: 24px;
+            box-shadow: 0 2px 12px rgba(10, 11, 13, 0.03);
         }
-        html[data-theme="dark"] .opp-card,
-        html:not([data-theme="peach"]) body.dark-mode-opp .opp-card {
-            background: #14161d;
-            border-color: #262a36;
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+        .opp-card-soft {
+            background: var(--opp-surface-soft);
+            border: 1px solid var(--opp-border);
+            border-radius: 18px;
         }
-        .opp-sub {
-            color: #475569;
-        }
-        html[data-theme="dark"] .opp-sub,
-        html:not([data-theme="peach"]) body.dark-mode-opp .opp-sub {
-            color: #94a3b8;
-        }
-        .opp-accent-bar {
-            width: 4px;
-            height: 22px;
-            border-radius: 99px;
-            background: #2563eb;
-            flex-shrink: 0;
-        }
-        .opp-btn-primary {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-            color: #ffffff;
-            transition: transform 0.12s ease, box-shadow 0.18s ease, filter 0.18s ease;
-        }
-        .opp-btn-primary:hover {
-            filter: brightness(1.06);
-            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.32);
-        }
-        .opp-btn-primary:active {
-            transform: scale(0.985);
-        }
+        .opp-muted { color: var(--opp-ink-muted); }
+
         .opp-chip {
-            background: #f1f5f9;
-            color: #334155;
-            border: 1px solid #e2e8f0;
+            background: var(--opp-surface-soft);
+            color: var(--opp-ink);
+            border: 1px solid var(--opp-border);
+            border-radius: 9999px;
+            transition: border-color 0.15s ease, background 0.15s ease;
         }
-        html[data-theme="dark"] .opp-chip,
-        html:not([data-theme="peach"]) body.dark-mode-opp .opp-chip {
-            background: #1e222e;
-            color: #e2e8f0;
-            border-color: #323747;
+        .opp-chip:hover { border-color: var(--opp-border-strong); }
+
+        /* Bauhaus / Loopsii Geometric Mosaic Banner */
+        .opp-mosaic {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: #f5f4f0;
         }
-        .opp-muted-tile {
-            background: #f8fafc;
-            border: 1px solid #e8ecf4;
+        .opp-mosaic-cell { position: relative; overflow: hidden; }
+
+        /* Editorial Bento Stat Tiles (always crisp dark ink on pastel!) */
+        .opp-bento {
+            border-radius: 22px;
+            padding: 18px 18px 16px;
+            color: #0a0b0d;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 138px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.16s ease;
         }
-        html[data-theme="dark"] .opp-muted-tile,
-        html:not([data-theme="peach"]) body.dark-mode-opp .opp-muted-tile {
-            background: #1a1d27;
-            border-color: #2b3040;
+        .opp-bento:hover { transform: translateY(-2px); }
+        .opp-bento-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            opacity: 0.72;
         }
+        .opp-bento-val {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-top: 4px;
+            color: #0a0b0d;
+        }
+
+        /* Stage Oversized Number Card */
+        .opp-stage-card {
+            border-radius: 22px;
+            overflow: hidden;
+            border: 1px solid var(--opp-border);
+            background: var(--opp-surface);
+        }
+        .opp-stage-head {
+            position: relative;
+            padding: 10px 18px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            overflow: hidden;
+            color: #0a0b0d;
+        }
+        .opp-stage-num {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 64px;
+            line-height: 0.85;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.05em;
+            user-select: none;
+        }
+        .opp-live-sticker {
+            background: #ffffff;
+            color: #0a0b0d;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            border: 1px solid rgba(10,11,13,0.08);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
         .opp-desc-clamped {
             max-height: 280px;
             overflow: hidden;
@@ -95,20 +222,23 @@
             inset-inline: 0;
             bottom: 0;
             height: 84px;
-            background: linear-gradient(to bottom, rgba(255,255,255,0), #ffffff);
+            background: linear-gradient(to bottom, transparent, var(--opp-surface));
             pointer-events: none;
         }
-        html[data-theme="dark"] .opp-desc-clamped::after,
-        html:not([data-theme="peach"]) body.dark-mode-opp .opp-desc-clamped::after {
-            background: linear-gradient(to bottom, rgba(20,22,29,0), #14161d);
+
+        /* Refer Promo Card (always crisp high-contrast) */
+        .opp-refer-card {
+            background: var(--opp-lime);
+            color: #0a0b0d;
+            border: 1.5px solid #0a0b0d;
+            border-radius: 22px;
+            transition: transform 0.14s ease;
         }
-        .opp-banner-mesh {
-            background: radial-gradient(circle at 12% 20%, rgba(252,226,5,0.28), transparent 40%),
-                        radial-gradient(circle at 86% 24%, rgba(59,130,246,0.38), transparent 44%),
-                        linear-gradient(125deg, #0b1020 0%, #15224a 52%, #0f172a 100%);
-        }
+        .opp-refer-card:hover { transform: translateY(-2px); }
+
         .star-btn { transition: transform 0.12s ease; }
-        .star-btn:hover { transform: scale(1.16); }
+        .star-btn:hover { transform: scale(1.18); }
+
         #opp-toast {
             position: fixed;
             bottom: 84px;
@@ -117,283 +247,326 @@
             z-index: 9999;
             opacity: 0;
             pointer-events: none;
+            background: #0a0b0d;
+            color: #ffffff;
             transition: opacity 0.2s ease, transform 0.2s ease;
         }
         #opp-toast.show {
             opacity: 1;
             transform: translateX(-50%) translateY(-6px);
         }
+        html[data-opp-theme="dark"] #opp-toast {
+            background: #d8f85a;
+            color: #0a0b0d;
+        }
     </style>
 </head>
-<body class="min-h-screen pb-24 lg:pb-12">
+<body class="min-h-screen pb-24 lg:pb-16">
     <script>
-        if (document.documentElement.getAttribute('data-theme') !== 'peach') {
-            document.body.classList.add('dark-mode-opp');
-        }
+        (function syncOppTheme() {
+            const globalT = document.documentElement.getAttribute('data-theme');
+            const localT = localStorage.getItem('devengers_opp_theme');
+            const resolved = localT || (globalT === 'dark' ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-opp-theme', resolved);
+        })();
     </script>
 
-    <!-- Clean Minimal Top Navigation -->
-    <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-zinc-800/80 backdrop-blur-md bg-white/90 opp-card rounded-none shadow-none border-x-0 border-t-0">
-        <div class="max-w-[1220px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <a href="/events" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold opp-sub hover:text-blue-600 transition-colors shrink-0">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-                    <span>Back</span>
+    <!-- Floating Pill Navbar -->
+    <header class="sticky top-3 z-40 px-3 sm:px-6">
+        <div class="max-w-[1220px] mx-auto opp-nav-pill px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <a href="/" class="flex items-center gap-2 shrink-0 group">
+                    <img src="/Assets/devengers-logo.png" alt="Devengers" class="w-7 h-7 rounded-full object-cover border border-black/10">
+                    <span class="opp-display font-bold text-base tracking-tight" style="color:var(--opp-ink)">DEVENGERS</span>
                 </a>
-                <span class="h-4 w-px bg-slate-300/60"></span>
-                <a href="/" class="flex items-center gap-2 shrink-0">
-                    <img src="/Assets/devengers-logo.png" alt="Devengers" class="w-7 h-7 rounded-md object-cover">
-                    <span class="font-extrabold tracking-tight text-sm hidden sm:inline" style="font-family:'Space Grotesk',sans-serif;">DEVENGERS</span>
+                <span class="h-4 w-px hidden sm:inline-block" style="background:var(--opp-border)"></span>
+                <a href="/events" class="hidden sm:inline-flex items-center gap-1 text-xs font-semibold opp-muted hover:opacity-100 transition-opacity">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+                    <span>All Opportunities</span>
                 </a>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="shareCurrentOpportunity()"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full opp-chip text-xs font-bold hover:border-blue-500 transition-colors cursor-pointer">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button type="button" onclick="toggleOppTheme()" class="w-9 h-9 rounded-full opp-chip inline-flex items-center justify-center cursor-pointer text-sm" title="Switch Light / Dark" aria-label="Switch Theme">
+                    ◐
+                </button>
+                <button type="button" onclick="shareCurrentOpportunity()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 h-9 opp-chip text-xs font-bold cursor-pointer">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                     <span>Share</span>
                 </button>
-                <button type="button" onclick="toggleTheme && toggleTheme()" id="opp-theme-btn"
-                        class="w-9 h-9 rounded-full opp-chip inline-flex items-center justify-center cursor-pointer text-xs" title="Switch Theme" aria-label="Switch Theme">
-                    ◐
+                <button type="button" onclick="handleRegisterClick()" class="group inline-flex items-center gap-1 cursor-pointer">
+                    <span class="opp-cta-circle hidden sm:inline-flex">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                    </span>
+                    <span class="opp-cta-pill px-4 sm:px-5 h-9 text-xs">Register</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Content Container -->
-    <main class="max-w-[1220px] mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
-        <div id="opp-loading" class="opp-card p-10 text-center space-y-2">
-            <div class="inline-block w-7 h-7 rounded-full border-2 border-blue-600 border-t-transparent animate-spin"></div>
-            <p class="text-sm font-semibold opp-sub">Loading opportunity details...</p>
+    <main class="max-w-[1220px] mx-auto px-3 sm:px-6 pt-6 sm:pt-8">
+        <!-- Loading State -->
+        <div id="opp-loading" class="opp-card p-12 text-center space-y-3">
+            <div class="inline-block w-8 h-8 rounded-full border-2 border-current border-t-transparent animate-spin opacity-60"></div>
+            <p class="text-sm font-semibold opp-muted">Loading opportunity...</p>
         </div>
 
-        <div id="opp-error" class="hidden opp-card p-10 text-center space-y-3">
-            <h1 class="text-xl font-extrabold">Opportunity not found</h1>
-            <p class="text-sm opp-sub">This link may have expired or been removed.</p>
-            <a href="/events" class="inline-block px-5 py-2.5 rounded-full opp-btn-primary text-xs font-extrabold">Browse Live Opportunities</a>
+        <!-- Error State -->
+        <div id="opp-error" class="hidden opp-card p-12 text-center space-y-4 max-w-lg mx-auto">
+            <h1 class="opp-display text-2xl font-bold">Opportunity not found</h1>
+            <p class="text-sm opp-muted">This opportunity may have closed or moved.</p>
+            <a href="/events" class="opp-cta-pill px-6 py-3 text-xs">Browse Live Opportunities</a>
         </div>
 
-        <div id="opp-content" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <!-- LEFT MAIN COLUMN (8/12) -->
-            <div class="lg:col-span-8 space-y-4 min-w-0">
+        <!-- Main Layout -->
+        <div id="opp-content" class="hidden space-y-6">
 
-                <!-- 1. Hero Banner -->
-                <div id="opp-banner" class="relative w-full aspect-[16/6.4] sm:aspect-[16/5.5] rounded-2xl overflow-hidden opp-banner-mesh shadow-sm">
-                    <img id="opp-banner-img" src="" alt="" class="hidden w-full h-full object-cover" decoding="async">
-                    <div id="opp-banner-fallback" class="absolute inset-0 flex items-center justify-between gap-4 px-5 sm:px-9">
-                        <div class="min-w-0 space-y-1.5 sm:space-y-2">
-                            <span id="opp-banner-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-[#FCE205] text-black text-[10px] font-black uppercase tracking-wider">LIVE</span>
-                            <h2 id="opp-banner-title" class="text-white font-black text-lg sm:text-2xl md:text-3xl leading-tight line-clamp-2" style="font-family:'Space Grotesk',sans-serif;"></h2>
-                            <p id="opp-banner-org" class="text-white/80 text-xs sm:text-sm font-semibold truncate"></p>
-                        </div>
-                        <div class="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl bg-white p-2 shadow-xl shrink-0 flex items-center justify-center">
+            <!-- HERO HEADER (Editorial typography left + Org logo right) -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-end px-1">
+                <div class="lg:col-span-8 space-y-3 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="opp-cat-badge" class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider" style="background:var(--opp-lime);color:#0a0b0d;border:1px solid #0a0b0d;">OPPORTUNITY</span>
+                        <span id="opp-mode-pill" class="px-3 py-1 rounded-full opp-chip text-[11px] font-bold uppercase tracking-wider">Online</span>
+                        <span id="opp-hero-days" class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider" style="background:var(--opp-coral);color:#0a0b0d;">Open</span>
+                    </div>
+                    <h1 id="opp-title" class="opp-display text-3xl sm:text-4xl md:text-[46px] font-bold leading-[1.03] tracking-tight" style="color:var(--opp-ink)"></h1>
+                    <p id="opp-org" class="text-sm sm:text-base font-semibold opp-muted"></p>
+                </div>
+                <div class="lg:col-span-4 flex items-center lg:justify-end gap-2.5">
+                    <button type="button" onclick="downloadCalendarIcs()" title="Add deadline to Calendar" aria-label="Add to Calendar"
+                            class="w-10 h-10 rounded-full opp-chip inline-flex items-center justify-center cursor-pointer">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </button>
+                    <button type="button" onclick="toggleSaveOpp()" id="opp-save-btn" title="Save Opportunity" aria-label="Save Opportunity"
+                            class="w-10 h-10 rounded-full opp-chip inline-flex items-center justify-center cursor-pointer">
+                        <svg id="opp-heart-svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    </button>
+                    <button type="button" onclick="shareCurrentOpportunity()" title="Share Link" aria-label="Share"
+                            class="inline-flex items-center gap-1.5 px-4 h-10 opp-chip text-xs font-bold cursor-pointer">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                        <span>Share</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- HERO BANNER: Real Poster OR Loopsii Bauhaus Geometric Mosaic with Org Logo -->
+            <div class="relative w-full aspect-[16/7.2] sm:aspect-[16/5.2] rounded-[28px] overflow-hidden border" style="border-color:var(--opp-border);">
+                <img id="opp-banner-img" src="" alt="" class="hidden w-full h-full object-cover" decoding="async">
+                <div id="opp-banner-mosaic" class="opp-mosaic">
+                    <!-- Row 1 -->
+                    <div class="opp-mosaic-cell" style="background:#bae6fd"></div>
+                    <div class="opp-mosaic-cell" style="background:#b7cbb4"></div>
+                    <div class="opp-mosaic-cell" style="background:#ffa07a"><div style="position:absolute;inset:0;background:#f5f4f0;clip-path:polygon(0 0,100% 0,0 100%);"></div></div>
+                    <div class="opp-mosaic-cell" style="background:#d8f85a"><div style="position:absolute;width:90%;height:90%;left:-45%;bottom:-45%;border-radius:999px;background:#f5f4f0;"></div></div>
+                    <div class="opp-mosaic-cell" style="background:#b7cbb4"></div>
+                    <div class="opp-mosaic-cell" style="background:#d8f85a"></div>
+                    <div class="opp-mosaic-cell" style="background:#f5f4f0;display:flex;align-items:center;justify-content:center;"><div style="width:62%;height:62%;background:#ffa07a;transform:rotate(45deg);"></div></div>
+                    <div class="opp-mosaic-cell" style="background:#f6c885"></div>
+                    <!-- Row 2 -->
+                    <div class="opp-mosaic-cell" style="background:#f5f4f0;display:flex;align-items:center;justify-content:center;"><div style="width:86%;height:86%;border-radius:999px;background:#d8f85a;"></div></div>
+                    <div class="opp-mosaic-cell" style="background:#f6c885"></div>
+                    <div class="opp-mosaic-cell" style="background:#ffa07a"></div>
+                    <div class="opp-mosaic-cell" style="background:#bae6fd"></div>
+                    <div class="opp-mosaic-cell" style="background:#f5f4f0;display:flex;align-items:center;justify-content:center;"></div>
+                    <div class="opp-mosaic-cell" style="background:#bae6fd"></div>
+                    <div class="opp-mosaic-cell" style="background:#b7cbb4"><div style="position:absolute;inset:0;background:#f5f4f0;border-bottom-right-radius:100%;"></div></div>
+                    <div class="opp-mosaic-cell" style="background:#d8f85a"></div>
+                    <!-- Row 3 -->
+                    <div class="opp-mosaic-cell" style="background:#b7cbb4"></div>
+                    <div class="opp-mosaic-cell" style="background:#d8f85a"></div>
+                    <div class="opp-mosaic-cell" style="background:#b7cbb4"></div>
+                    <div class="opp-mosaic-cell" style="background:#ffa07a"><div style="position:absolute;width:85%;height:85%;right:-35%;bottom:-35%;border-radius:999px;background:#f5f4f0;"></div></div>
+                    <div class="opp-mosaic-cell" style="background:#b7cbb4;border-top-left-radius:999px;border-top-right-radius:999px;"></div>
+                    <div class="opp-mosaic-cell" style="background:#f5f4f0"><div style="position:absolute;inset:12%;background:#d8f85a;border-radius:0 999px 0 999px;"></div></div>
+                    <div class="opp-mosaic-cell" style="background:#bae6fd"><div style="position:absolute;inset:0;background:#f5f4f0;clip-path:polygon(0 0,100% 0,0 100%);"></div></div>
+                    <div class="opp-mosaic-cell" style="background:#d8f85a"></div>
+
+                    <!-- Center Floating Emblem Disc with Org Logo -->
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-white p-3 sm:p-4 shadow-[0_14px_40px_rgba(10,11,13,0.18)] border-2 border-[#0a0b0d] flex items-center justify-center overflow-hidden">
                             <img id="opp-banner-logo" src="/Assets/devengers-logo.png" alt="Logo" class="w-full h-full object-contain">
                         </div>
                     </div>
                 </div>
-
-                <!-- 2. Title & Meta Header Card -->
-                <section class="opp-card p-4 sm:p-6 space-y-4">
-                    <div class="flex items-center justify-between gap-2 text-xs opp-sub font-semibold">
-                        <div class="flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                            <span id="opp-mode">Online</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="downloadCalendarIcs()" title="Add deadline to Calendar" aria-label="Add to Calendar"
-                                    class="w-8 h-8 rounded-full opp-chip inline-flex items-center justify-center hover:border-blue-500 cursor-pointer">
-                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                            </button>
-                            <button type="button" onclick="toggleSaveOpp()" id="opp-save-btn" title="Save / Track" aria-label="Save Opportunity"
-                                    class="w-8 h-8 rounded-full opp-chip inline-flex items-center justify-center hover:border-rose-500 cursor-pointer">
-                                <svg id="opp-heart-svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                            </button>
-                            <button type="button" onclick="shareCurrentOpportunity()" title="Copy share link" aria-label="Share"
-                                    class="w-8 h-8 rounded-full opp-chip inline-flex items-center justify-center hover:border-blue-500 cursor-pointer">
-                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start justify-between gap-4">
-                        <div class="min-w-0 space-y-1.5">
-                            <h1 id="opp-title" class="text-xl sm:text-2xl md:text-[28px] font-extrabold leading-tight tracking-tight"></h1>
-                            <p id="opp-org" class="text-sm sm:text-base font-semibold opp-sub"></p>
-                        </div>
-                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white border border-slate-200 p-2 shrink-0 flex items-center justify-center shadow-xs">
-                            <img id="opp-logo" src="/Assets/devengers-logo.png" alt="Organizer Logo" class="w-full h-full object-contain">
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2 pt-1">
-                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg opp-muted-tile text-xs font-semibold">
-                            <span>👥</span>
-                            <span id="opp-eligibility">Everyone can apply</span>
-                        </div>
-                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg opp-muted-tile text-xs font-semibold">
-                            <span>🏷️</span>
-                            <span id="opp-fee">Free</span>
-                        </div>
-                    </div>
-
-                    <div id="opp-tags" class="flex flex-wrap gap-1.5"></div>
-                </section>
-
-                <!-- 3. Stages & Timelines -->
-                <section id="opp-stages-sec" class="opp-card p-4 sm:p-6 space-y-4">
-                    <div class="flex items-center gap-2.5">
-                        <span class="opp-accent-bar"></span>
-                        <h2 class="text-base sm:text-lg font-extrabold">Stages and Timelines</h2>
-                    </div>
-                    <div id="opp-stages-list" class="space-y-3"></div>
-                </section>
-
-                <!-- 4. All that you need to know -->
-                <section class="opp-card p-4 sm:p-6 space-y-3">
-                    <div class="flex items-center gap-2.5">
-                        <span class="opp-accent-bar"></span>
-                        <h2 id="opp-about-heading" class="text-base sm:text-lg font-extrabold">All that you need to know</h2>
-                    </div>
-                    <div id="opp-desc-wrap" class="opp-desc-clamped">
-                        <div id="opp-desc" class="text-sm leading-relaxed opp-sub whitespace-pre-line break-words"></div>
-                    </div>
-                    <button type="button" id="opp-read-more-btn" onclick="toggleReadMore()"
-                            class="hidden w-full py-2 text-center text-xs font-extrabold text-blue-600 hover:underline cursor-pointer">
-                        Read More ⌄
-                    </button>
-                </section>
-
-                <!-- 5. Important Dates & Deadlines -->
-                <section id="opp-dates-sec" class="opp-card p-4 sm:p-6 space-y-4">
-                    <div class="flex items-center gap-2.5">
-                        <span class="opp-accent-bar"></span>
-                        <h2 class="text-base sm:text-lg font-extrabold">Important dates &amp; deadlines</h2>
-                    </div>
-                    <div id="opp-dates-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-                </section>
-
-                <!-- 6. Contact the Organisers -->
-                <section class="opp-card p-4 sm:p-6 space-y-3">
-                    <div class="flex items-center gap-2.5">
-                        <span class="opp-accent-bar"></span>
-                        <h2 class="text-base sm:text-lg font-extrabold">Organiser</h2>
-                    </div>
-                    <div class="inline-flex items-center gap-3 px-4 py-3 rounded-xl opp-muted-tile w-full sm:w-auto min-w-[240px]">
-                        <div id="opp-org-initials" class="w-10 h-10 rounded-lg bg-blue-600 text-white font-black text-sm flex items-center justify-center shrink-0">DV</div>
-                        <div class="min-w-0">
-                            <div id="opp-org-card-name" class="text-sm font-extrabold truncate">Devengers</div>
-                            <div class="text-xs opp-sub truncate">Verified Opportunity Listing</div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 7. Rewards and Prizes -->
-                <section id="opp-prize-sec" class="hidden opp-card p-4 sm:p-6 space-y-4">
-                    <div class="flex items-center gap-2.5">
-                        <span class="opp-accent-bar"></span>
-                        <h2 class="text-base sm:text-lg font-extrabold">Rewards and Prizes</h2>
-                    </div>
-                    <div class="rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-gradient-to-r from-emerald-50/90 to-white dark:from-emerald-950/30 dark:to-transparent p-4 flex items-center gap-4">
-                        <div class="text-3xl shrink-0">🏆</div>
-                        <div class="min-w-0">
-                            <div id="opp-prize-value" class="text-base sm:text-lg font-black text-emerald-700 dark:text-emerald-400"></div>
-                            <p class="text-xs opp-sub mt-0.5">Verify full prize terms and eligibility on the official registration page.</p>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 8. Related Opportunities -->
-                <section id="opp-related-sec" class="hidden opp-card p-4 sm:p-6 space-y-4">
-                    <div class="flex items-center gap-2.5">
-                        <span class="opp-accent-bar"></span>
-                        <h2 class="text-base sm:text-lg font-extrabold">Related Opportunities</h2>
-                    </div>
-                    <div id="opp-related-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-                </section>
-
-                <!-- 9. Lightweight Star Rating (Zero Backend Comment Load) -->
-                <section class="opp-card p-4 sm:p-6 space-y-3">
-                    <div class="flex items-center gap-2.5">
-                        <span class="opp-accent-bar"></span>
-                        <h2 class="text-base sm:text-lg font-extrabold">Rate this Opportunity</h2>
-                    </div>
-                    <div class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl opp-muted-tile">
-                        <div class="flex items-center gap-2">
-                            <div id="opp-stars" class="flex items-center gap-1" role="radiogroup" aria-label="Rate 1 to 5 stars"></div>
-                            <span id="opp-rating-label" class="text-xs font-bold opp-sub ml-2">Tap a star to rate</span>
-                        </div>
-                        <a href="/contact?topic=General%20Support#contact-form" class="text-xs font-bold text-blue-600 hover:underline">Report an issue →</a>
-                    </div>
-                </section>
-
-                <!-- Footer Disclaimer -->
-                <div class="px-2 py-2 text-[11px] opp-sub space-y-1">
-                    <p>Listing curated on <strong>Devengers</strong>. Always verify final dates, rules, and fees on the official organizer portal before submitting.</p>
-                </div>
             </div>
 
-            <!-- RIGHT STICKY SIDEBAR (4/12) -->
-            <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
-                <!-- Register Action Card -->
-                <div class="relative opp-card overflow-visible">
-                    <div id="opp-days-pill" class="absolute -top-3 left-4 px-3 py-0.5 rounded-t-lg rounded-b-sm bg-black text-white text-[11px] font-black tracking-wide shadow">
-                        Open Now
-                    </div>
-                    <div class="p-4 pt-6 space-y-4">
-                        <div class="flex items-center gap-3">
-                            <img id="opp-side-avatar" src="/Assets/devengers-logo.png" alt="Account" class="w-9 h-9 rounded-full object-cover border border-slate-200 bg-white shrink-0">
+            <!-- 2-COLUMN BODY -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- LEFT MAIN (8/12) -->
+                <div class="lg:col-span-8 space-y-6 min-w-0">
+
+                    <!-- Pastel Editorial Bento Facts Grid (inspired by Screenshot 4) -->
+                    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div class="opp-bento" style="background:var(--opp-lime);">
+                            <div>
+                                <div class="opp-bento-label">Eligibility</div>
+                                <div id="opp-bento-elig" class="opp-bento-val">Everyone</div>
+                            </div>
+                            <svg class="w-11 h-11 mt-4" viewBox="0 0 64 32" fill="#0a0b0d"><rect x="2" y="10" width="44" height="6" rx="3"/><rect x="10" y="20" width="48" height="6" rx="3"/></svg>
+                        </div>
+                        <div class="opp-bento" style="background:var(--opp-sky);">
+                            <div>
+                                <div class="opp-bento-label">Entry / Mode</div>
+                                <div id="opp-bento-fee" class="opp-bento-val">Free • Online</div>
+                            </div>
+                            <svg class="w-12 h-10 mt-4" viewBox="0 0 64 38" fill="#0a0b0d"><rect x="2" y="3" width="60" height="32" rx="16"/><circle cx="19" cy="19" r="9" fill="#bae6fd"/><circle cx="45" cy="19" r="9" fill="#bae6fd"/></svg>
+                        </div>
+                        <div class="opp-bento" style="background:var(--opp-coral);">
+                            <div>
+                                <div class="opp-bento-label">Deadline</div>
+                                <div id="opp-bento-dead" class="opp-bento-val">Open Now</div>
+                            </div>
+                            <svg class="w-14 h-9 mt-4" viewBox="0 0 72 36" fill="#0a0b0d">
+                                <rect x="2" y="6" width="5" height="24" rx="2.5"/>
+                                <rect x="13" y="6" width="5" height="24" rx="2.5"/>
+                                <rect x="24" y="6" width="5" height="24" rx="2.5"/>
+                                <rect x="35" y="6" width="5" height="24" rx="2.5"/>
+                                <rect x="46" y="6" width="5" height="24" rx="2.5"/>
+                                <rect x="57" y="6" width="5" height="24" rx="2.5"/>
+                            </svg>
+                        </div>
+                    </section>
+
+                    <!-- Rewards Banner (if prize exists) -->
+                    <section id="opp-prize-sec" class="hidden rounded-[24px] p-5 sm:p-6 flex items-center justify-between gap-4 border border-[#0a0b0d]/15" style="background:var(--opp-amber);color:#0a0b0d;">
+                        <div class="space-y-1 min-w-0">
+                            <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Rewards &amp; Prizes</div>
+                            <div id="opp-prize-value" class="opp-display text-2xl sm:text-3xl font-bold leading-tight"></div>
+                            <p class="text-xs font-medium opacity-80">Full prize breakdown and terms are on the official registration portal.</p>
+                        </div>
+                        <div class="text-4xl sm:text-5xl shrink-0">🏆</div>
+                    </section>
+
+                    <!-- Oversized Numbered Stages (inspired by Screenshot 3) -->
+                    <section id="opp-stages-sec" class="space-y-3">
+                        <div class="flex items-end justify-between px-1">
+                            <div>
+                                <div class="text-xs font-bold opp-muted uppercase tracking-wider">The timeline</div>
+                                <h2 class="opp-display text-2xl sm:text-3xl font-bold">Stages &amp; Dates</h2>
+                            </div>
+                        </div>
+                        <div id="opp-stages-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                    </section>
+
+                    <!-- Editorial Description Card -->
+                    <section class="opp-card p-5 sm:p-7 space-y-4">
+                        <div>
+                            <div class="text-xs font-bold opp-muted uppercase tracking-wider">Overview</div>
+                            <h2 id="opp-about-heading" class="opp-display text-xl sm:text-2xl font-bold mt-0.5">All you need to know</h2>
+                        </div>
+                        <div id="opp-desc-wrap" class="opp-desc-clamped">
+                            <div id="opp-desc" class="text-sm sm:text-[15px] leading-relaxed opp-muted whitespace-pre-line break-words"></div>
+                        </div>
+                        <button type="button" id="opp-read-more-btn" onclick="toggleReadMore()"
+                                class="hidden w-full py-2.5 rounded-full opp-chip text-xs font-bold cursor-pointer">
+                            Read full details ⌄
+                        </button>
+                        <div id="opp-tags" class="flex flex-wrap gap-1.5 pt-2 border-t" style="border-color:var(--opp-border);"></div>
+                    </section>
+
+                    <!-- Organiser Card -->
+                    <section class="opp-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl bg-white border border-black/10 p-1.5 shrink-0 flex items-center justify-center">
+                                <img id="opp-logo" src="/Assets/devengers-logo.png" alt="Organizer Logo" class="w-full h-full object-contain">
+                            </div>
                             <div class="min-w-0">
-                                <div class="text-xs font-extrabold">Please register below</div>
-                                <div id="opp-side-user" class="text-[11px] opp-sub truncate">Instant redirect to official portal</div>
+                                <div class="text-[11px] font-bold uppercase tracking-wider opp-muted">Organized by</div>
+                                <div id="opp-org-card-name" class="opp-display text-lg font-bold truncate">Devengers</div>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-full text-[11px] font-bold" style="background:var(--opp-sage);color:#0a0b0d;">✓ Verified Listing</span>
+                    </section>
+
+                    <!-- Related Opportunities -->
+                    <section id="opp-related-sec" class="hidden space-y-3">
+                        <h2 class="opp-display text-xl sm:text-2xl font-bold px-1">More like this</h2>
+                        <div id="opp-related-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
+                    </section>
+
+                    <!-- Lightweight 1–5 Star Rating -->
+                    <section class="opp-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h2 class="opp-display text-base font-bold">Rate this opportunity</h2>
+                            <p id="opp-rating-label" class="text-xs opp-muted mt-0.5">Tap a star to share quick feedback</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div id="opp-stars" class="flex items-center gap-1" role="radiogroup" aria-label="Rate 1 to 5 stars"></div>
+                            <a href="/contact?topic=General%20Support#contact-form" class="text-xs font-bold underline opp-muted hover:opacity-100">Report</a>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- RIGHT STICKY RAIL (4/12) -->
+                <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
+                    <!-- Main Register Card -->
+                    <div class="opp-card p-5 sm:p-6 space-y-4" style="border:1.5px solid var(--opp-border-strong);">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="opp-days-pill" class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider" style="background:#0a0b0d;color:#d8f85a;">Open Now</span>
+                            <span id="opp-side-fee" class="text-xs font-bold opp-muted">Free</span>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <img id="opp-side-avatar" src="/Assets/devengers-logo.png" alt="Account" class="w-10 h-10 rounded-full object-cover bg-white border border-black/10 shrink-0">
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold leading-snug">Please register below</div>
+                                <div id="opp-side-user" class="text-xs opp-muted truncate">Opens official portal directly</div>
                             </div>
                         </div>
 
                         <button type="button" onclick="handleRegisterClick()" id="opp-register-btn"
-                                class="w-full py-3 rounded-xl opp-btn-primary text-sm font-extrabold tracking-wide cursor-pointer">
-                            Register
+                                class="w-full h-12 opp-cta-pill text-sm cursor-pointer">
+                            <span>Register Now</span>
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
                         </button>
 
                         <button type="button" onclick="shareCurrentOpportunity()"
-                                class="w-full py-2 rounded-xl opp-chip text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:border-blue-500 cursor-pointer">
+                                class="w-full h-10 opp-chip text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                             <span>Share with Friends</span>
                         </button>
                     </div>
-                </div>
 
-                <!-- Refer & Win Promo Strip -->
-                <a href="/refer-rank" class="block rounded-2xl overflow-hidden bg-gradient-to-r from-[#7B42F6] via-[#5B21B6] to-[#1e1b4b] p-3.5 flex items-center justify-between gap-3 text-white shadow-sm hover:opacity-95 transition-opacity">
-                    <div class="min-w-0">
-                        <div class="text-xs font-black tracking-tight">Refer &amp; Win Apple Gadgets</div>
-                        <div class="text-[10px] text-white/80 font-medium">Join Hack Devengers 3.0 leaderboard</div>
-                    </div>
-                    <span class="px-3 py-1.5 rounded-full bg-[#FCE205] text-black text-[10px] font-black uppercase shrink-0">Refer Now</span>
-                </a>
+                    <!-- Refer & Win Lime Bento Card (Always razor-sharp black-on-lime!) -->
+                    <a href="/refer-rank" class="opp-refer-card p-5 flex items-center justify-between gap-3 block">
+                        <div class="min-w-0 space-y-0.5">
+                            <div class="text-[10px] font-bold uppercase tracking-wider opacity-75">Hack Devengers 3.0</div>
+                            <div class="opp-display text-lg font-bold leading-tight">Refer &amp; Win Apple Gadgets</div>
+                            <div class="text-xs font-medium opacity-80">Unlock your official Ambassador Card</div>
+                        </div>
+                        <span class="w-10 h-10 rounded-full bg-[#0a0b0d] text-[#d8f85a] flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                        </span>
+                    </a>
 
-                <!-- Featured Sidebar -->
-                <div id="opp-featured-wrap" class="hidden opp-card p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-xs font-black uppercase tracking-wider opp-sub">Featured</h3>
-                        <a href="/events" class="text-[11px] font-bold text-blue-600 hover:underline">View All</a>
+                    <!-- Featured Opportunities -->
+                    <div id="opp-featured-wrap" class="hidden opp-card p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="opp-display text-sm font-bold uppercase tracking-wider">Featured</h3>
+                            <a href="/events" class="text-xs font-bold underline opp-muted hover:opacity-100">View all</a>
+                        </div>
+                        <div id="opp-featured-list" class="space-y-2"></div>
                     </div>
-                    <div id="opp-featured-list" class="space-y-2.5"></div>
-                </div>
-            </aside>
+                </aside>
+            </div>
         </div>
     </main>
 
-    <!-- Mobile Sticky Bottom Register Bar -->
-    <div id="opp-mobile-bar" class="hidden lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 dark:border-zinc-800 bg-white/95 opp-card rounded-none px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-6px_24px_rgba(15,23,42,0.08)]">
-        <div class="min-w-0">
-            <div id="opp-mob-days" class="text-xs font-black text-blue-600">Open Now</div>
-            <div id="opp-mob-fee" class="text-[11px] opp-sub truncate">Free Registration</div>
+    <!-- Mobile Sticky Bottom Bar -->
+    <div id="opp-mobile-bar" class="hidden lg:hidden fixed inset-x-0 bottom-0 z-40 px-3 pb-3 pt-2 pointer-events-none">
+        <div class="opp-nav-pill pointer-events-auto px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0 pl-1">
+                <div id="opp-mob-days" class="text-xs font-bold leading-none" style="color:var(--opp-ink)">Open Now</div>
+                <div id="opp-mob-fee" class="text-[11px] opp-muted truncate mt-0.5">Free Entry</div>
+            </div>
+            <button type="button" onclick="handleRegisterClick()" class="opp-cta-pill px-5 h-10 text-xs shrink-0 cursor-pointer">
+                <span>Register</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+            </button>
         </div>
-        <button type="button" onclick="handleRegisterClick()" class="px-7 py-2.5 rounded-xl opp-btn-primary text-xs font-extrabold shrink-0 cursor-pointer">
-            Register →
-        </button>
     </div>
 
-    <div id="opp-toast" class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg"></div>
+    <div id="opp-toast" class="px-4 py-2 rounded-full text-xs font-bold shadow-xl"></div>
 
     <script>
         let CURRENT_EVT = null;
@@ -412,6 +585,12 @@
             el._t = setTimeout(() => el.classList.remove('show'), 2200);
         }
 
+        function toggleOppTheme() {
+            const cur = document.documentElement.getAttribute('data-opp-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-opp-theme', cur);
+            localStorage.setItem('devengers_opp_theme', cur);
+        }
+
         function getEventIdFromUrl() {
             const sp = new URLSearchParams(window.location.search);
             const q = sp.get('id') || sp.get('event');
@@ -424,7 +603,7 @@
             if (!url || !/^https?:\/\//i.test(url)) return true;
             const l = url.toLowerCase();
             if (url === orgLogo) return true;
-            return l.includes('favicon') || l.includes('organisation_image') || l.includes('avatar') || l.includes('default-logo');
+            return l.includes('favicon') || l.includes('organisation_image') || l.includes('avatar') || l.includes('default-logo') || l.includes('medium_square');
         }
 
         function fmtDate(iso) {
@@ -435,8 +614,7 @@
                 day: d.toLocaleDateString('en-IN', { day: '2-digit' }),
                 mon: d.toLocaleDateString('en-IN', { month: 'short' }),
                 full: d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-                time: d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase() + ' IST',
-                raw: d
+                time: d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase() + ' IST'
             };
         }
 
@@ -447,9 +625,9 @@
             const diffMs = d.getTime() - Date.now();
             if (diffMs <= 0) return 'Closed';
             const hrs = diffMs / 3600000;
-            if (hrs < 24) return `${Math.max(1, Math.ceil(hrs))} Hours Left`;
+            if (hrs < 24) return `${Math.max(1, Math.ceil(hrs))} hrs left`;
             const days = Math.ceil(hrs / 24);
-            return `${days} Day${days === 1 ? '' : 's'} Left`;
+            return `${days} day${days === 1 ? '' : 's'} left`;
         }
 
         function renderOpportunity(evt, related) {
@@ -466,137 +644,118 @@
             const cat = evt.category || 'Opportunity';
             const logo = evt.org_logo || '/Assets/devengers-logo.png';
             const thumb = (evt.thumbnail || '').trim();
+            const feeNum = Number(evt.reg_fee || 0);
+            const feeTxt = feeNum <= 0 ? 'Free' : `₹${feeNum}`;
+            const leftTxt = daysLeftText(evt.reg_deadline);
             document.title = `${title} — ${org} | Devengers`;
 
-            // Banner: real poster if high-res non-logo, else sleek branded gradient
+            // Hero header
+            document.getElementById('opp-cat-badge').textContent = cat;
+            document.getElementById('opp-mode-pill').textContent = evt.location || 'Online';
+            document.getElementById('opp-hero-days').textContent = leftTxt;
+            document.getElementById('opp-title').textContent = title;
+            document.getElementById('opp-org').textContent = `Hosted by ${org}`;
+
+            // Banner: real wide poster if available, else Loopsii Bauhaus geometric mosaic + org emblem
             const bImg = document.getElementById('opp-banner-img');
-            const bFb = document.getElementById('opp-banner-fallback');
+            const bMosaic = document.getElementById('opp-banner-mosaic');
             if (thumb && !isLogoLikeUrl(thumb, evt.org_logo)) {
                 bImg.src = thumb;
                 bImg.alt = title;
                 bImg.classList.remove('hidden');
-                bFb.classList.add('hidden');
+                bMosaic.classList.add('hidden');
                 bImg.onerror = () => {
                     bImg.classList.add('hidden');
-                    bFb.classList.remove('hidden');
+                    bMosaic.classList.remove('hidden');
                 };
             } else {
-                document.getElementById('opp-banner-badge').textContent = cat;
-                document.getElementById('opp-banner-title').textContent = title;
-                document.getElementById('opp-banner-org').textContent = org;
                 const bLogo = document.getElementById('opp-banner-logo');
                 bLogo.src = logo;
                 bLogo.onerror = () => { bLogo.src = '/Assets/devengers-logo.png'; };
             }
 
-            // Header card
-            document.getElementById('opp-title').textContent = title;
-            document.getElementById('opp-org').textContent = org;
-            document.getElementById('opp-mode').textContent = evt.location || 'Online';
+            // Bento Quick Facts
+            document.getElementById('opp-bento-elig').textContent = evt.experience_level || 'Everyone';
+            document.getElementById('opp-bento-fee').textContent = `${feeTxt} • ${evt.location || 'Online'}`;
+            const dDead = fmtDate(evt.reg_deadline);
+            document.getElementById('opp-bento-dead').textContent = dDead ? `${dDead.day} ${dDead.mon}` : 'Open Now';
+
+            // Organiser card
             const logoEl = document.getElementById('opp-logo');
             logoEl.src = logo;
             logoEl.onerror = () => { logoEl.src = '/Assets/devengers-logo.png'; };
+            document.getElementById('opp-org-card-name').textContent = org;
 
-            document.getElementById('opp-eligibility').textContent = evt.experience_level || 'Everyone can apply';
-            const feeNum = Number(evt.reg_fee || 0);
-            const feeTxt = feeNum <= 0 ? 'Free' : `₹${feeNum}`;
-            document.getElementById('opp-fee').textContent = feeTxt;
-            document.getElementById('opp-mob-fee').textContent = `${feeTxt} • ${evt.location || 'Online'}`;
-
-            const tags = [cat, ...(evt.tags || '').split(',').map(t => t.trim())].filter(Boolean);
-            const uniqueTags = [...new Set(tags)].slice(0, 6);
-            document.getElementById('opp-tags').innerHTML = uniqueTags.map(t => `<span class="px-2.5 py-1 rounded-full opp-chip text-[11px] font-semibold">${esc(t)}</span>`).join('');
-
-            // Countdown & Register button
-            const leftTxt = daysLeftText(evt.reg_deadline);
+            // Sidebar & mobile bar
             document.getElementById('opp-days-pill').textContent = leftTxt;
             document.getElementById('opp-mob-days').textContent = leftTxt;
-            const regBtn = document.getElementById('opp-register-btn');
-            regBtn.textContent = evt.action_label || (leftTxt === 'Closed' ? 'View Official Page' : 'Register');
+            document.getElementById('opp-side-fee').textContent = feeTxt;
+            document.getElementById('opp-mob-fee').textContent = `${feeTxt} • ${evt.location || 'Online'}`;
+            const regLabel = evt.action_label || (leftTxt === 'Closed' ? 'View Official Page' : 'Register Now');
+            document.getElementById('opp-register-btn').querySelector('span').textContent = regLabel;
 
-            // Organizer card
-            document.getElementById('opp-org-card-name').textContent = org;
-            const initials = org.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'DV';
-            document.getElementById('opp-org-initials').textContent = initials;
-
-            // Stages & Timeline
+            // Stages (oversized 01 / 02 editorial cards!)
             const dOpen = fmtDate(evt.reg_open_date || evt.created_at);
-            const dDead = fmtDate(evt.reg_deadline);
             const dStart = fmtDate(evt.event_start_date);
+            const stageColors = ['#f6c885', '#b7cbb4', '#bae6fd'];
             const stages = [];
-            if (dDead) stages.push({ d: dDead, label: 'Registration Closes', note: `Complete your application before ${dDead.full}, ${dDead.time}.` });
-            if (dStart) stages.push({ d: dStart, label: `${cat} Starts`, note: `Live kick-off scheduled for ${dStart.full}. Check official page for updates.` });
-            const stagesSec = document.getElementById('opp-stages-sec');
+            if (dStart) stages.push({ label: `${cat} Kick-off`, date: `${dStart.full}`, sub: `Event opens • ${dStart.time}` });
+            if (dDead) stages.push({ label: 'Registration Closes', date: `${dDead.full}`, sub: `Submit before ${dDead.time}` });
+            if (dOpen && stages.length < 2) stages.unshift({ label: 'Registration Live', date: `${dOpen.full}`, sub: `Applications open on official portal` });
+
             if (stages.length) {
-                document.getElementById('opp-stages-list').innerHTML = stages.map(s => `
-                    <div class="flex gap-3 items-start">
-                        <div class="w-12 rounded-xl opp-muted-tile text-center py-1.5 shrink-0">
-                            <div class="text-[10px] font-bold uppercase text-blue-600">${esc(s.d.mon)}</div>
-                            <div class="text-sm font-black leading-none">${esc(s.d.day)}</div>
+                document.getElementById('opp-stages-list').innerHTML = stages.slice(0, 3).map((s, idx) => `
+                    <article class="opp-stage-card">
+                        <div class="opp-stage-head" style="background:${stageColors[idx % stageColors.length]};">
+                            <span class="opp-stage-num">0${idx + 1}</span>
+                            <span class="opp-live-sticker">${idx === 0 ? 'Live' : 'Upcoming'}</span>
                         </div>
-                        <div class="flex-1 rounded-xl opp-muted-tile p-3.5 space-y-1">
-                            <div class="text-xs sm:text-sm font-extrabold">${esc(s.label)} — ${esc(s.d.full)}</div>
-                            <p class="text-xs opp-sub">${esc(s.note)}</p>
+                        <div class="p-4 space-y-1.5">
+                            <div class="opp-display font-bold text-base">${esc(s.label)}</div>
+                            <div class="text-xs font-bold" style="color:var(--opp-ink)">▪ ${esc(s.date)}</div>
+                            <div class="text-xs opp-muted">▪ ${esc(s.sub)}</div>
                         </div>
-                    </div>
+                    </article>
                 `).join('');
             } else {
-                stagesSec.classList.add('hidden');
+                document.getElementById('opp-stages-sec').classList.add('hidden');
             }
 
-            // Description
-            document.getElementById('opp-about-heading').textContent = `All that you need to know about ${title}`;
-            const rawDesc = (evt.full_description || evt.short_description || `Apply for ${title} organized by ${org}. Visit the official registration page using the Register button for complete rules and eligibility.`).trim();
-            const cleanDesc = rawDesc.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n\n').replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').trim();
-            const descEl = document.getElementById('opp-desc');
-            descEl.textContent = cleanDesc;
-            const descWrap = document.getElementById('opp-desc-wrap');
-            const rmBtn = document.getElementById('opp-read-more-btn');
-            if (cleanDesc.length > 480) {
-                rmBtn.classList.remove('hidden');
-            } else {
-                descWrap.classList.remove('opp-desc-clamped');
-            }
-
-            // Important Dates Grid
-            const dateItems = [];
-            if (dOpen) dateItems.push({ d: dOpen, title: 'Registration Opened' });
-            if (dDead) dateItems.push({ d: dDead, title: 'Registration Deadline' });
-            if (dStart) dateItems.push({ d: dStart, title: 'Event Start' });
-            if (dateItems.length) {
-                document.getElementById('opp-dates-grid').innerHTML = dateItems.map(it => `
-                    <div class="flex items-center gap-3 p-3 rounded-xl opp-muted-tile">
-                        <div class="w-11 h-11 rounded-lg bg-blue-600/10 text-blue-600 flex flex-col items-center justify-center shrink-0">
-                            <span class="text-[11px] font-black leading-none">${esc(it.d.day)}</span>
-                            <span class="text-[9px] font-bold uppercase">${esc(it.d.mon)}</span>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="text-xs font-extrabold truncate">${esc(it.d.full)}, ${esc(it.d.time)}</div>
-                            <div class="text-[11px] opp-sub truncate">${esc(it.title)}</div>
-                        </div>
-                    </div>
-                `).join('');
-            } else {
-                document.getElementById('opp-dates-sec').classList.add('hidden');
-            }
-
-            // Rewards & Prizes
-            const prizeText = (evt.prize_description || evt.salary_stipend || '').trim();
+            // Rewards
+            const prizeText = (evt.prize_description || '').trim();
             if (prizeText) {
                 document.getElementById('opp-prize-sec').classList.remove('hidden');
                 document.getElementById('opp-prize-value').textContent = prizeText;
             }
 
-            // Related Opportunities
+            // Description
+            document.getElementById('opp-about-heading').textContent = `About ${title}`;
+            const rawDesc = (evt.full_description || evt.short_description || `Apply for ${title} organized by ${org}. Click Register Now for full rules, eligibility, and official submission instructions.`).trim();
+            const cleanDesc = rawDesc.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n\n').replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').trim();
+            document.getElementById('opp-desc').textContent = cleanDesc;
+            const descWrap = document.getElementById('opp-desc-wrap');
+            if (cleanDesc.length > 460) {
+                document.getElementById('opp-read-more-btn').classList.remove('hidden');
+            } else {
+                descWrap.classList.remove('opp-desc-clamped');
+            }
+
+            // Tags
+            const tags = [cat, ...(evt.tags || '').split(',').map(t => t.trim())].filter(Boolean);
+            document.getElementById('opp-tags').innerHTML = [...new Set(tags)].slice(0, 7).map(t =>
+                `<span class="px-3 py-1 opp-chip text-[11px] font-semibold">${esc(t)}</span>`
+            ).join('');
+
+            // Related
             if (RELATED_EVTS.length) {
                 document.getElementById('opp-related-sec').classList.remove('hidden');
                 document.getElementById('opp-related-grid').innerHTML = RELATED_EVTS.slice(0, 6).map(r => `
-                    <a href="/o/${encodeURIComponent(r.id)}" class="p-3.5 rounded-xl opp-muted-tile hover:border-blue-500 transition-colors flex flex-col gap-2">
-                        <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center">
+                    <a href="/o/${encodeURIComponent(r.id)}" class="opp-card p-4 hover:-translate-y-0.5 transition-transform flex flex-col gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-white border border-black/10 p-1 flex items-center justify-center">
                             <img src="${esc(r.org_logo || r.thumbnail || '/Assets/devengers-logo.png')}" alt="${esc(r.organizer || '')}" loading="lazy" class="w-full h-full object-contain" onerror="this.src='/Assets/devengers-logo.png'">
                         </div>
-                        <div class="text-xs font-extrabold line-clamp-2 leading-snug">${esc(r.title)}</div>
-                        <div class="text-[11px] opp-sub truncate">${esc(r.organizer || 'Devengers')}</div>
+                        <div class="opp-display text-sm font-bold line-clamp-2 leading-snug">${esc(r.title)}</div>
+                        <div class="text-xs opp-muted truncate">${esc(r.organizer || 'Devengers')}</div>
                     </a>
                 `).join('');
             }
@@ -610,22 +769,21 @@
             const w = document.getElementById('opp-desc-wrap');
             const b = document.getElementById('opp-read-more-btn');
             const clamped = w.classList.toggle('opp-desc-clamped');
-            b.textContent = clamped ? 'Read More ⌄' : 'Show Less ⌃';
+            b.textContent = clamped ? 'Read full details ⌄' : 'Show less ⌃';
         }
 
         function renderStars() {
             if (!CURRENT_EVT) return;
             const key = `devengers_opp_rating:${CURRENT_EVT.id}`;
             const saved = Number(localStorage.getItem(key) || 0);
-            const wrap = document.getElementById('opp-stars');
-            wrap.innerHTML = [1,2,3,4,5].map(n => `
+            document.getElementById('opp-stars').innerHTML = [1,2,3,4,5].map(n => `
                 <button type="button" onclick="rateOpportunity(${n})" class="star-btn cursor-pointer p-0.5" aria-label="Rate ${n} star${n>1?'s':''}">
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="${n <= saved ? '#F59E0B' : 'none'}" stroke="${n <= saved ? '#F59E0B' : '#94a3b8'}" stroke-width="2">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                     </svg>
                 </button>
             `).join('');
-            document.getElementById('opp-rating-label').textContent = saved ? `You rated ${saved}/5` : 'Tap a star to rate';
+            document.getElementById('opp-rating-label').textContent = saved ? `You rated ${saved}/5 ⭐` : 'Tap a star to share quick feedback';
         }
 
         function rateOpportunity(n) {
@@ -651,16 +809,13 @@
             const next = localStorage.getItem(key) !== '1';
             localStorage.setItem(key, next ? '1' : '0');
             paintSaveState();
-            showToast(next ? 'Saved to your browser ✓' : 'Removed from saved');
+            showToast(next ? 'Saved ✓' : 'Removed from saved');
         }
 
         function handleRegisterClick() {
             if (!CURRENT_EVT) return;
             const dest = (CURRENT_EVT.destination_url || '').trim();
-            if (!dest || !/^https?:\/\//i.test(dest)) {
-                showToast('Registration link unavailable.');
-                return;
-            }
+            if (!dest || !/^https?:\/\//i.test(dest)) return showToast('Registration link unavailable.');
             if (window.DevengersTrack) {
                 window.DevengersTrack('event_register_click', { event_id: CURRENT_EVT.id, category: CURRENT_EVT.category || '' });
             }
@@ -698,8 +853,7 @@
             if (isNaN(d.getTime())) return showToast('Invalid deadline date.');
             const pad = n => String(n).padStart(2, '0');
             const toIcs = dt => `${dt.getUTCFullYear()}${pad(dt.getUTCMonth()+1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}00Z`;
-            const end = new Date(d.getTime() + 3600000);
-            const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:${toIcs(d)}\r\nDTEND:${toIcs(end)}\r\nSUMMARY:${(CURRENT_EVT.title||'Opportunity').replace(/[\r\n]/g,' ')} Deadline\r\nURL:${window.location.origin}/o/${CURRENT_EVT.id}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+            const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:${toIcs(d)}\r\nDTEND:${toIcs(new Date(d.getTime()+3600000))}\r\nSUMMARY:${(CURRENT_EVT.title||'Opportunity').replace(/[\r\n]/g,' ')} Deadline\r\nURL:${window.location.origin}/o/${CURRENT_EVT.id}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
             a.download = `devengers-${CURRENT_EVT.id}.ics`;
@@ -727,24 +881,18 @@
                 if (!list.length) return;
                 document.getElementById('opp-featured-wrap').classList.remove('hidden');
                 document.getElementById('opp-featured-list').innerHTML = list.slice(0, 6).map(f => `
-                    <a href="/o/${encodeURIComponent(f.id)}" class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-100/80 dark:hover:bg-white/5 transition-colors">
-                        <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 p-1 shrink-0 flex items-center justify-center">
+                    <a href="/o/${encodeURIComponent(f.id)}" class="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-black/5 transition-colors">
+                        <div class="w-10 h-10 rounded-xl bg-white border border-black/10 p-1 shrink-0 flex items-center justify-center">
                             <img src="${esc(f.org_logo || f.thumbnail || '/Assets/devengers-logo.png')}" alt="${esc(f.organizer || '')}" loading="lazy" class="w-full h-full object-contain" onerror="this.src='/Assets/devengers-logo.png'">
                         </div>
                         <div class="min-w-0">
-                            <div class="text-xs font-extrabold truncate">${esc(f.title)}</div>
-                            <div class="text-[10px] opp-sub truncate">${esc(f.category || 'Opportunity')}</div>
+                            <div class="text-xs font-bold truncate">${esc(f.title)}</div>
+                            <div class="text-[10px] opp-muted truncate">${esc(f.category || 'Opportunity')}</div>
                         </div>
                     </a>
                 `).join('');
             } catch (_) {}
         }
-
-        // Sync dark/light class when theme toggled
-        const obs = new MutationObserver(() => {
-            document.body.classList.toggle('dark-mode-opp', document.documentElement.getAttribute('data-theme') !== 'peach');
-        });
-        obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
         (async function init() {
             loadFeaturedSidebar();
