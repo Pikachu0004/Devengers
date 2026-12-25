@@ -715,6 +715,8 @@
           : (tier === 'trending'
               ? `<span class="dc-tier-trending px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/35 text-[10px] font-extrabold uppercase shrink-0">Trending</span>`
               : (tier === 'rising' ? `<span class="dc-tier-rising px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase shrink-0">Rising</span>` : ''));
+        const isLiked = likedPostSet.has(p.id);
+        const helpfulCount = Number(p.helpful_count || 0);
         return `
           <article class="dc-card p-4 space-y-2.5" data-post-id="${esc(p.id)}" data-post-owner="${esc(p.user_id || '')}" data-post-type="${esc(p.post_type)}" data-accepted-id="${esc(p.accepted_reply_id || '')}">
             <div class="flex items-start justify-between gap-2">
@@ -734,11 +736,18 @@
             <p class="dc-muted text-sm text-zinc-200 leading-relaxed whitespace-pre-line">${esc(p.body)}</p>
             ${(p.tags && p.tags.length) ? `<div class="flex flex-wrap gap-1.5">${p.tags.map(t => `<button type="button" onclick="filterByTag('${esc(t)}')" class="dc-accent-label text-[11px] font-bold text-[#CDFF29] hover:underline cursor-pointer">#${esc(t)}</button>`).join('')}</div>` : ''}
             <div class="flex items-center gap-2.5 pt-2 border-t border-white/10 text-xs font-bold flex-wrap">
-              <button type="button" onclick="voteHelpful('post','${esc(p.id)}', this)" class="dc-action-btn px-3 py-1 rounded-full cursor-pointer">
-                Helpful (${p.helpful_count || 0})
+              <button type="button" onclick="voteHelpful('post','${esc(p.id)}', this)" data-count="${helpfulCount}" data-active="${isLiked ? '1' : '0'}"
+                      class="dc-action-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full cursor-pointer transition-transform active:scale-95 ${isLiked ? 'border-rose-500/60 bg-rose-500/15 text-rose-500' : ''}" aria-pressed="${isLiked ? 'true' : 'false'}" aria-label="Like and mark post helpful">
+                <svg class="dc-heart-svg w-3.5 h-3.5 shrink-0 transition-transform duration-150" viewBox="0 0 24 24" fill="${isLiked ? '#EF4444' : 'none'}" stroke="${isLiked ? '#EF4444' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+                <span class="dc-helpful-label">Helpful (${helpfulCount})</span>
               </button>
-              <button type="button" onclick="toggleReplies('${esc(p.id)}')" class="dc-action-btn px-3 py-1 rounded-full cursor-pointer">
-                Replies (${p.reply_count || 0})
+              <button type="button" onclick="toggleReplies('${esc(p.id)}')" class="dc-action-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full cursor-pointer transition-transform active:scale-95">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span>Replies (${p.reply_count || 0})</span>
               </button>
               <span class="dc-muted ml-auto text-[10px] font-semibold text-zinc-400">${p.views_count || 1} views</span>
               ${p.accepted_reply_id ? `<span class="dc-solved-text text-[11px] font-extrabold text-emerald-400">✓ Solved</span>` : ''}
@@ -825,8 +834,57 @@
       }
     }
 
+    const likedPostSet = (() => {
+      try {
+        const raw = JSON.parse(localStorage.getItem('devengers_dc_liked') || '[]');
+        return new Set(Array.isArray(raw) ? raw : []);
+      } catch (_) { return new Set(); }
+    })();
+    function saveLikedPostSet() {
+      try { localStorage.setItem('devengers_dc_liked', JSON.stringify(Array.from(likedPostSet).slice(-500))); } catch (_) {}
+    }
+    function paintHelpfulBtn(btn, active, count) {
+      if (!btn) return;
+      btn.dataset.active = active ? '1' : '0';
+      btn.dataset.count = String(count);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.classList.toggle('border-rose-500/60', active);
+      btn.classList.toggle('bg-rose-500/15', active);
+      btn.classList.toggle('text-rose-500', active);
+      const svg = btn.querySelector('.dc-heart-svg');
+      if (svg) {
+        svg.setAttribute('fill', active ? '#EF4444' : 'none');
+        svg.setAttribute('stroke', active ? '#EF4444' : 'currentColor');
+        if (active) {
+          svg.style.transform = 'scale(1.25)';
+          setTimeout(() => { svg.style.transform = ''; }, 160);
+        }
+      }
+      const lbl = btn.querySelector('.dc-helpful-label');
+      if (lbl) lbl.textContent = `Helpful (${count})`;
+      else btn.textContent = `Helpful (${count})`;
+    }
+
     async function voteHelpful(type, id, btn) {
       if (!requireLogin()) return;
+      if (btn && btn.dataset.busy === '1') return;
+
+      // Instant 0ms optimistic UI update
+      const prevActive = btn ? btn.dataset.active === '1' : likedPostSet.has(id);
+      const prevCount = btn ? Number(btn.dataset.count || 0) : 0;
+      const nextActive = !prevActive;
+      const nextCount = Math.max(0, prevCount + (nextActive ? 1 : -1));
+      if (btn) {
+        btn.dataset.busy = '1';
+        paintHelpfulBtn(btn, nextActive, nextCount);
+      }
+      if (type === 'post') {
+        if (nextActive) likedPostSet.add(id); else likedPostSet.delete(id);
+        saveLikedPostSet();
+        const cached = loadedPosts.find(x => x.id === id);
+        if (cached) cached.helpful_count = nextCount;
+      }
+
       try {
         const res = await fetch('/api/devcircle/helpful', {
           method: 'POST',
@@ -834,11 +892,36 @@
           body: JSON.stringify({ target_type: type, target_id: id })
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) return toast(data.error || 'Vote failed.', true);
-        if (btn) btn.textContent = `Helpful (${data.helpful_count})`;
+        if (!res.ok || !data.success) {
+          // Roll back only if server rejected
+          if (btn) paintHelpfulBtn(btn, prevActive, prevCount);
+          if (type === 'post') {
+            if (prevActive) likedPostSet.add(id); else likedPostSet.delete(id);
+            saveLikedPostSet();
+            const cached = loadedPosts.find(x => x.id === id);
+            if (cached) cached.helpful_count = prevCount;
+          }
+          return toast(data.error || 'Vote failed.', true);
+        }
+        const serverActive = typeof data.active === 'boolean' ? data.active : nextActive;
+        const serverCount = Number(data.helpful_count ?? nextCount);
+        if (btn) paintHelpfulBtn(btn, serverActive, serverCount);
+        if (type === 'post') {
+          if (serverActive) likedPostSet.add(id); else likedPostSet.delete(id);
+          saveLikedPostSet();
+          const cached = loadedPosts.find(x => x.id === id);
+          if (cached) cached.helpful_count = serverCount;
+        }
         invalidateCache('/api/devcircle/feed');
       } catch (_) {
+        if (btn) paintHelpfulBtn(btn, prevActive, prevCount);
+        if (type === 'post') {
+          if (prevActive) likedPostSet.add(id); else likedPostSet.delete(id);
+          saveLikedPostSet();
+        }
         toast('Network error while voting.', true);
+      } finally {
+        if (btn) btn.dataset.busy = '0';
       }
     }
 

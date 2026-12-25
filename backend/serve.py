@@ -267,6 +267,8 @@ _PUBLIC_CACHE_TTL_MAP = {
     '/api/certificates/competitions': 300.0,
     '/api/refer-rank/events': 180.0,
     '/api/refer-rank/leaderboard': 120.0,
+    '/api/devcircle/trending': 120.0,
+    '/api/devcircle/people': 180.0,
 }
 
 def invalidate_public_api_cache():
