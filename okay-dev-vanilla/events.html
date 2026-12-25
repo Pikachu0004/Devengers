@@ -162,6 +162,33 @@
             box-shadow: 0 0 0 2px #CDFF29, 0 4px 10px rgba(0, 0, 0, 0.22) !important;
             transform: translateY(-1px);
         }
+        /* Pretty 1-row Jobs/Internships filter chips (Type, Experience, Location) */
+        .job-filter-chip {
+            appearance: none;
+            -webkit-appearance: none;
+            background-color: #16161b;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 26px !important;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        html[data-theme="peach"] .job-filter-chip {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            border-color: rgba(15, 23, 42, 0.16) !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        }
+        .job-filter-chip.has-val,
+        html[data-theme="peach"] .job-filter-chip.has-val {
+            background-color: #CDFF29 !important;
+            color: #0A0B0D !important;
+            border-color: #0A0B0D !important;
+            font-weight: 800 !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230A0B0D' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        }
         /* Keep mobile spacing flush beneath fixed search bar + 5 square image tiles */
         @media (max-width: 767px) {
             main.pt-\[122px\] { padding-top: 130px; }
@@ -480,6 +507,33 @@
             border-color: #0A0B0D !important;
             box-shadow: 0 0 0 2px #CDFF29, 0 4px 10px rgba(0, 0, 0, 0.22) !important;
             transform: translateY(-1px);
+        }
+        /* Pretty 1-row Jobs/Internships filter chips (Type, Experience, Location) */
+        .job-filter-chip {
+            appearance: none;
+            -webkit-appearance: none;
+            background-color: #16161b;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 26px !important;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        html[data-theme="peach"] .job-filter-chip {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
+            border-color: rgba(15, 23, 42, 0.16) !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        }
+        .job-filter-chip.has-val,
+        html[data-theme="peach"] .job-filter-chip.has-val {
+            background-color: #CDFF29 !important;
+            color: #0A0B0D !important;
+            border-color: #0A0B0D !important;
+            font-weight: 800 !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230A0B0D' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
         }
         /* Keep mobile spacing flush beneath fixed search bar + 5 square image tiles */
         @media (max-width: 767px) {
@@ -1045,27 +1099,27 @@
                         </h1>
                     </div>
 
-                    <!-- Filters Row matching CareerHub theme -->
-                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap md:flex-nowrap gap-2 sm:gap-4 mb-6 sm:mb-10 pb-2">
-                        <select id="sub-filter-type" onchange="handleSubFilterChange()" class="border border-gray-700 rounded-full px-3 sm:px-5 py-2 sm:py-2.5 bg-[#141414] text-gray-200 outline-none text-[11px] sm:text-xs md:text-sm font-mono font-medium w-full sm:w-auto sm:min-w-[160px] cursor-pointer hover:border-[#CDFF29] hover:text-white transition-colors">
-                            <option value="">Type (All)</option>
+                    <!-- Single-Row Pretty Filter Chips (Type, Experience, Location — zero scroll) -->
+                    <div class="grid grid-cols-3 sm:flex sm:flex-wrap md:flex-nowrap gap-1.5 sm:gap-3 mb-5 sm:mb-8 pb-1">
+                        <select id="sub-filter-type" aria-label="Filter by Type" onchange="this.classList.toggle('has-val', !!this.value); handleSubFilterChange()" class="job-filter-chip border border-gray-700 rounded-full pl-3 py-1.5 sm:py-2 bg-[#141414] text-gray-200 outline-none text-[11px] sm:text-xs font-bold w-full min-w-0 sm:w-auto sm:min-w-[130px] cursor-pointer hover:border-[#CDFF29] transition-all">
+                            <option value="">Type</option>
                             <option value="Full Time">Full Time</option>
                             <option value="Part Time">Part Time</option>
                             <option value="Contract">Contract</option>
                             <option value="Freelance">Freelance</option>
                             <option value="Internship">Internship</option>
                         </select>
-                        <select id="sub-filter-exp" onchange="handleSubFilterChange()" class="border border-gray-700 rounded-full px-3 sm:px-5 py-2 sm:py-2.5 bg-[#141414] text-gray-200 outline-none text-[11px] sm:text-xs md:text-sm font-mono font-medium w-full sm:w-auto sm:min-w-[190px] cursor-pointer hover:border-[#CDFF29] hover:text-white transition-colors">
-                            <option value="">Experience (All)</option>
+                        <select id="sub-filter-exp" aria-label="Filter by Experience" onchange="this.classList.toggle('has-val', !!this.value); handleSubFilterChange()" class="job-filter-chip border border-gray-700 rounded-full pl-3 py-1.5 sm:py-2 bg-[#141414] text-gray-200 outline-none text-[11px] sm:text-xs font-bold w-full min-w-0 sm:w-auto sm:min-w-[148px] cursor-pointer hover:border-[#CDFF29] transition-all">
+                            <option value="">Experience</option>
                             <option value="Entry Level">Entry Level</option>
-                            <option value="Student / Fresher">Student / Fresher</option>
+                            <option value="Student / Fresher">Fresher</option>
                             <option value="Junior">Junior</option>
                             <option value="Mid-Level">Mid-Level</option>
-                            <option value="Senior-Level">Senior-Level</option>
+                            <option value="Senior-Level">Senior</option>
                             <option value="Principal">Principal</option>
                         </select>
-                        <select id="sub-filter-loc" onchange="handleSubFilterChange()" class="col-span-2 sm:col-span-1 border border-gray-700 rounded-full px-3 sm:px-5 py-2 sm:py-2.5 bg-[#141414] text-gray-200 outline-none text-[11px] sm:text-xs md:text-sm font-mono font-medium w-full sm:w-auto sm:min-w-[160px] cursor-pointer hover:border-[#CDFF29] hover:text-white transition-colors">
-                            <option value="">Location (All)</option>
+                        <select id="sub-filter-loc" aria-label="Filter by Location" onchange="this.classList.toggle('has-val', !!this.value); handleSubFilterChange()" class="job-filter-chip border border-gray-700 rounded-full pl-3 py-1.5 sm:py-2 bg-[#141414] text-gray-200 outline-none text-[11px] sm:text-xs font-bold w-full min-w-0 sm:w-auto sm:min-w-[134px] cursor-pointer hover:border-[#CDFF29] transition-all">
+                            <option value="">Location</option>
                             <option value="Remote">Remote</option>
                             <option value="On-site">On-site</option>
                             <option value="Hybrid">Hybrid</option>
