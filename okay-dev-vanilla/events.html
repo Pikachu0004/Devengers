@@ -248,27 +248,27 @@
                 </div>
             </div>
 
-            <!-- Mobile Category Cards Strip (Hidden on Laptop >= 768px) -->
-            <div id="mobile-cat-tiles" class="flex md:hidden items-stretch gap-2 overflow-x-auto pb-0.5 w-full">
-                <button type="button" data-cat="" class="m-cat-tile active shrink-0 min-w-[74px] px-2.5 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer">
-                    <span class="w-6 h-6 rounded-lg bg-[#CDFF29]/15 text-[#CDFF29] flex items-center justify-center text-xs">⚡</span>
-                    <span class="text-[10px] font-bold tracking-tight whitespace-nowrap">All Events</span>
+            <!-- Mobile Category Cards Strip (ALL 5 fit cleanly in ONE ROW, soft baby-pastel fills, Laptop unchanged!) -->
+            <div id="mobile-cat-tiles" class="grid md:hidden grid-cols-5 gap-1.5 pb-0.5 w-full">
+                <button type="button" data-cat="" class="m-cat-tile active px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer border-2 border-lime-400 transition-transform active:scale-95" style="background:#ECFCCB;color:#1A2E05;">
+                    <span class="text-xs leading-none">⚡</span>
+                    <span class="text-[9px] font-extrabold tracking-tight whitespace-nowrap">All</span>
                 </button>
-                <button type="button" data-cat="Hackathons" class="m-cat-tile shrink-0 min-w-[78px] px-2.5 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer">
-                    <span class="w-6 h-6 rounded-lg bg-purple-500/15 text-purple-300 flex items-center justify-center text-xs">💻</span>
-                    <span class="text-[10px] font-bold tracking-tight whitespace-nowrap">Hackathons</span>
+                <button type="button" data-cat="Hackathons" class="m-cat-tile px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer border border-purple-200 transition-transform active:scale-95" style="background:#F3E8FF;color:#3B0764;">
+                    <span class="text-xs leading-none">💻</span>
+                    <span class="text-[9px] font-extrabold tracking-tight whitespace-nowrap">Hacks</span>
                 </button>
-                <button type="button" data-cat="Quizzes" class="m-cat-tile shrink-0 min-w-[74px] px-2.5 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer">
-                    <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-300 flex items-center justify-center text-xs">🏆</span>
-                    <span class="text-[10px] font-bold tracking-tight whitespace-nowrap">Quiz/Extra</span>
+                <button type="button" data-cat="Quizzes" class="m-cat-tile px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer border border-amber-200 transition-transform active:scale-95" style="background:#FEF3C7;color:#451A03;">
+                    <span class="text-xs leading-none">🏆</span>
+                    <span class="text-[9px] font-extrabold tracking-tight whitespace-nowrap">Quiz</span>
                 </button>
-                <button type="button" data-cat="Internships" class="m-cat-tile shrink-0 min-w-[76px] px-2.5 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer">
-                    <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-300 flex items-center justify-center text-xs">🎓</span>
-                    <span class="text-[10px] font-bold tracking-tight whitespace-nowrap">Internships</span>
+                <button type="button" data-cat="Internships" class="m-cat-tile px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer border border-emerald-200 transition-transform active:scale-95" style="background:#D1FAE5;color:#022C22;">
+                    <span class="text-xs leading-none">🎓</span>
+                    <span class="text-[9px] font-extrabold tracking-tight whitespace-nowrap">Interns</span>
                 </button>
-                <button type="button" data-cat="Jobs" class="m-cat-tile shrink-0 min-w-[66px] px-2.5 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer">
-                    <span class="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-300 flex items-center justify-center text-xs">💼</span>
-                    <span class="text-[10px] font-bold tracking-tight whitespace-nowrap">Jobs</span>
+                <button type="button" data-cat="Jobs" class="m-cat-tile px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer border border-sky-200 transition-transform active:scale-95" style="background:#E0F2FE;color:#082F49;">
+                    <span class="text-xs leading-none">💼</span>
+                    <span class="text-[9px] font-extrabold tracking-tight whitespace-nowrap">Jobs</span>
                 </button>
             </div>
 
@@ -813,27 +813,27 @@
                     const devengersHref = evt.id ? `/o/${encodeURIComponent(evt.id)}` : '/events';
                     const subText = evt.action_label || (evt.category === 'Quizzes' ? 'Competition' : (evt.category || 'Register Now'));
                     return `
-                        <div class="py-3 flex items-center gap-2.5 group hover:bg-white/[0.03] -mx-2 px-2 rounded-xl transition-colors">
+                        <div class="py-2 md:py-3 flex items-center gap-2 md:gap-2.5 group hover:bg-white/[0.03] -mx-2 px-2 rounded-xl transition-colors">
                             <a href="${escapeHtml(devengersHref)}"
                                onclick="if(focusFeaturedInPage('${safeId}')){ event.preventDefault(); }"
-                               class="flex items-center gap-3 min-w-0 flex-1">
-                                <div class="w-11 h-11 rounded-xl bg-white border border-gray-700/60 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                               class="flex items-center gap-2.5 md:gap-3 min-w-0 flex-1">
+                                <div class="w-9 h-9 md:w-11 md:h-11 rounded-lg md:rounded-xl bg-white border border-gray-700/60 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
                                     <img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(evt.organizer || evt.title)}"
                                          class="w-full h-full object-contain"
                                          onerror="this.src='Assets/devengers-logo.png'">
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <p class="text-[13px] font-bold text-white group-hover:text-[#CDFF29] transition-colors leading-snug line-clamp-2">
+                                    <p class="text-xs md:text-[13px] font-bold text-white group-hover:text-[#CDFF29] transition-colors leading-snug line-clamp-1 md:line-clamp-2">
                                         ${escapeHtml(evt.title)}
                                     </p>
-                                    <p class="text-[11px] font-mono text-gray-400 mt-0.5 truncate">
+                                    <p class="text-[10px] md:text-[11px] font-mono text-gray-400 mt-0.5 truncate">
                                         ${escapeHtml(subText)}
                                     </p>
                                 </div>
                             </a>
                             <button type="button"
                                     onclick="shareEventById(event, '${safeId}')"
-                                    class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                                    class="w-7 h-7 md:w-8 md:h-8 rounded-full bg-white/5 hover:bg-white/15 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                                     title="Share Devengers opportunity link" aria-label="Share">
                                 ${SHARE_ICON_SVG}
                             </button>

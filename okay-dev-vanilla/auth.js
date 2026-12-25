@@ -94,9 +94,9 @@ window.DevengersTrack = function trackDevengersEvent(eventName, params = {}) {
     ]);
     const memoryCache = new Map();
     const inflightReval = new Map();
-    const MAX_ENTRY_CHARS = 750000;
+    const MAX_ENTRY_CHARS = 1200000;
     const HARD_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours stale fallback window
-    const REVALIDATE_AFTER_MS = 15000;      // Background refresh if older than 15s
+    const REVALIDATE_AFTER_MS = 300000;     // 5 minutes: avoids re-hitting Render on back/page switches
 
     function pruneSwrStorage(minFreeEntries = 3) {
         try {

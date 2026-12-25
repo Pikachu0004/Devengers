@@ -830,7 +830,7 @@
                     class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-violet-50/80 to-white hover:border-violet-400 flex flex-col group">
                     <div
                         class="aspect-[4/3] w-full overflow-hidden bg-[#1B1035] border-b border-violet-200/80 relative">
-                        <img src="Assets/hub/thumb-hackathons-pro.webp" alt="Free Hackathons" loading="eager"
+                        <img src="Assets/hub/thumb-hackathons-pro.webp?v=2" alt="Free Hackathons" loading="eager"
                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
                     <div class="p-3 text-center space-y-0.5">
@@ -854,7 +854,7 @@
                 <a href="/dsa"
                     class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-orange-50/80 to-white hover:border-orange-400 flex flex-col group">
                     <div class="aspect-[4/3] w-full overflow-hidden bg-orange-50 border-b border-orange-100 relative">
-                        <img src="Assets/hub/thumb-dsa-pro.webp" alt="DSA Daily Streak" loading="eager"
+                        <img src="Assets/hub/thumb-dsa-pro.webp?v=2" alt="DSA Daily Streak" loading="eager"
                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
                     <div class="p-3 text-center space-y-0.5">
@@ -890,7 +890,7 @@
                 <a href="/certificates"
                     class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-amber-50/80 to-white hover:border-amber-400 flex flex-col group">
                     <div class="aspect-[4/3] w-full overflow-hidden bg-[#FFFBEB] border-b border-amber-100 relative">
-                        <img src="Assets/hub/thumb-certificates-pro.webp" alt="Verified Certificates" loading="eager"
+                        <img src="Assets/hub/thumb-certificates-pro.webp?v=2" alt="Verified Certificates" loading="eager"
                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </div>
                     <div class="p-3 text-center space-y-0.5">
@@ -1012,9 +1012,8 @@
             </div>
         </section>
 
-        <!-- 4. TRUSTED ECOSYSTEMS HORIZONTAL LOGO MARQUEE -->
-        <section
-            class="py-6 px-4 rounded-3xl bg-white/95 border border-slate-300/80 shadow-[0_12px_32px_-10px_rgba(15,23,42,0.11)] space-y-4 overflow-hidden">
+        <!-- 4. TRUSTED ECOSYSTEMS HORIZONTAL LOGO MARQUEE (Seamless on background, no heavy white box) -->
+        <section class="py-5 px-2 space-y-4 overflow-hidden">
             <p class="text-center text-xs font-bold uppercase tracking-widest text-slate-500">
                 <span class="text-blue-600 font-extrabold">Opportunities &amp; Real PYQs</span> Across Leading Tech
                 Companies &amp; Premier Campuses
@@ -1033,11 +1032,10 @@
                 <div class="space-y-1 min-w-0">
                     <span class="sec-pill bg-lime-100 text-lime-900 border border-lime-300">⚡ Live Tracker</span>
                     <h2 class="text-xl sm:text-2xl font-black text-slate-900">
-                        <span class="md:hidden">My Opportunities</span>
-                        <span class="hidden md:inline">My Opportunities &amp; Devengers Live</span>
+                        <span class="md:hidden">Your Opportunity Hub</span>
+                        <span class="hidden md:inline">Your Opportunity Hub &amp; Live Feed</span>
                     </h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Switch between live Devengers hostings, saved
-                        bookmarks, and newest verified additions.</p>
+                    <p class="text-xs sm:text-sm text-slate-500">Jump between live Devengers contests, saved bookmarks, and fresh drops.</p>
                 </div>
                 <a href="/events"
                     class="self-start sm:self-auto px-4 py-2 rounded-full bg-white hover:bg-slate-900 text-slate-800 hover:text-white text-xs font-bold border border-slate-200 shadow-sm transition-colors shrink-0 whitespace-nowrap">
@@ -1045,18 +1043,18 @@
                 </a>
             </div>
 
-            <div class="myopp-tabs-bar flex items-center gap-2 flex-wrap">
+            <div class="myopp-tabs-bar flex items-center gap-1.5 sm:gap-2 flex-nowrap">
                 <button type="button" id="myopp-tab-devengers" onclick="switchMyOppTab('devengers')"
-                    class="px-4 py-2 rounded-full text-xs font-extrabold border border-violet-600 bg-violet-600 text-white shadow-sm cursor-pointer transition-all">
-                    ⚡ Devengers Live
+                    class="px-2.5 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-extrabold border border-violet-600 bg-violet-600 text-white shadow-sm cursor-pointer transition-all whitespace-nowrap shrink-0">
+                    Devengers Live
                 </button>
                 <button type="button" id="myopp-tab-tracked" onclick="switchMyOppTab('tracked')"
-                    class="px-4 py-2 rounded-full text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:border-violet-400 hover:text-slate-900 cursor-pointer transition-all">
+                    class="px-2.5 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:border-violet-400 hover:text-slate-900 cursor-pointer transition-all whitespace-nowrap shrink-0">
                     📌 My Tracked (<span id="myopp-tracked-count">0</span>)
                 </button>
                 <button type="button" id="myopp-tab-recent" onclick="switchMyOppTab('recent')"
-                    class="px-4 py-2 rounded-full text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:border-violet-400 hover:text-slate-900 cursor-pointer transition-all">
-                    🆕 Recently Added
+                    class="px-2.5 sm:px-4 py-2 rounded-full text-[11px] sm:text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:border-violet-400 hover:text-slate-900 cursor-pointer transition-all whitespace-nowrap shrink-0">
+                    Recently Added
                 </button>
             </div>
 
