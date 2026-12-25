@@ -1316,8 +1316,8 @@
                 </div>
             </div>
 
-            <div id="webhurry-carousel-track" class="carousel-track pb-3" role="group"
-                aria-label="Webhurry student tools horizontal cards">
+            <div id="webhurry-carousel-track" class="flex gap-3 sm:gap-4 overflow-x-auto pb-3" style="scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:none;" role="group"
+                aria-label="Webhurry student tools smooth scrolling cards">
                 <!-- 1. Google Drive Search -->
                 <a href="https://www.webhurry.com/drive-search" target="_blank" rel="noopener noreferrer"
                     class="webhurry-grad-card shrink-0 w-[205px] sm:w-[228px] rounded-2xl p-4 bg-gradient-to-br from-[#5B21B6] via-[#2563EB] to-[#0EA5E9] shadow-[0_12px_28px_-8px_rgba(37,99,235,0.42)] hover:-translate-y-1 transition-transform duration-200 flex flex-col justify-between gap-5">
@@ -1339,7 +1339,7 @@
 
                 <!-- 2. Passport Photo & A4 Sheet -->
                 <a href="https://www.webhurry.com/passport-photo-resizer" target="_blank" rel="noopener noreferrer"
-                    class="webhurry-grad-card shrink-0 w-[205px] sm:w-[228px] rounded-2xl p-4 bg-gradient-to-br from-[#7B42F6] via-[#6366F1] to-[#3B82F6] shadow-[0_12px_28px_-8px_rgba(123,66,246,0.42)] hover:-translate-y-1 transition-transform duration-200 flex flex-col justify-between gap-5">
+                    class="webhurry-grad-card shrink-0 w-[205px] sm:w-[228px] rounded-2xl p-4 bg-gradient-to-br from-[#F97316] via-[#EC4899] to-[#BE185D] shadow-[0_12px_28px_-8px_rgba(236,72,153,0.42)] hover:-translate-y-1 transition-transform duration-200 flex flex-col justify-between gap-5">
                     <div class="flex items-center justify-between gap-2">
                         <span class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 backdrop-blur flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9.5" cy="10.5" r="2.2"/><path d="M6.5 16c.8-1.8 2-2.5 3-2.5s2.2.7 3 2.5"/><path d="M15 9h3M15 13h3"/></svg>
@@ -2472,8 +2472,60 @@
             }, 3000);
         }
 
+        let whRafId = null;
+        let whPaused = false;
+        let whLastTs = 0;
+
+        function initWebhurrySmoothScroll() {
+            const track = document.getElementById('webhurry-carousel-track');
+            if (!track || track.dataset.whLoopReady) return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            track.dataset.whLoopReady = '1';
+
+            const originals = Array.from(track.querySelectorAll('.webhurry-grad-card'));
+            if (!originals.length) return;
+            originals.forEach((card) => {
+                const clone = card.cloneNode(true);
+                clone.setAttribute('aria-hidden', 'true');
+                clone.setAttribute('tabindex', '-1');
+                track.appendChild(clone);
+            });
+
+            track.addEventListener('mouseenter', () => { whPaused = true; });
+            track.addEventListener('mouseleave', () => { whPaused = false; whLastTs = 0; });
+            track.addEventListener('focusin', () => { whPaused = true; });
+            track.addEventListener('focusout', () => { whPaused = false; whLastTs = 0; });
+            track.addEventListener('touchstart', () => { whPaused = true; }, { passive: true });
+            track.addEventListener('touchend', () => {
+                setTimeout(() => { whPaused = false; whLastTs = 0; }, 1400);
+            }, { passive: true });
+
+            const speedPxPerMs = 0.028; // calm slow glide (~28 px/sec)
+            let carry = track.scrollLeft;
+
+            const step = (ts) => {
+                if (!whPaused && !document.hidden) {
+                    if (!whLastTs) whLastTs = ts;
+                    const dt = Math.min(64, ts - whLastTs);
+                    whLastTs = ts;
+                    const halfWidth = track.scrollWidth / 2;
+                    if (halfWidth > 0) {
+                        carry += dt * speedPxPerMs;
+                        if (carry >= halfWidth) carry -= halfWidth;
+                        track.scrollLeft = carry;
+                    }
+                } else {
+                    carry = track.scrollLeft;
+                    whLastTs = ts;
+                }
+                whRafId = window.requestAnimationFrame(step);
+            };
+            whRafId = window.requestAnimationFrame(step);
+        }
+
         async function loadHubPotd() {
             initDsaSquareLoop();
+            initWebhurrySmoothScroll();
         }
 
         async function loadHubPyqs(instCat) {
