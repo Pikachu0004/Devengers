@@ -1175,9 +1175,8 @@
             </div>
         </section>
 
-        <!-- 9. DSA STREAK & INTERVIEW ARENA BENTO (Each Card Features Bespoke Thumbnail) -->
-        <section
-            class="rounded-3xl bg-gradient-to-br from-orange-50/85 via-white to-violet-50/75 border border-slate-300/85 p-5 sm:p-8 shadow-[0_16px_42px_-12px_rgba(15,23,42,0.13)] space-y-6">
+        <!-- 9. DSA STREAK & INTERVIEW ARENA (Directly on Landing Page Surface — No Outer Box) -->
+        <section class="space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="space-y-1">
                     <span class="sec-pill bg-orange-100 text-orange-700 border border-orange-200">🔥 Daily Coding
@@ -1218,53 +1217,15 @@
             </div>
         </section>
 
-        <!-- 10. REAL CAMPUS PYQS (IITs, NITs, Universities • 2022–2026 Official PDFs) -->
-        <section class="space-y-5">
-            <div
-                class="rounded-3xl bg-gradient-to-r from-cyan-50 via-blue-50/70 to-indigo-50 border border-cyan-200/80 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div class="flex flex-col sm:flex-row sm:items-center gap-5">
-                    <div
-                        class="w-full sm:w-44 aspect-[16/10] rounded-2xl overflow-hidden border border-cyan-200 bg-white shadow-sm shrink-0">
-                        <img loading="lazy" decoding="async" src="Assets/hub/thumb-campus-pro.webp"
-                            alt="Real IIT NIT University Question Papers" loading="lazy"
-                            class="w-full h-full object-cover">
-                    </div>
-                    <div class="space-y-1.5 min-w-0">
-                        <span class="sec-pill bg-cyan-100 text-cyan-800 border border-cyan-300">🏛️ Verified Official
-                            PDFs (2022–2026)</span>
-                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">
-                            <span class="md:hidden">IIT, NIT &amp; Uni PYQs</span>
-                            <span class="hidden md:inline">Real University &amp; IIT / NIT Question Papers</span>
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-600 max-w-xl">
-                            Covering <strong class="text-slate-900">All 23 IITs, 31 NITs, IIITs &amp; State Tech
-                                Universities</strong> across 40+ B.Tech/CSE/ECE/AI subjects — real downloadable exam
-                            papers synced weekly.
-                        </p>
-                    </div>
-                </div>
-                <a href="/campus"
-                    class="self-start lg:self-center px-5 py-2.5 rounded-full bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm transition-colors shrink-0 whitespace-nowrap">
-                    Explore All Papers &rarr;
-                </a>
-            </div>
-
-            <div class="hub-pyq-tabs-row flex items-center gap-2 flex-wrap">
-                <button type="button" onclick="loadHubPyqs('all')" data-pyqtab="all"
-                    class="hub-pyq-tab px-4 py-2 rounded-full text-xs font-extrabold bg-slate-900 text-white border border-slate-900 cursor-pointer shadow-sm">Latest
-                    Real PDFs</button>
-                <button type="button" onclick="loadHubPyqs('IIT')" data-pyqtab="IIT"
-                    class="hub-pyq-tab px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-cyan-500 cursor-pointer">IIT
-                    Papers</button>
-                <button type="button" onclick="loadHubPyqs('NIT')" data-pyqtab="NIT"
-                    class="hub-pyq-tab px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-cyan-500 cursor-pointer">NIT
-                    Papers</button>
-                <button type="button" onclick="loadHubPyqs('University')" data-pyqtab="University"
-                    class="hub-pyq-tab px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:border-cyan-500 cursor-pointer">State
-                    Tech Unis</button>
-            </div>
-
-            <div id="hub-pyqs-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        <!-- 10. REAL CAMPUS PYQS BANNER (Direct Link to /campus) -->
+        <section>
+            <a href="/campus" aria-label="Real All University Question Papers — Open Campus Resources"
+                class="block w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-300/85 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.16)] hover:-translate-y-1 hover:shadow-[0_22px_46px_-12px_rgba(15,23,42,0.22)] transition-all duration-300 group">
+                <img src="Assets/hub/campus-pyqs-banner.webp?v=1"
+                    alt="Real All University Question Papers - @devengers.org"
+                    width="1400" height="406" loading="lazy" decoding="async"
+                    class="w-full h-auto block group-hover:scale-[1.015] transition-transform duration-500">
+            </a>
         </section>
 
         <!-- 11. WEEKLY AUTHENTIC FREE COURSES (Every Card Displays Thumbnail Banner) -->
@@ -1933,7 +1894,6 @@
                 loadHubEvents(),
                 loadHubPotd(),
                 loadHubProjectOfTheDay(),
-                loadHubPyqs('all'),
                 loadHubCourses()
             ]);
             document.addEventListener('click', (e) => {
