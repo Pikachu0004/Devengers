@@ -144,36 +144,74 @@
         }
         .opp-mosaic-cell { position: relative; overflow: hidden; }
 
-        /* Editorial Bento Stat Tiles (always crisp dark ink on pastel!) */
+        /* Editorial Bento Stat Tiles (always crisp dark ink on pastel, compact 3-up row on mobile!) */
         .opp-bento {
-            border-radius: 22px;
-            padding: 18px 18px 16px;
+            border-radius: 18px;
+            padding: 12px 10px;
             color: #0a0b0d;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            min-height: 138px;
+            min-height: 92px;
             position: relative;
             overflow: hidden;
             transition: transform 0.16s ease;
         }
+        @media (min-width: 640px) {
+            .opp-bento { border-radius: 22px; padding: 18px 18px 16px; min-height: 132px; }
+        }
         .opp-bento:hover { transform: translateY(-2px); }
         .opp-bento-label {
-            font-size: 11px;
+            font-size: 9px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.05em;
             opacity: 0.72;
         }
+        @media (min-width: 640px) { .opp-bento-label { font-size: 11px; letter-spacing: 0.06em; } }
         .opp-bento-val {
             font-family: 'Space Grotesk', sans-serif;
-            font-size: 20px;
+            font-size: 13px;
             font-weight: 700;
             line-height: 1.15;
             letter-spacing: -0.02em;
-            margin-top: 4px;
+            margin-top: 3px;
             color: #0a0b0d;
         }
+        @media (min-width: 640px) { .opp-bento-val { font-size: 20px; margin-top: 4px; } }
+
+        /* Distinct Dark Metallic Prize Pool Ticket Card */
+        .opp-prize-ticket {
+            background: linear-gradient(125deg, #0a0b0d 0%, #15171f 60%, #0d1016 100%);
+            color: #ffffff;
+            border: 1.5px solid #262934;
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(10, 11, 13, 0.16);
+        }
+        .opp-prize-ticket::before {
+            content: "";
+            position: absolute;
+            top: -40%;
+            right: -10%;
+            width: 240px;
+            height: 240px;
+            background: radial-gradient(circle, rgba(216,248,90,0.22), transparent 65%);
+            pointer-events: none;
+        }
+
+        /* Hide scrollbars cleanly on horizontal chip carousels */
+        .opp-hscroll {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding-bottom: 6px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .opp-hscroll::-webkit-scrollbar { display: none; }
 
         /* Stage Oversized Number Card */
         .opp-stage-card {
@@ -348,9 +386,8 @@
                 </div>
             </section>
 
-            <!-- HERO BANNER: Real Poster OR Loopsii Bauhaus Geometric Mosaic with Org Logo -->
-            <div class="relative w-full aspect-[16/7.2] sm:aspect-[16/5.2] rounded-[28px] overflow-hidden border" style="border-color:var(--opp-border);">
-                <img id="opp-banner-img" src="" alt="" class="hidden w-full h-full object-cover" decoding="async">
+            <!-- HERO BANNER: Lightweight Pure CSS/SVG Bauhaus Mosaic + Org Logo (no heavy banner fetch!) -->
+            <div class="relative w-full aspect-[16/6.2] sm:aspect-[16/4.8] rounded-[24px] sm:rounded-[28px] overflow-hidden border" style="border-color:var(--opp-border);">
                 <div id="opp-banner-mosaic" class="opp-mosaic">
                     <!-- Row 1 -->
                     <div class="opp-mosaic-cell" style="background:#bae6fd"></div>
@@ -395,28 +432,28 @@
                 <!-- LEFT MAIN (8/12) -->
                 <div class="lg:col-span-8 space-y-6 min-w-0">
 
-                    <!-- Pastel Editorial Bento Facts Grid (inspired by Screenshot 4) -->
-                    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <!-- Pastel Editorial Bento Facts Grid (Always 3 compact boxes in ONE ROW on mobile & desktop!) -->
+                    <section class="grid grid-cols-3 gap-2 sm:gap-3.5">
                         <div class="opp-bento" style="background:var(--opp-lime);">
                             <div>
                                 <div class="opp-bento-label">Eligibility</div>
                                 <div id="opp-bento-elig" class="opp-bento-val">Everyone</div>
                             </div>
-                            <svg class="w-11 h-11 mt-4" viewBox="0 0 64 32" fill="#0a0b0d"><rect x="2" y="10" width="44" height="6" rx="3"/><rect x="10" y="20" width="48" height="6" rx="3"/></svg>
+                            <svg class="w-8 h-6 sm:w-11 sm:h-9 mt-2 sm:mt-4" viewBox="0 0 64 32" fill="#0a0b0d"><rect x="2" y="10" width="44" height="6" rx="3"/><rect x="10" y="20" width="48" height="6" rx="3"/></svg>
                         </div>
                         <div class="opp-bento" style="background:var(--opp-sky);">
                             <div>
                                 <div class="opp-bento-label">Entry / Mode</div>
                                 <div id="opp-bento-fee" class="opp-bento-val">Free • Online</div>
                             </div>
-                            <svg class="w-12 h-10 mt-4" viewBox="0 0 64 38" fill="#0a0b0d"><rect x="2" y="3" width="60" height="32" rx="16"/><circle cx="19" cy="19" r="9" fill="#bae6fd"/><circle cx="45" cy="19" r="9" fill="#bae6fd"/></svg>
+                            <svg class="w-8 h-6 sm:w-12 sm:h-9 mt-2 sm:mt-4" viewBox="0 0 64 38" fill="#0a0b0d"><rect x="2" y="3" width="60" height="32" rx="16"/><circle cx="19" cy="19" r="9" fill="#bae6fd"/><circle cx="45" cy="19" r="9" fill="#bae6fd"/></svg>
                         </div>
                         <div class="opp-bento" style="background:var(--opp-coral);">
                             <div>
                                 <div class="opp-bento-label">Deadline</div>
                                 <div id="opp-bento-dead" class="opp-bento-val">Open Now</div>
                             </div>
-                            <svg class="w-14 h-9 mt-4" viewBox="0 0 72 36" fill="#0a0b0d">
+                            <svg class="w-9 h-6 sm:w-14 sm:h-8 mt-2 sm:mt-4" viewBox="0 0 72 36" fill="#0a0b0d">
                                 <rect x="2" y="6" width="5" height="24" rx="2.5"/>
                                 <rect x="13" y="6" width="5" height="24" rx="2.5"/>
                                 <rect x="24" y="6" width="5" height="24" rx="2.5"/>
@@ -427,33 +464,38 @@
                         </div>
                     </section>
 
-                    <!-- Rewards Banner (if prize exists) -->
-                    <section id="opp-prize-sec" class="hidden rounded-[24px] p-5 sm:p-6 flex items-center justify-between gap-4 border border-[#0a0b0d]/15" style="background:var(--opp-amber);color:#0a0b0d;">
-                        <div class="space-y-1 min-w-0">
-                            <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Rewards &amp; Prizes</div>
-                            <div id="opp-prize-value" class="opp-display text-2xl sm:text-3xl font-bold leading-tight"></div>
-                            <p class="text-xs font-medium opacity-80">Full prize breakdown and terms are on the official registration portal.</p>
+                    <!-- Distinct Dark Metallic Rewards Ticket Card (if prize exists) -->
+                    <section id="opp-prize-sec" class="hidden opp-prize-ticket p-5 sm:p-6">
+                        <div class="relative z-10 flex items-center justify-between gap-4">
+                            <div class="space-y-1.5 min-w-0">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider" style="background:#d8f85a;color:#0a0b0d;">
+                                    <span>★</span><span>Rewards &amp; Prize Pool</span>
+                                </span>
+                                <div id="opp-prize-value" class="opp-display text-2xl sm:text-4xl font-bold leading-tight" style="color:#d8f85a;"></div>
+                                <p class="text-xs font-medium" style="color:#a1a1aa;">Official cash prizes, goodies &amp; certificates — check full terms on the registration portal.</p>
+                            </div>
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl shrink-0" style="background:rgba(216,248,90,0.12);border:1px solid rgba(216,248,90,0.3);">🏆</div>
                         </div>
-                        <div class="text-4xl sm:text-5xl shrink-0">🏆</div>
                     </section>
 
-                    <!-- Oversized Numbered Stages (inspired by Screenshot 3) -->
+                    <!-- Oversized Numbered Stages (Compact side-by-side in ONE ROW on mobile & desktop!) -->
                     <section id="opp-stages-sec" class="space-y-3">
                         <div class="flex items-end justify-between px-1">
                             <div>
                                 <div class="text-xs font-bold opp-muted uppercase tracking-wider">The timeline</div>
-                                <h2 class="opp-display text-2xl sm:text-3xl font-bold">Stages &amp; Dates</h2>
+                                <h2 class="opp-display text-xl sm:text-3xl font-bold">Stages &amp; Dates</h2>
                             </div>
                         </div>
-                        <div id="opp-stages-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                        <div id="opp-stages-list" class="grid grid-cols-2 gap-2.5 sm:gap-4"></div>
                     </section>
 
-                    <!-- Editorial Description Card -->
+                    <!-- Rich Editorial Overview Card -->
                     <section class="opp-card p-5 sm:p-7 space-y-4">
                         <div>
-                            <div class="text-xs font-bold opp-muted uppercase tracking-wider">Overview</div>
+                            <div class="text-xs font-bold opp-muted uppercase tracking-wider">Overview &amp; Guidelines</div>
                             <h2 id="opp-about-heading" class="opp-display text-xl sm:text-2xl font-bold mt-0.5">All you need to know</h2>
                         </div>
+                        <div id="opp-highlights-box" class="grid grid-cols-2 gap-2.5"></div>
                         <div id="opp-desc-wrap" class="opp-desc-clamped">
                             <div id="opp-desc" class="text-sm sm:text-[15px] leading-relaxed opp-muted whitespace-pre-line break-words"></div>
                         </div>
@@ -478,10 +520,13 @@
                         <span class="px-3 py-1.5 rounded-full text-[11px] font-bold" style="background:var(--opp-sage);color:#0a0b0d;">✓ Verified Listing</span>
                     </section>
 
-                    <!-- Related Opportunities -->
+                    <!-- Related Opportunities (Horizontal Scroll Compact Cards!) -->
                     <section id="opp-related-sec" class="hidden space-y-3">
-                        <h2 class="opp-display text-xl sm:text-2xl font-bold px-1">More like this</h2>
-                        <div id="opp-related-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
+                        <div class="flex items-center justify-between px-1">
+                            <h2 class="opp-display text-xl sm:text-2xl font-bold">More like this</h2>
+                            <span class="text-[11px] font-bold opp-muted">Swipe →</span>
+                        </div>
+                        <div id="opp-related-grid" class="opp-hscroll"></div>
                     </section>
 
                     <!-- Lightweight 1–5 Star Rating -->
@@ -527,16 +572,15 @@
                         </button>
                     </div>
 
-                    <!-- Refer & Win Lime Bento Card (Always razor-sharp black-on-lime!) -->
-                    <a href="/refer-rank" class="opp-refer-card p-5 flex items-center justify-between gap-3 block">
-                        <div class="min-w-0 space-y-0.5">
+                    <!-- Refer & Win Lime Bento Card with REAL Homepage Apple Gadgets Photo -->
+                    <a href="/refer-rank" class="opp-refer-card p-4 sm:p-5 flex items-center justify-between gap-3 block overflow-hidden">
+                        <div class="min-w-0 space-y-0.5 flex-1">
                             <div class="text-[10px] font-bold uppercase tracking-wider opacity-75">Hack Devengers 3.0</div>
-                            <div class="opp-display text-lg font-bold leading-tight">Refer &amp; Win Apple Gadgets</div>
-                            <div class="text-xs font-medium opacity-80">Unlock your official Ambassador Card</div>
+                            <div class="opp-display text-base sm:text-lg font-bold leading-tight">Refer &amp; Win Apple Gadgets</div>
+                            <div class="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-[#0a0b0d] text-[#d8f85a] text-[10px] font-bold">Refer Now ↗</div>
                         </div>
-                        <span class="w-10 h-10 rounded-full bg-[#0a0b0d] text-[#d8f85a] flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
-                        </span>
+                        <img src="/Assets/hub/hero-apple-gadgets.webp?v=7" alt="Apple Gadgets Prizes" loading="lazy"
+                             class="w-24 sm:w-28 h-auto object-contain shrink-0 drop-shadow-md">
                     </a>
 
                     <!-- Featured Opportunities -->
@@ -656,23 +700,10 @@
             document.getElementById('opp-title').textContent = title;
             document.getElementById('opp-org').textContent = `Hosted by ${org}`;
 
-            // Banner: real wide poster if available, else Loopsii Bauhaus geometric mosaic + org emblem
-            const bImg = document.getElementById('opp-banner-img');
-            const bMosaic = document.getElementById('opp-banner-mosaic');
-            if (thumb && !isLogoLikeUrl(thumb, evt.org_logo)) {
-                bImg.src = thumb;
-                bImg.alt = title;
-                bImg.classList.remove('hidden');
-                bMosaic.classList.add('hidden');
-                bImg.onerror = () => {
-                    bImg.classList.add('hidden');
-                    bMosaic.classList.remove('hidden');
-                };
-            } else {
-                const bLogo = document.getElementById('opp-banner-logo');
-                bLogo.src = logo;
-                bLogo.onerror = () => { bLogo.src = '/Assets/devengers-logo.png'; };
-            }
+            // Banner: ALWAYS use ultra-fast pure CSS/SVG Bauhaus mosaic + fetched org logo (no slow banner fetch!)
+            const bLogo = document.getElementById('opp-banner-logo');
+            bLogo.src = logo;
+            bLogo.onerror = () => { bLogo.src = '/Assets/devengers-logo.png'; };
 
             // Bento Quick Facts
             document.getElementById('opp-bento-elig').textContent = evt.experience_level || 'Everyone';
@@ -728,13 +759,43 @@
                 document.getElementById('opp-prize-value').textContent = prizeText;
             }
 
-            // Description
+            // Overview structured highlights (always detailed even when API short_description is brief!)
+            const hlBox = document.getElementById('opp-highlights-box');
+            if (hlBox) {
+                const hlItems = [
+                    { k: 'Category', v: cat },
+                    { k: 'Mode / Venue', v: evt.location || 'Online' },
+                    { k: 'Eligibility', v: evt.experience_level || 'Open to all students & devs' },
+                    { k: 'Entry Fee', v: feeTxt },
+                    { k: 'Organizer', v: org },
+                    { k: 'Deadline', v: dDead ? `${dDead.full}` : 'Rolling / Open' },
+                ];
+                hlBox.innerHTML = hlItems.map(h => `
+                    <div class="opp-card-soft px-3 py-2.5 min-w-0">
+                        <div class="text-[10px] font-bold uppercase tracking-wider opp-muted">${esc(h.k)}</div>
+                        <div class="text-xs font-bold truncate mt-0.5" style="color:var(--opp-ink)">${esc(h.v)}</div>
+                    </div>
+                `).join('');
+            }
+
+            // Description (with rich structured fallback when API only has a short summary)
             document.getElementById('opp-about-heading').textContent = `About ${title}`;
-            const rawDesc = (evt.full_description || evt.short_description || `Apply for ${title} organized by ${org}. Click Register Now for full rules, eligibility, and official submission instructions.`).trim();
-            const cleanDesc = rawDesc.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n\n').replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').trim();
+            const rawDesc = (evt.full_description || evt.short_description || '').trim();
+            let cleanDesc = rawDesc.replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n\n').replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').trim();
+            if (cleanDesc.length < 220) {
+                const extras = [
+                    `${title} is a curated ${cat.toLowerCase()} opportunity hosted by ${org}${evt.location ? ` (${evt.location})` : ''}.`,
+                    `• Who can apply: ${evt.experience_level || 'Students, freshers, and developers are welcome.'}`,
+                    `• Registration fee: ${feeTxt === 'Free' ? 'Completely free to register.' : feeTxt + ' (verify exact tier on the official portal).'}`
+                ];
+                if (evt.prize_description) extras.push(`• Rewards & benefits: ${evt.prize_description}.`);
+                if (dDead) extras.push(`• Important deadline: Submit your registration before ${dDead.full}, ${dDead.time}.`);
+                extras.push(`• Next step: Click "Register Now" to open the official ${org} portal, review the complete rulebook, and complete your submission.`);
+                cleanDesc = (cleanDesc ? cleanDesc + '\n\n' : '') + extras.join('\n');
+            }
             document.getElementById('opp-desc').textContent = cleanDesc;
             const descWrap = document.getElementById('opp-desc-wrap');
-            if (cleanDesc.length > 460) {
+            if (cleanDesc.length > 520) {
                 document.getElementById('opp-read-more-btn').classList.remove('hidden');
             } else {
                 descWrap.classList.remove('opp-desc-clamped');
@@ -746,16 +807,16 @@
                 `<span class="px-3 py-1 opp-chip text-[11px] font-semibold">${esc(t)}</span>`
             ).join('');
 
-            // Related
+            // Related Opportunities (compact horizontal-scroll cards)
             if (RELATED_EVTS.length) {
                 document.getElementById('opp-related-sec').classList.remove('hidden');
-                document.getElementById('opp-related-grid').innerHTML = RELATED_EVTS.slice(0, 6).map(r => `
-                    <a href="/o/${encodeURIComponent(r.id)}" class="opp-card p-4 hover:-translate-y-0.5 transition-transform flex flex-col gap-2.5">
-                        <div class="w-10 h-10 rounded-xl bg-white border border-black/10 p-1 flex items-center justify-center">
+                document.getElementById('opp-related-grid').innerHTML = RELATED_EVTS.slice(0, 8).map(r => `
+                    <a href="/o/${encodeURIComponent(r.id)}" class="opp-card p-3.5 shrink-0 w-[166px] sm:w-[192px] snap-start hover:-translate-y-0.5 transition-transform flex flex-col gap-2">
+                        <div class="w-9 h-9 rounded-xl bg-white border border-black/10 p-1 flex items-center justify-center">
                             <img src="${esc(r.org_logo || r.thumbnail || '/Assets/devengers-logo.png')}" alt="${esc(r.organizer || '')}" loading="lazy" class="w-full h-full object-contain" onerror="this.src='/Assets/devengers-logo.png'">
                         </div>
-                        <div class="opp-display text-sm font-bold line-clamp-2 leading-snug">${esc(r.title)}</div>
-                        <div class="text-xs opp-muted truncate">${esc(r.organizer || 'Devengers')}</div>
+                        <div class="opp-display text-xs sm:text-sm font-bold line-clamp-2 leading-snug">${esc(r.title)}</div>
+                        <div class="text-[11px] opp-muted truncate">${esc(r.organizer || 'Devengers')}</div>
                     </a>
                 `).join('');
             }
