@@ -1192,79 +1192,29 @@
                 </a>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                <!-- Live POTD Thumbnail Card -->
-                <div id="hub-potd-card"
-                    class="card-elevated rounded-2xl overflow-hidden flex flex-col justify-between bg-white border border-orange-200">
-                    <div class="h-36 overflow-hidden relative bg-orange-50">
-                        <img src="Assets/hub/thumb-dsa-pro.webp" alt="Daily Problem of the Day" loading="lazy"
-                            class="w-full h-full object-cover">
-                        <span
-                            class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-orange-700 text-[10px] font-extrabold uppercase shadow-sm">⚡
-                            Problem of the Day</span>
-                    </div>
-                    <div class="p-5 flex-1 flex flex-col justify-between gap-3">
-                        <div class="space-y-1.5">
-                            <span
-                                class="inline-flex px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-bold">Arrays
-                                &amp; Hashing • Medium</span>
-                            <h3 class="text-sm font-black text-slate-900">Daily LeetCode Problem of the Day</h3>
-                            <p class="text-xs text-slate-600">Solve today's curated interview challenge and keep your
-                                52-week coding streak active.</p>
-                        </div>
-                        <a href="/dsa"
-                            class="inline-flex items-center justify-between px-4 py-2 rounded-xl bg-slate-900 hover:bg-orange-600 text-white text-xs font-extrabold transition-colors">
-                            <span>Solve Daily Problem</span>
-                            <span>&rarr;</span>
-                        </a>
-                    </div>
-                </div>
+            <div id="dsa-square-track"
+                class="flex lg:grid lg:grid-cols-3 gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory lg:snap-none pb-1"
+                style="scrollbar-width:none;-webkit-overflow-scrolling:touch;" aria-label="Daily DSA Square Cards">
+                <!-- Card 1: Daily Problem of the Day -->
+                <a href="/dsa" data-dsa-card="0"
+                    class="dsa-square-card shrink-0 w-[82%] sm:w-[46%] lg:w-full snap-start block aspect-square rounded-2xl overflow-hidden border-2 border-slate-200/90 shadow-[0_10px_28px_-8px_rgba(15,23,42,0.18)] hover:-translate-y-1.5 hover:shadow-[0_20px_40px_-10px_rgba(234,88,12,0.28)] transition-all duration-500 bg-rose-700 group">
+                    <img src="Assets/hub/dsa-square-01-potd.webp?v=1" alt="Problem of the Day - Daily DSA Coding Challenge" width="720" height="720" loading="lazy" decoding="async"
+                        class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
+                </a>
 
-                <!-- Structured 500+ Sheet Card -->
-                <article
-                    class="hub-card card-elevated rounded-2xl overflow-hidden flex flex-col justify-between bg-white hover:border-emerald-400">
-                    <div class="h-36 overflow-hidden relative bg-emerald-50">
-                        <img src="Assets/hub/thumb-courses-pro.webp" alt="Structured DSA Coding Sheet" loading="lazy"
-                            class="w-full h-full object-cover">
-                        <span
-                            class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-emerald-700 text-[10px] font-extrabold uppercase shadow-sm">500+
-                            Problems</span>
-                    </div>
-                    <div class="p-5 flex-1 flex flex-col justify-between gap-3">
-                        <div>
-                            <h3 class="text-base font-black text-slate-900">
-                                <a href="/dsa" class="card-link hover:text-emerald-700">Arrays to Dynamic
-                                    Programming</a>
-                            </h3>
-                            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Topic-wise structured coding sheet
-                                with direct problem links, patterns &amp; progress sync.</p>
-                        </div>
-                        <span class="text-xs font-extrabold text-emerald-600">Open Practice Sheet &rarr;</span>
-                    </div>
-                </article>
+                <!-- Card 2: Complete DSA Free 510 Sheet -->
+                <a href="/dsa" data-dsa-card="1"
+                    class="dsa-square-card shrink-0 w-[82%] sm:w-[46%] lg:w-full snap-start block aspect-square rounded-2xl overflow-hidden border-2 border-slate-200/90 shadow-[0_10px_28px_-8px_rgba(15,23,42,0.18)] hover:-translate-y-1.5 hover:shadow-[0_20px_40px_-10px_rgba(37,99,235,0.28)] transition-all duration-500 bg-blue-700 group">
+                    <img src="Assets/hub/dsa-square-02-sheet.webp?v=1" alt="Complete DSA Free - 510 Questions" width="720" height="720" loading="lazy" decoding="async"
+                        class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
+                </a>
 
-                <!-- 52-Week Heatmap & Verified Badges Card -->
-                <article
-                    class="hub-card card-elevated rounded-2xl overflow-hidden flex flex-col justify-between bg-white hover:border-violet-400">
-                    <div class="h-36 overflow-hidden relative bg-[#FFFBEB]">
-                        <img loading="lazy" decoding="async" src="Assets/hub/thumb-certificates-pro.webp"
-                            alt="Developer Streak Profile and Ranks" loading="lazy" class="w-full h-full object-cover">
-                        <span
-                            class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-violet-700 text-[10px] font-extrabold uppercase shadow-sm">52-Week
-                            Heatmap</span>
-                    </div>
-                    <div class="p-5 flex-1 flex flex-col justify-between gap-3">
-                        <div>
-                            <h3 class="text-base font-black text-slate-900">
-                                <a href="/profile" class="card-link hover:text-violet-700">Developer Streak Profile
-                                    &amp; Badges</a>
-                            </h3>
-                            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Track daily check-ins, completed
-                                learning milestones &amp; verified community certificates.</p>
-                        </div>
-                        <span class="text-xs font-extrabold text-violet-600">View Streak Profile &rarr;</span>
-                    </div>
-                </article>
+                <!-- Card 3: 52-Week Heatmap Streak Profile & Badges -->
+                <a href="/profile" data-dsa-card="2"
+                    class="dsa-square-card shrink-0 w-[82%] sm:w-[46%] lg:w-full snap-start block aspect-square rounded-2xl overflow-hidden border-2 border-slate-200/90 shadow-[0_10px_28px_-8px_rgba(15,23,42,0.18)] hover:-translate-y-1.5 hover:shadow-[0_20px_40px_-10px_rgba(245,158,11,0.3)] transition-all duration-500 bg-amber-500 group">
+                    <img src="Assets/hub/dsa-square-03-streak.webp?v=1" alt="52-Week Heatmap Developer Streak Profile and Badges" width="720" height="720" loading="lazy" decoding="async"
+                        class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
+                </a>
             </div>
         </section>
 
@@ -2512,34 +2462,82 @@
             } catch (_) { }
         }
 
+        let dsaLoopTimer = null;
+        let dsaLoopPaused = false;
+        let dsaActiveIdx = 0;
+
+        function initDsaSquareLoop() {
+            const track = document.getElementById('dsa-square-track');
+            if (!track || track.dataset.dsaLoopReady) return;
+            track.dataset.dsaLoopReady = '1';
+
+            // Append hidden clones for seamless mobile infinite horizontal loop
+            const originals = Array.from(track.querySelectorAll('.dsa-square-card'));
+            const origCount = originals.length;
+            if (!origCount) return;
+
+            originals.forEach((card) => {
+                const clone = card.cloneNode(true);
+                clone.classList.add('lg:hidden');
+                clone.setAttribute('aria-hidden', 'true');
+                clone.setAttribute('tabindex', '-1');
+                clone.removeAttribute('data-dsa-card');
+                track.appendChild(clone);
+            });
+
+            track.addEventListener('mouseenter', () => { dsaLoopPaused = true; });
+            track.addEventListener('mouseleave', () => { dsaLoopPaused = false; });
+            track.addEventListener('touchstart', () => { dsaLoopPaused = true; }, { passive: true });
+            track.addEventListener('touchend', () => {
+                setTimeout(() => { dsaLoopPaused = false; }, 1600);
+            }, { passive: true });
+
+            const normalizeDsaScroll = () => {
+                if (window.innerWidth >= 1024) return;
+                const first = originals[0];
+                const gap = parseFloat(window.getComputedStyle(track).columnGap || '16') || 16;
+                const step = (first.getBoundingClientRect().width || 280) + gap;
+                const halfWidth = origCount * step;
+                if (halfWidth > 0 && track.scrollLeft >= halfWidth) {
+                    const prev = track.style.scrollBehavior;
+                    track.style.scrollBehavior = 'auto';
+                    track.scrollLeft = track.scrollLeft - halfWidth;
+                    track.style.scrollBehavior = prev;
+                }
+            };
+
+            let scrollDebounce = null;
+            track.addEventListener('scroll', () => {
+                clearTimeout(scrollDebounce);
+                scrollDebounce = setTimeout(normalizeDsaScroll, 180);
+            }, { passive: true });
+
+            if (dsaLoopTimer) clearInterval(dsaLoopTimer);
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            dsaLoopTimer = setInterval(() => {
+                if (dsaLoopPaused || document.hidden) return;
+                if (window.innerWidth < 1024) {
+                    normalizeDsaScroll();
+                    const first = originals[0];
+                    const gap = parseFloat(window.getComputedStyle(track).columnGap || '16') || 16;
+                    const step = (first.getBoundingClientRect().width || 280) + gap;
+                    track.scrollBy({ left: step, behavior: 'smooth' });
+                } else {
+                    dsaActiveIdx = (dsaActiveIdx + 1) % origCount;
+                    originals.forEach((c, i) => {
+                        const active = i === dsaActiveIdx;
+                        c.classList.toggle('-translate-y-1.5', active);
+                        c.classList.toggle('ring-2', active);
+                        c.classList.toggle('ring-orange-400/80', active);
+                        c.classList.toggle('border-orange-300', active);
+                    });
+                }
+            }, 3000);
+        }
+
         async function loadHubPotd() {
-            const box = document.getElementById('hub-potd-card');
-            if (!box) return;
-            try {
-                const res = await fetch('/api/dsa/potd');
-                const data = await res.json();
-                const p = data.potd || {};
-                const diff = p.difficulty || 'Medium';
-                const diffClass = diff === 'Easy' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (diff === 'Hard' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200');
-                box.innerHTML = `
-                    <div class="h-36 overflow-hidden relative bg-orange-50">
-                        <img src="Assets/hub/thumb-dsa-pro.webp" alt="Daily Problem of the Day" loading="lazy" class="w-full h-full object-cover">
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-orange-700 text-[10px] font-extrabold uppercase shadow-sm">⚡ Problem of the Day</span>
-                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full border text-[10px] font-extrabold shadow-xs ${diffClass}">${esc(diff)}</span>
-                    </div>
-                    <div class="p-5 flex-1 flex flex-col justify-between gap-3">
-                        <div>
-                            <h3 class="text-base font-black text-slate-900">
-                                <a href="/dsa" class="hover:text-orange-600 transition-colors">${esc(p.title || "Daily DSA Coding Challenge")}</a>
-                            </h3>
-                            <p class="text-xs font-medium text-slate-500 mt-1">Topic: <strong class="text-slate-700">${esc(p.topic || 'Algorithms')}</strong></p>
-                        </div>
-                        <a href="/dsa" class="text-xs font-extrabold text-orange-600 hover:underline">Solve Today's Challenge &rarr;</a>
-                    </div>
-                `;
-            } catch (e) {
-                box.innerHTML = `<div class="p-5"><a href="/dsa" class="text-xs font-bold text-orange-600">Open Daily DSA Streak &rarr;</a></div>`;
-            }
+            initDsaSquareLoop();
         }
 
         async function loadHubPyqs(instCat) {
