@@ -352,8 +352,8 @@
             GALLERY
         </h1>
 
-        <!-- Opportunity Advertising Frame with Left "LATEST" and Right "OPPORTUNITIES" (Unified on Laptop & Mobile) -->
-        <div class="relative w-full max-w-[1240px] bg-[#111] rounded-2xl sm:rounded-[28px] border-3 sm:border-4 border-black shadow-brutal flex flex-col sm:flex-row items-stretch overflow-hidden h-auto sm:h-[460px] md:h-[580px] lg:h-[640px] mb-8 sm:mb-12">
+        <!-- Opportunity Advertising Frame with Left "LATEST" and Right "OPPORTUNITIES" (Square Spotlight, Unified on Laptop & Mobile) -->
+        <div class="relative w-full max-w-[920px] mx-auto bg-[#111] rounded-2xl sm:rounded-[28px] border-3 sm:border-4 border-black shadow-brutal flex flex-col sm:flex-row items-stretch overflow-hidden h-auto sm:h-[460px] md:h-[540px] mb-8 sm:mb-12">
 
             <!-- Compact Mobile Top Header ("LATEST OPPORTUNITIES" visible in phone view too!) -->
             <div class="sm:hidden flex items-center justify-between px-4 py-2 bg-[#111] border-b border-zinc-800 select-none">
@@ -368,8 +368,8 @@
                 </span>
             </div>
 
-            <!-- Center Advertising Carousel Track (Clean poster + caption fit on Mobile, classic full-bleed on Laptop) -->
-            <div id="ad-carousel-viewport" class="flex-1 min-w-0 w-full h-full min-h-[210px] bg-black relative overflow-hidden flex items-stretch select-none group">
+            <!-- Center Square Artwork Carousel (Zero text overlays, full fit on mobile & laptop) -->
+            <div id="ad-carousel-viewport" class="flex-1 min-w-0 w-full aspect-square sm:aspect-auto sm:h-full bg-black relative overflow-hidden flex items-stretch select-none group">
                 <!-- Posters Track -->
                 <div id="ad-carousel-track" class="ad-carousel-track w-full h-full min-w-0 flex">
                     <!-- Neutral skeleton while live /api/gallery/posters loads (prevents stale poster flash) -->
@@ -1303,33 +1303,21 @@
         }
 
         // -------------------------------------------------------------
-        // 1. FEATURED PLATFORM SPOTLIGHT CAROUSEL
+        // 1. FEATURED SQUARE ARTWORK CAROUSEL (1.5s Auto-Rotate, Zero Text Overlays)
         // -------------------------------------------------------------
+        const GALLERY_CURATED_SLIDES = [
+            { title: 'Daily DSA Coding Challenge', image_url: 'Assets/hub/dsa-square-01-potd.webp?v=1', link_url: '/dsa' },
+            { title: 'Complete DSA Free Sheet', image_url: 'Assets/hub/dsa-square-02-sheet.webp?v=1', link_url: '/dsa' },
+            { title: 'Developer Streak Profile', image_url: 'Assets/hub/dsa-square-03-streak.webp?v=1', link_url: '/profile' },
+            { title: 'Free Hackathons', image_url: 'Assets/hub/explore-02-hackathon.webp?v=5', link_url: '/events?cat=Hackathons' },
+            { title: 'Student Projects', image_url: 'Assets/hub/explore-05-projects.webp?v=5', link_url: '/gallery' },
+            { title: 'Verified Certificates', image_url: 'Assets/hub/explore-09-certificate.webp?v=5', link_url: '/certificates' }
+        ];
+
         async function loadPosters() {
-            try {
-                const res = await fetch('/api/gallery/posters', { cache: 'no-store' });
-                const data = await res.json();
-                if (data.success && data.posters && data.posters.length) {
-                    posters = data.posters;
-                } else {
-                    posters = [];
-                }
-                if (posters.length) {
-                    renderPostersTrack();
-                    startAutoSlide();
-                } else {
-                    const track = document.getElementById('ad-carousel-track');
-                    if (track) {
-                        track.innerHTML = `<div class="w-full h-full shrink-0 flex items-center justify-center bg-[#0a0a0d] text-white/50 text-xs font-mono uppercase tracking-widest px-6 text-center">No active spotlight posters right now.</div>`;
-                    }
-                }
-            } catch (err) {
-                console.error('Error loading posters:', err);
-                const track = document.getElementById('ad-carousel-track');
-                if (track) {
-                    track.innerHTML = `<div class="w-full h-full shrink-0 flex items-center justify-center bg-[#0a0a0d] text-white/50 text-xs font-mono uppercase tracking-widest px-6 text-center">Unable to load spotlight posters. Please refresh.</div>`;
-                }
-            }
+            posters = GALLERY_CURATED_SLIDES;
+            renderPostersTrack();
+            startAutoSlide();
         }
 
         function openPosterTarget(url) {
@@ -1348,35 +1336,13 @@
             track.innerHTML = posters.map((p) => {
                 const rawUrl = safeUrl(p.link_url, '/events');
                 const safeAttrUrl = esc(rawUrl).replace(/'/g, '&#39;');
-                const isExternal = /^https?:\/\//i.test(rawUrl) && !rawUrl.startsWith(window.location.origin);
-                const ctaLabel = rawUrl.includes('webhurry.com')
-                    ? 'Open Webhurry ↗'
-                    : (isExternal ? 'View on Unstop ↗' : 'Explore Section →');
                 const imgUrl = esc(safeUrl(p.image_url, DEFAULT_PROJECT_THUMB));
                 return `
-                    <div class="w-full h-full shrink-0 flex flex-col sm:block relative overflow-hidden cursor-pointer bg-[#0a0a0d]"
-                         onclick="openPosterTarget('${safeAttrUrl}')">
-                        <div class="relative w-full aspect-[16/9] sm:aspect-auto sm:absolute sm:inset-0 overflow-hidden flex items-center justify-center bg-[#09090d]">
-                            <img src="${imgUrl}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-35 pointer-events-none">
-                            <img src="${imgUrl}" alt="${esc(p.title)}" class="relative z-[1] w-full h-full object-contain">
-                        </div>
-                        <div class="relative sm:absolute sm:inset-x-0 sm:bottom-0 bg-[#121218] sm:bg-transparent sm:bg-gradient-to-t sm:from-black/95 sm:via-black/75 sm:to-transparent border-t border-zinc-800 sm:border-t-0 flex flex-col justify-end px-4 py-3.5 sm:px-10 sm:pt-14 sm:pb-12 z-10 shrink-0">
-                            <div class="max-w-2xl space-y-1.5 sm:space-y-2">
-                                <span class="inline-block bg-[#CDFF29] text-black text-[9px] sm:text-xs font-mono font-black uppercase px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-brutal-sm">
-                                    ${esc(p.badge_text || 'SPOTLIGHT')}
-                                </span>
-                                <h3 class="text-sm sm:text-2xl md:text-3xl font-black text-white uppercase tracking-tight leading-snug drop-shadow-md line-clamp-2">
-                                    ${esc(p.title)}
-                                </h3>
-                                ${p.subtitle ? `<p class="text-[11px] sm:text-xs md:text-sm font-mono text-gray-300 line-clamp-2 leading-relaxed">${esc(p.subtitle)}</p>` : ''}
-                                <div class="pt-1">
-                                    <button type="button" class="bg-white hover:bg-[#CDFF29] text-black font-black uppercase text-[10px] sm:text-xs px-4 sm:px-5 py-1.5 sm:py-2.5 rounded-full border-2 border-black shadow-brutal-sm transition-transform hover:scale-105 inline-flex items-center gap-1.5 cursor-pointer">
-                                        <span>${ctaLabel}</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <a href="${safeAttrUrl}" aria-label="${esc(p.title)}"
+                       class="w-full h-full shrink-0 relative overflow-hidden flex items-center justify-center bg-[#09090d] cursor-pointer">
+                        <img src="${imgUrl}" alt="" aria-hidden="true" class="hidden sm:block absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-40 pointer-events-none">
+                        <img src="${imgUrl}" alt="${esc(p.title)}" class="relative z-[1] w-full h-full object-contain sm:object-contain block">
+                    </a>
                 `;
             }).join('');
 
@@ -1420,7 +1386,7 @@
         function startAutoSlide() {
             if (autoSlideTimer) clearInterval(autoSlideTimer);
             if (posters.length <= 1) return;
-            autoSlideTimer = setInterval(() => { nextPoster(); }, 5000);
+            autoSlideTimer = setInterval(() => { nextPoster(); }, 1500);
         }
 
         function restartAutoSlide() {
