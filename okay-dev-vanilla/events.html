@@ -149,22 +149,22 @@
         .toast-notify {
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        /* Lock baby-pastel fills on mobile category chips even in Light Mode */
-        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat=""],
-        #mobile-cat-tiles .m-cat-tile[data-cat=""] { background: #ECFCCB !important; color: #1A2E05 !important; border: 1.5px solid #A3E635 !important; }
-        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Hackathons"],
-        #mobile-cat-tiles .m-cat-tile[data-cat="Hackathons"] { background: #F3E8FF !important; color: #3B0764 !important; border: 1.5px solid #D8B4FE !important; }
-        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Quizzes"],
-        #mobile-cat-tiles .m-cat-tile[data-cat="Quizzes"] { background: #FEF3C7 !important; color: #451A03 !important; border: 1.5px solid #FCD34D !important; }
-        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Internships"],
-        #mobile-cat-tiles .m-cat-tile[data-cat="Internships"] { background: #D1FAE5 !important; color: #022C22 !important; border: 1.5px solid #6EE7B7 !important; }
-        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Jobs"],
-        #mobile-cat-tiles .m-cat-tile[data-cat="Jobs"] { background: #E0F2FE !important; color: #082F49 !important; border: 1.5px solid #7DD3FC !important; }
-        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile.active,
-        #mobile-cat-tiles .m-cat-tile.active { box-shadow: 0 2px 0 #0a0b0d !important; border-color: #0a0b0d !important; }
-        /* Eliminate huge gap above Featured on mobile */
+        /* Mobile 5-tile image category row (strictly mobile only; laptop untouched) */
+        #mobile-cat-tiles .m-cat-tile {
+            background: transparent !important;
+            border: 2px solid rgba(15, 23, 42, 0.14) !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+        }
+        #mobile-cat-tiles .m-cat-tile.active {
+            border-color: #0A0B0D !important;
+            box-shadow: 0 0 0 2px #CDFF29, 0 4px 10px rgba(0, 0, 0, 0.22) !important;
+            transform: translateY(-1px);
+        }
+        /* Keep mobile spacing tight with merged tiles + Featured panel */
         @media (max-width: 767px) {
-            main.pt-\[122px\] { padding-top: 96px !important; }
+            main.pt-\[122px\] { padding-top: 68px !important; }
             #featured-events-list { gap: 0 !important; }
         }
     </style>
@@ -266,30 +266,6 @@
                 </div>
             </div>
 
-            <!-- Mobile Category Cards Strip (ALL 5 fit cleanly in ONE ROW, soft baby-pastel fills, Laptop unchanged!) -->
-            <div id="mobile-cat-tiles" class="grid md:hidden grid-cols-5 gap-1.5 pb-0.5 w-full">
-                <button type="button" data-cat="" class="m-cat-tile active px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer border-2 border-lime-400 transition-transform active:scale-95" style="background:#ECFCCB;color:#1A2E05;">
-                    <span class="text-xs leading-none">⚡</span>
-                    <span class="text-[9px] font-extrabold tracking-tight whitespace-nowrap">All</span>
-                </button>
-                <button type="button" data-cat="Hackathons" class="m-cat-tile px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer border border-purple-200 transition-transform active:scale-95" style="background:#F3E8FF;color:#3B0764;">
-                    <span class="text-xs leading-none">💻</span>
-                    <span class="text-[9px] font-extrabold tracking-tight whitespace-nowrap">Hacks</span>
-                </button>
-                <button type="button" data-cat="Quizzes" class="m-cat-tile px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer border border-amber-200 transition-transform active:scale-95" style="background:#FEF3C7;color:#451A03;">
-                    <span class="text-xs leading-none">🏆</span>
-                    <span class="text-[9px] font-extrabold tracking-tight whitespace-nowrap">Quiz</span>
-                </button>
-                <button type="button" data-cat="Internships" class="m-cat-tile px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer border border-emerald-200 transition-transform active:scale-95" style="background:#D1FAE5;color:#022C22;">
-                    <span class="text-xs leading-none">🎓</span>
-                    <span class="text-[9px] font-extrabold tracking-tight whitespace-nowrap">Interns</span>
-                </button>
-                <button type="button" data-cat="Jobs" class="m-cat-tile px-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer border border-sky-200 transition-transform active:scale-95" style="background:#E0F2FE;color:#082F49;">
-                    <span class="text-xs leading-none">💼</span>
-                    <span class="text-[9px] font-extrabold tracking-tight whitespace-nowrap">Jobs</span>
-                </button>
-            </div>
-
             <!-- Desktop Category Pills Bar (Unchanged on Laptop >= 768px) -->
             <div class="hidden md:flex items-center gap-4 pb-0 w-auto" id="category-pills">
                 <button data-cat="" class="cat-pill active shrink-0 flex items-center justify-start gap-2 px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider font-bold bg-[#CDFF29] text-black border-2 border-black shadow-brutal-sm transition-all cursor-pointer">
@@ -365,9 +341,27 @@
                 </div>
             </div>
 
-            <!-- RIGHT SIDEBAR: FEATURED EVENTS PANEL (Shown cleanly first on mobile, right column on desktop) -->
+            <!-- RIGHT SIDEBAR: FEATURED EVENTS PANEL (Merged with 5 mobile image category tiles on phone only!) -->
             <aside id="featured-sidebar" class="order-first lg:order-last lg:col-span-4 xl:col-span-3 lg:sticky lg:top-44 w-full">
-                <div class="bg-[#151519] border border-gray-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-4">
+                <div class="bg-[#151519] border border-gray-800 rounded-2xl p-3.5 sm:p-5 shadow-xl flex flex-col gap-3.5">
+                    <!-- Mobile-Only 5 Square Category Image Tiles (Merged right into Featured panel, 1 row, zero scroll) -->
+                    <div id="mobile-cat-tiles" class="grid md:hidden grid-cols-5 gap-1.5 w-full pb-2.5 border-b border-gray-800/70">
+                        <button type="button" data-cat="" aria-label="All Events" class="m-cat-tile active aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
+                            <img src="Assets/events/mobile-cat-01-all.webp?v=1" alt="All Events" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
+                        </button>
+                        <button type="button" data-cat="Hackathons" aria-label="Hackathons" class="m-cat-tile aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
+                            <img src="Assets/events/mobile-cat-02-hackathon.webp?v=1" alt="Hackathons" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
+                        </button>
+                        <button type="button" data-cat="Quizzes" aria-label="Quiz" class="m-cat-tile aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
+                            <img src="Assets/events/mobile-cat-03-quiz.webp?v=1" alt="Quiz" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
+                        </button>
+                        <button type="button" data-cat="Internships" aria-label="Internships" class="m-cat-tile aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
+                            <img src="Assets/events/mobile-cat-04-internship.webp?v=1" alt="Internships" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
+                        </button>
+                        <button type="button" data-cat="Jobs" aria-label="Jobs" class="m-cat-tile aspect-square rounded-xl overflow-hidden cursor-pointer transition-all active:scale-95">
+                            <img src="Assets/events/mobile-cat-05-jobs.webp?v=1" alt="Jobs" width="256" height="256" loading="eager" decoding="async" class="w-full h-full object-cover block">
+                        </button>
+                    </div>
                     <div class="flex items-center justify-between gap-2 pb-3 border-b border-gray-800/80">
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-[#CDFF29]"></span>
@@ -488,22 +482,22 @@
                                 text-anchor: middle;
                                 dominant-baseline: central;
                             }
-                            /* Lock baby-pastel fills on mobile category chips even in Light Mode */
-        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat=""],
-        #mobile-cat-tiles .m-cat-tile[data-cat=""] { background: #ECFCCB !important; color: #1A2E05 !important; border: 1.5px solid #A3E635 !important; }
-        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Hackathons"],
-        #mobile-cat-tiles .m-cat-tile[data-cat="Hackathons"] { background: #F3E8FF !important; color: #3B0764 !important; border: 1.5px solid #D8B4FE !important; }
-        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Quizzes"],
-        #mobile-cat-tiles .m-cat-tile[data-cat="Quizzes"] { background: #FEF3C7 !important; color: #451A03 !important; border: 1.5px solid #FCD34D !important; }
-        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Internships"],
-        #mobile-cat-tiles .m-cat-tile[data-cat="Internships"] { background: #D1FAE5 !important; color: #022C22 !important; border: 1.5px solid #6EE7B7 !important; }
-        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Jobs"],
-        #mobile-cat-tiles .m-cat-tile[data-cat="Jobs"] { background: #E0F2FE !important; color: #082F49 !important; border: 1.5px solid #7DD3FC !important; }
-        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile.active,
-        #mobile-cat-tiles .m-cat-tile.active { box-shadow: 0 2px 0 #0a0b0d !important; border-color: #0a0b0d !important; }
-        /* Eliminate huge gap above Featured on mobile */
+                            /* Mobile 5-tile image category row (strictly mobile only; laptop untouched) */
+        #mobile-cat-tiles .m-cat-tile {
+            background: transparent !important;
+            border: 2px solid rgba(15, 23, 42, 0.14) !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+        }
+        #mobile-cat-tiles .m-cat-tile.active {
+            border-color: #0A0B0D !important;
+            box-shadow: 0 0 0 2px #CDFF29, 0 4px 10px rgba(0, 0, 0, 0.22) !important;
+            transform: translateY(-1px);
+        }
+        /* Keep mobile spacing tight with merged tiles + Featured panel */
         @media (max-width: 767px) {
-            main.pt-\[122px\] { padding-top: 96px !important; }
+            main.pt-\[122px\] { padding-top: 68px !important; }
             #featured-events-list { gap: 0 !important; }
         }
     </style>
@@ -1042,7 +1036,7 @@
                 statusBar.classList.add('hidden');
                 heroContainer.innerHTML = `
                     <div class="mb-6 sm:mb-8 pt-2 sm:pt-6">
-                        <h1 class="font-black text-4xl sm:text-7xl md:text-8xl lg:text-[110px] text-white uppercase tracking-tighter leading-none drop-shadow-lg">
+                        <h1 class="font-black text-5xl sm:text-7xl md:text-8xl lg:text-[110px] text-white uppercase tracking-tighter leading-[0.95] drop-shadow-lg" style="font-weight:900;-webkit-text-stroke:0.6px currentColor;">
                             ${isJob ? 'JOBS' : 'INTERNSHIPS'}
                         </h1>
                     </div>
@@ -1088,7 +1082,7 @@
                 const titleText = isHackathon ? 'HACKATHONS' : (isQuiz ? 'QUIZ &amp; EXTRA' : 'ALL EVENTS');
                 heroContainer.innerHTML = `
                     <div class="mb-4 sm:mb-5 pt-2 sm:pt-6">
-                        <h1 class="font-black text-4xl sm:text-7xl md:text-8xl lg:text-[110px] text-white uppercase tracking-tighter leading-none drop-shadow-lg">
+                        <h1 class="font-black text-5xl sm:text-7xl md:text-8xl lg:text-[110px] text-white uppercase tracking-tighter leading-[0.95] drop-shadow-lg" style="font-weight:900;-webkit-text-stroke:0.6px currentColor;">
                             ${titleText}
                         </h1>
                     </div>
