@@ -3135,10 +3135,17 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             )
         )
 
-        paged_events, pag_meta = self.paginate_items(events, getattr(self, '_last_query', {}) or {})
+        # Strip heavy/internal fields unused by list cards (cuts /api/events by ~986 KB raw)
+        _LIST_OMIT_FIELDS = ('full_description', 'created_by', 'updated_at')
+        slim_events = [
+            {k: v for k, v in e.items() if k not in _LIST_OMIT_FIELDS}
+            for e in events
+        ]
+
+        paged_events, pag_meta = self.paginate_items(slim_events, getattr(self, '_last_query', {}) or {})
         resp = {
             "success": True,
-            "count": len(events),
+            "count": len(slim_events),
             "events": paged_events
         }
         if pag_meta:

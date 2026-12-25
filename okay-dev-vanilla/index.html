@@ -2310,7 +2310,7 @@
                          class="hub-card min-w-[235px] sm:min-w-[252px] max-w-[260px] flex flex-col gap-2.5 group">
                     <!-- Tall Vertical 9:16 Poster Card -->
                     <div class="relative aspect-[9/16] w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/90 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.16)] group-hover:-translate-y-1.5 group-hover:shadow-[0_20px_38px_-10px_rgba(123,66,246,0.28)] transition-all duration-300">
-                        <img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="lazy"
+                        <img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="${idx < 4 ? 'eager' : 'lazy'}" ${idx < 2 ? 'fetchpriority="high"' : ''} decoding="async"
                              onerror="this.src='Assets/hub/poster-hackathons.webp'"
                              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t ${s.scrim}"></div>
