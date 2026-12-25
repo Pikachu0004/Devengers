@@ -2045,6 +2045,29 @@
             el.scrollBy({ left: dir * step, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         }
 
+        function getFeaturedLoopMetrics(el) {
+            const cards = el.querySelectorAll('article.hub-card');
+            if (!cards.length) return { step: 256, halfWidth: 0 };
+            const style = window.getComputedStyle(el);
+            const gap = parseFloat(style.columnGap || style.gap || '16') || 16;
+            const cardW = cards[0].getBoundingClientRect().width || 240;
+            const step = cardW + gap;
+            const halfWidth = el.dataset.loopCount ? (Number(el.dataset.loopCount) * step) : (el.scrollWidth / 2);
+            return { step, halfWidth };
+        }
+
+        function normalizeFeaturedLoopScroll(el) {
+            if (!el || !el.dataset.loopCount) return;
+            const { halfWidth } = getFeaturedLoopMetrics(el);
+            if (halfWidth <= 0) return;
+            if (el.scrollLeft >= halfWidth) {
+                const prevBehavior = el.style.scrollBehavior;
+                el.style.scrollBehavior = 'auto';
+                el.scrollLeft = el.scrollLeft - halfWidth;
+                el.style.scrollBehavior = prevBehavior;
+            }
+        }
+
         function initFeaturedAutoSwipe() {
             const sec = document.getElementById('featured-section');
             const track = document.getElementById('featured-carousel-track');
@@ -2058,7 +2081,13 @@
                 sec.addEventListener('focusout', () => { featuredAutoPaused = false; });
                 track.addEventListener('touchstart', () => { featuredAutoPaused = true; }, { passive: true });
                 track.addEventListener('touchend', () => {
-                    setTimeout(() => { featuredAutoPaused = false; }, 1800);
+                    setTimeout(() => { featuredAutoPaused = false; }, 1400);
+                }, { passive: true });
+
+                let loopResetTimer = null;
+                track.addEventListener('scroll', () => {
+                    clearTimeout(loopResetTimer);
+                    loopResetTimer = setTimeout(() => normalizeFeaturedLoopScroll(track), 180);
                 }, { passive: true });
             }
 
@@ -2069,13 +2098,10 @@
                 if (featuredAutoPaused || document.hidden) return;
                 const el = document.getElementById('featured-carousel-track');
                 if (!el || el.scrollWidth <= el.clientWidth + 4) return;
-                const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 20;
-                if (atEnd) {
-                    el.scrollTo({ left: 0, behavior: 'smooth' });
-                } else {
-                    el.scrollBy({ left: 268, behavior: 'smooth' });
-                }
-            }, 3200);
+                normalizeFeaturedLoopScroll(el);
+                const { step } = getFeaturedLoopMetrics(el);
+                el.scrollBy({ left: step, behavior: 'smooth' });
+            }, 2400);
         }
 
         function daysLeftLabel(iso) {
@@ -2141,9 +2167,8 @@
                 featuredPageLikes.add(pageId);
             }
             try { localStorage.setItem(FEATURED_PAGE_LIKES_KEY, JSON.stringify([...featuredPageLikes])); } catch (err) { }
-            const btn = e && e.currentTarget;
-            if (btn) {
-                const liked = featuredPageLikes.has(pageId);
+            const liked = featuredPageLikes.has(pageId);
+            document.querySelectorAll(`[data-featured-like="${pageId}"]`).forEach((btn) => {
                 btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
                 btn.classList.toggle('text-rose-500', liked);
                 btn.classList.toggle('border-rose-200', liked);
@@ -2152,8 +2177,8 @@
                 btn.classList.toggle('border-slate-200', !liked);
                 btn.classList.toggle('bg-white', !liked);
                 btn.innerHTML = liked ? '♥' : '♡';
-            }
-            showHubToast(featuredPageLikes.has(pageId) ? '♥ Added to favorites' : 'Removed from favorites');
+            });
+            showHubToast(liked ? '♥ Added to favorites' : 'Removed from favorites');
         }
 
         function shareFeaturedPage(href, title, e) {
@@ -2219,13 +2244,16 @@
                 }
             ];
 
-            track.innerHTML = featuredPages.map((p, idx) => {
+            track.dataset.loopCount = String(featuredPages.length);
+            const loopPages = [...featuredPages, ...featuredPages];
+            track.innerHTML = loopPages.map((p, idx) => {
+                const isClone = idx >= featuredPages.length;
                 const liked = featuredPageLikes.has(p.id);
                 return `
-                <article role="group" aria-roledescription="slide" aria-label="${idx + 1} of ${featuredPages.length}"
+                <article role="group" aria-roledescription="slide" ${isClone ? 'aria-hidden="true"' : `aria-label="${idx + 1} of ${featuredPages.length}"`}
                          class="hub-card min-w-[218px] sm:min-w-[238px] max-w-[252px] flex flex-col gap-2.5 group">
                     <!-- Pure A4 Portrait Poster (Zero text overlay) -->
-                    <a href="${esc(p.href)}"
+                    <a href="${esc(p.href)}" ${isClone ? 'tabindex="-1"' : ''}
                        class="block relative aspect-[210/297] w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/90 shadow-[0_8px_24px_-6px_rgba(15,23,42,0.16)] group-hover:-translate-y-1.5 group-hover:shadow-[0_20px_38px_-10px_rgba(123,66,246,0.26)] transition-all duration-300">
                         <img src="${esc(p.poster)}" alt="${esc(p.title)}" width="707" height="1000" loading="${idx < 4 ? 'eager' : 'lazy'}" ${idx < 2 ? 'fetchpriority="high"' : ''} decoding="async"
                              class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
@@ -2238,14 +2266,14 @@
                         </div>
                         <div class="flex items-start justify-between gap-1.5">
                             <h3 class="text-sm font-black text-slate-900 leading-snug line-clamp-2 min-w-0 flex-1">
-                                <a href="${esc(p.href)}" class="hover:text-violet-700">${esc(p.title)}</a>
+                                <a href="${esc(p.href)}" ${isClone ? 'tabindex="-1"' : ''} class="hover:text-violet-700">${esc(p.title)}</a>
                             </h3>
                             <div class="flex items-center gap-1 shrink-0 pt-0.5">
-                                <button type="button" onclick="shareFeaturedPage('${esc(p.href)}', '${esc(p.title)}', event)" title="Share page" aria-label="Share ${esc(p.title)}"
+                                <button type="button" onclick="shareFeaturedPage('${esc(p.href)}', '${esc(p.title)}', event)" title="Share page" aria-label="Share ${esc(p.title)}" ${isClone ? 'tabindex="-1"' : ''}
                                         class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white hover:bg-slate-900 border border-slate-200 text-slate-700 hover:text-white flex items-center justify-center cursor-pointer transition-colors">
                                     ${HUB_SHARE_SVG}
                                 </button>
-                                <button type="button" onclick="toggleFeaturedPageLike('${esc(p.id)}', event)" title="Like page" aria-label="Like ${esc(p.title)}" aria-pressed="${liked ? 'true' : 'false'}"
+                                <button type="button" data-featured-like="${esc(p.id)}" onclick="toggleFeaturedPageLike('${esc(p.id)}', event)" title="Like page" aria-label="Like ${esc(p.title)}" aria-pressed="${liked ? 'true' : 'false'}" ${isClone ? 'tabindex="-1"' : ''}
                                         class="w-6 h-6 sm:w-7 sm:h-7 rounded-full ${liked ? 'bg-rose-50 border-rose-200 text-rose-500' : 'bg-white border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-500'} border flex items-center justify-center text-[11px] sm:text-xs cursor-pointer transition-colors">
                                     ${liked ? '♥' : '♡'}
                                 </button>
