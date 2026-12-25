@@ -172,7 +172,7 @@
     <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css?v=20261226d">
+    <link rel="stylesheet" href="style.css?v=20261226e">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
 
@@ -1239,20 +1239,27 @@
             </a>
         </section>
 
-        <!-- 11. WEEKLY AUTHENTIC FREE COURSES (Every Card Displays Thumbnail Banner) -->
+        <!-- 11. WEEKLY AUTHENTIC FREE COURSES (Single Clickable Banner → /campus) -->
         <section class="space-y-4">
             <div class="flex items-center justify-between gap-4">
-                <div class="space-y-1">
+                <div class="space-y-1 min-w-0">
                     <span class="sec-pill bg-pink-100 text-pink-700 border border-pink-200">📚 100% Free Learning</span>
                     <h2 class="text-xl sm:text-2xl font-black text-slate-900">Weekly Authentic Free Courses</h2>
                     <p class="text-xs sm:text-sm text-slate-500">MIT OCW, Harvard CS50, Microsoft Learn, freeCodeCamp
-                        &amp; Official Tech Roadmaps</p>
+                        &amp; free notes — all in Campus Resources.</p>
                 </div>
-                <a href="/learn"
-                    class="px-4 py-2 rounded-full bg-pink-50 hover:bg-pink-600 text-pink-700 hover:text-white text-xs font-bold border border-pink-200 transition-colors shrink-0">View
-                    All &rarr;</a>
+                <a href="/campus"
+                    class="inline-flex items-center gap-1 whitespace-nowrap shrink-0 px-4 py-2 rounded-full bg-pink-50 hover:bg-pink-600 text-pink-700 hover:text-white text-xs font-bold border border-pink-200 transition-colors">
+                    <span>View All</span><span>&rarr;</span>
+                </a>
             </div>
-            <div id="hub-courses-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+            <a href="/campus" aria-label="Free Courses with Free Notes — Open Campus Resources"
+                class="block w-full max-w-4xl mx-auto rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-300/85 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.16)] hover:-translate-y-1 hover:shadow-[0_22px_46px_-12px_rgba(15,23,42,0.22)] transition-all duration-300 group">
+                <img src="Assets/hub/free-courses-banner.webp?v=1"
+                    alt="Free Courses with Free Notes - @devengers.org"
+                    width="1200" height="848" loading="lazy" decoding="async"
+                    class="w-full h-auto block group-hover:scale-[1.015] transition-transform duration-500">
+            </a>
         </section>
 
         <!-- 11b. WEBHURRY ECOSYSTEM PARTNER SECTION (Before Last Section — Horizontal Direct Tool Cards) -->
@@ -1904,8 +1911,7 @@
                 loadHubFeatured(),
                 loadHubEvents(),
                 loadHubPotd(),
-                loadHubProjectOfTheDay(),
-                loadHubCourses()
+                loadHubProjectOfTheDay()
             ]);
             document.addEventListener('click', (e) => {
                 const dd = document.getElementById('hub-search-dropdown');
