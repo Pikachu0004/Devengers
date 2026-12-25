@@ -1604,7 +1604,7 @@
                             onclick="toggleOpportunityApplied(event, '${evt.id}')"
                             class="track-btn-${evt.id} px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border transition-all flex items-center gap-1 shrink-0 ${isApplied ? 'bg-[#CDFF29] text-black border-[#CDFF29] shadow-sm font-black' : 'border-gray-700 bg-black/70 text-gray-400 hover:text-white hover:border-[#CDFF29]'}"
                             title="${isApplied ? 'Application tracked on profile (click to untrack)' : 'Track this application on your profile'}">
-                        <span>${isApplied ? '✓ Applied' : '+ Track'}</span>
+                        ${isApplied ? EV_ICONS.trackCheck : EV_ICONS.trackPlus}<span>${isApplied ? 'Saved' : 'Save'}</span>
                     </button>
                     <a href="/o/${escapeHtml(encodeURIComponent(evt.id))}"
                        onclick="event.stopPropagation()"
@@ -1674,8 +1674,8 @@
             ticket: `<svg class="w-3.5 h-3.5 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>`,
             prize: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
             hourglass: `<svg class="w-3.5 h-3.5 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>`,
-            trackPlus: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`,
-            trackCheck: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+            trackPlus: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`,
+            trackCheck: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
         };
 
         function formatDateCompact(dateStr) {
@@ -2025,7 +2025,7 @@
                         </button>
                         <button type="button" onclick="toggleOpportunityApplied(event, '${evt.id}')"
                                 class="track-btn-${evt.id} px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider border transition-all cursor-pointer ${isApplied ? 'bg-[#CDFF29] text-black border-[#CDFF29] font-black' : 'border-gray-700 bg-black/70 text-gray-200 hover:border-[#CDFF29]'}">
-                            <span>${isApplied ? '✓ Applied' : '+ Track'}</span>
+                            ${isApplied ? EV_ICONS.trackCheck : EV_ICONS.trackPlus}<span>${isApplied ? 'Saved' : 'Save'}</span>
                         </button>
                     </div>
                     ${rawDest !== '#' ? `
@@ -2125,7 +2125,7 @@
                         btn.title = 'Application tracked on profile (click to untrack)';
                     } else {
                         btn.className = `track-btn-${eventId} px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border transition-all flex items-center gap-1 shrink-0 border-gray-700 bg-black/70 text-gray-400 hover:text-white hover:border-[#CDFF29]`;
-                        btn.innerHTML = '<span>+ Track</span>';
+                        btn.innerHTML = `${EV_ICONS.trackPlus}<span>Save</span>`;
                         btn.title = 'Track this application on your profile';
                     }
                 } else {
@@ -2136,7 +2136,7 @@
                         btn.title = 'Application tracked on profile (click to untrack)';
                     } else {
                         btn.className = `track-btn-${eventId} px-4 py-2.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider border transition-all flex items-center gap-1.5 shrink-0 border-gray-700 bg-black/80 text-gray-300 hover:text-white hover:border-[#CDFF29]`;
-                        btn.innerHTML = '<span>+ Track Application</span>';
+                        btn.innerHTML = `${EV_ICONS.trackPlus}<span>Save</span>`;
                         btn.title = 'Track this application on your profile';
                     }
                 }

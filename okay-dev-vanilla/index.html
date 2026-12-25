@@ -2254,12 +2254,14 @@
         }
 
         const SOFT_CARD_TINTS = [
-            'from-[#FFEDD5]/75 to-[#E0E7FF]/75',
-            'from-[#D1FAE5]/75 to-[#DBEAFE]/75',
-            'from-[#EDE9FE]/80 to-[#FCE7F3]/75',
-            'from-[#CFFAFE]/75 to-[#E0E7FF]/75',
-            'from-[#FEF3C7]/80 to-[#FFE4E6]/70'
+            '#D9FF66', // soft lime
+            '#BDE6FF', // soft sky blue
+            '#FFA67F', // soft coral peach
+            '#DCD0FF', // soft lavender
+            '#C4F1BE'  // soft mint
         ];
+        const HUB_HEART_OUTLINE_SVG = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+        const HUB_HEART_FILLED_SVG = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 
         function resolveHubBrandLogo(evt) {
             const isCareer = evt.category === 'Jobs' || evt.category === 'Internships';
@@ -2282,14 +2284,15 @@
             const dest = evt.id ? `/o/${encodeURIComponent(evt.id)}` : '/events';
             const isCareer = evt.category === 'Jobs' || evt.category === 'Internships';
             const logo = resolveHubBrandLogo(evt);
-            const pastelGrad = SOFT_CARD_TINTS[idx % SOFT_CARD_TINTS.length];
+            const pastelBg = SOFT_CARD_TINTS[idx % SOFT_CARD_TINTS.length];
+            const isSaved = hubAppliedIds.has(evt.id);
             const rawHighlight = evt.prize_description || (evt.prize_amount ? `${evt.prize_currency === 'INR' ? '₹' : '$'}${Number(evt.prize_amount).toLocaleString('en-IN')}` : (isCareer ? daysLeftLabel(evt.reg_deadline) : 'Free Entry'));
             const highlight = rawHighlight === 'Competitive Developer Compensation' ? 'Competitive Tech CTC' : rawHighlight;
 
             return `
                 <article class="hub-card card-elevated min-w-[290px] sm:min-w-[315px] max-w-[330px] rounded-2xl bg-white p-1.5 flex flex-col justify-between gap-2">
-                    <!-- Soft Pastel Rounded Header Box (Logo Only - No Repeating Banner) -->
-                    <div class="rounded-xl bg-gradient-to-r ${pastelGrad} p-3.5 flex items-start gap-3.5 border border-slate-200/60">
+                    <!-- Flat Soft Pastel Rounded Header Box -->
+                    <div class="rounded-xl p-3.5 flex items-start gap-3.5 border border-black/5" style="background-color:${pastelBg}">
                         <div class="w-14 h-14 rounded-xl bg-white border border-slate-300/80 p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-md">
                             <img src="${esc(logo)}" alt="${esc(evt.organizer || evt.title)}" class="w-full h-full object-contain" loading="lazy" onerror="this.src='Assets/company-default-logo.svg'">
                         </div>
@@ -2316,9 +2319,9 @@
                                     class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-300 flex items-center justify-center cursor-pointer shadow-xs transition-colors">
                                 ${HUB_SHARE_SVG}
                             </button>
-                            <button type="button" onclick="toggleHubTrack('${esc(evt.id)}', event)" title="Track opportunity"
-                                    class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-900 text-slate-800 hover:text-white border border-slate-300 text-[10px] font-extrabold shrink-0 cursor-pointer shadow-xs transition-colors">
-                                ${hubAppliedIds.has(evt.id) ? '✓ Saved' : '+ Track'}
+                            <button type="button" onclick="toggleHubTrack('${esc(evt.id)}', event)" title="${isSaved ? 'Saved in Tracked (click to remove)' : 'Save opportunity'}" aria-label="${isSaved ? 'Unsave opportunity' : 'Save opportunity'}" aria-pressed="${isSaved ? 'true' : 'false'}"
+                                    class="w-7 h-7 rounded-full ${isSaved ? 'bg-rose-50 text-rose-500 border-rose-300' : 'bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-500 border-slate-300'} border flex items-center justify-center shrink-0 cursor-pointer shadow-xs transition-colors">
+                                ${isSaved ? HUB_HEART_FILLED_SVG : HUB_HEART_OUTLINE_SVG}
                             </button>
                         </div>
                     </div>
@@ -2376,17 +2379,15 @@
                 list = allHubEvents.filter(e => hubAppliedIds.has(e.id));
                 if (!list.length) {
                     grid.innerHTML = `
-                        <div class="myopp-track-banner col-span-full px-3 sm:px-4 py-2.5 rounded-xl border shadow-md flex items-center justify-between gap-2.5">
-                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                                <span class="w-8 h-8 rounded-lg bg-yellow-400/15 border border-yellow-400/35 flex items-center justify-center shrink-0" aria-hidden="true">
-                                    <svg class="w-4 h-4 text-yellow-400 fill-yellow-400" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                                </span>
-                                <div class="min-w-0">
-                                    <p class="myopp-track-title text-xs sm:text-sm font-black leading-tight truncate">Save Opportunity</p>
-                                    <p class="myopp-track-sub text-[10.5px] sm:text-xs leading-tight truncate">Tap <strong class="text-[#CDFF29]">+ Track</strong> on any event to pin deadlines here.</p>
-                                </div>
+                        <div class="myopp-track-banner col-span-full px-3.5 sm:px-4 py-2.5 rounded-xl border shadow-md flex items-center justify-between gap-3">
+                            <div class="min-w-0 flex-1">
+                                <p class="myopp-track-title text-xs sm:text-sm font-black leading-tight truncate">Save Opportunity</p>
+                                <p class="myopp-track-sub text-[10.5px] sm:text-xs leading-tight truncate">Tap the heart on any event to pin deadlines here.</p>
                             </div>
-                            <a href="/events" class="myopp-track-lime px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-black tracking-wide shrink-0 whitespace-nowrap hover:opacity-90 transition-opacity">+ Track</a>
+                            <a href="/events" aria-label="Save opportunities" title="Browse & Save Opportunities"
+                               class="myopp-track-lime w-8 h-8 rounded-full flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity shadow-sm">
+                                ${HUB_HEART_OUTLINE_SVG}
+                            </a>
                         </div>`;
                     return;
                 }
@@ -2400,7 +2401,7 @@
                 const dest = e.id ? `/o/${encodeURIComponent(e.id)}` : '/events';
                 return `
                     <div class="hub-card card-elevated p-2 rounded-2xl bg-white flex items-center gap-3.5 group hover:border-violet-400">
-                        <div class="w-16 h-16 rounded-xl bg-gradient-to-br ${pastel} p-2 flex items-center justify-center shrink-0">
+                        <div class="w-16 h-16 rounded-xl p-2 flex items-center justify-center shrink-0" style="background-color:${pastel}">
                             <div class="w-full h-full rounded-lg bg-white border border-slate-200/80 p-1 flex items-center justify-center overflow-hidden shadow-xs">
                                 <img src="${esc(logo)}" alt="${esc(e.organizer)}" class="w-full h-full object-contain" loading="lazy" onerror="this.src='Assets/devengers-logo.png'">
                             </div>
