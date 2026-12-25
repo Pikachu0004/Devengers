@@ -3206,9 +3206,16 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_opportunity_page_with_og(self, event_id: str):
         import html as _html
-        tpl_path = os.path.join(BASE_DIR, 'okay-dev-vanilla', 'opportunity.html')
-        if not os.path.exists(tpl_path):
-            tpl_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'okay-dev-vanilla', 'opportunity.html')
+        _here = os.path.dirname(os.path.abspath(__file__))
+        tpl_candidates = [
+            os.path.abspath(os.path.join(_here, '..', 'okay-dev-vanilla', 'opportunity.html')),
+            os.path.abspath(os.path.join(DIRECTORY, 'opportunity.html')),
+            os.path.abspath(os.path.join(_here, 'opportunity.html')),
+        ]
+        tpl_path = next((p for p in tpl_candidates if os.path.exists(p)), '')
+        if not tpl_path:
+            self.send_json({"error": "Opportunity template unavailable"}, 500)
+            return
         try:
             with open(tpl_path, 'r', encoding='utf-8') as f:
                 page_html = f.read()
