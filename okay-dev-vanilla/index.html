@@ -2617,9 +2617,16 @@
 
             try {
                 if (!allHubPyqs.length) {
-                    const res = await fetch('/api/pyqs');
-                    const data = await res.json();
-                    allHubPyqs = (data && data.success) ? (data.papers || []) : [];
+                    let data = null;
+                    try {
+                        const staticRes = await fetch('/Assets/pyqs/pyqs_catalog.json');
+                        if (staticRes.ok) data = await staticRes.json();
+                    } catch (_) {}
+                    if (!data || !Array.isArray(data.papers)) {
+                        const res = await fetch('/api/pyqs');
+                        data = await res.json();
+                    }
+                    allHubPyqs = (data && Array.isArray(data.papers)) ? data.papers : [];
                     const tileEl = document.getElementById('tile-count-pyqs');
                     if (tileEl && allHubPyqs.length) tileEl.textContent = `${allHubPyqs.length}+ Real PDFs`;
                 }

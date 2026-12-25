@@ -459,10 +459,17 @@
     <script>
         (async function syncDetailsLiveMetrics() {
             try {
-                const res = await fetch('/api/pyqs');
-                const data = await res.json();
+                let data = null;
+                try {
+                    const staticRes = await fetch('/Assets/pyqs/pyqs_catalog.json');
+                    if (staticRes.ok) data = await staticRes.json();
+                } catch (_) {}
+                if (!data || !Array.isArray(data.papers)) {
+                    const res = await fetch('/api/pyqs');
+                    data = await res.json();
+                }
                 const el = document.getElementById('details-pyq-count');
-                const cnt = (data && data.success) ? (data.total || (data.papers || []).length) : 0;
+                const cnt = data ? (data.total || (data.papers || []).length) : 0;
                 if (el && cnt > 0) el.textContent = `${cnt.toLocaleString()}+`;
             } catch (_) {}
         })();

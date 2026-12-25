@@ -3886,24 +3886,38 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
 
         try:
             req = urllib.request.Request(raw_url, headers={'User-Agent': 'Mozilla/5.0 DevengersPDFProxy/1.0'})
+            max_pdf_bytes = 25 * 1024 * 1024  # 25MB safety cap
+            chunk_size = 64 * 1024
             with urllib.request.urlopen(req, timeout=20) as resp:
-                pdf_bytes = resp.read(25 * 1024 * 1024)  # 25MB safety cap
-            if not pdf_bytes or not pdf_bytes.lstrip().startswith(b'%PDF'):
-                self.send_json({"error": "Upstream file is not a valid PDF document"}, 502)
-                return
+                first_chunk = resp.read(chunk_size)
+                if not first_chunk or not first_chunk.lstrip().startswith(b'%PDF'):
+                    self.send_json({"error": "Upstream file is not a valid PDF document"}, 502)
+                    return
 
-            disp = 'attachment' if want_download else 'inline'
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/pdf')
-            self.send_header('Content-Length', str(len(pdf_bytes)))
-            self.send_header('Content-Disposition', f'{disp}; filename="{safe_filename}"')
-            self.send_header('Cache-Control', 'public, max-age=86400')
-            self.send_header('X-Frame-Options', 'SAMEORIGIN')
-            self.send_header('X-Content-Type-Options', 'nosniff')
-            self.end_headers()
-            self.wfile.write(pdf_bytes)
+                disp = 'attachment' if want_download else 'inline'
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/pdf')
+                upstream_len = resp.headers.get('Content-Length')
+                if upstream_len and upstream_len.isdigit() and int(upstream_len) <= max_pdf_bytes:
+                    self.send_header('Content-Length', upstream_len)
+                self.send_header('Content-Disposition', f'{disp}; filename="{safe_filename}"')
+                self.send_header('Cache-Control', 'public, max-age=86400, s-maxage=86400')
+                self.send_header('X-Frame-Options', 'SAMEORIGIN')
+                self.send_header('X-Content-Type-Options', 'nosniff')
+                self._cache_header_sent = True
+                self.end_headers()
+
+                total_sent = len(first_chunk)
+                self.wfile.write(first_chunk)
+                while total_sent < max_pdf_bytes:
+                    chunk = resp.read(min(chunk_size, max_pdf_bytes - total_sent))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    total_sent += len(chunk)
         except Exception as e:
-            self.send_json({"error": f"Failed fetching real PDF: {e}"}, 502)
+            if not getattr(self, '_cache_header_sent', False):
+                self.send_json({"error": f"Failed fetching real PDF: {e}"}, 502)
 
     def handle_public_single_course(self, course_id):
         c = get_course(course_id)

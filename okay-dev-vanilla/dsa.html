@@ -1063,13 +1063,21 @@
             updatePotdButtonState(p.id);
         }
 
-        // 2. Fetch DSA Sheet
+        // 2. Fetch DSA Sheet (Vercel Edge CDN first -> 0 Render bytes; API fallback)
         async function loadDsaSheet() {
             try {
-                const res = await fetch('/api/dsa/sheet');
-                const data = await res.json();
-                if (data.success && data.data) {
-                    DSA_DATA = data.data;
+                let sheet = null;
+                try {
+                    const staticRes = await fetch('/Assets/dsa/dsa_sheet.json');
+                    if (staticRes.ok) sheet = await staticRes.json();
+                } catch (_) {}
+                if (!sheet || !Array.isArray(sheet.topics)) {
+                    const res = await fetch('/api/dsa/sheet');
+                    const data = await res.json();
+                    if (data && data.success && data.data) sheet = data.data;
+                }
+                if (sheet && Array.isArray(sheet.topics)) {
+                    DSA_DATA = sheet;
                     populateTopicDropdown(DSA_DATA.topics);
                     renderTopicPills(DSA_DATA.topics);
                     renderProblemSheet();
