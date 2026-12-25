@@ -313,12 +313,17 @@
     <header class="sticky top-3 z-40 px-3 sm:px-6">
         <div class="max-w-[1220px] mx-auto opp-nav-pill px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <a href="/events" onclick="if (history.length > 1) { event.preventDefault(); history.back(); }"
+                   class="inline-flex sm:hidden w-8 h-8 rounded-full opp-chip items-center justify-center shrink-0" title="Back" aria-label="Go Back">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                </a>
                 <a href="/" class="flex items-center gap-2 shrink-0 group">
                     <img src="/Assets/devengers-logo.png" alt="Devengers" class="w-7 h-7 rounded-full object-cover border border-black/10">
                     <span class="opp-display font-bold text-base tracking-tight" style="color:var(--opp-ink)">DEVENGERS</span>
                 </a>
                 <span class="h-4 w-px hidden sm:inline-block" style="background:var(--opp-border)"></span>
-                <a href="/events" class="hidden sm:inline-flex items-center gap-1 text-xs font-semibold opp-muted hover:opacity-100 transition-opacity">
+                <a href="/events" onclick="if (history.length > 1) { event.preventDefault(); history.back(); }"
+                   class="hidden sm:inline-flex items-center gap-1 text-xs font-semibold opp-muted hover:opacity-100 transition-opacity">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
                     <span>All Opportunities</span>
                 </a>
