@@ -336,7 +336,7 @@
 
                 <!-- Events List Container -->
                 <div id="events-feed-list" class="flex flex-col gap-4">
-                    <div class="rounded-2xl bg-[#16161b]/70 border border-gray-800/80 py-10 px-4 flex flex-col items-center justify-center gap-3">
+                    <div class="py-10 px-4 flex flex-col items-center justify-center">
                         <div class="dev-pixel-loader" role="status" aria-label="Loading live events">
                             <span class="dev-pixel-label">LOADING</span>
                             <div class="dev-pixel-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -923,6 +923,9 @@
 
         function setActiveEventCategory(catVal, shouldFetch = true) {
             const norm = (catVal || '').toLowerCase();
+            if (shouldFetch) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
             const pills = document.querySelectorAll('.cat-pill');
             const mobileTiles = document.querySelectorAll('.m-cat-tile');
             const baseCatClass = 'cat-pill shrink-0 flex items-center justify-start gap-2 px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider transition-all cursor-pointer';
