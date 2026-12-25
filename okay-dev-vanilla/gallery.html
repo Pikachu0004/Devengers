@@ -352,8 +352,8 @@
             GALLERY
         </h1>
 
-        <!-- Opportunity Advertising Frame with Left "LATEST" and Right "OPPORTUNITIES" (Square Spotlight, Unified on Laptop & Mobile) -->
-        <div class="relative w-full max-w-[920px] mx-auto bg-[#111] rounded-2xl sm:rounded-[28px] border-3 sm:border-4 border-black shadow-brutal flex flex-col sm:flex-row items-stretch overflow-hidden h-auto sm:h-[460px] md:h-[540px] mb-8 sm:mb-12">
+        <!-- Opportunity Advertising Frame with Left "LATEST" and Right "OPPORTUNITIES" (Edge-to-Edge A4 Landscape, Unified on Laptop & Mobile) -->
+        <div class="relative w-full max-w-[1060px] mx-auto bg-[#111] rounded-2xl sm:rounded-[28px] border-3 sm:border-4 border-black shadow-brutal flex flex-col sm:flex-row items-stretch overflow-hidden mb-8 sm:mb-12">
 
             <!-- Compact Mobile Top Header ("LATEST OPPORTUNITIES" visible in phone view too!) -->
             <div class="sm:hidden flex items-center justify-between px-4 py-2 bg-[#111] border-b border-zinc-800 select-none">
@@ -362,39 +362,46 @@
             </div>
 
             <!-- Left Text: "LATEST" (Desktop/Tablet) -->
-            <div class="hidden sm:flex w-16 md:w-32 bg-[#111] flex-col justify-center items-center shrink-0 border-r border-zinc-800 select-none">
-                <span class="font-black uppercase tracking-tighter text-[#CDFF29] text-[40px] md:text-[85px] lg:text-[130px] transform -rotate-90 origin-center whitespace-nowrap leading-none drop-shadow-md">
+            <div class="hidden sm:flex w-16 md:w-28 bg-[#111] flex-col justify-center items-center shrink-0 border-r border-zinc-800 select-none">
+                <span class="font-black uppercase tracking-tighter text-[#CDFF29] text-[40px] md:text-[78px] lg:text-[106px] transform -rotate-90 origin-center whitespace-nowrap leading-none drop-shadow-md">
                     LATEST
                 </span>
             </div>
 
-            <!-- Center Square Artwork Carousel (Zero text overlays, full fit on mobile & laptop) -->
-            <div id="ad-carousel-viewport" class="flex-1 min-w-0 w-full aspect-square sm:aspect-auto sm:h-full bg-black relative overflow-hidden flex items-stretch select-none group">
-                <!-- Posters Track -->
+            <!-- Center Edge-to-Edge A4 Landscape Artwork Carousel (Instant Load, Zero Spinner, Zero Text Overlays) -->
+            <div id="ad-carousel-viewport" class="flex-1 min-w-0 w-full aspect-[1200/848] bg-[#111] relative overflow-hidden flex items-stretch select-none group">
+                <!-- Static HTML Slides for Instant First Paint (Zero Loading Flash) -->
                 <div id="ad-carousel-track" class="ad-carousel-track w-full h-full min-w-0 flex">
-                    <!-- Neutral skeleton while live /api/gallery/posters loads (prevents stale poster flash) -->
-                    <div id="ad-carousel-loading" class="w-full h-full shrink-0 flex flex-col sm:block relative overflow-hidden bg-[#0a0a0d]">
-                        <div class="relative w-full aspect-[16/9] sm:aspect-auto sm:absolute sm:inset-0 bg-[#121218] animate-pulse flex items-center justify-center">
-                            <div class="flex flex-col items-center gap-3 text-white/35">
-                                <div class="w-8 h-8 rounded-full border-2 border-[#CDFF29]/30 border-t-[#CDFF29] animate-spin"></div>
-                                <span class="text-[10px] sm:text-xs font-mono uppercase tracking-widest">Loading Spotlight…</span>
-                            </div>
-                        </div>
-                        <div class="sm:hidden bg-[#121218] border-t border-zinc-800 px-4 py-3.5 space-y-2 animate-pulse">
-                            <div class="h-4 w-24 rounded-full bg-white/10"></div>
-                            <div class="h-4 w-3/4 rounded bg-white/10"></div>
-                            <div class="h-3 w-1/2 rounded bg-white/5"></div>
-                        </div>
-                    </div>
+                    <a href="/events" aria-label="All Events" class="w-full h-full shrink-0 block overflow-hidden">
+                        <img src="Assets/gallery/spotlight-01-all-events.webp?v=1" alt="All Events" width="1200" height="848" loading="eager" fetchpriority="high" decoding="async" class="w-full h-full object-cover block">
+                    </a>
+                    <a href="/learn" aria-label="Learn Free" class="w-full h-full shrink-0 block overflow-hidden">
+                        <img src="Assets/gallery/spotlight-02-learn.webp?v=1" alt="Learn Free" width="1200" height="848" loading="eager" decoding="async" class="w-full h-full object-cover block">
+                    </a>
+                    <a href="/campus" aria-label="Campus Resources" class="w-full h-full shrink-0 block overflow-hidden">
+                        <img src="Assets/gallery/spotlight-03-campus.webp?v=1" alt="Campus Resources" width="1200" height="848" loading="eager" decoding="async" class="w-full h-full object-cover block">
+                    </a>
+                    <a href="/devcircle" aria-label="DevCircle" class="w-full h-full shrink-0 block overflow-hidden">
+                        <img src="Assets/gallery/spotlight-04-devcircle.webp?v=1" alt="DevCircle" width="1200" height="848" loading="lazy" decoding="async" class="w-full h-full object-cover block">
+                    </a>
+                    <a href="/gallery" aria-label="Project Gallery" class="w-full h-full shrink-0 block overflow-hidden">
+                        <img src="Assets/gallery/spotlight-05-gallery.webp?v=1" alt="Project Gallery" width="1200" height="848" loading="lazy" decoding="async" class="w-full h-full object-cover block">
+                    </a>
+                    <a href="/dsa" aria-label="DSA Streak" class="w-full h-full shrink-0 block overflow-hidden">
+                        <img src="Assets/gallery/spotlight-06-dsa.webp?v=1" alt="DSA Streak" width="1200" height="848" loading="lazy" decoding="async" class="w-full h-full object-cover block">
+                    </a>
+                    <a href="/learn" aria-label="Free Courses with Free Notes" class="w-full h-full shrink-0 block overflow-hidden">
+                        <img src="Assets/hub/free-courses-banner.webp?v=1" alt="Free Courses with Free Notes" width="1200" height="848" loading="lazy" decoding="async" class="w-full h-full object-cover block">
+                    </a>
                 </div>
 
-                <!-- Navigation Overlay Arrows (Centered on poster area on mobile, full container on laptop) -->
+                <!-- Navigation Overlay Arrows -->
                 <button type="button" onclick="prevPoster()" aria-label="Previous Poster"
-                        class="absolute left-2 sm:left-4 top-[28%] sm:top-1/2 -translate-y-1/2 w-8 sm:w-11 h-8 sm:h-11 rounded-full bg-black/80 hover:bg-[#CDFF29] text-white hover:text-black border border-white/25 transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 flex items-center justify-center font-bold text-sm sm:text-lg z-20 cursor-pointer shadow-brutal-sm">
+                        class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-8 sm:w-11 h-8 sm:h-11 rounded-full bg-black/75 hover:bg-[#CDFF29] text-white hover:text-black border border-white/25 transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 flex items-center justify-center font-bold text-sm sm:text-lg z-20 cursor-pointer shadow-brutal-sm">
                     &larr;
                 </button>
                 <button type="button" onclick="nextPoster()" aria-label="Next Poster"
-                        class="absolute right-2 sm:right-4 top-[28%] sm:top-1/2 -translate-y-1/2 w-8 sm:w-11 h-8 sm:h-11 rounded-full bg-black/80 hover:bg-[#CDFF29] text-white hover:text-black border border-white/25 transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 flex items-center justify-center font-bold text-sm sm:text-lg z-20 cursor-pointer shadow-brutal-sm">
+                        class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 sm:w-11 h-8 sm:h-11 rounded-full bg-black/75 hover:bg-[#CDFF29] text-white hover:text-black border border-white/25 transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 flex items-center justify-center font-bold text-sm sm:text-lg z-20 cursor-pointer shadow-brutal-sm">
                     &rarr;
                 </button>
 
@@ -1303,20 +1310,27 @@
         }
 
         // -------------------------------------------------------------
-        // 1. FEATURED SQUARE ARTWORK CAROUSEL (1.5s Auto-Rotate, Zero Text Overlays)
+        // 1. FEATURED A4 LANDSCAPE ARTWORK CAROUSEL (Instant, Edge-to-Edge, 1.5s Loop)
         // -------------------------------------------------------------
         const GALLERY_CURATED_SLIDES = [
-            { title: 'Daily DSA Coding Challenge', image_url: 'Assets/hub/dsa-square-01-potd.webp?v=1', link_url: '/dsa' },
-            { title: 'Complete DSA Free Sheet', image_url: 'Assets/hub/dsa-square-02-sheet.webp?v=1', link_url: '/dsa' },
-            { title: 'Developer Streak Profile', image_url: 'Assets/hub/dsa-square-03-streak.webp?v=1', link_url: '/profile' },
-            { title: 'Free Hackathons', image_url: 'Assets/hub/explore-02-hackathon.webp?v=5', link_url: '/events?cat=Hackathons' },
-            { title: 'Student Projects', image_url: 'Assets/hub/explore-05-projects.webp?v=5', link_url: '/gallery' },
-            { title: 'Verified Certificates', image_url: 'Assets/hub/explore-09-certificate.webp?v=5', link_url: '/certificates' }
+            { title: 'All Events', image_url: 'Assets/gallery/spotlight-01-all-events.webp?v=1', link_url: '/events' },
+            { title: 'Learn Free', image_url: 'Assets/gallery/spotlight-02-learn.webp?v=1', link_url: '/learn' },
+            { title: 'Campus Resources', image_url: 'Assets/gallery/spotlight-03-campus.webp?v=1', link_url: '/campus' },
+            { title: 'DevCircle', image_url: 'Assets/gallery/spotlight-04-devcircle.webp?v=1', link_url: '/devcircle' },
+            { title: 'Project Gallery', image_url: 'Assets/gallery/spotlight-05-gallery.webp?v=1', link_url: '/gallery' },
+            { title: 'DSA Streak', image_url: 'Assets/gallery/spotlight-06-dsa.webp?v=1', link_url: '/dsa' },
+            { title: 'Free Courses with Free Notes', image_url: 'Assets/hub/free-courses-banner.webp?v=1', link_url: '/learn' }
         ];
 
         async function loadPosters() {
             posters = GALLERY_CURATED_SLIDES;
-            renderPostersTrack();
+            const dots = document.getElementById('carousel-dots');
+            if (dots) {
+                dots.innerHTML = posters.map((_, idx) => `
+                    <button type="button" onclick="goToPoster(${idx})" aria-label="Slide ${idx + 1}"
+                            class="w-2.5 h-2.5 rounded-full transition-all ${idx === 0 ? 'bg-[#CDFF29] w-6' : 'bg-white/40'}"></button>
+                `).join('');
+            }
             startAutoSlide();
         }
 
