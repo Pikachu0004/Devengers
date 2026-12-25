@@ -116,7 +116,7 @@
         <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css?v=20261225i">
+    <link rel="stylesheet" href="style.css?v=20261226e">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
     <style>
@@ -336,10 +336,11 @@
 
                 <!-- Events List Container -->
                 <div id="events-feed-list" class="flex flex-col gap-4">
-                    <div class="dev-brand-loader rounded-2xl bg-[#16161b]/70 border border-gray-800/80">
-                        <div class="dev-brand-loader-ring"><div class="dev-brand-loader-core">D</div></div>
-                        <div class="dev-brand-loader-title">Loading Live Events...</div>
-                        <div class="dev-brand-loader-sub">Please wait while we load verified opportunities.</div>
+                    <div class="rounded-2xl bg-[#16161b]/70 border border-gray-800/80 py-10 px-4 flex flex-col items-center justify-center gap-3">
+                        <div class="dev-pixel-loader" role="status" aria-label="Loading live events">
+                            <span class="dev-pixel-label">LOADING</span>
+                            <div class="dev-pixel-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        </div>
                     </div>
                     <!-- Loading Skeletons (Horizontal Bars) -->
                     <div class="w-full p-5 sm:p-6 rounded-2xl bg-[#181818] border border-gray-800 animate-pulse flex items-start justify-between gap-4">
