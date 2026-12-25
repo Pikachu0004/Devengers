@@ -237,98 +237,6 @@
             color: #FFFFFF !important;
         }
 
-        /* Unstop-inspired cohesive subtle two-tone Explore chips (Light & Dark themes) */
-        .dvg-hub-chip {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            border-radius: 22px;
-            padding: 14px 10px 12px;
-            min-height: 128px;
-            overflow: hidden;
-            text-decoration: none;
-            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-            border: 1px solid rgba(123, 66, 246, 0.14);
-            background:
-                radial-gradient(120% 95% at 100% 0%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 62%),
-                linear-gradient(145deg, #F0ECFF 0%, #F7F5FF 48%, #E6E0FC 100%);
-            box-shadow: 0 2px 10px rgba(79, 70, 229, 0.06);
-        }
-        .dvg-hub-chip::before {
-            content: '';
-            position: absolute;
-            top: -32%;
-            right: -28%;
-            width: 110%;
-            height: 110%;
-            border-radius: 50%;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0) 70%);
-            pointer-events: none;
-        }
-        .dvg-hub-chip:hover {
-            transform: translateY(-4px);
-            border-color: rgba(123, 66, 246, 0.42);
-            box-shadow: 0 12px 26px -10px rgba(123, 66, 246, 0.26);
-        }
-        .dvg-hub-chip-title {
-            position: relative;
-            z-index: 2;
-            font-size: 13px;
-            font-weight: 800;
-            line-height: 1.2;
-            letter-spacing: -0.01em;
-            text-align: center;
-            color: #0F172A;
-        }
-        .dvg-hub-chip-icon {
-            position: relative;
-            z-index: 2;
-            width: 58px;
-            height: 58px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-top: 8px;
-            transition: transform 0.25s ease;
-        }
-        .dvg-hub-chip:hover .dvg-hub-chip-icon {
-            transform: scale(1.08);
-        }
-        html:not([data-theme="peach"]) .dvg-hub-chip {
-            border-color: rgba(167, 139, 250, 0.22);
-            background:
-                radial-gradient(110% 90% at 100% 0%, rgba(167, 139, 250, 0.14) 0%, rgba(20, 18, 30, 0) 60%),
-                linear-gradient(145deg, #211D33 0%, #171522 50%, #27213E 100%);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-        }
-        html:not([data-theme="peach"]) .dvg-hub-chip::before {
-            background: linear-gradient(180deg, rgba(196, 181, 253, 0.08) 0%, rgba(255, 255, 255, 0) 70%);
-        }
-        html:not([data-theme="peach"]) .dvg-hub-chip:hover {
-            border-color: rgba(252, 226, 5, 0.55);
-            box-shadow: 0 12px 26px -10px rgba(123, 66, 246, 0.38);
-        }
-        html:not([data-theme="peach"]) .dvg-hub-chip-title {
-            color: #FFFFFF;
-        }
-        @media (max-width: 639px) {
-            .dvg-hub-chip {
-                min-height: 112px;
-                padding: 12px 8px 10px;
-                border-radius: 20px;
-            }
-            .dvg-hub-chip-title {
-                font-size: 12px;
-            }
-            .dvg-hub-chip-icon {
-                width: 48px;
-                height: 48px;
-                margin-top: 6px;
-            }
-        }
-
         html:not([data-theme="peach"]) body.landing-white .card-elevated:hover {
             border-color: rgba(205, 255, 41, 0.85) !important;
             box-shadow: 0 0 26px -2px rgba(255, 255, 255, 0.22), 0 0 18px rgba(205, 255, 41, 0.20) !important;
@@ -892,186 +800,116 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3.5">
-                <!-- Internships -->
-                <a href="/events?cat=Internships" class="dvg-hub-chip group" aria-label="Internships">
-                    <span class="dvg-hub-chip-title">Internships</span>
-                    <span class="dvg-hub-chip-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="hc-int-bag" x1="10" y1="20" x2="48" y2="52" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#4C1D95"/>
-                                </linearGradient>
-                                <linearGradient id="hc-int-coin" x1="36" y1="30" x2="56" y2="54" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#D97706"/>
-                                </linearGradient>
-                            </defs>
-                            <path d="M22 22v-5a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v5" stroke="#6D28D9" stroke-width="3.5" stroke-linecap="round"/>
-                            <rect x="8" y="21" width="42" height="31" rx="8" fill="url(#hc-int-bag)"/>
-                            <path d="M8 29c0-4.4 3.6-8 8-8h26c4.4 0 8 3.6 8 8v3.5c0 2-1.6 3.5-3.5 3.5h-35C9.6 36 8 34.5 8 32.5V29Z" fill="#A78BFA" fill-opacity="0.38"/>
-                            <rect x="24" y="33" width="10" height="6" rx="2" fill="#EDE9FE"/>
-                            <circle cx="46" cy="44" r="10.5" fill="url(#hc-int-coin)" stroke="#FFFFFF" stroke-width="2.5"/>
-                            <path d="M46 39.2v9.6M48.8 41.2c0-1.1-1.3-1.8-2.8-1.8s-2.7.7-2.7 1.8c0 1.2 1.2 1.7 2.8 2s2.7.9 2.7 2.1-1.2 1.9-2.8 1.9-2.8-.7-2.8-1.9" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
-                    </span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5">
+                <a href="/events?cat=Internships"
+                    class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-sky-50/80 to-white hover:border-sky-400 flex flex-col group">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-sky-50 border-b border-sky-100 relative">
+                        <img src="Assets/hub/thumb-internships-pro.webp" alt="Engineering Internships" loading="eager"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-3 text-center space-y-0.5">
+                        <div class="text-xs font-extrabold text-slate-900">Internships</div>
+                        <div id="tile-count-intern" class="text-[11px] font-bold text-sky-600">Live Roles</div>
+                    </div>
                 </a>
 
-                <!-- Jobs -->
-                <a href="/events?cat=Jobs" class="dvg-hub-chip group" aria-label="Jobs">
-                    <span class="dvg-hub-chip-title">Jobs</span>
-                    <span class="dvg-hub-chip-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="hc-job-case" x1="8" y1="18" x2="50" y2="52" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#312E81"/>
-                                </linearGradient>
-                                <linearGradient id="hc-job-lens" x1="34" y1="26" x2="54" y2="48" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#F59E0B"/>
-                                </linearGradient>
-                            </defs>
-                            <path d="M22 20v-4a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v4" stroke="#4338CA" stroke-width="3.5" stroke-linecap="round"/>
-                            <rect x="8" y="19" width="42" height="31" rx="8" fill="url(#hc-job-case)"/>
-                            <path d="M8 27h42v4H8v-4Z" fill="#C7D2FE" fill-opacity="0.32"/>
-                            <rect x="24" y="29" width="10" height="6" rx="2" fill="#E0E7FF"/>
-                            <path d="M49.5 47.5 56 54" stroke="#4338CA" stroke-width="4.8" stroke-linecap="round"/>
-                            <circle cx="43" cy="41" r="9.5" fill="#FFFFFF" fill-opacity="0.88" stroke="url(#hc-job-lens)" stroke-width="4"/>
-                            <path d="M39.5 38.5a4 4 0 0 1 4-2" stroke="#818CF8" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
-                    </span>
+                <a href="/events?cat=Jobs"
+                    class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-emerald-50/80 to-white hover:border-emerald-400 flex flex-col group">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-emerald-50 border-b border-emerald-100 relative">
+                        <img src="Assets/hub/thumb-jobs-pro.webp" alt="Developer Jobs" loading="eager"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-3 text-center space-y-0.5">
+                        <div class="text-xs font-extrabold text-slate-900">Jobs</div>
+                        <div id="tile-count-jobs" class="text-[11px] font-bold text-emerald-600">Fresher &amp; Tech
+                        </div>
+                    </div>
                 </a>
 
-                <!-- Hackathons -->
-                <a href="/events?cat=Hackathons" class="dvg-hub-chip group" aria-label="Hackathons">
-                    <span class="dvg-hub-chip-title">Hackathons</span>
-                    <span class="dvg-hub-chip-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="hc-hack-win" x1="8" y1="14" x2="54" y2="50" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#312E81"/>
-                                </linearGradient>
-                            </defs>
-                            <rect x="6" y="13" width="50" height="36" rx="9" fill="url(#hc-hack-win)"/>
-                            <rect x="6" y="13" width="50" height="10" rx="5" fill="#DDD6FE" fill-opacity="0.24"/>
-                            <circle cx="14" cy="18" r="2" fill="#FDE047"/>
-                            <circle cx="20.5" cy="18" r="2" fill="#A78BFA"/>
-                            <circle cx="27" cy="18" r="2" fill="#6EE7B7"/>
-                            <path d="m23.5 30.5-6.5 5.5 6.5 5.5M40.5 30.5 47 36l-6.5 5.5M34.2 28.5l-4.4 15" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-                            <rect x="33" y="42" width="24" height="12" rx="4" fill="#FCE205"/>
-                            <path d="M38 48h14" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>
-                        </svg>
-                    </span>
+                <a href="/events?cat=Hackathons"
+                    class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-violet-50/80 to-white hover:border-violet-400 flex flex-col group">
+                    <div
+                        class="aspect-[4/3] w-full overflow-hidden bg-[#1B1035] border-b border-violet-200/80 relative">
+                        <img src="Assets/hub/thumb-hackathons-pro.webp" alt="Free Hackathons" loading="eager"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-3 text-center space-y-0.5">
+                        <div class="text-xs font-extrabold text-slate-900">Hackathons</div>
+                        <div id="tile-count-hack" class="text-[11px] font-bold text-violet-600">100% Free</div>
+                    </div>
                 </a>
 
-                <!-- Quiz & Extra -->
-                <a href="/events?cat=Quizzes" class="dvg-hub-chip group" aria-label="Quiz and Extra">
-                    <span class="dvg-hub-chip-title">Quiz &amp; Extra</span>
-                    <span class="dvg-hub-chip-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="hc-quiz-cup" x1="18" y1="10" x2="46" y2="44" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/>
-                                </linearGradient>
-                            </defs>
-                            <path d="M19 16h-5.5c0 8.5 3.5 13 8.5 14M45 16h5.5c0 8.5-3.5 13-8.5 14" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
-                            <path d="M19 12h26v13c0 7.7-5.8 14-13 14S19 32.7 19 25V12Z" fill="url(#hc-quiz-cup)"/>
-                            <path d="M24 16v9c0 3 1.2 5.7 3 7.5" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2.6" stroke-linecap="round"/>
-                            <rect x="28" y="38" width="8" height="9" rx="2" fill="#D97706"/>
-                            <rect x="20" y="46" width="24" height="7" rx="3.5" fill="#312E81"/>
-                            <path d="m11 11 1.4 3.4L15.8 15.8l-3.4 1.4L11 20.6l-1.4-3.4L6.2 15.8l3.4-1.4L11 11Z" fill="#7C3AED"/>
-                        </svg>
-                    </span>
+                <a href="/events?cat=Quizzes"
+                    class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-purple-50/80 to-white hover:border-purple-400 flex flex-col group">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-purple-50 border-b border-purple-100 relative">
+                        <img src="Assets/hub/thumb-quizzes-pro.webp" alt="Quiz and Contests" loading="eager"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-3 text-center space-y-0.5">
+                        <div class="text-xs font-extrabold text-slate-900">Quiz &amp; Extra</div>
+                        <div id="tile-count-quiz" class="text-[11px] font-bold text-purple-600">Contests</div>
+                    </div>
                 </a>
 
-                <!-- DSA Streak -->
-                <a href="/dsa" class="dvg-hub-chip group" aria-label="DSA Streak">
-                    <span class="dvg-hub-chip-title">DSA Streak</span>
-                    <span class="dvg-hub-chip-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="hc-dsa-flame" x1="20" y1="10" x2="44" y2="54" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#FDE047"/><stop offset="50%" stop-color="#F97316"/><stop offset="100%" stop-color="#C2410C"/>
-                                </linearGradient>
-                            </defs>
-                            <rect x="10" y="14" width="44" height="40" rx="11" fill="#1E1B4B"/>
-                            <path d="M33.2 17.5c.8 4.6-2.5 7.4-2.5 11.4 0 2 1.2 3.3 2.8 3.3 1.8 0 3.3-1.4 3.5-3.9 3.6 2.8 6 7.4 6 12.2 0 7-5.4 11.5-11 11.5s-11-4.6-11-11.1c0-6.1 4.2-11.2 8.2-15.4 2.1-2.2 3.5-4.8 4-8Z" fill="url(#hc-dsa-flame)"/>
-                            <path d="M32 35.5c2.2 2 3.8 4.2 3.8 6.8 0 2.5-1.8 4.2-3.8 4.2s-3.8-1.7-3.8-4.2c0-2.6 1.6-4.8 3.8-6.8Z" fill="#FEF08A"/>
-                        </svg>
-                    </span>
+                <a href="/dsa"
+                    class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-orange-50/80 to-white hover:border-orange-400 flex flex-col group">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-orange-50 border-b border-orange-100 relative">
+                        <img src="Assets/hub/thumb-dsa-pro.webp" alt="DSA Daily Streak" loading="eager"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-3 text-center space-y-0.5">
+                        <div class="text-xs font-extrabold text-slate-900">DSA Streak</div>
+                        <div class="text-[11px] font-bold text-orange-600">Daily POTD</div>
+                    </div>
                 </a>
 
-                <!-- Campus PYQs -->
-                <a href="/campus" class="dvg-hub-chip group" aria-label="Campus PYQs">
-                    <span class="dvg-hub-chip-title">Campus PYQs</span>
-                    <span class="dvg-hub-chip-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="hc-pyq-doc" x1="14" y1="12" x2="48" y2="54" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#818CF8"/><stop offset="100%" stop-color="#4338CA"/>
-                                </linearGradient>
-                            </defs>
-                            <rect x="17" y="9" width="32" height="40" rx="6" fill="#C4B5FD" transform="rotate(6 33 29)"/>
-                            <rect x="12" y="13" width="34" height="41" rx="7" fill="url(#hc-pyq-doc)"/>
-                            <rect x="19" y="23" width="20" height="3.2" rx="1.6" fill="#FFFFFF"/>
-                            <rect x="19" y="30" width="16" height="3.2" rx="1.6" fill="#E0E7FF"/>
-                            <rect x="19" y="37" width="12" height="3.2" rx="1.6" fill="#E0E7FF"/>
-                            <circle cx="44" cy="44" r="9.5" fill="#FCE205" stroke="#FFFFFF" stroke-width="2.5"/>
-                            <path d="M40.2 44.3 43 47l5-5.6" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </span>
+                <a href="/campus"
+                    class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-cyan-50/80 to-white hover:border-cyan-400 flex flex-col group">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-cyan-50 border-b border-cyan-100 relative">
+                        <img src="Assets/hub/thumb-campus-pro.webp" alt="Campus PYQs" loading="eager"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-3 text-center space-y-0.5">
+                        <div class="text-xs font-extrabold text-slate-900">Campus PYQs</div>
+                        <div id="tile-count-pyqs" class="text-[11px] font-bold text-cyan-700">IITs &amp; NITs</div>
+                    </div>
                 </a>
 
-                <!-- Free Courses -->
-                <a href="/learn" class="dvg-hub-chip group" aria-label="Free Courses">
-                    <span class="dvg-hub-chip-title">Free Courses</span>
-                    <span class="dvg-hub-chip-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="hc-crs-cap" x1="12" y1="10" x2="52" y2="34" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#A78BFA"/><stop offset="100%" stop-color="#5B21B6"/>
-                                </linearGradient>
-                            </defs>
-                            <rect x="10" y="24" width="44" height="25" rx="6" fill="#312E81"/>
-                            <rect x="14" y="28" width="36" height="17" rx="3" fill="#EEF2FF"/>
-                            <rect x="6" y="48" width="52" height="5" rx="2.5" fill="#6366F1"/>
-                            <path d="M32 10 8 20.5 32 31l24-10.5L32 10Z" fill="url(#hc-crs-cap)"/>
-                            <path d="M51 23v12" stroke="#FCE205" stroke-width="2.8" stroke-linecap="round"/>
-                            <circle cx="51" cy="36.5" r="2.8" fill="#FCE205"/>
-                        </svg>
-                    </span>
+                <a href="/learn"
+                    class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-pink-50/80 to-white hover:border-pink-400 flex flex-col group">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-pink-50 border-b border-pink-100 relative">
+                        <img src="Assets/hub/thumb-courses-pro.webp" alt="Free Courses" loading="eager"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-3 text-center space-y-0.5">
+                        <div class="text-xs font-extrabold text-slate-900">Free Courses</div>
+                        <div id="tile-count-courses" class="text-[11px] font-bold text-pink-600">Weekly Sync</div>
+                    </div>
                 </a>
 
-                <!-- Certificates -->
-                <a href="/certificates" class="dvg-hub-chip group" aria-label="Certificates">
-                    <span class="dvg-hub-chip-title">Certificates</span>
-                    <span class="dvg-hub-chip-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <defs>
-                                <linearGradient id="hc-cert-seal" x1="30" y1="30" x2="52" y2="54" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#D97706"/>
-                                </linearGradient>
-                            </defs>
-                            <rect x="8" y="13" width="46" height="33" rx="7" fill="#4338CA"/>
-                            <rect x="12" y="17" width="38" height="25" rx="4" fill="#FFFFFF" fill-opacity="0.95"/>
-                            <rect x="17" y="23" width="18" height="3.2" rx="1.6" fill="#6366F1"/>
-                            <rect x="17" y="29.5" width="13" height="2.8" rx="1.4" fill="#A5B4FC"/>
-                            <path d="M39 43v13l4.5-3 4.5 3V43" fill="#7C3AED"/>
-                            <circle cx="43.5" cy="39.5" r="9" fill="url(#hc-cert-seal)" stroke="#FFFFFF" stroke-width="2.2"/>
-                            <path d="m40 39.7 2.5 2.5 4.8-5" stroke="#78350F" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </span>
+                <a href="/certificates"
+                    class="card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-amber-50/80 to-white hover:border-amber-400 flex flex-col group">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-[#FFFBEB] border-b border-amber-100 relative">
+                        <img src="Assets/hub/thumb-certificates-pro.webp" alt="Verified Certificates" loading="eager"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-3 text-center space-y-0.5">
+                        <div class="text-xs font-extrabold text-slate-900">Certificates</div>
+                        <div class="text-[11px] font-bold text-amber-700">Verify ID</div>
+                    </div>
                 </a>
 
-                <!-- 9th Tile ONLY on Mobile (fills 3x3 phone grid cleanly; hidden on sm/lg desktop) -->
-                <a href="/gallery" class="sm:hidden dvg-hub-chip group" aria-label="Gallery">
-                    <span class="dvg-hub-chip-title">Gallery</span>
-                    <span class="dvg-hub-chip-icon" aria-hidden="true">
-                        <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="12" y="11" width="38" height="32" rx="7" fill="#A78BFA" transform="rotate(6 31 27)"/>
-                            <rect x="10" y="17" width="42" height="32" rx="7" fill="#312E81"/>
-                            <circle cx="23" cy="28" r="4.2" fill="#FCE205"/>
-                            <path d="m14 44 10.5-10.5 7.5 7 5.5-5L48 44H14Z" fill="#818CF8"/>
-                        </svg>
-                    </span>
+                <!-- 9th Tile ONLY on Mobile (fills 3x3 phone grid cleanly; hidden on md/lg desktop) -->
+                <a href="/gallery"
+                    class="md:hidden card-elevated rounded-2xl overflow-hidden bg-gradient-to-b from-indigo-50/80 to-white hover:border-indigo-400 flex flex-col group">
+                    <div class="aspect-[4/3] w-full overflow-hidden bg-indigo-50 border-b border-indigo-100 relative">
+                        <img src="Assets/hub/thumb-gallery.webp" alt="Gallery and Community Projects" loading="eager"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    <div class="p-3 text-center space-y-0.5">
+                        <div class="text-xs font-extrabold text-slate-900">Gallery</div>
+                        <div class="text-[11px] font-bold text-indigo-600">Past Events</div>
+                    </div>
                 </a>
             </div>
         </section>
