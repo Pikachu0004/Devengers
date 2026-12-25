@@ -239,7 +239,7 @@ body.theme-peach:not(.landing-white):not(.about-static-theme),
 [data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.bg-grid, .bg-grid-subtle, .bg-grid-gallery, .bg-grid-mesh, .cert-glow-mesh),
 body.theme-peach:not(.landing-white):not(.about-static-theme) :is(.bg-grid, .bg-grid-subtle, .bg-grid-gallery, .bg-grid-mesh, .cert-glow-mesh) {
     background-color: #FAF9F6 !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M36 0H0V36' fill='none' stroke='rgba(15,23,42,0.12)' stroke-width='1' stroke-dasharray='4 4'/%3E%3C/svg%3E") !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M36 0H0V36' fill='none' stroke='rgba(15,23,42,0.22)' stroke-width='1' stroke-dasharray='4 4'/%3E%3C/svg%3E") !important;
     background-size: 36px 36px !important;
     background-position: 0 0 !important;
 }
@@ -1532,7 +1532,7 @@ html:not([data-theme="peach"]) body:not(.landing-white):not(.about-static-theme)
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme),
 body.theme-peach:not(.landing-white):not(.about-static-theme) {
     background-color: #FAF9F6 !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M36 0H0V36' fill='none' stroke='rgba(15,23,42,0.12)' stroke-width='1' stroke-dasharray='4 4'/%3E%3C/svg%3E") !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M36 0H0V36' fill='none' stroke='rgba(15,23,42,0.22)' stroke-width='1' stroke-dasharray='4 4'/%3E%3C/svg%3E") !important;
     background-size: 36px 36px !important;
     background-position: 0 0 !important;
     color: #18181B !important;
@@ -1540,7 +1540,7 @@ body.theme-peach:not(.landing-white):not(.about-static-theme) {
 
 html[data-theme="peach"] body:not(.landing-white):not(.about-static-theme) :is(.bg-grid, .bg-grid-subtle, .bg-grid-gallery, .bg-grid-mesh, .cert-glow-mesh) {
     background-color: #FAF9F6 !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M36 0H0V36' fill='none' stroke='rgba(15,23,42,0.12)' stroke-width='1' stroke-dasharray='4 4'/%3E%3C/svg%3E") !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M36 0H0V36' fill='none' stroke='rgba(15,23,42,0.22)' stroke-width='1' stroke-dasharray='4 4'/%3E%3C/svg%3E") !important;
     background-size: 36px 36px !important;
     background-position: 0 0 !important;
 }
