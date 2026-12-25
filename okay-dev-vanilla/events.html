@@ -364,31 +364,14 @@
             <!-- RIGHT SIDEBAR: FEATURED EVENTS PANEL (Scrolls cleanly underneath pinned mobile bar; right column on desktop) -->
             <aside id="featured-sidebar" class="order-first lg:order-last lg:col-span-4 xl:col-span-3 lg:sticky lg:top-44 w-full">
                 <div class="bg-[#151519] border border-gray-800 rounded-2xl p-3.5 sm:p-5 shadow-xl flex flex-col gap-3.5">
-                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-gray-800/80">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-[#CDFF29]"></span>
-                            <h3 class="text-base font-black tracking-tight text-white">Featured</h3>
-                        </div>
-                        <span id="featured-mode-badge" class="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-[#5B21B6] text-white border border-black shadow-brutal-sm font-black tracking-wide">
-                            DEVENGERS
-                        </span>
+                    <div class="flex items-center gap-2 pb-2.5 border-b border-gray-800/80">
+                        <span class="w-2 h-2 rounded-full bg-[#CDFF29]"></span>
+                        <h3 class="text-base font-black tracking-tight text-white">Featured</h3>
                     </div>
 
                     <!-- Featured Items List -->
                     <div id="featured-events-list" class="flex flex-col divide-y divide-gray-800/60">
                         <div class="py-4 text-xs font-mono text-gray-500 animate-pulse">Loading featured picks...</div>
-                    </div>
-
-                    <!-- Feature Your Event CTA -->
-                    <div class="pt-3 border-t border-gray-800/80 flex flex-col gap-2">
-                        <button type="button" onclick="openFeatureEmailModal()"
-                                class="w-full py-2.5 px-4 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-xs font-mono uppercase tracking-wider border-2 border-black shadow-brutal-sm hover:translate-y-[-1px] transition-all cursor-pointer flex items-center justify-center gap-2">
-                            <span>✨</span>
-                            <span>Feature Your Event</span>
-                        </button>
-                        <p class="text-[11px] font-mono text-gray-500 text-center">
-                            Reach developers via <a href="mailto:event@devengers.org?subject=Feature%20My%20Event%20on%20Devengers" class="text-gray-300 hover:text-[#CDFF29] underline">event@devengers.org</a>
-                        </p>
                     </div>
                 </div>
             </aside>
@@ -814,16 +797,6 @@
                 const items = (res.ok && data.success) ? (data.featured || []) : [];
                 featuredEventsCache = items;
 
-                if (badgeEl) {
-                    if (data.mode === 'admin' && items.length > 0) {
-                        badgeEl.textContent = 'CURATED';
-                        badgeEl.className = 'text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-[#CDFF29] text-black border border-black shadow-brutal-sm font-black tracking-wide';
-                    } else {
-                        badgeEl.textContent = 'DEVENGERS';
-                        badgeEl.className = 'text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-[#5B21B6] text-white border border-black shadow-brutal-sm font-black tracking-wide';
-                    }
-                }
-
                 if (items.length === 0) {
                     listEl.innerHTML = `
                         <a href="mailto:event@devengers.org?subject=Feature%20Our%20Event%20on%20Devengers" onclick="event.preventDefault(); openFeatureEmailModal();"
@@ -864,12 +837,21 @@
                                     </p>
                                 </div>
                             </a>
-                            <button type="button"
-                                    onclick="shareEventById(event, '${safeId}')"
-                                    class="w-7 h-7 md:w-8 md:h-8 rounded-full bg-white/5 hover:bg-white/15 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
-                                    title="Share Devengers opportunity link" aria-label="Share">
-                                ${SHARE_ICON_SVG}
-                            </button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button"
+                                        data-feat-heart="1"
+                                        onclick="toggleOpportunityApplied(event, '${safeId}')"
+                                        class="track-btn-${safeId} w-7 h-7 md:w-8 md:h-8 rounded-full border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${userAppliedIds.has(evt.id) ? 'bg-rose-500/15 border-rose-400 text-rose-500' : 'bg-white/5 hover:bg-rose-500/15 border-gray-700 text-gray-300 hover:text-rose-400'}"
+                                        title="${userAppliedIds.has(evt.id) ? 'Saved (click to remove)' : 'Save opportunity'}" aria-label="Save">
+                                    ${userAppliedIds.has(evt.id) ? EV_ICONS.trackCheck : EV_ICONS.trackPlus}
+                                </button>
+                                <button type="button"
+                                        onclick="shareEventById(event, '${safeId}')"
+                                        class="w-7 h-7 md:w-8 md:h-8 rounded-full bg-white/5 hover:bg-white/15 border border-gray-700 text-gray-300 hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                                        title="Share Devengers opportunity link" aria-label="Share">
+                                    ${SHARE_ICON_SVG}
+                                </button>
+                            </div>
                         </div>
                     `;
                 }).join('');
@@ -2119,7 +2101,17 @@
         function updateTrackButtons(eventId, isApplied) {
             const buttons = document.querySelectorAll(`.track-btn-${eventId}`);
             buttons.forEach(btn => {
-                if (btn.dataset.trackBar === '1') {
+                if (btn.dataset.featHeart === '1') {
+                    if (isApplied) {
+                        btn.className = `track-btn-${eventId} w-7 h-7 md:w-8 md:h-8 rounded-full border flex items-center justify-center shrink-0 transition-colors cursor-pointer bg-rose-500/15 border-rose-400 text-rose-500`;
+                        btn.innerHTML = EV_ICONS.trackCheck;
+                        btn.title = 'Saved (click to remove)';
+                    } else {
+                        btn.className = `track-btn-${eventId} w-7 h-7 md:w-8 md:h-8 rounded-full border flex items-center justify-center shrink-0 transition-colors cursor-pointer bg-white/5 hover:bg-rose-500/15 border-gray-700 text-gray-300 hover:text-rose-400`;
+                        btn.innerHTML = EV_ICONS.trackPlus;
+                        btn.title = 'Save opportunity';
+                    }
+                } else if (btn.dataset.trackBar === '1') {
                     if (isApplied) {
                         btn.className = `track-btn-${eventId} px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-mono font-black uppercase tracking-wider border transition-all flex items-center gap-1 shrink-0 cursor-pointer bg-[#CDFF29] text-black border-[#CDFF29]`;
                         btn.innerHTML = `${EV_ICONS.trackCheck}<span>Tracked</span>`;
