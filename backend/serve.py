@@ -3181,16 +3181,20 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         evt.pop('created_by', None)
         cat = evt.get('category') or ''
         now_iso = datetime.now(timezone.utc).isoformat()
-        cursor.execute("""
-            SELECT id, title, organizer, org_logo, thumbnail, category, location,
-                   reg_deadline, reg_fee, prize_description, salary_stipend, experience_level
-            FROM events
-            WHERE status = 'Published' AND id != ? AND category = ?
-              AND (reg_deadline IS NULL OR reg_deadline = '' OR reg_deadline >= ?)
-            ORDER BY created_at DESC
-            LIMIT 6
-        """, (event_id, cat, now_iso))
-        related = [dict(r) for r in cursor.fetchall()]
+        related = []
+        try:
+            cursor.execute("""
+                SELECT id, title, organizer, org_logo, thumbnail, category, location,
+                       reg_deadline, reg_fee, prize_description, experience_level
+                FROM events
+                WHERE status = 'Published' AND id != ? AND category = ?
+                  AND (reg_deadline IS NULL OR reg_deadline = '' OR reg_deadline >= ?)
+                ORDER BY created_at DESC
+                LIMIT 6
+            """, (event_id, cat, now_iso))
+            related = [dict(r) for r in cursor.fetchall()]
+        except Exception as rel_err:
+            _LOGGER.warning("Related events query failed for %s: %s", event_id, rel_err)
         conn.close()
         return evt, related
 
