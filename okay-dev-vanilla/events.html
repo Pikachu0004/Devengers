@@ -116,7 +116,7 @@
         <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css?v=20261221b">
+    <link rel="stylesheet" href="style.css?v=20261225i">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
     <style>
@@ -148,6 +148,24 @@
         }
         .toast-notify {
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        /* Lock baby-pastel fills on mobile category chips even in Light Mode */
+        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat=""],
+        #mobile-cat-tiles .m-cat-tile[data-cat=""] { background: #ECFCCB !important; color: #1A2E05 !important; border: 1.5px solid #A3E635 !important; }
+        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Hackathons"],
+        #mobile-cat-tiles .m-cat-tile[data-cat="Hackathons"] { background: #F3E8FF !important; color: #3B0764 !important; border: 1.5px solid #D8B4FE !important; }
+        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Quizzes"],
+        #mobile-cat-tiles .m-cat-tile[data-cat="Quizzes"] { background: #FEF3C7 !important; color: #451A03 !important; border: 1.5px solid #FCD34D !important; }
+        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Internships"],
+        #mobile-cat-tiles .m-cat-tile[data-cat="Internships"] { background: #D1FAE5 !important; color: #022C22 !important; border: 1.5px solid #6EE7B7 !important; }
+        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Jobs"],
+        #mobile-cat-tiles .m-cat-tile[data-cat="Jobs"] { background: #E0F2FE !important; color: #082F49 !important; border: 1.5px solid #7DD3FC !important; }
+        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile.active,
+        #mobile-cat-tiles .m-cat-tile.active { box-shadow: 0 2px 0 #0a0b0d !important; border-color: #0a0b0d !important; }
+        /* Eliminate huge gap above Featured on mobile */
+        @media (max-width: 767px) {
+            main.pt-\[122px\] { padding-top: 96px !important; }
+            #featured-events-list { gap: 0 !important; }
         }
     </style>
     <link rel="manifest" href="/manifest.webmanifest">
@@ -470,7 +488,25 @@
                                 text-anchor: middle;
                                 dominant-baseline: central;
                             }
-                        </style>
+                            /* Lock baby-pastel fills on mobile category chips even in Light Mode */
+        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat=""],
+        #mobile-cat-tiles .m-cat-tile[data-cat=""] { background: #ECFCCB !important; color: #1A2E05 !important; border: 1.5px solid #A3E635 !important; }
+        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Hackathons"],
+        #mobile-cat-tiles .m-cat-tile[data-cat="Hackathons"] { background: #F3E8FF !important; color: #3B0764 !important; border: 1.5px solid #D8B4FE !important; }
+        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Quizzes"],
+        #mobile-cat-tiles .m-cat-tile[data-cat="Quizzes"] { background: #FEF3C7 !important; color: #451A03 !important; border: 1.5px solid #FCD34D !important; }
+        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Internships"],
+        #mobile-cat-tiles .m-cat-tile[data-cat="Internships"] { background: #D1FAE5 !important; color: #022C22 !important; border: 1.5px solid #6EE7B7 !important; }
+        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile[data-cat="Jobs"],
+        #mobile-cat-tiles .m-cat-tile[data-cat="Jobs"] { background: #E0F2FE !important; color: #082F49 !important; border: 1.5px solid #7DD3FC !important; }
+        html[data-theme="peach"] #mobile-cat-tiles .m-cat-tile.active,
+        #mobile-cat-tiles .m-cat-tile.active { box-shadow: 0 2px 0 #0a0b0d !important; border-color: #0a0b0d !important; }
+        /* Eliminate huge gap above Featured on mobile */
+        @media (max-width: 767px) {
+            main.pt-\[122px\] { padding-top: 96px !important; }
+            #featured-events-list { gap: 0 !important; }
+        }
+    </style>
                         <text id="dvg-3d-wordmark" class="svg-devengers-text" x="0" y="0">DEVENGERS</text>
                     </defs>
                     <g aria-hidden="true" transform="translate(425, 65) skewX(-5)">

@@ -551,7 +551,7 @@
         const cueMap = new WeakMap();
 
         function attachCue(el) {
-            if (!el || cueMap.has(el)) return;
+            return; // Disabled global "SCROLL >>>" cue row (caused blank space on mobile)
             const parent = el.parentElement;
             if (!parent) return;
             const pStyle = window.getComputedStyle(parent);

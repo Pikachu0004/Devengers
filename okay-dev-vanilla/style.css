@@ -2442,7 +2442,6 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
     body.landing-white #hub-pyqs-grid,
     body.landing-white #hub-courses-grid,
     body.landing-white section:has(#hub-potd-card) > div.grid,
-    #featured-events-list,
     #courses-grid:not(:has(.col-span-full)),
     #section-paid-courses .grid.grid-cols-1.md\:grid-cols-3,
     #curriculum-cards-grid,
@@ -2470,7 +2469,6 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
     body.landing-white #hub-pyqs-grid::-webkit-scrollbar,
     body.landing-white #hub-courses-grid::-webkit-scrollbar,
     body.landing-white section:has(#hub-potd-card) > div.grid::-webkit-scrollbar,
-    #featured-events-list::-webkit-scrollbar,
     #courses-grid::-webkit-scrollbar,
     #section-paid-courses .grid.grid-cols-1.md\:grid-cols-3::-webkit-scrollbar,
     #curriculum-cards-grid::-webkit-scrollbar,
@@ -2509,15 +2507,11 @@ html[data-theme="peach"] .bg-black\/80.text-\[\#CDFF29\] {
         width: 100% !important;
     }
 
-    /* Events sidebar horizontal cards on mobile */
-    #featured-events-list.divide-y > * {
-        flex: 0 0 auto !important;
-        width: min(72vw, 260px) !important;
-        min-width: min(72vw, 260px) !important;
-        border: 1px solid rgba(148, 163, 184, 0.25) !important;
-        border-radius: 1rem !important;
-        padding: 0.8rem !important;
-        scroll-snap-align: start !important;
+    /* Events sidebar stays a clean compact vertical stack on mobile */
+    #featured-events-list {
+        display: flex !important;
+        flex-direction: column !important;
+        overflow-x: visible !important;
     }
 
     /* Campus Year 1-4 horizontal swipe strip */
@@ -2677,7 +2671,7 @@ body.landing-white .dev-brand-loader-core {
     50% { opacity: 1; transform: translateX(2px); }
 }
 .dev-hscroll-cue-row {
-    display: flex;
+    display: none !important;
     justify-content: flex-end;
     align-items: center;
     margin-top: 0.25rem;
