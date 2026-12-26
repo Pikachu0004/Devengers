@@ -1555,6 +1555,8 @@ document.addEventListener('error', function(e) {
     if (isSignedInNow()) return;
 
     function showPopup() {
+        const curPath = (window.location.pathname || '').toLowerCase();
+        if (/^\/(login|register|forgot-password|reset-password|404|500|dvg-studio-)/.test(curPath)) return;
         if (isSignedInNow()) return;
         if (document.getElementById('dv-guest-signup-popup')) return;
 
@@ -1675,4 +1677,219 @@ document.addEventListener('error', function(e) {
     };
     document.addEventListener('pointerenter', onIntent, { capture: true, passive: true });
     document.addEventListener('touchstart', onIntent, { capture: true, passive: true });
+})();
+
+/* ==========================================================================
+   Lightweight In-Place SPA Soft-Navigation Router
+   Swaps ONLY <main> + <title> on verified SAFE-NOW routes while keeping the
+   navbar, fonts, theme, auth session & notification bell 100% mounted.
+   Complex app pages gracefully use instant View Transitions + progress bar.
+   ========================================================================== */
+(function initSoftSpaRouter() {
+    if (typeof window === 'undefined' || typeof document === 'undefined' || !window.history || !window.DOMParser) return;
+    if (window.location.pathname.startsWith('/dvg-studio-')) return;
+
+    const SAFE_SPA_PATHS = new Set(['/privacy', '/terms', '/contact', '/details', '/jobs']);
+    const htmlCache = new Map();
+    let activeAbort = null;
+    let barTimer = null;
+    let barResetTimer = null;
+    let lastKey = window.location.pathname + window.location.search;
+
+    function normPath(p) {
+        let s = String(p || '/').replace(/\.html$/i, '');
+        if (s.length > 1 && s.endsWith('/')) s = s.slice(0, -1);
+        return s || '/';
+    }
+
+    function showProgress() {
+        let bar = document.getElementById('dvg-spa-progress');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'dvg-spa-progress';
+            document.body.appendChild(bar);
+        }
+        clearTimeout(barTimer);
+        clearTimeout(barResetTimer);
+        bar.style.opacity = '1';
+        bar.style.transform = 'scaleX(0.35)';
+        barTimer = setTimeout(() => { if (bar) bar.style.transform = 'scaleX(0.82)'; }, 90);
+    }
+
+    function hideProgress() {
+        const bar = document.getElementById('dvg-spa-progress');
+        if (!bar) return;
+        clearTimeout(barTimer);
+        clearTimeout(barResetTimer);
+        bar.style.transform = 'scaleX(1)';
+        barTimer = setTimeout(() => {
+            bar.style.opacity = '0';
+            barResetTimer = setTimeout(() => { bar.style.transform = 'scaleX(0)'; }, 180);
+        }, 120);
+    }
+
+    function forceHideProgress() {
+        clearTimeout(barTimer);
+        clearTimeout(barResetTimer);
+        const bar = document.getElementById('dvg-spa-progress');
+        if (bar) {
+            bar.style.opacity = '0';
+            bar.style.transform = 'scaleX(0)';
+        }
+    }
+
+    function canSoftNav(url) {
+        if (!url || url.origin !== window.location.origin) return false;
+        const cur = normPath(window.location.pathname);
+        const nxt = normPath(url.pathname);
+        return SAFE_SPA_PATHS.has(cur) && SAFE_SPA_PATHS.has(nxt);
+    }
+
+    async function fetchPageHtml(fullKey, signal) {
+        const cached = htmlCache.get(fullKey);
+        if (cached && (Date.now() - cached.ts) < 120000) return cached.text;
+        const rawF = window.__devengersRawFetch || window.fetch;
+        const res = await rawF(fullKey, { headers: { Accept: 'text/html' }, signal });
+        if (!res || !res.ok) throw new Error('nav_fetch_failed');
+        const text = await res.text();
+        if (htmlCache.size > 16) htmlCache.clear();
+        htmlCache.set(fullKey, { ts: Date.now(), text });
+        return text;
+    }
+
+    function runPageBodyScripts(nextDoc, nextMain) {
+        // Run inline scripts from next <main> AND any trailing inline scripts after </footer>
+        // (e.g. /contact, /details, /jobs place their page init script at the end of <body>).
+        const seenCode = new Set();
+        const candidates = [
+            ...Array.from(nextMain.querySelectorAll('script')),
+            ...Array.from(nextDoc.body.querySelectorAll(':scope > script'))
+        ];
+        candidates.forEach((old) => {
+            if (old.src || old.type === 'application/ld+json' || old.type === 'speculationrules') return;
+            const code = (old.textContent || '').trim();
+            if (!code || seenCode.has(code)) return;
+            seenCode.add(code);
+            const s = document.createElement('script');
+            s.textContent = code;
+            document.body.appendChild(s);
+            s.remove();
+        });
+    }
+
+    async function softNavigate(url, push, savedScrollY) {
+        const fullKey = url.pathname + url.search;
+        if (activeAbort) { try { activeAbort.abort(); } catch (_) {} }
+        const ctrl = new AbortController();
+        activeAbort = ctrl;
+        showProgress();
+
+        let html = '';
+        try {
+            html = await fetchPageHtml(fullKey, ctrl.signal);
+            if (ctrl.signal.aborted || activeAbort !== ctrl) return;
+        } catch (err) {
+            if (activeAbort === ctrl) activeAbort = null;
+            if (err && err.name === 'AbortError') return;
+            hideProgress();
+            window.location.href = url.href;
+            return;
+        }
+
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const nextMain = doc.querySelector('main');
+        const curMain = document.querySelector('main');
+        if (!nextMain || !curMain) {
+            if (activeAbort === ctrl) activeAbort = null;
+            hideProgress();
+            window.location.href = url.href;
+            return;
+        }
+
+        const applySwap = () => {
+            if (push) {
+                try {
+                    window.history.replaceState(Object.assign({}, window.history.state, { scrollY: window.scrollY }), '', window.location.href);
+                    window.history.pushState({ scrollY: 0 }, '', url.pathname + url.search + url.hash);
+                } catch (_) {}
+            }
+            lastKey = url.pathname + url.search;
+            curMain.replaceWith(nextMain);
+            document.title = doc.title || document.title;
+            const curCanon = document.querySelector('link[rel="canonical"]');
+            const nextCanon = doc.querySelector('link[rel="canonical"]');
+            if (curCanon && nextCanon && nextCanon.href) curCanon.href = nextCanon.href;
+
+            if (window.DevengersAuth && typeof window.DevengersAuth.closeMobileDrawer === 'function') {
+                try { window.DevengersAuth.closeMobileDrawer(); } catch (_) {}
+            }
+            if (window.DevengersTheme && typeof window.DevengersTheme.applyTheme === 'function') {
+                try { window.DevengersTheme.applyTheme(window.DevengersTheme.getTheme()); } catch (_) {}
+            }
+            if (window.DevengersAuth && typeof window.DevengersAuth.applyRoleRestrictions === 'function') {
+                try { window.DevengersAuth.applyRoleRestrictions(window.DevengersAuth.currentUser); } catch (_) {}
+            }
+            runPageBodyScripts(doc, nextMain);
+
+            if (typeof savedScrollY === 'number') {
+                window.scrollTo(0, savedScrollY);
+            } else if (url.hash) {
+                const targetEl = document.getElementById(url.hash.slice(1));
+                if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+                else window.scrollTo(0, 0);
+            } else {
+                window.scrollTo(0, 0);
+            }
+
+            if (typeof window.gtag === 'function') {
+                window.gtag('event', 'page_view', {
+                    page_path: url.pathname + url.search,
+                    page_location: window.location.href,
+                    page_title: document.title
+                });
+            }
+        };
+
+        try {
+            const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!reduceMotion && typeof document.startViewTransition === 'function') {
+                try { await document.startViewTransition(applySwap).finished; } catch (_) { applySwap(); }
+            } else {
+                applySwap();
+            }
+        } finally {
+            if (activeAbort === ctrl) activeAbort = null;
+            hideProgress();
+        }
+    }
+
+    document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a || a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-no-spa')) return;
+        let url;
+        try { url = new URL(a.href, window.location.origin); } catch (_) { return; }
+        if (url.origin !== window.location.origin) return;
+        if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+        if (/\.(pdf|zip|png|jpe?g|webp|svg|css|js|json|xml|ico)$/i.test(url.pathname)) return;
+        if (canSoftNav(url)) {
+            e.preventDefault();
+            softNavigate(url, true);
+        } else {
+            showProgress();
+        }
+    });
+
+    window.addEventListener('popstate', (e) => {
+        if (activeAbort) { try { activeAbort.abort(); } catch (_) {} activeAbort = null; }
+        const url = new URL(window.location.href);
+        const nextKey = url.pathname + url.search;
+        if (nextKey === lastKey) return; // hash-only change — let browser scroll natively
+        if (canSoftNav(url)) {
+            const y = (e.state && typeof e.state.scrollY === 'number') ? e.state.scrollY : undefined;
+            softNavigate(url, false, y);
+        }
+    });
+
+    window.addEventListener('pageshow', forceHideProgress);
 })();
