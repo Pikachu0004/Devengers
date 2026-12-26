@@ -949,7 +949,41 @@
             if (lastListSource === 'topics' && currentTopicId) return openTopic(currentTopicId);
         }
 
-        function toggleLike(probId) {
+        function applyServerDsaState(data) {
+            if (!data || !data.success) return;
+            if (Array.isArray(data.solved)) {
+                userSolved = new Set(data.solved);
+            } else if (Array.isArray(data.solved_ids)) {
+                userSolved = new Set(data.solved_ids);
+            }
+            if (Array.isArray(data.revision)) {
+                userLikes = new Set(data.revision);
+            }
+            if (data.heatmap && typeof data.heatmap === 'object') {
+                const serverDates = Object.keys(data.heatmap).filter(k => Number(data.heatmap[k]) > 0);
+                if (serverDates.length) {
+                    serverDates.forEach(d => activeDates.add(String(d).slice(0, 10)));
+                }
+            }
+            if (Array.isArray(data.active_dates || data.solved_dates)) {
+                (data.active_dates || data.solved_dates).forEach(dt => activeDates.add(String(dt).slice(0, 10)));
+            }
+            if (typeof data.streak === 'number') {
+                currentStreak = data.streak;
+            }
+            // Recompute auto-completed roadmap days
+            dayBuckets.forEach(b => {
+                if (b.problems.length && b.problems.every(p => userSolved.has(p.id))) {
+                    checkedDays.add(b.day);
+                }
+            });
+            saveLocal();
+            updateStatsAndRing();
+            refreshCurrentQuestionView();
+            updatePotdUi();
+        }
+
+        async function toggleLike(probId) {
             if (!requireSignIn()) return;
             if (userLikes.has(probId)) {
                 userLikes.delete(probId);
@@ -960,6 +994,18 @@
             }
             saveLocal();
             refreshCurrentQuestionView();
+
+            if (currentUser) {
+                const prob = allProblems.find(p => p.id === probId);
+                try {
+                    const res = await fetch('/api/user/dsa-progress', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ problem_id: probId, status: 'revision', topic: prob?.topic_id || '' })
+                    });
+                    if (res.ok) applyServerDsaState(await res.json());
+                } catch (e) {}
+            }
         }
 
         async function toggleSolved(probId) {
@@ -983,12 +1029,22 @@
             updatePotdUi();
 
             if (currentUser) {
+                const prob = allProblems.find(p => p.id === probId);
                 try {
-                    await fetch('/api/user/dsa-progress', {
+                    const res = await fetch('/api/user/dsa-progress', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ problem_id: probId, action: 'solved' })
+                        body: JSON.stringify({ problem_id: probId, status: 'solved', topic: prob?.topic_id || '' })
                     });
+                    if (res.status === 401) {
+                        currentUser = null;
+                        showToast('Session expired. Please sign in again.', '🔒');
+                        setTimeout(() => { window.location.href = '/login?redirect=/dsa'; }, 900);
+                        return;
+                    }
+                    if (res.ok) {
+                        applyServerDsaState(await res.json());
+                    }
                 } catch (e) {}
             }
         }
@@ -1094,14 +1150,7 @@
                     const sRes = await fetch('/api/user/dsa-progress');
                     const sData = await sRes.json();
                     if (sData && sData.success) {
-                        userSolved = new Set(sData.solved_ids || []);
-                        if (Array.isArray(sData.active_dates || sData.solved_dates)) {
-                            activeDates = new Set((sData.active_dates || sData.solved_dates).map(dt => String(dt).slice(0, 10)));
-                        }
-                        if (typeof sData.streak === 'number') currentStreak = sData.streak;
-                        saveLocal();
-                        updateStatsAndRing();
-                        updatePotdUi();
+                        applyServerDsaState(sData);
                     }
                 } catch (e) {}
             }
