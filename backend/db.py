@@ -286,7 +286,15 @@ def init_db():
         ('branch', 'TEXT', "''"),
         ('company_name', 'TEXT', "''"),
         ('job_title', 'TEXT', "''"),
-        ('experience_years', 'TEXT', "''")
+        ('experience_years', 'TEXT', "''"),
+        ('tagline', 'TEXT', "''"),
+        ('avatar_preset', 'TEXT', "''"),
+        ('experience_json', 'TEXT', "'[]'"),
+        ('education_json', 'TEXT', "'[]'"),
+        ('achievements_json', 'TEXT', "'[]'"),
+        ('certifications_json', 'TEXT', "'[]'"),
+        ('reputation_points', 'INTEGER', "0"),
+        ('profile_verified', 'INTEGER', "0")
     ]:
         if not existing_user_cols or col.lower() not in existing_user_cols:
             try:
@@ -1277,8 +1285,8 @@ def get_user_applied_event_ids(user_id):
 # ------------------ User Profile & Academics ------------------
 
 def _compute_streak_from_dates(active_dates):
-    """Computes consecutive active streak ending today or yesterday."""
-    today_dt = datetime.now()
+    """Computes consecutive active streak ending today or yesterday (UTC)."""
+    today_dt = datetime.now(timezone.utc)
     today_str = today_dt.strftime("%Y-%m-%d")
     yesterday_str = (today_dt - timedelta(days=1)).strftime("%Y-%m-%d")
 
@@ -1304,7 +1312,7 @@ def calculate_user_streak(user_id):
     cursor.execute("""
         SELECT DISTINCT activity_date FROM user_study_activity WHERE user_id = ?
         UNION
-        SELECT DISTINCT substr(marked_at, 1, 10) as activity_date FROM user_dsa_progress WHERE user_id = ?
+        SELECT DISTINCT substr(marked_at, 1, 10) as activity_date FROM user_dsa_progress WHERE user_id = ? AND status = 'solved'
     """, (user_id, user_id))
     rows = cursor.fetchall()
     active_dates = set(r[0] for r in rows if r[0])
@@ -1326,7 +1334,7 @@ def calculate_user_streak(user_id):
 
 def log_daily_user_checkin(user_id):
     """Logs daily check-in activity for the user to maintain consecutive streak."""
-    now_dt = datetime.now()
+    now_dt = datetime.now(timezone.utc)
     today_str = now_dt.strftime("%Y-%m-%d")
     conn = get_connection()
     cursor = conn.cursor()
@@ -1354,7 +1362,15 @@ def get_user_full_profile(user_id):
                COALESCE(branch, '') AS branch,
                COALESCE(company_name, '') AS company_name,
                COALESCE(job_title, '') AS job_title,
-               COALESCE(experience_years, '') AS experience_years
+               COALESCE(experience_years, '') AS experience_years,
+               COALESCE(tagline, '') AS tagline,
+               COALESCE(avatar_preset, '') AS avatar_preset,
+               COALESCE(experience_json, '[]') AS experience_json,
+               COALESCE(education_json, '[]') AS education_json,
+               COALESCE(achievements_json, '[]') AS achievements_json,
+               COALESCE(certifications_json, '[]') AS certifications_json,
+               COALESCE(reputation_points, 0) AS reputation_points,
+               COALESCE(profile_verified, 0) AS profile_verified
         FROM users WHERE id = ?
     """
     conn = get_connection()
@@ -1437,6 +1453,17 @@ def get_user_full_profile(user_id):
     user_data["banner_fit"] = user_data.get("banner_fit") or "cover"
     user_data["banner_aspect"] = user_data.get("banner_aspect") or "wide"
     user_data["banner_style"] = user_data.get("banner_color") or "gradient-purple"
+    for jkey, outkey in (
+        ("experience_json", "experience"),
+        ("education_json", "education"),
+        ("achievements_json", "achievements"),
+        ("certifications_json", "certifications"),
+    ):
+        try:
+            parsed = json.loads(user_data.get(jkey) or "[]")
+            user_data[outkey] = parsed if isinstance(parsed, list) else []
+        except Exception:
+            user_data[outkey] = []
     return user_data
 
 def update_user_profile(user_id, data):
@@ -1455,14 +1482,27 @@ def update_user_profile(user_id, data):
     updates = []
     params = []
     text_fields = (
-        "name", "avatar_emoji", "avatar_url", "banner_color", "banner_url", "banner_fit", "banner_aspect",
+        "name", "tagline", "avatar_emoji", "avatar_preset", "avatar_url", "banner_color", "banner_url", "banner_fit", "banner_aspect",
         "bio", "target_role", "college_name", "grad_year", "github_handle", "leetcode_handle", "linkedin_url",
         "portfolio_url", "twitter_handle", "skills", "user_type", "course", "branch", "company_name", "job_title", "experience_years"
     )
     for field in text_fields:
         if field in data_dict and data_dict[field] is not None:
+            val = data_dict[field]
+            if field == "skills" and isinstance(val, list):
+                val = ", ".join(str(x).strip() for x in val if str(x).strip())
             updates.append(f"{field} = ?")
-            params.append(str(data_dict[field]).strip())
+            params.append(str(val).strip())
+
+    for list_key, json_col in (
+        ("experience", "experience_json"),
+        ("education", "education_json"),
+        ("achievements", "achievements_json"),
+        ("certifications", "certifications_json"),
+    ):
+        if list_key in data_dict and isinstance(data_dict[list_key], list):
+            updates.append(f"{json_col} = ?")
+            params.append(json.dumps(data_dict[list_key][:10]))
 
     for int_field in ("streak_count", "questions_solved_total"):
         if int_field in data_dict and data_dict[int_field] is not None:
@@ -1507,6 +1547,23 @@ def toggle_user_dsa_problem(user_id, problem_id, status='solved', topic=''):
     if status == 'solved' and active:
         # Increment questions solved count and study heatmap
         log_user_questions_solved(user_id, count=1, topic=topic or f"Solved DSA: {problem_id}")
+    elif status == 'solved' and not active:
+        # Decrement questions solved count and remove matching study activity entry
+        try:
+            c2 = get_connection()
+            cur2 = c2.cursor()
+            cur2.execute(
+                "UPDATE users SET questions_solved_total = MAX(0, COALESCE(questions_solved_total, 0) - 1) WHERE id = ?",
+                (user_id,)
+            )
+            cur2.execute(
+                "DELETE FROM user_study_activity WHERE user_id = ? AND activity_type = 'questions_solved' AND details = ?",
+                (user_id, topic or f"Solved DSA: {problem_id}")
+            )
+            c2.commit()
+            c2.close()
+        except Exception:
+            pass
 
     return active
 
@@ -1604,16 +1661,16 @@ def ensure_daily_engagement_notifications():
 
     day_idx = today_ist.timetuple().tm_yday
     daily_pool = [
-        ("🔥 Keep Your DSA Streak Alive!", "Solve today's Problem of the Day and climb the Devengers DSA leaderboard.", "announcement", "dsa.html"),
-        ("🏛️ Try Campus PYQs (All IITs & NITs)", "Explore 470+ verified last-5-year university papers and complete B.Tech subjects.", "event", "campus.html"),
-        ("🎓 New Free Courses on Learn", "Browse verified authentic courses from MIT, Microsoft Learn & freeCodeCamp.", "announcement", "learn.html"),
-        ("⚡ New Hackathons & Internships Live", "Apply to free national hackathons, quizzes & tech internships before deadlines close.", "event", "events.html"),
-        ("📜 Certificates & Project Showcase", "Verify event credentials or share your latest engineering project in Gallery.", "system", "certificates.html"),
+        ("🔥 Keep Your DSA Streak Alive!", "Solve today's Problem of the Day and climb the Devengers DSA leaderboard.", "announcement", "/dsa"),
+        ("🏛️ Try Campus PYQs (All IITs & NITs)", "Explore 470+ verified last-5-year university papers and complete B.Tech subjects.", "event", "/campus"),
+        ("🎓 New Free Courses on Learn", "Browse verified authentic courses from MIT, Microsoft Learn & freeCodeCamp.", "announcement", "/learn"),
+        ("⚡ New Hackathons & Internships Live", "Apply to free national hackathons, quizzes & tech internships before deadlines close.", "event", "/events"),
+        ("📜 Certificates & Project Showcase", "Verify event credentials or share your latest engineering project in Gallery.", "system", "/certificates"),
     ]
     # Pick 2 rotating daily items (always guaranteeing DSA Streak or Campus in rotation)
     p1 = daily_pool[day_idx % len(daily_pool)]
     p2 = daily_pool[(day_idx + 1) % len(daily_pool)]
-    if "dsa.html" not in (p1[3], p2[3]):
+    if "/dsa" not in (p1[3], p2[3]):
         p2 = daily_pool[0] if (day_idx % 2 == 0) else daily_pool[1]
 
     conn = get_connection()

@@ -386,12 +386,13 @@ def report_certificate_issue(data):
     issue_id = f"ISSUE-{uuid.uuid4().hex[:8].upper()}"
     now = datetime.now(timezone.utc).isoformat()
 
-    comp_id = data.get("competition_id", "")
-    comp_title = data.get("competition_title", "")
-    p_name = data.get("participant_name", "")
-    p_email = data.get("participant_email", "")
-    issue_type = data.get("issue_type", "Other")
-    msg = data.get("message", "")
+    data = data or {}
+    comp_id = str(data.get("competition_id") or "").strip()
+    comp_title = str(data.get("competition_title") or "").strip()
+    p_name = str(data.get("participant_name") or "").strip()
+    p_email = str(data.get("participant_email") or "").strip()
+    issue_type = str(data.get("issue_type") or "Other").strip() or "Other"
+    msg = str(data.get("message") or "").strip()
 
     cursor.execute("""
         INSERT INTO certificate_issues (

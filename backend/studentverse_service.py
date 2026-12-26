@@ -25,12 +25,8 @@ _BAD_WORDS = (
 )
 
 DEFAULT_AVATAR_PRESETS = {
-    'boy-pro': 'Assets/avatars/boy-pro.webp',
-    'boy-gamer': 'Assets/avatars/boy-gamer.webp',
-    'boy-coder': 'Assets/avatars/boy-coder.webp',
-    'girl-pro': 'Assets/avatars/girl-pro.webp',
-    'girl-gamer': 'Assets/avatars/girl-gamer.webp',
-    'girl-coder': 'Assets/avatars/girl-coder.webp',
+    **{f'avatar-{i:02d}': f'Assets/avatars/avatar-{i:02d}.webp' for i in range(1, 16)},
+    'default-guest': 'Assets/avatars/default-guest.webp',
 }
 
 
@@ -477,7 +473,11 @@ def update_rich_profile(user_id, data):
 
     verified = 1 if (0 < wc <= 170) else 0
     preset = _sanitize_text(data.get('avatar_preset'), 32)
-    avatar_url = _sanitize_text(data.get('avatar_url'), 600)
+    raw_avatar_url = str(data.get('avatar_url') or '').strip()
+    if raw_avatar_url.startswith('data:image/'):
+        avatar_url = raw_avatar_url[:200000]
+    else:
+        avatar_url = _sanitize_text(raw_avatar_url, 600)
     if not avatar_url and preset in DEFAULT_AVATAR_PRESETS:
         avatar_url = DEFAULT_AVATAR_PRESETS[preset]
 
@@ -516,7 +516,6 @@ def update_rich_profile(user_id, data):
             "leetcode_handle = ?",
             "linkedin_url = ?",
             "portfolio_url = ?",
-            "twitter_handle = ?",
             "experience_json = ?",
             "education_json = ?",
             "achievements_json = ?",
@@ -538,13 +537,15 @@ def update_rich_profile(user_id, data):
             _sanitize_text(data.get('leetcode_handle'), 100),
             _sanitize_text(data.get('linkedin_url'), 240),
             _sanitize_text(data.get('portfolio_url'), 240),
-            _sanitize_text(data.get('twitter_handle'), 100),
             exp_json,
             edu_json,
             ach_json,
             cert_json,
             verified,
         ]
+        if 'twitter_handle' in data:
+            updates.append("twitter_handle = ?")
+            params.append(_sanitize_text(data.get('twitter_handle'), 100))
         if avatar_url:
             updates.append("avatar_url = ?")
             params.append(avatar_url)
@@ -671,8 +672,24 @@ def get_feed(post_type='all', college='', tag='', limit=20, offset=0, user_id=''
             rows.sort(key=lambda x: (-x['_rank_score'], x.get('created_at') or ''))
 
         sliced = rows[offset:offset + limit]
+        liked_ids = set()
+        if user_id and sliced:
+            try:
+                pids = [r['id'] for r in sliced if r.get('id')]
+                if pids:
+                    ph = ','.join('?' for _ in pids)
+                    cur.execute(
+                        f"SELECT target_id FROM sv_helpful_votes WHERE target_type = 'post' AND user_id = ? AND target_id IN ({ph})",
+                        tuple([user_id] + pids)
+                    )
+                    liked_ids = {vr[0] for vr in cur.fetchall() if vr and vr[0]}
+            except Exception:
+                pass
         # Strip internal numeric score so exact algorithm weights aren't leaked to clients
         for r in sliced:
+            is_liked = r.get('id') in liked_ids
+            r['is_helpful'] = is_liked
+            r['user_liked'] = is_liked
             r.pop('_rank_score', None)
             r.pop('viral_score', None)
         return sliced
@@ -808,8 +825,20 @@ def create_reply(user, post_id, body):
     finally:
         conn.close()
 
-    if post['post_type'] == 'question' and post['user_id'] != user.get('id'):
-        award_reputation(user.get('id'), 4, "Helped answer a doubt", rid)
+    if post['user_id'] and post['user_id'] != user.get('id'):
+        if post['post_type'] == 'question':
+            award_reputation(user.get('id'), 4, "Helped answer a doubt", rid)
+        try:
+            import db as _db
+            _db.create_notification(
+                title=f"💬 {user.get('name') or 'A developer'} commented on your post",
+                message=clean_body[:90],
+                link_url="/devcircle",
+                n_type="comment",
+                user_id=post['user_id']
+            )
+        except Exception:
+            pass
     _invalidate_cache()
     return {"success": True, "id": rid}
 
@@ -1046,6 +1075,7 @@ def toggle_follow(follower_id, target_user_id):
         return {"success": False, "error": "Invalid user."}
     if str(follower_id) == str(target_user_id):
         return {"success": False, "error": "You cannot follow yourself."}
+    fname = 'A developer'
     conn = get_connection()
     try:
         cur = conn.cursor()
@@ -1060,27 +1090,29 @@ def toggle_follow(follower_id, target_user_id):
         else:
             cur.execute("INSERT INTO sv_follows (follower_id, following_id, created_at) VALUES (?, ?, ?)", (follower_id, target_user_id, _now_iso()))
             following = True
-            try:
-                import db as _db
-                cur.execute("SELECT name FROM users WHERE id = ?", (follower_id,))
-                fr = cur.fetchone()
-                fname = (fr[0] if fr and fr[0] else 'A developer')
-                _db.create_notification(
-                    title=f"🤝 {fname} started following you",
-                    message="Visit DevCircle to view their profile and posts.",
-                    link_url="/devcircle",
-                    n_type="follow",
-                    user_id=target_user_id
-                )
-            except Exception:
-                pass
+            cur.execute("SELECT name FROM users WHERE id = ?", (follower_id,))
+            fr = cur.fetchone()
+            fname = (fr[0] if fr and fr[0] else 'A developer')
         cur.execute("SELECT COUNT(*) FROM sv_follows WHERE following_id = ?", (target_user_id,))
         f_cnt = int((cur.fetchone() or [0])[0])
         conn.commit()
-        _invalidate_cache()
-        return {"success": True, "following": following, "followers_count": f_cnt, "target_user_id": target_user_id}
     finally:
         conn.close()
+
+    if following:
+        try:
+            import db as _db
+            _db.create_notification(
+                title=f"🤝 {fname} started following you",
+                message="Visit DevCircle to view their profile and posts.",
+                link_url="/devcircle",
+                n_type="follow",
+                user_id=target_user_id
+            )
+        except Exception:
+            pass
+    _invalidate_cache()
+    return {"success": True, "following": following, "followers_count": f_cnt, "target_user_id": target_user_id}
 
 
 def get_people_directory(search='', limit=50, offset=0, viewer_id=''):

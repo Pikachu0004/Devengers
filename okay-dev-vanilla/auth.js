@@ -199,7 +199,7 @@ window.DevengersTrack = function trackDevengersEvent(eventName, params = {}) {
             try {
                 const rawUrl = typeof input === 'string' ? input : (input && input.url) || '';
                 const u = new URL(rawUrl, window.location.origin);
-                if (u.origin === window.location.origin && (u.pathname.startsWith('/api/admin/') || u.pathname.startsWith('/api/user/'))) {
+                if (u.origin === window.location.origin && (u.pathname.startsWith('/api/admin/') || u.pathname.startsWith('/api/user/') || u.pathname === '/api/auth/change-password')) {
                     const tk = localStorage.getItem('devengers_token');
                     if (tk) {
                         const h = new Headers((init && init.headers) || {});

@@ -12,6 +12,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profile Dashboard | Devengers</title>
     <meta name="description" content="Your Devengers developer profile dashboard — followers, DevCircle posts, DSA streak, completed courses, badges & avatars.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="https://www.devengers.org/profile">
+    <meta property="og:type" content="profile">
+    <meta property="og:url" content="https://www.devengers.org/profile">
+    <meta property="og:site_name" content="Devengers">
+    <meta property="og:title" content="Profile Dashboard | Devengers">
+    <meta property="og:description" content="Developer profile dashboard on Devengers — followers, DevCircle posts, DSA streak, completed courses & badges.">
+    <meta property="og:image" content="https://www.devengers.org/og-image.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Profile Dashboard | Devengers">
+    <meta name="twitter:description" content="Developer profile dashboard on Devengers — followers, DevCircle posts, DSA streak, completed courses & badges.">
+    <meta name="twitter:image" content="https://www.devengers.org/og-image.jpg">
     <link rel="icon" type="image/x-icon" href="favicon.ico?v=3">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=3">
     <link rel="apple-touch-icon" href="/Assets/app/icon-192.png?v=2">
@@ -40,6 +52,20 @@
                 linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
             background-size: 24px 24px, 96px 96px, 96px 96px;
+        }
+
+        .prof-curly-card {
+            background-color: #15151b;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cpath d='M0 30 Q 15 5, 30 30 T 60 30 T 90 30 T 120 30' fill='none' stroke='rgba(255,255,255,0.08)' stroke-width='1.5'/%3E%3Cpath d='M0 12 Q 15 -8, 30 12 T 60 12 T 90 12 T 120 12' fill='none' stroke='rgba(255,255,255,0.05)' stroke-width='1.2'/%3E%3Cpath d='M0 48 Q 15 28, 30 48 T 60 48 T 90 48 T 120 48' fill='none' stroke='rgba(255,255,255,0.05)' stroke-width='1.2'/%3E%3C/svg%3E");
+            background-size: 120px 60px;
+        }
+        html[data-theme="peach"] .prof-curly-card {
+            background-color: #FFFFFF !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cpath d='M0 30 Q 15 5, 30 30 T 60 30 T 90 30 T 120 30' fill='none' stroke='rgba(100,116,139,0.22)' stroke-width='1.5'/%3E%3Cpath d='M0 12 Q 15 -8, 30 12 T 60 12 T 90 12 T 120 12' fill='none' stroke='rgba(100,116,139,0.14)' stroke-width='1.2'/%3E%3Cpath d='M0 48 Q 15 28, 30 48 T 60 48 T 90 48 T 120 48' fill='none' stroke='rgba(100,116,139,0.14)' stroke-width='1.2'/%3E%3C/svg%3E") !important;
+            background-size: 120px 60px !important;
+            border-color: #0F172A !important;
+            box-shadow: 4px 4px 0 0 #0F172A !important;
+            color: #0F172A !important;
         }
 
         .stat-pastel-card {
@@ -104,6 +130,10 @@
                 <button type="button" onclick="window.DevengersTheme.toggleTheme()" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
                     <div class="toggle-thumb"></div>
                 </button>
+                <button type="button" id="nav-notification-btn" class="relative w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border-2 border-black/30 flex items-center justify-center text-white transition-colors cursor-pointer" title="Notifications" aria-label="Notifications">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    <span id="nav-notification-dot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#CDFF29] border border-black"></span>
+                </button>
                 <a href="/profile" class="nav-profile-btn group" title="My Profile" aria-label="My Profile">
                     <span class="sr-only">Profile</span>
                     <span class="nav-profile-inner">
@@ -149,8 +179,8 @@
         <!-- PROFILE DASHBOARD (NO BANNER!) -->
         <div id="profile-shell" class="hidden space-y-6">
 
-            <!-- Identity Card (Clean, No Banner!) -->
-            <section class="prof-card rounded-3xl bg-[#15151b] border-3 border-black p-5 sm:p-8 shadow-brutal flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <!-- Identity Card (Clean, No Banner, Grey Curly-Lines Texture!) -->
+            <section class="prof-curly-card rounded-3xl border-3 border-black p-5 sm:p-8 shadow-brutal flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                 <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 text-center sm:text-left min-w-0">
                     <div class="relative shrink-0">
                         <img id="p-avatar" src="Assets/avatars/default-guest.webp" alt="Avatar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-3 border-black shadow-brutal-sm bg-[#1e1b4b]">
@@ -616,14 +646,16 @@
                         if (!ed) return;
                         eduItems.push({
                             school: ed.institution || ed.school || ed.college || ed.title || 'University / College',
-                            detail: [ed.degree || ed.course, ed.field || ed.branch, ed.period || ed.year || ed.grad_year].filter(Boolean).join(' • ')
+                            detail: [ed.degree || ed.course, ed.field || ed.branch, ed.period || ed.year || ed.grad_year].filter(Boolean).join(' • '),
+                            desc: ed.desc || ed.description || ''
                         });
                     });
                 }
                 if (!eduItems.length && (p.college_name || p.course || p.branch)) {
                     eduItems.push({
                         school: p.college_name || 'University / College',
-                        detail: [p.course, p.branch, p.grad_year ? `Class of ${p.grad_year}` : ''].filter(Boolean).join(' • ')
+                        detail: [p.course, p.branch, p.grad_year ? `Class of ${p.grad_year}` : ''].filter(Boolean).join(' • '),
+                        desc: ''
                     });
                 }
                 document.getElementById('p-edu-count').textContent = pad2(eduItems.length);
@@ -632,6 +664,7 @@
                         <div class="prof-subcard rounded-2xl bg-black/30 border border-zinc-800 p-3 space-y-0.5">
                             <div class="prof-heading font-bold text-sm">${esc(ed.school)}</div>
                             ${ed.detail ? `<div class="prof-muted text-xs font-mono text-gray-400">${esc(ed.detail)}</div>` : ''}
+                            ${ed.desc ? `<div class="prof-muted text-xs text-gray-400 pt-0.5">${esc(ed.desc)}</div>` : ''}
                         </div>
                     `).join('');
                 }
@@ -655,7 +688,7 @@
                 if (Array.isArray(p.achievements)) {
                     p.achievements.forEach(a => {
                         if (!a) return;
-                        const txt = typeof a === 'string' ? a : [a.title || a.name, a.issuer || a.org || a.year || a.date].filter(Boolean).join(' • ');
+                        const txt = typeof a === 'string' ? a : [a.title || a.name, a.issuer || a.org || a.year || a.date, a.desc || a.description].filter(Boolean).join(' • ');
                         if (txt) achItems.push(txt);
                     });
                 }

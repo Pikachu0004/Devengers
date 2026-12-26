@@ -3419,17 +3419,6 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             "featured": merged[:10]
         })
 
-    def handle_public_single_event(self, event_id):
-        conn = get_connection()
-        cursor = conn.cursor()
-        cursor.execute("SELECT * FROM events WHERE id = ? AND status = 'Published'", (event_id,))
-        row = cursor.fetchone()
-        conn.close()
-        if not row:
-            self.send_json({"error": "Event not found"}, 404)
-            return
-        self.send_json({"success": True, "event": dict(row)})
-
     def handle_admin_events(self, query):
         category = query.get('category', [''])[0].strip()
         status = query.get('status', [''])[0].strip()
@@ -4816,9 +4805,9 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
     # CERTIFICATE HANDLERS
     # ==========================================
     def handle_certificate_verify(self):
-        body = self.read_json_body()
-        comp_id = body.get("competition_id", "").strip()
-        query = body.get("query", "").strip()
+        body = self.read_json_body() or {}
+        comp_id = str(body.get("competition_id") or "").strip()
+        query = str(body.get("query") or "").strip()
         res = certificate_service.verify_and_fetch_certificate(comp_id, query)
         if not res.get("found"):
             self.send_json({"success": False, "found": False, "message": res.get("message", "Participant not found")}, 404)

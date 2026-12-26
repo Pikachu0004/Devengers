@@ -371,7 +371,7 @@ def get_session_user(token: str) -> dict | None:
             ("SELECT event_id FROM user_applications WHERE user_id = ?", (user_id,)),
             ("""SELECT DISTINCT activity_date FROM user_study_activity WHERE user_id = ?
                 UNION
-                SELECT DISTINCT substr(marked_at, 1, 10) as activity_date FROM user_dsa_progress WHERE user_id = ?""", (user_id, user_id))
+                SELECT DISTINCT substr(marked_at, 1, 10) as activity_date FROM user_dsa_progress WHERE user_id = ? AND status = 'solved'""", (user_id, user_id))
         ])
         completed_ids = [r["course_id"] for r in batch_res[0]]
         applied_ids = [r["event_id"] for r in batch_res[1]]

@@ -11,6 +11,14 @@
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#0b0b0b" />
   <meta property="og:title" content="Account & Profile Settings | Devengers" />
+  <meta property="og:description" content="Manage your Devengers profile picture, avatars, bio, education, certifications, and account security settings." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.devengers.org/settings" />
+  <meta property="og:image" content="https://www.devengers.org/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Account & Profile Settings | Devengers" />
+  <meta name="twitter:description" content="Manage your Devengers profile picture, avatars, bio, education, certifications, and account security settings." />
+  <meta name="twitter:image" content="https://www.devengers.org/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -491,10 +499,10 @@
     let selectedPreset = '';
     let avatarUrl = '';
     const lists = {
-      experience: { label: 'Experience', keys: ['role', 'org', 'period', 'desc'], placeholders: ['Role (e.g. Frontend Intern)', 'Organization', 'Period (e.g. Summer 2026)', 'Short highlight'], items: [] },
-      education: { label: 'Education', keys: ['degree', 'school', 'period', 'desc'], placeholders: ['Degree (e.g. B.Tech CSE)', 'College / School', 'Years (e.g. 2023–2027)', 'CGPA / Focus'], items: [] },
-      achievements: { label: 'Achievements', keys: ['title', 'issuer', 'date', 'desc'], placeholders: ['Achievement title', 'Event / Issuer', 'Date', 'Short note'], items: [] },
-      certifications: { label: 'Certifications', keys: ['title', 'issuer', 'date', 'url'], placeholders: ['Certificate name', 'Issued by', 'Date', 'Credential URL'], items: [] }
+      experience: { label: 'Experience', singular: 'Experience', keys: ['role', 'org', 'period', 'desc'], placeholders: ['Role (e.g. Frontend Intern)', 'Organization', 'Period (e.g. Summer 2026)', 'Short highlight'], items: [] },
+      education: { label: 'Education', singular: 'Education', keys: ['degree', 'school', 'period', 'desc'], placeholders: ['Degree (e.g. B.Tech CSE)', 'College / School', 'Years (e.g. 2023–2027)', 'CGPA / Focus'], items: [] },
+      achievements: { label: 'Achievements', singular: 'Achievement', keys: ['title', 'issuer', 'date', 'desc'], placeholders: ['Achievement title', 'Event / Issuer', 'Date', 'Short note'], items: [] },
+      certifications: { label: 'Certifications', singular: 'Certification', keys: ['title', 'issuer', 'date', 'url'], placeholders: ['Certificate name', 'Issued by', 'Date', 'Credential URL'], items: [] }
     };
 
     function toast(msg, isErr) {
@@ -742,19 +750,22 @@
 
     function renderListEditors() {
       const wrap = document.getElementById('list-editors');
+      if (!wrap) return;
       wrap.innerHTML = Object.entries(lists).map(([group, cfg]) => `
         <div class="space-y-2 border-t border-white/10 pt-3 first:border-t-0 first:pt-0">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">${cfg.label}</h3>
-            <button type="button" onclick="addListItem('${group}')" class="text-[11px] font-bold text-[#CDFF29] hover:underline cursor-pointer">+ Add ${cfg.label.slice(0,-1)}</button>
+            <button type="button" onclick="addListItem('${group}')" class="text-[11px] font-bold text-[#CDFF29] hover:underline cursor-pointer">+ Add ${cfg.singular || cfg.label}</button>
           </div>
           <div class="space-y-2">
-            ${cfg.items.map((item, idx) => `
+            ${(cfg.items || []).map((rawItem, idx) => {
+              const item = (rawItem && typeof rawItem === 'object') ? rawItem : {};
+              return `
               <div class="settings-item-box grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-xl bg-black/25 border border-white/10 relative">
-                ${cfg.keys.map((k, ki) => `<input type="text" class="settings-input text-xs py-2" placeholder="${cfg.placeholders[ki]}" value="${String(item[k] ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}" oninput="lists['${group}'].items[${idx}]['${k}']=this.value" />`).join('')}
+                ${cfg.keys.map((k, ki) => `<input type="text" class="settings-input text-xs py-2" placeholder="${cfg.placeholders[ki]}" value="${String(item[k] ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}" oninput="if(!lists['${group}'].items[${idx}]||typeof lists['${group}'].items[${idx}]!=='object')lists['${group}'].items[${idx}]={};lists['${group}'].items[${idx}]['${k}']=this.value" />`).join('')}
                 <button type="button" onclick="removeListItem('${group}', ${idx})" class="text-[11px] text-red-400 hover:underline sm:col-span-2 text-right cursor-pointer">Remove</button>
-              </div>
-            `).join('') || `<p class="settings-muted text-xs text-zinc-500">No ${cfg.label.toLowerCase()} added yet.</p>`}
+              </div>`;
+            }).join('') || `<p class="settings-muted text-xs text-zinc-500">No ${cfg.label.toLowerCase()} added yet.</p>`}
           </div>
         </div>
       `).join('');
@@ -804,13 +815,14 @@
         if (cachedThumb) avPrev.src = cachedThumb;
         else if (avatarUrl) avPrev.src = (avatarUrl.startsWith('http') || avatarUrl.startsWith('/') || avatarUrl.startsWith('data:')) ? avatarUrl : '/' + avatarUrl;
         if (selectedPreset) document.querySelectorAll('.avatar-preset-btn').forEach(b => b.classList.toggle('selected', b.dataset.preset === selectedPreset));
-        lists.experience.items = Array.isArray(p.experience) ? p.experience : [];
-        lists.education.items = Array.isArray(p.education) ? p.education : [];
-        lists.achievements.items = Array.isArray(p.achievements) ? p.achievements : [];
-        lists.certifications.items = Array.isArray(p.certifications) ? p.certifications : [];
+        lists.experience.items = Array.isArray(p.experience) ? p.experience.filter(x => x && typeof x === 'object') : [];
+        lists.education.items = Array.isArray(p.education) ? p.education.filter(x => x && typeof x === 'object') : [];
+        lists.achievements.items = Array.isArray(p.achievements) ? p.achievements.filter(x => x && typeof x === 'object') : [];
+        lists.certifications.items = Array.isArray(p.certifications) ? p.certifications.filter(x => x && typeof x === 'object') : [];
         updateWordCount();
         renderListEditors();
       } catch (e) {
+        renderListEditors();
         toast('Unable to load settings.', true);
       }
     }
@@ -938,7 +950,10 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', loadSettings);
+    document.addEventListener('DOMContentLoaded', () => {
+      renderListEditors();
+      loadSettings();
+    });
   </script>
 </body>
 </html>

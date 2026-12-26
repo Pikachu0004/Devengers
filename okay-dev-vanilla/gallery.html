@@ -1655,12 +1655,16 @@
             return `${window.location.origin}/gallery?project=${encodeURIComponent(projectId)}`;
         }
 
-        function shareProjectById(e, projectId, projectTitle) {
+        function shareProjectById(e, projectId) {
             if (e) {
                 e.stopPropagation();
                 e.preventDefault();
             }
             const shareUrl = buildProjectShareUrl(projectId);
+            const found = Array.isArray(window.allProjectsCache)
+                ? window.allProjectsCache.find(x => String(x.id) === String(projectId))
+                : (Array.isArray(allProjects) ? allProjects.find(x => String(x.id) === String(projectId)) : null);
+            const projectTitle = found && found.title ? String(found.title) : '';
             const title = projectTitle ? `${projectTitle} • Devengers Showcase` : 'Devengers Community Project';
             if (navigator.share) {
                 navigator.share({ title, url: shareUrl }).catch((err) => {
@@ -1893,7 +1897,7 @@
                                 ${esc(p.category || 'Project')}
                             </span>
                             <button type="button"
-                                    onclick="shareProjectById(event, '${esc(p.id)}', '${esc(p.title)}')"
+                                    onclick="shareProjectById(event, '${esc(p.id)}')"
                                     title="Share project link" aria-label="Share ${esc(p.title)}"
                                     class="gal-thumb-share-btn absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-black/85 hover:bg-[#CDFF29] text-white hover:text-black border border-white/25 hover:border-black flex items-center justify-center transition-colors cursor-pointer">
                                 ${GALLERY_SHARE_SVG}

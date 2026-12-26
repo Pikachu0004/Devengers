@@ -20,8 +20,8 @@ CAT_PATH = os.path.join(REPO_ROOT, "okay-dev-vanilla", "Assets", "pyqs", "pyqs_c
 TARGET_MAP = {
     "Data_Dump/JNTU Hyderabad/": ("jntuh", "Jawaharlal Nehru Technological University Hyderabad", "JNTUH", "University"),
     "Data_Dump/Malla Reddy University/": ("jntuh", "Jawaharlal Nehru Technological University Hyderabad", "JNTUH", "University"),
-    "Data_Dump/PAR-DATA-Anna-University/": ("anna", "Anna University", "Anna University", "University"),
-    "Data_Dump/PAR-DATA-Chennai-Institute-of-Technology-Kanchipuram-TN/": ("anna", "Anna University", "Anna University", "University"),
+    "Data_Dump/PAR-DATA-Anna-University/": ("annauniv", "Anna University", "Anna University", "University"),
+    "Data_Dump/PAR-DATA-Chennai-Institute-of-Technology-Kanchipuram-TN/": ("annauniv", "Anna University", "Anna University", "University"),
     "Data_Dump/AKTU/": ("aktu", "Dr. A.P.J. Abdul Kalam Technical University", "AKTU (UPTU)", "University"),
     "Data_Dump/SPPU/": ("sppu", "Savitribai Phule Pune University", "SPPU (Pune Univ)", "University"),
     "Data_Dump/MAKAUT/": ("makaut", "Maulana Abul Kalam Azad University of Technology", "MAKAUT (WBUT)", "University"),
@@ -113,7 +113,7 @@ def main() -> None:
         matched_prefix = next((pref for pref in TARGET_MAP if path.startswith(pref)), None)
         if not matched_prefix:
             continue
-        yr_m = re.search(r"\b(202[4-9]|203\d)\b", path)
+        yr_m = re.search(r"(?<!\d)(202[4-9]|203\d)(?!\d)", path)
         if not yr_m:
             continue
         yr_int = int(yr_m.group(1))
@@ -157,6 +157,15 @@ def main() -> None:
         })
         existing_urls.add(raw_url)
         added += 1
+
+    # Recalculate paper_count per university
+    counts = {}
+    for p in cat.get("papers", []):
+        uid_p = p.get("university_id")
+        if uid_p:
+            counts[uid_p] = counts.get(uid_p, 0) + 1
+    for u in cat.get("universities", []):
+        u["paper_count"] = counts.get(u.get("id"), 0)
 
     cat["year_window"] = f"{min_year}-{max_year}"
     cat["last_synced_at"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")

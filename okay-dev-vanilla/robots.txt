@@ -37,6 +37,10 @@ Disallow: /profile
 # Search Engine Crawlers
 User-agent: Googlebot
 Allow: /
+Disallow: /admin-*
+Disallow: /api/admin/
+Disallow: /api/auth/
+Disallow: /profile
 
 User-agent: Googlebot-Image
 Allow: /og-image.jpg
@@ -45,6 +49,10 @@ Allow: /Assets/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /admin-*
+Disallow: /api/admin/
+Disallow: /api/auth/
+Disallow: /profile
 
 User-agent: Twitterbot
 Allow: /
