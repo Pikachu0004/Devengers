@@ -337,7 +337,7 @@
             <div class="flex items-end justify-between gap-3 px-1">
                 <div class="min-w-0 max-w-[70%] sm:max-w-2xl">
                     <h1 class="learn-heading font-anton text-5xl sm:text-7xl lg:text-[106px] text-white uppercase leading-[0.9] select-none tracking-tight text-left">
-                        LEARN MORE<span class="text-[#CDFF29]" style="-webkit-text-stroke: 2px #000;">.</span>
+                        LEARN MORE<span class="text-[#7B42F6] ml-1.5 inline-block" style="-webkit-text-stroke: 2px #000;">.</span>
                     </h1>
                     <p class="learn-muted text-gray-300 text-xs sm:text-sm md:text-base leading-snug mt-2 text-left">
                         Structured free courses, official docs &amp; PDF cheatsheets for developers.
@@ -544,11 +544,14 @@
                         <p id="coming-soon-subtitle-text" class="text-[#1E293B] text-sm sm:text-base font-medium leading-relaxed">
                             Upcoming cohort masterclasses in Web Dev, DSA, and winning national &amp; global hackathons.
                         </p>
-                        <form id="waitlist-form" onsubmit="handleWaitlistSubmit(event)" class="flex flex-col sm:flex-row gap-2.5 pt-2 max-w-lg">
-                            <input type="email" id="waitlist-email" required placeholder="Enter email for priority access..." class="bg-white/95 border-2 border-[#0F172A] text-[#0F172A] placeholder-slate-500 rounded-xl px-4 py-2.5 text-sm flex-1 outline-none">
-                            <button type="submit" class="bg-[#0F172A] hover:bg-[#CDFF29] hover:text-black text-white font-mono text-xs font-black uppercase px-5 py-2.5 rounded-xl border-2 border-[#0F172A] shadow-brutal-sm cursor-pointer transition-colors">Get Notified &rarr;</button>
-                        </form>
-                        <div id="waitlist-feedback" class="hidden text-xs font-mono font-bold text-[#0F172A]"></div>
+                        <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                            <a href="/register" class="inline-flex items-center gap-2 bg-[#0F172A] hover:bg-[#CDFF29] hover:text-black text-white font-mono text-xs font-black uppercase tracking-wider px-6 py-3 rounded-xl border-2 border-[#0F172A] shadow-brutal-sm transition-colors">
+                                <span>Sign Up to Get Notified</span><span>&rarr;</span>
+                            </a>
+                            <a href="/login" class="inline-flex items-center gap-1.5 bg-white/90 hover:bg-white text-[#0F172A] font-mono text-xs font-black uppercase tracking-wider px-5 py-3 rounded-xl border-2 border-[#0F172A] shadow-brutal-sm transition-colors">
+                                Sign In
+                            </a>
+                        </div>
                     </div>
                 </div>
 
