@@ -154,28 +154,56 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
+        .font-anton { font-family: 'Anton', Impact, sans-serif; letter-spacing: 0.02em; }
         .cert-glow-mesh {
-            background-color: #0b0c10;
-            background-image: 
-                radial-gradient(circle at 15% 20%, rgba(205, 255, 41, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 85% 75%, rgba(247, 208, 112, 0.09) 0%, transparent 45%),
-                radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 28px 28px;
+            background-color: #111111;
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 24px 24px, 96px 96px, 96px 96px;
         }
 
         .glass-panel {
-            background: rgba(18, 18, 22, 0.75);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 2px solid rgba(255, 255, 255, 0.08);
+            background: #15151b;
+            border: 3px solid #000000;
+            box-shadow: 4px 4px 0 0 #000000;
         }
 
         .glass-panel-gold {
-            background: rgba(22, 20, 16, 0.85);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 2px solid rgba(247, 208, 112, 0.35);
+            background: #18171c;
+            border: 3px solid #000000;
+            box-shadow: 4px 4px 0 0 #000000;
+        }
+
+        /* Light Theme ([data-theme="peach"]) — matches Learn, DSA & Campus! */
+        html[data-theme="peach"] body.cert-glow-mesh {
+            color: #0F172A !important;
+        }
+        html[data-theme="peach"] .cert-heading { color: #0F172A !important; }
+        html[data-theme="peach"] .cert-muted { color: #475569 !important; }
+        html[data-theme="peach"] .glass-panel,
+        html[data-theme="peach"] .glass-panel-gold {
+            background: #FFFFFF !important;
+            border-color: #0F172A !important;
+            box-shadow: 4px 4px 0 0 #0F172A !important;
+            color: #0F172A !important;
+        }
+        html[data-theme="peach"] #search-competition,
+        html[data-theme="peach"] #search-query,
+        html[data-theme="peach"] #search-cert-id {
+            background: #F8FAFC !important;
+            color: #0F172A !important;
+            border-color: #0F172A !important;
+        }
+        html[data-theme="peach"] .cert-tab-bar {
+            background: #F1F5F9 !important;
+            border-color: #CBD5E1 !important;
+        }
+        html[data-theme="peach"] .cert-label {
+            color: #0F172A !important;
         }
 
         /* Certificate Live Stage */
@@ -281,23 +309,19 @@
        ========================================================================== -->
     <main class="w-full max-w-[1300px] mx-auto px-4 sm:px-6 pt-24 sm:pt-32 pb-16 sm:pb-20 flex-1 flex flex-col gap-8 sm:gap-12">
         
-        <!-- HERO HEADLINE -->
-        <header class="text-center flex flex-col items-center gap-3 sm:gap-4 max-w-3xl mx-auto">
-            <div class="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-700/80 shadow-brutal-sm text-[11px] sm:text-xs font-mono text-[#F7D070]">
-                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                <span class="font-bold">OFFICIAL CREDENTIAL VERIFICATION PORTAL</span>
+        <!-- HERO HEADLINE (Matches Devengers Editorial Theme) -->
+        <header class="text-center flex flex-col items-center gap-3 pt-4 sm:pt-6 max-w-4xl mx-auto">
+            <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#CDFF29] text-black font-mono text-[11px] font-black uppercase tracking-wider border-2 border-black shadow-brutal-sm">
+                <span class="w-2 h-2 rounded-full bg-black animate-ping"></span>
+                OFFICIAL CERTIFICATE VERIFICATION
             </div>
 
-            <h1 class="text-2xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight text-white leading-tight">
-                Verify &amp; Claim Your <br>
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#CDFF29] via-[#F7D070] to-[#CDFF29]"
-                      style="-webkit-text-stroke: 1.5px black;">
-                    Official Certificates
-                </span>
+            <h1 class="cert-heading font-anton text-5xl sm:text-7xl lg:text-[96px] uppercase tracking-tight text-white leading-[0.9] select-none">
+                CERTIFICATES<span class="text-[#7B42F6] ml-1.5 inline-block" style="-webkit-text-stroke: 2px #000;">.</span>
             </h1>
 
-            <p class="text-gray-300 text-xs sm:text-base leading-relaxed">
-                Select your competition, enter your registered <strong>Email</strong> or <strong>Full Name</strong>, and our verification engine will instantly locate, dynamically generate, and render your authentic credential.
+            <p class="cert-muted text-gray-300 text-xs sm:text-sm md:text-base lg:whitespace-nowrap leading-relaxed">
+                Verify by <strong>Certificate ID</strong> or fetch via registered <strong>Email / Name</strong> instantly.
             </p>
         </header>
 
@@ -308,7 +332,7 @@
             <div id="search-scanner" class="hidden scanning-beam"></div>
 
             <!-- Verification Mode Switcher: By Name/Email vs Verify by Certificate ID -->
-            <div class="flex flex-wrap items-center gap-2 p-1.5 bg-[#121216] border-2 border-zinc-800 rounded-2xl w-full sm:w-fit">
+            <div class="cert-tab-bar flex flex-wrap items-center gap-2 p-1.5 bg-[#121216] border-2 border-zinc-800 rounded-2xl w-full sm:w-fit">
                 <button type="button" id="tab-mode-roster" onclick="setCertVerifyMode('roster')"
                     class="flex-1 sm:flex-initial px-4 py-2 rounded-xl font-mono text-xs font-black uppercase tracking-wider bg-[#CDFF29] text-black shadow-brutal-sm cursor-pointer transition-all">
                     Name / Email
