@@ -11,14 +11,14 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DSA Arena: 10-Day DSA Sheet &amp; Daily Streak | Devengers</title>
-    <meta name="description" content="Solve 5-10 curated DSA questions daily from Day 1 to Day 10, track your coding streak with checkboxes, and master Arrays, Trees, Graphs & DP on Devengers.">
+    <title>DSA Arena: 510-Question Sheet, 102-Day Roadmap &amp; Streak | Devengers</title>
+    <meta name="description" content="Master all 510 curated DSA questions via a smart 102-day roadmap (5 problems/day) or topic-wise sheet with LeetCode links, monthly streak calendar & progress ring.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://www.devengers.org/dsa">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.devengers.org/dsa">
-    <meta property="og:title" content="DSA Arena: 10-Day DSA Sheet &amp; Daily Streak | Devengers">
-    <meta property="og:description" content="Check off Day 1 to Day 10 DSA questions, build your daily streak, and solve curated LeetCode problems.">
+    <meta property="og:title" content="DSA Arena: 510-Question Sheet, 102-Day Roadmap &amp; Streak | Devengers">
+    <meta property="og:description" content="Solve all 510 DSA questions in 102 days (5/day) or browse by topic. Track your daily streak with a monthly heatmap.">
     <meta property="og:image" content="https://www.devengers.org/og-image.jpg">
 
     <link rel="icon" type="image/x-icon" href="favicon.ico?v=3">
@@ -51,33 +51,58 @@
             background-size: 24px 24px, 96px 96px, 96px 96px;
         }
 
-        /* Square Day Chip Card */
-        .day-chip-card {
-            position: relative;
+        /* Textured Entry Blocks */
+        .tex-peach {
+            background-color: #FFE0C8;
+            background-image:
+                radial-gradient(rgba(15, 23, 42, 0.11) 1.1px, transparent 1.1px),
+                linear-gradient(135deg, #FFECDC 0%, #FFD4B5 55%, #FFC299 100%);
+            background-size: 14px 14px, 100% 100%;
             border: 2.5px solid #000;
-            box-shadow: 3px 3px 0 0 #000;
-            color: #0B0B0F;
-            transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease;
+            box-shadow: 4px 4px 0 0 #000;
+            color: #0F172A;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
         }
-        .day-chip-card:hover {
+        .tex-sky {
+            background-color: #CBEAFF;
+            background-image:
+                linear-gradient(45deg, rgba(15, 23, 42, 0.045) 25%, transparent 25%, transparent 75%, rgba(15, 23, 42, 0.045) 75%),
+                linear-gradient(45deg, rgba(15, 23, 42, 0.045) 25%, transparent 25%, transparent 75%, rgba(15, 23, 42, 0.045) 75%),
+                linear-gradient(135deg, #E0F2FE 0%, #C7E8FF 55%, #DDD6FE 100%);
+            background-size: 18px 18px, 18px 18px, 100% 100%;
+            background-position: 0 0, 9px 9px, 0 0;
+            border: 2.5px solid #000;
+            box-shadow: 4px 4px 0 0 #000;
+            color: #0F172A;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+        .tex-peach:hover, .tex-sky:hover {
             transform: translateY(-3px);
-            box-shadow: 5px 6px 0 0 #000;
-        }
-        .day-chip-card.is-checked {
-            outline: 2.5px solid #000;
-            outline-offset: 2px;
+            box-shadow: 6px 6px 0 0 #000;
         }
 
-        /* Question row */
-        .q-row {
-            transition: transform 0.14s ease, border-color 0.14s ease;
+        /* Small Compact Day Chips (Day 01 → Day 102) */
+        .mini-day-chip {
+            border: 2px solid #000;
+            box-shadow: 2px 2px 0 0 #000;
+            transition: transform 0.12s ease, background-color 0.12s ease;
+            color: #0B0B0F;
         }
-        .q-row:hover {
-            border-color: #CDFF29;
+        .mini-day-chip:hover { transform: translateY(-2px); }
+
+        /* Topic cards */
+        .topic-card {
+            border: 2px solid #000;
+            box-shadow: 3px 3px 0 0 #000;
+            color: #0B0B0F;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
-        .q-row.is-solved {
-            border-color: #10B981 !important;
-        }
+        .topic-card:hover { transform: translateY(-2px); box-shadow: 5px 5px 0 0 #000; }
+
+        /* Question Row */
+        .q-row { transition: border-color 0.14s ease; }
+        .q-row:hover { border-color: #CDFF29; }
+        .q-row.is-solved { border-color: #10B981 !important; }
 
         /* Light Theme ([data-theme="peach"]) */
         html[data-theme="peach"] body { color: #0F172A !important; }
@@ -94,16 +119,19 @@
             border-color: #CBD5E1 !important;
             color: #0F172A !important;
         }
-        html[data-theme="peach"] .q-row:hover {
-            border-color: #0F172A !important;
-        }
+        html[data-theme="peach"] .q-row:hover { border-color: #0F172A !important; }
         html[data-theme="peach"] .q-row .q-title { color: #0F172A !important; }
         html[data-theme="peach"] .dsa-input-wrap {
             background: #F8FAFC !important;
             border-color: #0F172A !important;
         }
         html[data-theme="peach"] .dsa-input-wrap input { color: #0F172A !important; }
-        html[data-theme="peach"] .dsa-border { border-color: rgba(15, 23, 42, 0.16) !important; }
+        html[data-theme="peach"] .dsa-border { border-color: rgba(15, 23, 42, 0.14) !important; }
+        html[data-theme="peach"] .cal-cell-empty {
+            background: #F1F5F9 !important;
+            border-color: #CBD5E1 !important;
+            color: #64748B !important;
+        }
 
         .toast-notify { transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
     </style>
@@ -174,106 +202,167 @@
     </nav>
 
     <!-- MAIN CONTENT -->
-    <main class="flex-grow w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 pt-32 sm:pt-36 md:pt-40 pb-24 space-y-6">
+    <main class="flex-grow w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 pt-32 sm:pt-36 md:pt-40 pb-24 space-y-5">
 
         <!-- HERO HEADER -->
-        <header class="relative pt-1">
-            <div class="flex justify-center mb-4">
+        <header class="pt-1">
+            <div class="flex justify-center mb-3">
                 <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#CDFF29] text-black font-mono text-[11px] font-black uppercase tracking-wider border-2 border-black shadow-brutal-sm">
                     <span class="w-2 h-2 rounded-full bg-black animate-ping"></span>
-                    DAILY DSA &amp; 10-DAY SHEET
+                    510-QUESTION DSA SHEET &amp; STREAK
                 </span>
             </div>
-
-            <div class="flex items-end sm:items-center justify-between gap-3 px-1">
-                <div class="min-w-0 max-w-[66%] sm:max-w-2xl">
-                    <h1 class="dsa-heading font-anton text-5xl sm:text-7xl lg:text-[98px] text-white uppercase leading-[0.9] select-none tracking-tight">
-                        DSA ARENA<span class="text-[#7B42F6] ml-1.5 inline-block" style="-webkit-text-stroke: 2px #000;">.</span>
-                    </h1>
-                    <p class="dsa-muted text-gray-300 text-xs sm:text-sm md:text-base leading-snug mt-2">
-                        Solve 5&ndash;10 curated DSA questions daily<br class="hidden lg:inline"> from Day 1 to Day 10 and build your streak.
-                    </p>
-                </div>
-
-                <!-- Two Square Counter Cards (2-digit Anton numbers) -->
-                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <div class="dsa-surface bg-zinc-900 border-2 border-black rounded-2xl w-[70px] h-[70px] sm:w-[88px] sm:h-[88px] p-1.5 shadow-brutal-sm flex flex-col items-center justify-center text-center gap-0.5">
-                        <span class="dsa-muted text-[8px] sm:text-[9.5px] font-mono font-bold uppercase tracking-widest text-gray-400">Streak</span>
-                        <span id="stat-streak" class="font-anton text-2xl sm:text-4xl text-[#FF6B35] leading-none">00</span>
-                    </div>
-                    <div class="dsa-surface bg-zinc-900 border-2 border-black rounded-2xl w-[70px] h-[70px] sm:w-[88px] sm:h-[88px] p-1.5 shadow-brutal-sm flex flex-col items-center justify-center text-center gap-0.5">
-                        <span class="dsa-muted text-[8px] sm:text-[9.5px] font-mono font-bold uppercase tracking-widest text-gray-400">Solved</span>
-                        <span id="stat-solved" class="font-anton text-2xl sm:text-4xl text-[#00D2FF] leading-none">00</span>
-                    </div>
-                </div>
+            <div class="text-center space-y-1.5">
+                <h1 class="dsa-heading font-anton text-5xl sm:text-7xl lg:text-[92px] text-white uppercase leading-[0.9] select-none tracking-tight">
+                    DSA ARENA<span class="text-[#7B42F6] ml-1.5 inline-block" style="-webkit-text-stroke: 2px #000;">.</span>
+                </h1>
+                <p class="dsa-muted text-gray-300 text-xs sm:text-sm md:text-base max-w-xl mx-auto">
+                    510 curated problems &bull; 5 questions/day &bull; 102-day roadmap &amp; topic-wise sheet.
+                </p>
             </div>
         </header>
 
-        <!-- SLIM PROBLEM OF THE DAY BAR -->
-        <section id="potd-bar" class="dsa-surface rounded-2xl bg-[#15151b] border-2 border-black p-4 sm:p-5 shadow-brutal flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <span class="px-2.5 py-1 rounded-lg bg-[#CDFF29] text-black border-2 border-black font-mono text-[10px] font-black uppercase shrink-0">POTD</span>
-                <div class="min-w-0">
-                    <h2 id="potd-title" class="dsa-heading font-bold text-sm sm:text-base text-white truncate">Loading today's challenge...</h2>
-                    <p id="potd-meta" class="dsa-muted text-[11px] font-mono text-gray-400 truncate">Daily streak problem</p>
-                </div>
+        <!-- STRICT 1-ROW POTD BAR (Never wraps on mobile!) -->
+        <section id="potd-bar" class="dsa-surface rounded-2xl bg-[#15151b] border-2 border-black px-3 sm:px-5 py-2.5 sm:py-3.5 shadow-brutal flex flex-nowrap items-center justify-between gap-2 overflow-hidden">
+            <div class="flex flex-nowrap items-center gap-2 min-w-0 flex-1">
+                <span class="px-2 py-0.5 rounded-md bg-[#CDFF29] text-black border border-black font-mono text-[9.5px] sm:text-[10px] font-black uppercase shrink-0">POTD</span>
+                <span id="potd-title" class="dsa-heading font-bold text-xs sm:text-sm text-white truncate">Loading today's challenge...</span>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-nowrap items-center gap-1.5 shrink-0">
                 <a id="potd-solve-btn" href="https://leetcode.com/problemset/" target="_blank" rel="noopener noreferrer"
-                    class="px-4 py-2 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-black uppercase border-2 border-black shadow-brutal-sm transition-colors whitespace-nowrap">
+                    class="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-mono text-[10.5px] sm:text-xs font-black uppercase border-2 border-black shadow-brutal-sm whitespace-nowrap">
                     Solve &rarr;
                 </a>
-                <button type="button" id="potd-check-btn" onclick="togglePotdSolved()" aria-label="Mark POTD solved" title="Mark Solved"
-                    class="w-9 h-9 rounded-xl bg-white hover:bg-[#CDFF29] text-black border-2 border-black flex items-center justify-center cursor-pointer transition-colors shrink-0">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.4l2.3 2.3 4.8-5.1"/></svg>
+                <button type="button" id="potd-check-btn" onclick="togglePotdSolved()" aria-label="Mark POTD solved"
+                    class="w-8 h-8 rounded-xl bg-white hover:bg-[#CDFF29] text-black border-2 border-black flex items-center justify-center cursor-pointer shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.4l2.3 2.3 4.8-5.1"/></svg>
                 </button>
             </div>
         </section>
 
-        <!-- MAIN WORKSPACE SHEET (Day 1 → Day 10 Square Chips!) -->
-        <section class="dsa-surface rounded-3xl bg-[#15151b] border-3 border-black p-4 sm:p-6 lg:p-8 shadow-brutal space-y-6">
-
-            <!-- Top Bar: Mode Label + Search All 510 -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800/80 dsa-border">
-                <div class="flex items-center gap-2.5">
-                    <span class="dsa-heading font-anton text-xl sm:text-2xl uppercase tracking-wide">10-Day DSA Sheet</span>
-                    <span id="days-done-pill" class="px-2.5 py-0.5 rounded-full bg-[#CDFF29] text-black border-2 border-black font-mono text-[10px] font-black uppercase">00 / 10 Days</span>
+        <!-- 1-ROW STREAK CIRCLE + CURRENT MONTH HEATMAP -->
+        <section class="grid grid-cols-[126px_1fr] sm:grid-cols-[200px_1fr] gap-2.5 sm:gap-4 items-stretch">
+            <!-- Left Chip: Circular Progress Ring + Streak -->
+            <div class="dsa-surface rounded-2xl bg-[#15151b] border-2 border-black p-3 sm:p-4 shadow-brutal flex flex-col items-center justify-center text-center gap-1.5">
+                <div class="relative w-[78px] h-[78px] sm:w-[98px] sm:h-[98px]">
+                    <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="41" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="10"/>
+                        <circle id="progress-ring-arc" cx="50" cy="50" r="41" fill="none" stroke="#34D399" stroke-width="10" stroke-linecap="round"
+                            stroke-dasharray="257.6" stroke-dashoffset="257.6" style="transition: stroke-dashoffset 0.4s ease;"/>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
+                        <span id="stat-solved" class="font-anton text-2xl sm:text-3xl text-[#00D2FF]">00</span>
+                        <span id="stat-total-label" class="dsa-muted text-[9px] font-mono font-bold text-gray-400">/ 510</span>
+                    </div>
                 </div>
+                <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[9.5px] sm:text-[10px] font-black uppercase">
+                    <span>STREAK</span>
+                    <span id="stat-streak">00D</span>
+                </div>
+            </div>
 
-                <div class="dsa-input-wrap flex items-center border-2 border-zinc-700 rounded-xl px-3.5 py-2 bg-black/60 w-full sm:max-w-xs focus-within:border-[#CDFF29] transition-colors">
+            <!-- Right Chip: Current Month Only Pastel Heatmap -->
+            <div class="dsa-surface rounded-2xl bg-[#15151b] border-2 border-black p-3 sm:p-4 shadow-brutal flex flex-col justify-between gap-2 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 id="cal-month-title" class="dsa-heading font-anton text-base sm:text-xl uppercase tracking-wide truncate">Month</h2>
+                    <span id="cal-active-pill" class="px-2 py-0.5 rounded-md bg-[#C4F1BE] text-black border border-black font-mono text-[9px] sm:text-[10px] font-black uppercase whitespace-nowrap">00 Active</span>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center font-mono text-[9px] sm:text-[10px] font-bold dsa-muted text-gray-400">
+                    <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+                </div>
+                <div id="cal-days-grid" class="grid grid-cols-7 gap-1"></div>
+            </div>
+        </section>
+
+        <!-- MAIN WORKSPACE -->
+        <section class="dsa-surface rounded-3xl bg-[#15151b] border-3 border-black p-4 sm:p-6 lg:p-7 shadow-brutal space-y-5">
+
+            <!-- Search Bar Row -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800/80 dsa-border">
+                <span class="dsa-heading font-anton text-xl sm:text-2xl uppercase tracking-wide">DSA Mastery Sheet</span>
+                <div class="dsa-input-wrap flex items-center border-2 border-zinc-700 rounded-xl px-3.5 py-2 bg-black/60 w-full sm:max-w-xs focus-within:border-[#CDFF29]">
                     <svg class="w-4 h-4 text-gray-400 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
-                    <input type="text" id="dsa-search-input" oninput="handleSearch(this.value)" placeholder="Search Questions"
+                    <input type="text" id="dsa-search-input" oninput="handleSearch(this.value)" placeholder="Search 510 Questions"
                         class="outline-none w-full text-xs sm:text-sm font-medium bg-transparent text-white placeholder-gray-500">
                     <button id="dsa-search-clear" onclick="clearSearch()" class="hidden text-[10px] font-mono uppercase text-gray-400 hover:text-white px-1 cursor-pointer">Clear</button>
                 </div>
             </div>
 
-            <!-- VIEW 1: DAY 1 TO DAY 10 SQUARE CHIPS GRID -->
-            <div id="day-grid-view" class="space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                    <p class="dsa-muted text-xs font-mono text-gray-400">Tick a day checkbox or tap any Day card to open its 5&ndash;10 questions.</p>
-                </div>
-                <div id="day-chips-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+            <!-- VIEW 0: TWO TEXTURED ENTRY BLOCKS -->
+            <div id="hub-blocks-view" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                <!-- Block 1: Textured 102-Day Roadmap -->
+                <button type="button" onclick="openRoadmapView()"
+                    class="tex-peach rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-5 cursor-pointer min-h-[190px]">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="px-3 py-1 rounded-full bg-[#0F172A] text-[#CDFF29] font-mono text-[10px] font-black uppercase tracking-wider">5 Questions / Day</span>
+                        <span id="roadmap-days-count" class="font-anton text-2xl text-[#0F172A]">00/102</span>
+                    </div>
+                    <div class="space-y-1.5">
+                        <h3 class="font-anton text-3xl sm:text-4xl uppercase leading-none text-[#0F172A]">102-Day DSA Roadmap</h3>
+                        <p class="text-xs sm:text-sm font-medium text-[#1E293B]">Finish all 510 problems in ~3.4 months. Check off Day 1, Day 2, Day 3 to build your streak.</p>
+                    </div>
+                    <span class="inline-flex self-start items-center gap-1.5 px-4 py-2 rounded-full bg-[#0F172A] text-white font-mono text-xs font-black uppercase">Open Daily Plan &rarr;</span>
+                </button>
+
+                <!-- Block 2: Textured Topic-Wise 510 Sheet -->
+                <button type="button" onclick="openTopicsView()"
+                    class="tex-sky rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-5 cursor-pointer min-h-[190px]">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="px-3 py-1 rounded-full bg-[#0F172A] text-[#BDE6FF] font-mono text-[10px] font-black uppercase tracking-wider">13 Core Topics</span>
+                        <span id="sheet-total-badge" class="font-anton text-2xl text-[#0F172A]">510 Qs</span>
+                    </div>
+                    <div class="space-y-1.5">
+                        <h3 class="font-anton text-3xl sm:text-4xl uppercase leading-none text-[#0F172A]">Topic-Wise Sheet</h3>
+                        <p class="text-xs sm:text-sm font-medium text-[#1E293B]">Browse all 510 curated problems by topic with LeetCode links, solutions &amp; bookmark hearts.</p>
+                    </div>
+                    <span class="inline-flex self-start items-center gap-1.5 px-4 py-2 rounded-full bg-[#0F172A] text-white font-mono text-xs font-black uppercase">Browse Topics &rarr;</span>
+                </button>
             </div>
 
-            <!-- VIEW 2: OPENED DAY (OR SEARCH RESULTS) QUESTIONS LIST -->
-            <div id="day-questions-view" class="hidden space-y-4">
+            <!-- VIEW 1: 102-DAY COMPACT SQUARE CHIPS -->
+            <div id="roadmap-days-view" class="hidden space-y-4">
                 <div class="flex items-center justify-between flex-nowrap gap-2 pb-3 border-b border-zinc-800/80 dsa-border">
                     <div class="flex items-center gap-2 min-w-0 flex-nowrap">
-                        <h2 id="opened-day-title" class="dsa-heading font-anton text-xl sm:text-3xl text-white uppercase truncate">Day 01</h2>
-                        <span id="opened-day-badge" class="px-2.5 py-0.5 rounded-full border-2 border-black text-black font-mono text-[10px] font-black uppercase whitespace-nowrap shrink-0" style="background:#CDFF29;">00 / 07</span>
+                        <h2 class="dsa-heading font-anton text-xl sm:text-3xl uppercase truncate">102-Day Roadmap</h2>
+                        <span id="roadmap-pill" class="px-2.5 py-0.5 rounded-full bg-[#CDFF29] text-black border-2 border-black font-mono text-[10px] font-black uppercase shrink-0">5 / Day</span>
                     </div>
-                    <button type="button" onclick="closeDayView()" aria-label="Back to 10-Day Sheet" title="Back"
-                        class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#CDFF29] hover:bg-white text-black border-2 border-black shadow-brutal-sm cursor-pointer transition-colors flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="19" y1="12" x2="5" y2="12"/>
-                            <polyline points="12 19 5 12 12 5"/>
-                        </svg>
+                    <button type="button" onclick="backToHub()" aria-label="Back"
+                        class="w-9 h-9 rounded-full bg-[#CDFF29] hover:bg-white text-black border-2 border-black shadow-brutal-sm cursor-pointer flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
                     </button>
                 </div>
+                <div id="mini-days-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2"></div>
+            </div>
 
+            <!-- VIEW 2: 13 TOPIC CARDS -->
+            <div id="topics-grid-view" class="hidden space-y-4">
+                <div class="flex items-center justify-between flex-nowrap gap-2 pb-3 border-b border-zinc-800/80 dsa-border">
+                    <div class="flex items-center gap-2 min-w-0 flex-nowrap">
+                        <h2 class="dsa-heading font-anton text-xl sm:text-3xl uppercase truncate">Topic-Wise Sheet</h2>
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#BDE6FF] text-black border-2 border-black font-mono text-[10px] font-black uppercase shrink-0">13 Topics</span>
+                    </div>
+                    <button type="button" onclick="backToHub()" aria-label="Back"
+                        class="w-9 h-9 rounded-full bg-[#CDFF29] hover:bg-white text-black border-2 border-black shadow-brutal-sm cursor-pointer flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    </button>
+                </div>
+                <div id="topics-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
+            </div>
+
+            <!-- VIEW 3: QUESTIONS LIST (for a Day, Topic, or Search) -->
+            <div id="questions-view" class="hidden space-y-4">
+                <div class="flex items-center justify-between flex-nowrap gap-2 pb-3 border-b border-zinc-800/80 dsa-border">
+                    <div class="flex items-center gap-2 min-w-0 flex-nowrap">
+                        <h2 id="questions-title" class="dsa-heading font-anton text-xl sm:text-3xl uppercase truncate">Questions</h2>
+                        <span id="questions-badge" class="px-2.5 py-0.5 rounded-full bg-[#CDFF29] text-black border-2 border-black font-mono text-[10px] font-black uppercase shrink-0">00</span>
+                    </div>
+                    <button type="button" onclick="backFromQuestions()" aria-label="Back"
+                        class="w-9 h-9 rounded-full bg-[#CDFF29] hover:bg-white text-black border-2 border-black shadow-brutal-sm cursor-pointer flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    </button>
+                </div>
                 <div id="questions-list" class="space-y-2.5"></div>
             </div>
 
@@ -510,60 +599,47 @@
         const LS_REVISION_KEY = 'devengers_dsa_revision';
         const LS_STREAK_KEY = 'devengers_dsa_streak';
         const LS_DAYS_KEY = 'devengers_dsa_checked_days';
+        const LS_DATES_KEY = 'devengers_dsa_active_dates';
+        const PROBLEMS_PER_DAY = 5;
 
-        const DAY_PALETTE = [
-            { bg: '#CDFF29', label: 'Arrays', topic: 'arrays' },
-            { bg: '#BDE6FF', label: 'Basics & Math', topic: 'basics' },
-            { bg: '#DCD0FF', label: 'Strings', topic: 'strings' },
-            { bg: '#FFA67F', label: 'Binary Search', topic: 'binary-search' },
-            { bg: '#C4F1BE', label: 'Linked List', topic: 'linked-list' },
-            { bg: '#FFE58F', label: 'Stacks & Queues', topic: 'stack-queue' },
-            { bg: '#FFB3C6', label: 'Recursion & BT', topic: 'recursion' },
-            { bg: '#BDE6FF', label: 'Trees & BST', topic: 'trees' },
-            { bg: '#DCD0FF', label: 'Graphs', topic: 'graphs' },
-            { bg: '#CDFF29', label: 'Dynamic Prog', topic: 'dp' },
-        ];
+        const PASTELS = ['#CDFF29', '#BDE6FF', '#DCD0FF', '#FFA67F', '#C4F1BE', '#FFE58F', '#FFB3C6'];
 
         let allProblems = [];
+        let allTopics = [];
         let dayBuckets = [];
         let potdProblem = null;
         let userSolved = new Set();
+        let userLikes = new Set();
         let checkedDays = new Set();
+        let activeDates = new Set();
         let currentStreak = 0;
-        let currentOpenDayIdx = null;
+        let lastListSource = 'hub'; // 'roadmap' | 'topics' | 'hub'
+        let currentDayNumber = null;
+        let currentTopicId = null;
         let currentUser = null;
 
         const pad2 = (n) => String(Math.max(0, Number(n) || 0)).padStart(2, '0');
+        const todayIso = () => {
+            const d = new Date();
+            return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        };
 
         function loadLocal() {
-            try {
-                const s = JSON.parse(localStorage.getItem(LS_SOLVED_KEY) || '[]');
-                if (Array.isArray(s)) userSolved = new Set(s);
-            } catch (e) {}
-            try {
-                const d = JSON.parse(localStorage.getItem(LS_DAYS_KEY) || '[]');
-                if (Array.isArray(d)) checkedDays = new Set(d);
-            } catch (e) {}
-            try {
-                currentStreak = parseInt(localStorage.getItem(LS_STREAK_KEY) || '0', 10) || 0;
-            } catch (e) {}
+            try { const s = JSON.parse(localStorage.getItem(LS_SOLVED_KEY) || '[]'); if (Array.isArray(s)) userSolved = new Set(s); } catch (e) {}
+            try { const r = JSON.parse(localStorage.getItem(LS_REVISION_KEY) || '[]'); if (Array.isArray(r)) userLikes = new Set(r); } catch (e) {}
+            try { const d = JSON.parse(localStorage.getItem(LS_DAYS_KEY) || '[]'); if (Array.isArray(d)) checkedDays = new Set(d); } catch (e) {}
+            try { const a = JSON.parse(localStorage.getItem(LS_DATES_KEY) || '[]'); if (Array.isArray(a)) activeDates = new Set(a); } catch (e) {}
+            try { currentStreak = parseInt(localStorage.getItem(LS_STREAK_KEY) || '0', 10) || 0; } catch (e) {}
         }
 
         function saveLocal() {
             try {
                 localStorage.setItem(LS_SOLVED_KEY, JSON.stringify(Array.from(userSolved)));
+                localStorage.setItem(LS_REVISION_KEY, JSON.stringify(Array.from(userLikes)));
                 localStorage.setItem(LS_DAYS_KEY, JSON.stringify(Array.from(checkedDays)));
+                localStorage.setItem(LS_DATES_KEY, JSON.stringify(Array.from(activeDates)));
                 localStorage.setItem(LS_STREAK_KEY, String(currentStreak));
             } catch (e) {}
-        }
-
-        function updateStats() {
-            const solvedEl = document.getElementById('stat-solved');
-            const streakEl = document.getElementById('stat-streak');
-            const pillEl = document.getElementById('days-done-pill');
-            if (solvedEl) solvedEl.textContent = pad2(userSolved.size);
-            if (streakEl) streakEl.textContent = pad2(Math.max(currentStreak, checkedDays.size));
-            if (pillEl) pillEl.textContent = `${pad2(checkedDays.size)} / 10 Days`;
         }
 
         function showToast(msg, icon = '✓') {
@@ -571,101 +647,178 @@
             document.getElementById('toast-msg').textContent = msg;
             document.getElementById('toast-icon').textContent = icon;
             t.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
-            setTimeout(() => t.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none'), 2400);
+            setTimeout(() => t.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none'), 2200);
         }
 
-        function buildTenDayBuckets() {
-            const used = new Set();
-            dayBuckets = DAY_PALETTE.map((meta, idx) => {
-                // Pick 7 curated problems per day (5-10 range requested by user)
-                const matching = allProblems.filter(p => {
-                    if (used.has(p.id)) return false;
-                    const tid = String(p.topic_id || '').toLowerCase();
-                    const tn = String(p.topic_name || '').toLowerCase();
-                    return tid.includes(meta.topic) || tn.includes(meta.label.split(' ')[0].toLowerCase());
-                });
-                const picks = matching.slice(0, 7);
-                picks.forEach(p => used.add(p.id));
-                return { day: idx + 1, ...meta, problems: picks };
-            });
+        function updateStatsAndRing() {
+            const total = allProblems.length || 510;
+            const solved = userSolved.size;
+            document.getElementById('stat-solved').textContent = pad2(solved);
+            document.getElementById('stat-total-label').textContent = `/ ${total}`;
+            document.getElementById('stat-streak').textContent = `${pad2(Math.max(currentStreak, checkedDays.size))}D`;
+            document.getElementById('sheet-total-badge').textContent = `${total} Qs`;
+            document.getElementById('roadmap-days-count').textContent = `${pad2(checkedDays.size)}/${dayBuckets.length || 102}`;
 
-            // Top up any day with fewer than 7 problems from remaining sheet items
-            const remaining = allProblems.filter(p => !used.has(p.id));
-            let rIdx = 0;
-            dayBuckets.forEach(b => {
-                while (b.problems.length < 7 && rIdx < remaining.length) {
-                    const p = remaining[rIdx++];
-                    b.problems.push(p);
-                    used.add(p.id);
-                }
+            const arc = document.getElementById('progress-ring-arc');
+            if (arc) {
+                const circ = 257.6;
+                const pct = Math.min(1, solved / Math.max(1, total));
+                arc.style.strokeDashoffset = String(circ * (1 - pct));
+            }
+            renderMonthHeatmap();
+        }
+
+        function renderMonthHeatmap() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const monthName = now.toLocaleString('en-US', { month: 'long' }).toUpperCase();
+            document.getElementById('cal-month-title').textContent = `${monthName} ${year}`;
+
+            const firstDay = new Date(year, month, 1).getDay(); // 0=Sun..6=Sat
+            const mondayOffset = (firstDay + 6) % 7;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const todayStr = todayIso();
+
+            let cells = [];
+            for (let i = 0; i < mondayOffset; i++) cells.push(`<span class="h-5 sm:h-6 rounded-md"></span>`);
+
+            let activeInMonth = 0;
+            for (let d = 1; d <= daysInMonth; d++) {
+                const iso = `${year}-${pad2(month + 1)}-${pad2(d)}`;
+                const isToday = iso === todayStr;
+                const isActive = activeDates.has(iso) || (checkedDays.has(d) && isToday);
+                if (isActive) activeInMonth++;
+                const bgStyle = isActive
+                    ? 'background:#86EFAC;border-color:#0F172A;color:#0F172A;font-weight:900;'
+                    : isToday
+                        ? 'background:#FFE58F;border-color:#0F172A;color:#0F172A;font-weight:900;'
+                        : '';
+                cells.push(`<span class="h-5 sm:h-6 rounded-md border flex items-center justify-center font-mono text-[9px] sm:text-[10px] ${!isActive && !isToday ? 'cal-cell-empty border-zinc-700/80 bg-zinc-900/60 text-gray-500' : ''}" style="${bgStyle}" title="${iso}">${d}</span>`);
+            }
+            document.getElementById('cal-days-grid').innerHTML = cells.join('');
+            document.getElementById('cal-active-pill').textContent = `${pad2(activeInMonth)} Active`;
+        }
+
+        function buildRoadmapBuckets() {
+            // Keep curriculum order from topics -> 510 problems / 5 per day = 102 days!
+            dayBuckets = [];
+            for (let i = 0; i < allProblems.length; i += PROBLEMS_PER_DAY) {
+                const slice = allProblems.slice(i, i + PROBLEMS_PER_DAY);
+                dayBuckets.push({ day: dayBuckets.length + 1, problems: slice });
+            }
+        }
+
+        function showOnly(viewId) {
+            ['hub-blocks-view', 'roadmap-days-view', 'topics-grid-view', 'questions-view'].forEach(id => {
+                document.getElementById(id)?.classList.toggle('hidden', id !== viewId);
             });
         }
 
-        function renderDayChips() {
-            const grid = document.getElementById('day-chips-grid');
-            if (!grid) return;
+        function backToHub() {
+            document.getElementById('dsa-search-input').value = '';
+            document.getElementById('dsa-search-clear')?.classList.add('hidden');
+            currentDayNumber = null;
+            currentTopicId = null;
+            lastListSource = 'hub';
+            showOnly('hub-blocks-view');
+        }
+
+        function backFromQuestions() {
+            if (lastListSource === 'roadmap') openRoadmapView();
+            else if (lastListSource === 'topics') openTopicsView();
+            else backToHub();
+        }
+
+        function openRoadmapView() {
+            lastListSource = 'roadmap';
+            showOnly('roadmap-days-view');
+            const grid = document.getElementById('mini-days-grid');
             grid.innerHTML = dayBuckets.map((b, idx) => {
                 const doneCnt = b.problems.filter(p => userSolved.has(p.id)).length;
-                const isChecked = checkedDays.has(b.day) || (b.problems.length > 0 && doneCnt === b.problems.length);
+                const isDone = checkedDays.has(b.day) || (b.problems.length > 0 && doneCnt === b.problems.length);
+                const bg = isDone ? '#86EFAC' : PASTELS[idx % PASTELS.length];
                 return `
-                <div role="button" tabindex="0" onclick="openDay(${idx})"
-                    onkeydown="if(event.key==='Enter'||event.key===' ') openDay(${idx})"
-                    class="day-chip-card ${isChecked ? 'is-checked' : ''} rounded-2xl p-4 aspect-square flex flex-col justify-between cursor-pointer select-none"
-                    style="background:${b.bg};">
+                <div role="button" tabindex="0" onclick="openDay(${b.day})"
+                    class="mini-day-chip rounded-xl p-2 flex flex-col items-center justify-center gap-1 cursor-pointer aspect-square text-center"
+                    style="background:${bg};">
                     <div class="flex items-center justify-between w-full">
-                        <span class="px-2 py-0.5 rounded-md bg-black/15 font-mono text-[10px] font-black">${pad2(doneCnt)} / ${pad2(b.problems.length)}</span>
-                        <button type="button" onclick="toggleDayCheck(${b.day}, event)" aria-label="Check Day ${b.day}"
-                            class="w-7 h-7 rounded-lg border-2 border-black flex items-center justify-center cursor-pointer transition-colors ${isChecked ? 'bg-black text-[#CDFF29]' : 'bg-white/90 text-transparent hover:bg-white'}">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span class="font-mono text-[8.5px] font-black opacity-75">${pad2(doneCnt)}/${b.problems.length}</span>
+                        <button type="button" onclick="toggleDayDone(${b.day}, event)" aria-label="Mark Day ${b.day} done"
+                            class="w-4 h-4 rounded border border-black flex items-center justify-center cursor-pointer ${isDone ? 'bg-black text-[#CDFF29]' : 'bg-white/90 text-transparent'}">
+                            <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>
                         </button>
                     </div>
-                    <div>
-                        <div class="font-anton text-2xl sm:text-3xl uppercase leading-none">Day ${pad2(b.day)}</div>
-                        <div class="text-[11px] font-bold opacity-80 mt-1 truncate">${esc(b.label)}</div>
-                    </div>
+                    <span class="font-anton text-base sm:text-lg leading-none">D${pad2(b.day)}</span>
                 </div>`;
             }).join('');
         }
 
-        function toggleDayCheck(dayNum, e) {
+        function toggleDayDone(dayNum, e) {
             if (e) { e.preventDefault(); e.stopPropagation(); }
             if (checkedDays.has(dayNum)) {
                 checkedDays.delete(dayNum);
-                currentStreak = Math.max(checkedDays.size, currentStreak - 1);
-                showToast(`Day ${pad2(dayNum)} unchecked`, '○');
             } else {
                 checkedDays.add(dayNum);
+                activeDates.add(todayIso());
                 currentStreak = Math.max(currentStreak + 1, checkedDays.size);
-                showToast(`Day ${pad2(dayNum)} checked! Streak: ${pad2(currentStreak)}`, '🔥');
+                showToast(`Day ${pad2(dayNum)} done!`, '🔥');
             }
             saveLocal();
-            updateStats();
-            renderDayChips();
+            updateStatsAndRing();
+            openRoadmapView();
         }
 
-        function openDay(idx) {
-            currentOpenDayIdx = idx;
-            const b = dayBuckets[idx];
+        function openDay(dayNum) {
+            const b = dayBuckets.find(x => x.day === dayNum);
             if (!b) return;
-            document.getElementById('day-grid-view').classList.add('hidden');
-            document.getElementById('day-questions-view').classList.remove('hidden');
-            document.getElementById('opened-day-title').textContent = `Day ${pad2(b.day)} — ${b.label}`;
-            const badge = document.getElementById('opened-day-badge');
+            currentDayNumber = dayNum;
+            lastListSource = 'roadmap';
+            showOnly('questions-view');
+            document.getElementById('questions-title').textContent = `Day ${pad2(dayNum)} Roadmap`;
             const done = b.problems.filter(p => userSolved.has(p.id)).length;
-            badge.style.background = b.bg;
-            badge.textContent = `${pad2(done)} / ${pad2(b.problems.length)}`;
+            document.getElementById('questions-badge').textContent = `${pad2(done)} / ${pad2(b.problems.length)}`;
             renderQuestions(b.problems);
         }
 
-        function closeDayView() {
-            currentOpenDayIdx = null;
-            const inp = document.getElementById('dsa-search-input');
-            if (inp) inp.value = '';
-            document.getElementById('dsa-search-clear')?.classList.add('hidden');
-            document.getElementById('day-questions-view').classList.add('hidden');
-            document.getElementById('day-grid-view').classList.remove('hidden');
-            renderDayChips();
+        function openTopicsView() {
+            lastListSource = 'topics';
+            showOnly('topics-grid-view');
+            const grid = document.getElementById('topics-cards-grid');
+            grid.innerHTML = allTopics.map((t, idx) => {
+                const bg = PASTELS[idx % PASTELS.length];
+                const tProbs = t.problems || allProblems.filter(p => p.topic_id === t.id);
+                const done = tProbs.filter(p => userSolved.has(p.id)).length;
+                return `
+                <button type="button" onclick="openTopic('${escJs(t.id)}')"
+                    class="topic-card rounded-2xl p-4 sm:p-5 text-left flex flex-col justify-between gap-3 cursor-pointer"
+                    style="background:${bg};">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="px-2 py-0.5 rounded-md bg-black/15 font-mono text-[10px] font-black">${pad2(done)} / ${pad2(tProbs.length)}</span>
+                        <span class="font-mono text-[10px] font-black uppercase bg-black text-white px-2 py-0.5 rounded-full">Open &rarr;</span>
+                    </div>
+                    <div>
+                        <h3 class="font-anton text-xl sm:text-2xl uppercase leading-tight">${esc(t.name)}</h3>
+                        <p class="text-[11px] font-medium opacity-75 line-clamp-2 mt-1">${esc(t.description || 'Curated interview problems')}</p>
+                    </div>
+                </button>`;
+            }).join('');
         }
+
+        function openTopic(topicId) {
+            const t = allTopics.find(x => x.id === topicId);
+            if (!t) return;
+            currentTopicId = topicId;
+            lastListSource = 'topics';
+            showOnly('questions-view');
+            const probs = t.problems || allProblems.filter(p => p.topic_id === topicId);
+            document.getElementById('questions-title').textContent = t.name;
+            const done = probs.filter(p => userSolved.has(p.id)).length;
+            document.getElementById('questions-badge').textContent = `${pad2(done)} / ${pad2(probs.length)}`;
+            renderQuestions(probs);
+        }
+
+        const LEETCODE_SVG = `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-label="LeetCode"><path fill="#FFA116" d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"/></svg>`;
 
         function diffBadge(diff) {
             const d = String(diff || 'Medium').toLowerCase();
@@ -682,37 +835,44 @@
 
         function renderQuestions(list) {
             const wrap = document.getElementById('questions-list');
-            if (!wrap) return;
             if (!list.length) {
                 wrap.innerHTML = `<div class="text-center py-10 dsa-muted text-sm font-mono">No matching questions found.</div>`;
                 return;
             }
             wrap.innerHTML = list.map((p, i) => {
                 const isSolved = userSolved.has(p.id);
+                const isLiked = userLikes.has(p.id);
                 const solveUrl = p.leetcode_url || 'https://leetcode.com/problemset/';
                 const solUrl = p.solution_url || '';
                 return `
-                <div class="q-row ${isSolved ? 'is-solved' : ''} rounded-2xl bg-[#1c1c25] border-2 border-black p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex items-start sm:items-center gap-3 min-w-0">
-                        <button type="button" onclick="toggleSolved('${escJs(p.id)}')" aria-label="Toggle solved"
-                            class="w-8 h-8 rounded-full border-2 border-black flex items-center justify-center cursor-pointer shrink-0 transition-colors ${isSolved ? 'bg-[#CDFF29] text-black' : 'bg-white text-black hover:bg-[#CDFF29]'}">
+                <div class="q-row ${isSolved ? 'is-solved' : ''} rounded-2xl bg-[#1c1c25] border-2 border-black p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+                        <button type="button" onclick="toggleSolved('${escJs(p.id)}')" aria-label="Mark solved"
+                            class="w-8 h-8 rounded-full border-2 border-black flex items-center justify-center cursor-pointer shrink-0 ${isSolved ? 'bg-[#CDFF29] text-black' : 'bg-white text-black hover:bg-[#CDFF29]'}">
                             ${checkSvg(isSolved)}
                         </button>
                         <div class="min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                ${LEETCODE_SVG}
                                 <span class="font-mono text-[10px] dsa-muted text-gray-400 font-bold">${pad2(i + 1)}</span>
                                 ${diffBadge(p.difficulty)}
                             </div>
                             <h3 class="q-title font-bold text-sm sm:text-base text-white leading-snug ${isSolved ? 'line-through opacity-70' : ''}">${esc(p.title)}</h3>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0 pl-11 sm:pl-0">
+                    <div class="flex items-center gap-1.5 shrink-0 pl-10 sm:pl-0">
+                        <button type="button" onclick="toggleLike('${escJs(p.id)}')" aria-label="Save question"
+                            class="w-8 h-8 rounded-xl bg-white hover:bg-[#FFE4E6] border-2 border-black flex items-center justify-center cursor-pointer shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isLiked ? '#EF4444' : 'none'}" stroke="${isLiked ? '#EF4444' : '#000000'}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                        </button>
                         <a href="${esc(solveUrl)}" target="_blank" rel="noopener noreferrer"
-                            class="px-3.5 py-1.5 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-mono text-[11px] font-black uppercase border-2 border-black shadow-brutal-sm transition-colors whitespace-nowrap">
+                            class="px-3.5 py-1.5 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-mono text-[11px] font-black uppercase border-2 border-black shadow-brutal-sm whitespace-nowrap">
                             Solve &rarr;
                         </a>
                         ${solUrl ? `<a href="${esc(solUrl)}" target="_blank" rel="noopener noreferrer"
-                            class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#BDE6FF] text-black font-mono text-[11px] font-bold uppercase border-2 border-black transition-colors whitespace-nowrap">
+                            class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#BDE6FF] text-black font-mono text-[11px] font-bold uppercase border-2 border-black whitespace-nowrap">
                             Sol &#8599;
                         </a>` : ''}
                     </div>
@@ -720,32 +880,44 @@
             }).join('');
         }
 
+        function refreshCurrentQuestionView() {
+            const q = (document.getElementById('dsa-search-input')?.value || '').trim();
+            if (q) return handleSearch(q);
+            if (lastListSource === 'roadmap' && currentDayNumber) return openDay(currentDayNumber);
+            if (lastListSource === 'topics' && currentTopicId) return openTopic(currentTopicId);
+        }
+
+        function toggleLike(probId) {
+            if (userLikes.has(probId)) {
+                userLikes.delete(probId);
+                showToast('Removed bookmark', '♡');
+            } else {
+                userLikes.add(probId);
+                showToast('Bookmarked!', '♥');
+            }
+            saveLocal();
+            refreshCurrentQuestionView();
+        }
+
         async function toggleSolved(probId) {
             if (!probId) return;
-            const nowSolved = !userSolved.has(probId);
-            if (nowSolved) {
-                userSolved.add(probId);
-                showToast('Question solved!', '✓');
-            } else {
+            if (userSolved.has(probId)) {
                 userSolved.delete(probId);
+            } else {
+                userSolved.add(probId);
+                activeDates.add(todayIso());
+                showToast('Question solved!', '✓');
             }
-
-            // Auto-check day if all questions in it are solved
             dayBuckets.forEach(b => {
                 if (b.problems.length && b.problems.every(p => userSolved.has(p.id))) {
                     checkedDays.add(b.day);
                 }
             });
-
             saveLocal();
-            updateStats();
-            if (currentOpenDayIdx !== null) {
-                openDay(currentOpenDayIdx);
-            } else {
-                handleSearch(document.getElementById('dsa-search-input')?.value || '');
-            }
+            updateStatsAndRing();
+            refreshCurrentQuestionView();
+            updatePotdUi();
 
-            // Sync silently to backend if logged in
             if (currentUser) {
                 try {
                     await fetch('/api/user/dsa-progress', {
@@ -759,95 +931,76 @@
 
         function handleSearch(val) {
             const q = String(val || '').trim().toLowerCase();
-            const clearBtn = document.getElementById('dsa-search-clear');
-            if (clearBtn) clearBtn.classList.toggle('hidden', !q);
-            if (!q) {
-                if (currentOpenDayIdx !== null) openDay(currentOpenDayIdx);
-                else closeDayView();
-                return;
-            }
-            document.getElementById('day-grid-view').classList.add('hidden');
-            document.getElementById('day-questions-view').classList.remove('hidden');
+            document.getElementById('dsa-search-clear')?.classList.toggle('hidden', !q);
+            if (!q) { backToHub(); return; }
+            lastListSource = 'hub';
+            showOnly('questions-view');
             const matches = allProblems.filter(p =>
                 `${p.title || ''} ${p.topic_name || ''} ${p.difficulty || ''}`.toLowerCase().includes(q)
-            ).slice(0, 40);
-            document.getElementById('opened-day-title').textContent = 'Search Results';
-            const badge = document.getElementById('opened-day-badge');
-            badge.style.background = '#CDFF29';
-            badge.textContent = `${pad2(matches.length)} found`;
+            ).slice(0, 60);
+            document.getElementById('questions-title').textContent = 'Search Results';
+            document.getElementById('questions-badge').textContent = `${pad2(matches.length)} found`;
             renderQuestions(matches);
         }
 
         function clearSearch() {
             const inp = document.getElementById('dsa-search-input');
             if (inp) inp.value = '';
-            handleSearch('');
+            backToHub();
         }
 
         function togglePotdSolved() {
             if (!potdProblem || !potdProblem.id) return;
             toggleSolved(potdProblem.id);
-            updatePotdUi();
         }
 
         function updatePotdUi() {
             if (!potdProblem) return;
             document.getElementById('potd-title').textContent = potdProblem.title || 'Problem of the Day';
-            document.getElementById('potd-meta').textContent = `${potdProblem.difficulty || 'Medium'} • ${potdProblem.topic_name || 'Daily Streak Challenge'}`;
             const btn = document.getElementById('potd-solve-btn');
             if (btn) btn.href = potdProblem.leetcode_url || potdProblem.url || 'https://leetcode.com/problemset/';
             const chk = document.getElementById('potd-check-btn');
             if (chk) {
                 const done = userSolved.has(potdProblem.id);
-                chk.className = `w-9 h-9 rounded-xl border-2 border-black flex items-center justify-center cursor-pointer transition-colors shrink-0 ${done ? 'bg-[#CDFF29] text-black' : 'bg-white hover:bg-[#CDFF29] text-black'}`;
+                chk.className = `w-8 h-8 rounded-xl border-2 border-black flex items-center justify-center cursor-pointer shrink-0 ${done ? 'bg-[#CDFF29] text-black' : 'bg-white hover:bg-[#CDFF29] text-black'}`;
                 chk.innerHTML = checkSvg(done);
             }
         }
 
-        function esc(s) {
-            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        }
-        function escJs(s) {
-            return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        }
+        function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function escJs(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
 
         async function initDsa() {
             loadLocal();
-            updateStats();
+            renderMonthHeatmap();
 
-            // Static fast JSON load (0 Render bytes!)
             try {
                 const res = await fetch('/Assets/dsa/dsa_sheet.json');
                 const data = await res.json();
-                allProblems = data.problems || data || [];
+                allProblems = data.problems || [];
+                allTopics = data.topics || [];
             } catch (e) {
                 try {
                     const res = await fetch('/api/dsa/sheet');
                     const data = await res.json();
                     allProblems = data.problems || [];
+                    allTopics = data.topics || [];
                 } catch (err) {}
             }
 
-            buildTenDayBuckets();
-            renderDayChips();
+            buildRoadmapBuckets();
+            updateStatsAndRing();
 
-            // Load POTD (or fallback to Day 1 problem 1)
             try {
                 const pRes = await fetch('/api/dsa/potd');
                 const pData = await pRes.json();
-                if (pData && pData.problem) potdProblem = pData.problem;
-                else if (pData && pData.title) potdProblem = pData;
+                potdProblem = pData?.problem || (pData?.title ? pData : null);
             } catch (e) {}
-            if (!potdProblem && dayBuckets[0] && dayBuckets[0].problems[0]) {
-                potdProblem = dayBuckets[0].problems[0];
-            }
+            if (!potdProblem && allProblems.length) potdProblem = allProblems[0];
             updatePotdUi();
 
-            // Check auth & sync progress if signed in
             try {
-                const user = (window.DevengersAuth && window.DevengersAuth.getUser)
-                    ? await window.DevengersAuth.getUser()
-                    : null;
+                const user = (window.DevengersAuth && window.DevengersAuth.getUser) ? await window.DevengersAuth.getUser() : null;
                 if (user) {
                     currentUser = user;
                     const sRes = await fetch('/api/user/dsa-progress');
@@ -856,8 +1009,7 @@
                         (sData.solved_ids || []).forEach(id => userSolved.add(id));
                         if (sData.streak) currentStreak = Math.max(currentStreak, sData.streak);
                         saveLocal();
-                        updateStats();
-                        renderDayChips();
+                        updateStatsAndRing();
                         updatePotdUi();
                     }
                 }
