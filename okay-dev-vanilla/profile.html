@@ -1,236 +1,230 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Developer Profile | Devengers</title>
-  <meta name="description" content="Public LinkedIn-style developer profile on Devengers & DevCircle." />
-  <meta property="og:image" content="https://www.devengers.org/og-image.jpg" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="canonical" href="https://www.devengers.org/profile" />
-  <link rel="icon" type="image/png" href="favicon.png" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#0b0b0b" />
-  <meta property="og:title" content="Developer Profile | Devengers" />
-  <meta name="robots" content="noindex, nofollow" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="theme.js"></script>
-  <script src="pwa.js" defer></script>
-  <link rel="stylesheet" href="style.css?v=20261221b" />
-  <style>
-    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
-    .li-card { background: #14141c; border: 1px solid rgba(255,255,255,0.1); border-radius: 1.25rem; overflow: hidden; }
-    .li-banner { background: linear-gradient(120deg, #4c1d95 0%, #7B42F6 45%, #0f766e 100%); }
-    .li-toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; padding: 0.7rem 1.2rem; border-radius: 9999px; font-weight: 700; font-size: 0.8rem; box-shadow: 0 12px 32px rgba(0,0,0,0.35); }
-    html[data-theme="peach"] .li-card { background: #ffffff; border-color: rgba(15,23,42,0.12); box-shadow: 0 6px 24px rgba(15,23,42,0.06); }
-    html[data-theme="peach"] .li-muted { color: #475569 !important; }
-    html[data-theme="peach"] h1, html[data-theme="peach"] h2, html[data-theme="peach"] h3 { color: #0f172a !important; }
-    html[data-theme="peach"] .li-chip { background: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15,23,42,0.15) !important; }
-    html[data-theme="peach"] #p-avatar { border-color: #ffffff !important; }
-    html[data-theme="peach"] #p-tagline { color: #365314 !important; }
-    html[data-theme="peach"] #p-verified { background: #d1fae5 !important; color: #065f46 !important; border-color: #34d399 !important; }
-    html[data-theme="peach"] #st-rep { color: #365314 !important; }
-    html[data-theme="peach"] .li-stat-box { background: #f1f5f9 !important; }
-    html[data-theme="peach"] .li-item-card { background: #f8fafc !important; border-color: rgba(15,23,42,0.1) !important; }
-    html[data-theme="peach"] #edit-settings-btn { border: 2px solid #000 !important; }
-  </style>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GZBD6494KT"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-GZBD6494KT');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Dashboard | Devengers</title>
+    <meta name="description" content="Your Devengers developer profile dashboard — followers, DevCircle posts, DSA streak, completed courses, badges & avatars.">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=3">
+    <link rel="apple-touch-icon" href="/Assets/app/icon-192.png?v=2">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Google+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css?v=20261221b">
+    <script src="theme.js"></script>
+    <script src="auth.js"></script>
+
+    <style>
+        body {
+            font-family: 'Google Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: #111111;
+        }
+        .font-anton { font-family: 'Anton', Impact, sans-serif; letter-spacing: 0.02em; }
+        .shadow-brutal { box-shadow: 4px 4px 0 0 #000; }
+        .shadow-brutal-sm { box-shadow: 2px 2px 0 0 #000; }
+
+        .bg-grid-subtle {
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 24px 24px, 96px 96px, 96px 96px;
+        }
+
+        .stat-pastel-card {
+            border: 2.5px solid #000;
+            box-shadow: 3px 3px 0 0 #000;
+            color: #0F172A;
+            transition: transform 0.15s ease;
+        }
+        .stat-pastel-card:hover { transform: translateY(-2px); }
+
+        html[data-theme="peach"] body { color: #0F172A !important; }
+        html[data-theme="peach"] .prof-card {
+            background: #FFFFFF !important;
+            border-color: #0F172A !important;
+            color: #0F172A !important;
+            box-shadow: 4px 4px 0 0 #0F172A !important;
+        }
+        html[data-theme="peach"] .prof-subcard {
+            background: #F8FAFC !important;
+            border-color: #CBD5E1 !important;
+            color: #0F172A !important;
+        }
+        html[data-theme="peach"] .prof-heading { color: #0F172A !important; }
+        html[data-theme="peach"] .prof-muted { color: #475569 !important; }
+        html[data-theme="peach"] .prof-border { border-color: rgba(15, 23, 42, 0.14) !important; }
+
+        .toast-notify { transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    </style>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Devengers">
+    <script src="/pwa.js" defer></script>
 </head>
-<body class="bg-[#09090d] text-white min-h-screen overflow-x-hidden">
-  <!-- Standard Devengers Navbar -->
-  <nav class="devengers-navbar-fixed">
-    <div class="devengers-navbar-notch">
-      <a href="/" class="devengers-nav-logo flex items-center gap-2 shrink-0">
-        <span class="font-black text-xl md:text-2xl tracking-tight uppercase" style="-webkit-text-stroke: 1.5px black; color: #CDFF29; text-shadow: 2px 2px 0 #000;">DEVENGERS</span>
-      </a>
-      <div class="hidden md:flex items-center gap-4 text-[12px] font-bold uppercase tracking-wide text-white">
-        <a href="/events" class="nav-link">Events</a>
-        <a href="/learn" class="nav-link">Learn</a>
-        <a href="/campus" class="nav-link">Campus Resource</a>
-        <a href="/dsa" class="nav-link">DSA Streak</a>
-        <a href="/gallery" class="nav-link">Gallery</a>
-        <a href="/certificates" class="nav-link">Certificates</a>
-        <a href="/refer-rank" class="nav-link">Refer Rank</a>
-        <a href="/devcircle" class="nav-link">DevCircle</a>
-        <a href="/about" class="nav-link">About</a>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="window.DevengersTheme.toggleTheme()" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
-          <div class="toggle-thumb"></div>
-        </button>
-        <div class="relative">
-          <button type="button" id="nav-notification-btn" onclick="window.DevengersNotifications.toggleDropdown(event)" class="nav-notification-btn flex items-center justify-center w-8 h-8 text-white/85 hover:text-white transition-colors relative cursor-pointer" title="Notifications" aria-label="Notifications">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-            </svg>
-            <span id="nav-notification-dot" class="nav-notification-dot hidden"></span>
-          </button>
-        </div>
-        <a href="/profile" class="nav-profile-btn" title="My Profile" aria-label="My Profile"><span class="sr-only">Profile</span></a>
-        <a href="/login" class="nav-auth-link hidden md:inline-flex px-2.5 py-1 text-white text-xs font-bold uppercase">Login</a>
-        <a href="/register" class="nav-auth-link hidden md:inline-flex px-3.5 py-1.5 rounded-full bg-white text-black border-2 border-black text-xs font-black uppercase">Sign Up &rarr;</a>
-      </div>
-    </div>
-  </nav>
+<body class="m-0 p-0 overflow-x-hidden antialiased text-white min-h-screen flex flex-col bg-grid-subtle">
 
-  <main class="max-w-6xl mx-auto px-3.5 sm:px-5 pt-24 pb-16">
-    <div id="profile-loading" class="li-card p-8 text-center animate-pulse">
-      <div class="w-10 h-10 rounded-full border-2 border-[#CDFF29]/30 border-t-[#CDFF29] animate-spin mx-auto mb-3"></div>
-      <p class="li-muted text-xs font-semibold text-zinc-400">Loading profile…</p>
+    <div id="toast" class="toast-notify fixed bottom-6 right-6 z-[70] transform translate-y-24 opacity-0 pointer-events-none bg-black/95 border-2 border-[#CDFF29] text-white px-5 py-3 rounded-2xl shadow-brutal font-mono text-xs flex items-center gap-2">
+        <span id="toast-icon">✓</span>
+        <span id="toast-msg">Copied!</span>
     </div>
 
-    <div id="profile-content" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- MAIN LINKEDIN COLUMN (8 cols) -->
-      <div class="lg:col-span-8 space-y-5 min-w-0">
-        <!-- Hero LinkedIn Card -->
-        <section class="li-card">
-          <div id="p-banner" class="li-banner aspect-[4/1] min-h-[120px] max-h-[210px] w-full bg-cover bg-center relative">
-            <a id="banner-edit-btn" href="/settings" title="Edit banner & photo" aria-label="Edit banner" class="hidden absolute top-3 right-3 w-9 h-9 rounded-full bg-black/75 hover:bg-[#CDFF29] text-white hover:text-black items-center justify-center border border-white/25 transition-colors">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <!-- NAVIGATION -->
+    <nav class="devengers-navbar-fixed fixed top-6 left-0 w-full z-50 flex justify-center px-4">
+        <div class="devengers-navbar-notch bg-[#7B42F6] shadow-brutal border-4 border-black rounded-full px-6 md:px-8 py-3 w-full max-w-[1400px] flex items-center justify-between">
+            <a href="/" class="flex items-center group select-none" title="Devengers Home">
+                <div class="devengers-nav-logo font-black text-2xl md:text-[30px] tracking-tighter uppercase rounded-full"
+                    style="-webkit-text-stroke: 2px black; color: #CDFF29; text-shadow: 3px 3px 0px black; line-height: 1;">
+                    <span class="logo-char">D</span><span class="logo-char">E</span><span class="logo-char">V</span><span class="logo-char">E</span><span class="logo-char">N</span><span class="logo-char">G</span><span class="logo-char">E</span><span class="logo-char">R</span><span class="logo-char">S</span>
+                </div>
             </a>
-          </div>
-          <div class="px-5 sm:px-7 pb-6">
-            <div class="flex items-end justify-between gap-3 -mt-12 sm:-mt-16 mb-3 flex-wrap relative z-10">
-              <img id="p-avatar" src="Assets/avatars/boy-coder.webp" referrerpolicy="no-referrer" alt="Profile avatar" class="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-[#14141c] bg-[#1e1b4b] shadow-xl relative z-10" />
-              <div class="flex items-center gap-2 flex-wrap">
-                <button type="button" onclick="shareProfile()" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold border border-white/15 cursor-pointer">
-                  Share Profile
+            <div class="hidden md:flex gap-4 lg:gap-6 text-[11px] font-bold uppercase tracking-widest text-white/80 whitespace-nowrap">
+                <a href="/events" class="nav-link">Events</a>
+                <a href="/learn" class="nav-link">Learn</a>
+                <a href="/campus" class="nav-link">Campus Resource</a>
+                <a href="/dsa" class="nav-link">DSA Streak</a>
+                <a href="/gallery" class="nav-link">Gallery</a>
+                <a href="/certificates" class="nav-link">Certificates</a>
+                <a href="/refer-rank" class="nav-link">Refer Rank</a>
+                <a href="/about" class="nav-link">About</a>
+            </div>
+            <div class="flex items-center gap-3 sm:gap-4">
+                <button type="button" onclick="window.DevengersTheme.toggleTheme()" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
+                    <div class="toggle-thumb"></div>
                 </button>
-                <a id="edit-settings-btn" href="/settings" class="hidden items-center gap-1.5 px-4 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-extrabold hover:bg-white transition-colors">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                  Enhance / Settings
+                <a href="/profile" class="nav-profile-btn group" title="My Profile" aria-label="My Profile">
+                    <span class="sr-only">Profile</span>
+                    <span class="nav-profile-inner">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </span>
                 </a>
-              </div>
+                <a href="/login" class="hidden md:block text-[11px] font-bold uppercase tracking-widest text-white/80 hover:text-white transition-colors">LOGIN</a>
+                <a href="/register" class="bg-white text-black px-5 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest hover:bg-[#CDFF29] transition-colors flex items-center gap-1.5 shadow-sm">
+                    SIGN UP <span class="font-normal text-sm leading-none">&rarr;</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 md:pt-40 pb-24 space-y-6">
+
+        <!-- HERO TITLE -->
+        <header class="text-center space-y-2">
+            <div class="flex justify-center">
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#CDFF29] text-black font-mono text-[11px] font-black uppercase tracking-wider border-2 border-black shadow-brutal-sm">
+                    <span class="w-2 h-2 rounded-full bg-black animate-ping"></span>
+                    DEVELOPER DASHBOARD
+                </span>
+            </div>
+            <h1 class="prof-heading font-anton text-5xl sm:text-7xl lg:text-[90px] uppercase leading-[0.9] text-white select-none">
+                PROFILE<span class="text-[#7B42F6] ml-1.5 inline-block" style="-webkit-text-stroke: 2px #000;">.</span>
+            </h1>
+        </header>
+
+        <!-- GUEST BAR (When not signed in and not viewing a public profile) -->
+        <div id="guest-card" class="hidden prof-card rounded-3xl bg-[#15151b] border-3 border-black p-8 text-center shadow-brutal space-y-4">
+            <img src="Assets/avatars/avatar-02.webp" alt="Default Avatar" class="w-20 h-20 rounded-full mx-auto border-3 border-black object-cover shadow-brutal-sm">
+            <h2 class="prof-heading font-anton text-3xl uppercase">Sign In to View Your Profile</h2>
+            <p class="prof-muted text-sm text-gray-400 max-w-md mx-auto">Track your followers, DevCircle posts, DSA streak, courses, badges, and pick your custom avatar.</p>
+            <div class="flex justify-center gap-3 pt-1">
+                <a href="/login?redirect=/profile" class="px-6 py-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-black uppercase border-2 border-black shadow-brutal-sm">Sign In &rarr;</a>
+                <a href="/register?redirect=/profile" class="px-6 py-3 rounded-xl bg-white hover:bg-[#BDE6FF] text-black font-mono text-xs font-black uppercase border-2 border-black">Sign Up</a>
+            </div>
+        </div>
+
+        <!-- PROFILE DASHBOARD (NO BANNER!) -->
+        <div id="profile-shell" class="hidden space-y-6">
+
+            <!-- Identity Card (Clean, No Banner!) -->
+            <section class="prof-card rounded-3xl bg-[#15151b] border-3 border-black p-5 sm:p-8 shadow-brutal flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 text-center sm:text-left min-w-0">
+                    <div class="relative shrink-0">
+                        <img id="p-avatar" src="Assets/avatars/avatar-02.webp" alt="Avatar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-3 border-black shadow-brutal-sm bg-[#1e1b4b]">
+                    </div>
+                    <div class="min-w-0 space-y-1.5">
+                        <h2 id="p-name" class="prof-heading font-anton text-3xl sm:text-4xl uppercase leading-none truncate">Developer</h2>
+                        <p id="p-headline" class="prof-muted text-xs sm:text-sm font-semibold text-gray-300">Student Builder on Devengers</p>
+                        <div id="p-chips" class="flex flex-wrap justify-center sm:justify-start gap-1.5 pt-1"></div>
+                        <p id="p-bio" class="prof-muted text-xs sm:text-sm text-gray-400 max-w-xl leading-relaxed pt-1"></p>
+                    </div>
+                </div>
+
+                <div class="flex flex-row sm:flex-col items-center justify-center gap-2 shrink-0">
+                    <a id="edit-profile-btn" href="/settings" class="px-5 py-2.5 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-black uppercase border-2 border-black shadow-brutal-sm whitespace-nowrap transition-colors">
+                        Edit Profile &amp; Avatar
+                    </a>
+                    <button type="button" onclick="shareProfile()" class="px-5 py-2 rounded-xl bg-white hover:bg-[#BDE6FF] text-black font-mono text-xs font-bold uppercase border-2 border-black whitespace-nowrap cursor-pointer transition-colors">
+                        Share Profile &#8599;
+                    </button>
+                </div>
+            </section>
+
+            <!-- 6-CARD PASTEL ACTIVITY DASHBOARD -->
+            <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+                <div class="stat-pastel-card rounded-2xl p-4 text-center" style="background:#CDFF29;">
+                    <div id="st-followers" class="font-anton text-3xl sm:text-4xl leading-none">00</div>
+                    <div class="text-[10px] font-mono font-black uppercase mt-1">Followers</div>
+                </div>
+                <div class="stat-pastel-card rounded-2xl p-4 text-center" style="background:#BDE6FF;">
+                    <div id="st-posts" class="font-anton text-3xl sm:text-4xl leading-none">00</div>
+                    <div class="text-[10px] font-mono font-black uppercase mt-1">Posts</div>
+                </div>
+                <div class="stat-pastel-card rounded-2xl p-4 text-center" style="background:#DCD0FF;">
+                    <div id="st-dsa-solved" class="font-anton text-3xl sm:text-4xl leading-none">00</div>
+                    <div class="text-[10px] font-mono font-black uppercase mt-1">DSA Solved</div>
+                </div>
+                <div class="stat-pastel-card rounded-2xl p-4 text-center" style="background:#FFA67F;">
+                    <div id="st-dsa-streak" class="font-anton text-3xl sm:text-4xl leading-none">00</div>
+                    <div class="text-[10px] font-mono font-black uppercase mt-1">DSA Streak</div>
+                </div>
+                <div class="stat-pastel-card rounded-2xl p-4 text-center" style="background:#C4F1BE;">
+                    <div id="st-courses" class="font-anton text-3xl sm:text-4xl leading-none">00</div>
+                    <div class="text-[10px] font-mono font-black uppercase mt-1">Courses Done</div>
+                </div>
+                <div class="stat-pastel-card rounded-2xl p-4 text-center" style="background:#FFE58F;">
+                    <div id="st-badges" class="font-anton text-3xl sm:text-4xl leading-none">00</div>
+                    <div class="text-[10px] font-mono font-black uppercase mt-1">Badges</div>
+                </div>
+            </section>
+
+            <!-- QUICK HUB LINKS + SKILLS -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <section class="prof-card rounded-3xl bg-[#15151b] border-2 border-black p-5 shadow-brutal space-y-3">
+                    <h3 class="prof-heading font-anton text-xl uppercase">Skills &amp; Tech Stack</h3>
+                    <div id="p-skills" class="flex flex-wrap gap-2">
+                        <span class="prof-muted text-xs font-mono text-gray-400">Add your skills in Edit Profile &amp; Avatar.</span>
+                    </div>
+                </section>
+
+                <section class="prof-card rounded-3xl bg-[#15151b] border-2 border-black p-5 shadow-brutal space-y-3">
+                    <h3 class="prof-heading font-anton text-xl uppercase">Jump Back In</h3>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <a href="/devcircle" class="rounded-xl bg-[#BDE6FF] text-black border-2 border-black px-3.5 py-2.5 font-mono text-xs font-black uppercase shadow-brutal-sm hover:-translate-y-0.5 transition-transform">DevCircle &rarr;</a>
+                        <a href="/dsa" class="rounded-xl bg-[#CDFF29] text-black border-2 border-black px-3.5 py-2.5 font-mono text-xs font-black uppercase shadow-brutal-sm hover:-translate-y-0.5 transition-transform">DSA Arena &rarr;</a>
+                        <a href="/learn" class="rounded-xl bg-[#DCD0FF] text-black border-2 border-black px-3.5 py-2.5 font-mono text-xs font-black uppercase shadow-brutal-sm hover:-translate-y-0.5 transition-transform">Learn More &rarr;</a>
+                        <a href="/certificates" class="rounded-xl bg-[#FFE58F] text-black border-2 border-black px-3.5 py-2.5 font-mono text-xs font-black uppercase shadow-brutal-sm hover:-translate-y-0.5 transition-transform">Certificates &rarr;</a>
+                    </div>
+                </section>
             </div>
 
-            <div class="space-y-1.5">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h1 id="p-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight">—</h1>
-                <span id="p-verified" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-[10px] font-extrabold uppercase">✓ Verified</span>
-              </div>
-              <p id="p-tagline" class="text-sm sm:text-base font-semibold text-[#CDFF29]">Developer</p>
-              <p id="p-meta" class="li-muted text-xs text-zinc-400">—</p>
-              <div id="p-custom-link" class="pt-0.5"></div>
-              <div id="p-socials" class="flex items-center gap-2 pt-2.5 flex-wrap"></div>
-            </div>
-          </div>
-        </section>
+        </div>
+    </main>
 
-        <!-- Dashboard Analytics Card (LinkedIn Style) -->
-        <section class="li-card p-5 sm:p-6 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base sm:text-lg font-extrabold">Dashboard</h2>
-            <span class="li-muted text-[11px] font-semibold text-zinc-400">Live DevCircle Activity</span>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="li-stat-box p-3.5 rounded-xl bg-white/5 border border-white/10">
-              <div id="st-rep" class="text-xl font-extrabold text-[#CDFF29]">0</div>
-              <div class="li-muted text-[11px] font-semibold text-zinc-400 mt-0.5">Reputation pts</div>
-            </div>
-            <div class="li-stat-box p-3.5 rounded-xl bg-white/5 border border-white/10">
-              <div id="st-streak" class="text-xl font-extrabold">0d</div>
-              <div class="li-muted text-[11px] font-semibold text-zinc-400 mt-0.5">Daily streak</div>
-            </div>
-            <div class="li-stat-box p-3.5 rounded-xl bg-white/5 border border-white/10">
-              <div id="st-posts" class="text-xl font-extrabold">0</div>
-              <div class="li-muted text-[11px] font-semibold text-zinc-400 mt-0.5">DevCircle posts</div>
-            </div>
-            <div class="li-stat-box p-3.5 rounded-xl bg-white/5 border border-white/10">
-              <div id="st-answers" class="text-xl font-extrabold">0</div>
-              <div class="li-muted text-[11px] font-semibold text-zinc-400 mt-0.5">Solved doubts</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- About -->
-        <section class="li-card p-5 sm:p-6 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base sm:text-lg font-extrabold">About</h2>
-            <a id="about-edit-link" href="/settings" class="hidden text-xs font-bold text-[#CDFF29] hover:underline">Edit →</a>
-          </div>
-          <p id="p-bio" class="li-muted text-sm text-zinc-300 leading-relaxed whitespace-pre-line">No bio added yet.</p>
-          <div id="p-skills" class="flex flex-wrap gap-1.5 pt-1"></div>
-        </section>
-
-        <!-- Featured Showcase (Projects — Horizontal LinkedIn Cards) -->
-        <section class="li-card p-5 sm:p-6 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base sm:text-lg font-extrabold">Featured &amp; Projects</h2>
-            <a href="/gallery" class="text-xs font-bold text-[#CDFF29] hover:underline">Open Gallery →</a>
-          </div>
-          <div id="p-projects" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </section>
-
-        <!-- DevCircle Activity -->
-        <section class="li-card p-5 sm:p-6 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base sm:text-lg font-extrabold">Activity</h2>
-            <a href="/devcircle" class="text-xs font-bold text-[#CDFF29] hover:underline">Open DevCircle →</a>
-          </div>
-          <div id="p-posts" class="space-y-2.5"></div>
-        </section>
-
-        <!-- Full-width LinkedIn Experience -->
-        <section class="li-card p-5 sm:p-6 space-y-3">
-          <h2 class="text-base sm:text-lg font-extrabold">Experience</h2>
-          <div id="p-exp" class="space-y-4 text-sm"></div>
-        </section>
-
-        <!-- Full-width LinkedIn Education -->
-        <section class="li-card p-5 sm:p-6 space-y-3">
-          <h2 class="text-base sm:text-lg font-extrabold">Education</h2>
-          <div id="p-edu" class="space-y-4 text-sm"></div>
-        </section>
-
-        <!-- Full-width LinkedIn Licenses & Certifications -->
-        <section class="li-card p-5 sm:p-6 space-y-3">
-          <h2 class="text-base sm:text-lg font-extrabold">Licenses &amp; Certifications</h2>
-          <div id="p-cert" class="space-y-4 text-sm"></div>
-        </section>
-
-        <!-- Achievements -->
-        <section class="li-card p-5 sm:p-6 space-y-3">
-          <h2 class="text-base sm:text-lg font-extrabold">Achievements</h2>
-          <div id="p-ach" class="space-y-3 text-sm"></div>
-        </section>
-      </div>
-
-      <!-- RIGHT LINKEDIN SIDEBAR (4 cols) -->
-      <aside class="lg:col-span-4 space-y-5">
-        <!-- Public Profile URL Card -->
-        <section class="li-card p-5 space-y-2">
-          <h2 class="text-sm font-extrabold">Public profile &amp; URL</h2>
-          <p id="p-url-text" class="li-muted text-xs text-zinc-400 break-all">www.devengers.org/profile</p>
-          <button type="button" onclick="shareProfile()" class="mt-1 px-4 py-1.5 rounded-full bg-white/10 hover:bg-[#CDFF29] hover:text-black text-xs font-bold border border-white/15 cursor-pointer transition-colors">
-            Copy Profile Link
-          </button>
-        </section>
-
-        <!-- Quick Manage Card (Own Profile) -->
-        <section id="p-manage-card" class="hidden li-card p-5 space-y-2.5">
-          <h2 class="text-sm font-extrabold">Manage Profile</h2>
-          <a href="/settings" class="li-item-card flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold border border-white/10"><span>Edit Photo, Banner &amp; Bio</span><span>→</span></a>
-          <a href="/devcircle" class="li-item-card flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold border border-white/10"><span>Post on DevCircle</span><span>→</span></a>
-          <a href="/gallery" class="li-item-card flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold border border-white/10"><span>Submit a Project</span><span>→</span></a>
-        </section>
-
-        <!-- People You May Know (Live from DevCircle) -->
-        <section class="li-card p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold">People you may know</h2>
-            <a href="/devcircle" class="text-[11px] font-bold text-[#CDFF29] hover:underline">See all</a>
-          </div>
-          <div id="p-people-list" class="space-y-3">
-            <p class="li-muted text-xs text-zinc-400">Loading developers…</p>
-          </div>
-        </section>
-      </aside>
-    </div>
-  </main>
-
-  <footer
+    <footer
         class="relative bg-[#0b0b0b] border-t-4 border-[#FCE205] w-full pt-24 pb-16 px-6 overflow-hidden text-center select-none"
         id="site-footer">
         <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20" xmlns="http://www.w3.org/2000/svg">
@@ -481,203 +475,98 @@
         </div>
     </footer>
 
-  <script src="auth.js"></script>
-  <script>
-    const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    let activeProfileId = '';
+    <script>
+        const DEFAULT_AVATAR = 'Assets/avatars/avatar-02.webp';
+        const pad2 = (n) => String(Math.max(0, Number(n) || 0)).padStart(2, '0');
+        function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
-    function showToast(msg, isErr = false) {
-      const old = document.getElementById('li-toast-el');
-      if (old) old.remove();
-      const el = document.createElement('div');
-      el.id = 'li-toast-el';
-      el.className = 'li-toast ' + (isErr ? 'bg-red-600 text-white' : 'bg-[#CDFF29] text-black border border-black');
-      el.textContent = msg;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 2800);
-    }
-
-    function shareProfile() {
-      const url = `${window.location.origin}/profile?u=${encodeURIComponent(activeProfileId)}`;
-      if (navigator.share) {
-        navigator.share({ title: document.title, url }).catch(() => {});
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => showToast('Profile link copied!')).catch(() => showToast('Copy URL from address bar', true));
-      } else {
-        showToast('Copy URL from address bar', true);
-      }
-    }
-
-    function renderEntries(containerId, items, titleKey, subKey, metaKey, descKey) {
-      const el = document.getElementById(containerId);
-      if (!Array.isArray(items) || !items.length) {
-        el.innerHTML = `<p class="li-muted text-xs text-zinc-500">Nothing added yet.</p>`;
-        return;
-      }
-      el.innerHTML = items.map(it => `
-        <div class="border-l-2 border-[#CDFF29]/50 pl-3 py-0.5">
-          <div class="font-bold text-sm">${esc(it[titleKey] || '')}</div>
-          <div class="li-muted text-xs text-zinc-400">${esc(it[subKey] || '')}${it[metaKey] ? ' • ' + esc(it[metaKey]) : ''}</div>
-          ${it[descKey] ? `<div class="li-muted text-xs text-zinc-300 mt-1">${esc(it[descKey])}</div>` : ''}
-        </div>
-      `).join('');
-    }
-
-    async function loadProfile() {
-      const params = new URLSearchParams(window.location.search);
-      const requestedUid = params.get('u') || params.get('id') || '';
-      let me = null;
-      try {
-        me = (window.DevengersAuth && window.DevengersAuth.getUser)
-          ? await window.DevengersAuth.getUser()
-          : await fetch('/api/auth/me', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => d && d.authenticated ? d.user : null);
-      } catch (_) {}
-
-      const targetId = requestedUid || (me ? me.id : '');
-      if (!targetId) {
-        window.location.replace('/login?redirect=/profile');
-        return;
-      }
-
-      try {
-        const res = await fetch(`/api/public-profile/${encodeURIComponent(targetId)}`, { cache: 'no-store' });
-        const data = await res.json();
-        if (!data.success || !data.profile) {
-          document.getElementById('profile-loading').innerHTML = `<p class="text-sm font-bold">Profile not found.</p><a href="/devcircle" class="inline-block mt-3 text-xs font-bold text-[#CDFF29] underline">Browse DevCircle →</a>`;
-          return;
-        }
-        const p = data.profile;
-        activeProfileId = p.id;
-        document.title = `${p.name} | Devengers Profile`;
-        if (me && me.id === p.id) {
-          const sb = document.getElementById('edit-settings-btn');
-          sb.classList.remove('hidden'); sb.classList.add('inline-flex');
-          const bb = document.getElementById('banner-edit-btn');
-          if (bb) { bb.classList.remove('hidden'); bb.classList.add('flex'); }
-          const ae = document.getElementById('about-edit-link');
-          if (ae) ae.classList.remove('hidden');
-          const mc = document.getElementById('p-manage-card');
-          if (mc) mc.classList.remove('hidden');
-        }
-        const urlEl = document.getElementById('p-url-text');
-        if (urlEl) urlEl.textContent = `www.devengers.org/profile?u=${p.id}`;
-        const customLinkEl = document.getElementById('p-custom-link');
-        if (customLinkEl && p.portfolio_url) {
-          const safePort = p.portfolio_url.startsWith('http') ? p.portfolio_url : 'https://' + p.portfolio_url;
-          customLinkEl.innerHTML = `<a href="${esc(safePort)}" target="_blank" rel="noopener" class="text-xs font-bold text-[#CDFF29] hover:underline">↗ ${esc(p.portfolio_url.replace(/^https?:\/\//i, ''))}</a>`;
-        }
-        // Load live People You May Know in sidebar
-        fetch('/api/devcircle/people?limit=6', { cache: 'no-store' })
-          .then(r => r.json())
-          .then(pd => {
-            const box = document.getElementById('p-people-list');
-            if (!box || !pd || !pd.people) return;
-            const list = pd.people.filter(u => u.id !== p.id).slice(0, 4);
-            box.innerHTML = list.map(u => `
-              <a href="/profile?u=${encodeURIComponent(u.id)}" class="flex items-center gap-3 hover:opacity-85">
-                <img src="${esc(u.avatar_url || 'Assets/avatars/boy-coder.webp')}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='Assets/avatars/boy-coder.webp';" alt="${esc(u.name)}" loading="lazy" class="w-10 h-10 rounded-full object-cover bg-black border border-white/15 shrink-0" />
-                <div class="min-w-0 flex-1">
-                  <div class="text-xs font-extrabold truncate">${esc(u.name)}</div>
-                  <div class="li-muted text-[11px] text-zinc-400 truncate">${esc(u.tagline || u.college_name)}</div>
-                </div>
-              </a>
-            `).join('') || `<p class="li-muted text-xs text-zinc-400">More builders joining daily.</p>`;
-          }).catch(() => {});
-        if (p.banner_url) {
-          document.getElementById('p-banner').style.backgroundImage = `url("${encodeURI(p.banner_url)}")`;
-        }
-        const avEl = document.getElementById('p-avatar');
-        const rawAv = String(p.avatar_url || (me && me.id === p.id ? me.avatar_url : '') || '').trim();
-        const isOwn = Boolean(me && me.id === p.id);
-        const cachedThumb = (isOwn && window.DevengersAuth && typeof window.DevengersAuth.getCachedAvatarThumb === 'function')
-          ? window.DevengersAuth.getCachedAvatarThumb(rawAv)
-          : '';
-        const resolvedAv = rawAv
-          ? ((rawAv.startsWith('http') || rawAv.startsWith('/') || rawAv.startsWith('data:')) ? rawAv : '/' + rawAv)
-          : '';
-        const candidates = [];
-        if (cachedThumb) candidates.push(cachedThumb);
-        if (resolvedAv) candidates.push(resolvedAv);
-        if (rawAv && /^Assets\/uploads\//i.test(rawAv.replace(/^\//, ''))) {
-          candidates.push('https://devengers-api.onrender.com/' + rawAv.replace(/^\//, ''));
-        }
-        candidates.push('Assets/avatars/boy-coder.webp');
-        let avIdx = 0;
-        const tryNextAvatar = () => {
-          if (avIdx >= candidates.length) return;
-          avEl.src = candidates[avIdx++];
-        };
-        avEl.onerror = tryNextAvatar;
-        tryNextAvatar();
-        document.getElementById('p-name').textContent = p.name || 'Student Developer';
-        if (p.profile_verified) document.getElementById('p-verified').classList.remove('hidden');
-        document.getElementById('p-tagline').textContent = p.tagline || 'Student Developer • Devengers';
-        document.getElementById('p-meta').textContent = [p.college_name, p.course, p.branch, p.grad_year ? `Class of ${p.grad_year}` : ''].filter(Boolean).join(' • ');
-        document.getElementById('st-rep').textContent = p.stats?.reputation ?? p.reputation_points ?? 0;
-        document.getElementById('st-streak').textContent = `${p.stats?.streak ?? p.streak_count ?? 0}d`;
-        document.getElementById('st-posts').textContent = p.stats?.posts ?? 0;
-        document.getElementById('st-answers').textContent = p.stats?.accepted_answers ?? 0;
-        document.getElementById('p-bio').textContent = p.bio || (me && me.id === p.id ? 'Add your short bio (up to 170 words) in Settings to introduce yourself to fellow builders!' : 'No bio added yet.');
-
-        const soc = [];
-        if (p.github_handle) soc.push(`<a target="_blank" rel="noopener" href="${p.github_handle.startsWith('http') ? esc(p.github_handle) : 'https://github.com/' + esc(p.github_handle)}" class="li-chip px-3 py-1 rounded-full bg-white/10 text-xs font-semibold hover:bg-[#CDFF29] hover:text-black">GitHub ↗</a>`);
-        if (p.linkedin_url) soc.push(`<a target="_blank" rel="noopener" href="${p.linkedin_url.startsWith('http') ? esc(p.linkedin_url) : 'https://' + esc(p.linkedin_url)}" class="li-chip px-3 py-1 rounded-full bg-white/10 text-xs font-semibold hover:bg-[#CDFF29] hover:text-black">LinkedIn ↗</a>`);
-        if (p.leetcode_handle) soc.push(`<a target="_blank" rel="noopener" href="https://leetcode.com/${esc(p.leetcode_handle)}" class="li-chip px-3 py-1 rounded-full bg-white/10 text-xs font-semibold hover:bg-[#CDFF29] hover:text-black">LeetCode ↗</a>`);
-        if (p.portfolio_url) soc.push(`<a target="_blank" rel="noopener" href="${p.portfolio_url.startsWith('http') ? esc(p.portfolio_url) : 'https://' + esc(p.portfolio_url)}" class="li-chip px-3 py-1 rounded-full bg-white/10 text-xs font-semibold hover:bg-[#CDFF29] hover:text-black">Portfolio ↗</a>`);
-        document.getElementById('p-socials').innerHTML = soc.join('');
-
-        document.getElementById('p-skills').innerHTML = (p.skills || []).map(s => `<span class="li-chip px-2.5 py-1 rounded-full bg-white/10 border border-white/10 text-[11px] font-semibold">${esc(s)}</span>`).join('');
-
-        renderEntries('p-exp', p.experience, 'role', 'org', 'period', 'desc');
-        renderEntries('p-edu', p.education, 'degree', 'school', 'period', 'desc');
-        renderEntries('p-ach', p.achievements, 'title', 'issuer', 'date', 'desc');
-        // LinkedIn-style Certifications with clickable "Show credential ↗" button
-        const certEl = document.getElementById('p-cert');
-        if (!Array.isArray(p.certifications) || !p.certifications.length) {
-          certEl.innerHTML = `<p class="li-muted text-xs text-zinc-500">Nothing added yet.</p>`;
-        } else {
-          certEl.innerHTML = p.certifications.map(it => {
-            const rawUrl = String(it.url || '').trim();
-            const hasUrl = /^https?:\/\//i.test(rawUrl);
-            return `
-              <div class="border-l-2 border-[#CDFF29]/50 pl-3 py-0.5 space-y-1">
-                <div class="font-bold text-sm">${esc(it.title || '')}</div>
-                <div class="li-muted text-xs text-zinc-400">${esc(it.issuer || '')}${it.date ? ' • Issued ' + esc(it.date) : ''}</div>
-                ${hasUrl ? `<a href="${esc(rawUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-white/20 li-chip text-[11px] font-bold hover:bg-[#CDFF29] hover:text-black transition-colors">Show credential ↗</a>` : ''}
-              </div>`;
-          }).join('');
+        function showToast(msg, icon = '✓') {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            t.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+            setTimeout(() => t.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none'), 2200);
         }
 
-        const postsEl = document.getElementById('p-posts');
-        postsEl.innerHTML = (p.recent_posts || []).map(po => `
-          <a href="/devcircle" class="li-item-card block p-3.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
-            <span class="text-[10px] font-extrabold uppercase text-[#CDFF29]">${esc(po.post_type)}</span>
-            <p class="text-sm mt-1 line-clamp-2">${esc(po.title || po.body)}</p>
-            <div class="li-muted text-[11px] text-zinc-400 mt-1.5">${po.helpful_count || 0} helpful • ${po.reply_count || 0} replies</div>
-          </a>
-        `).join('') || `<p class="li-muted text-xs text-zinc-500">No DevCircle posts yet.</p>`;
+        function shareProfile() {
+            const url = window.location.href;
+            if (navigator.share) { navigator.share({ title: 'Devengers Profile', url }).catch(() => {}); return; }
+            navigator.clipboard?.writeText(url).then(() => showToast('Profile link copied!', '↗')).catch(() => {});
+        }
 
-        const projEl = document.getElementById('p-projects');
-        projEl.innerHTML = (p.projects || []).map(pr => {
-          const thumb = pr.thumbnail_url || pr.thumbnail || 'Assets/hub/poster-hackathons.webp';
-          return `
-          <a href="/gallery?project=${encodeURIComponent(pr.id)}" class="li-item-card flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
-            <img src="${esc(thumb)}" alt="${esc(pr.title)}" loading="lazy" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-black" />
-            <div class="min-w-0">
-              <div class="text-sm font-bold truncate">${esc(pr.title)}</div>
-              <div class="li-muted text-[11px] text-zinc-400 truncate">${esc(pr.tagline || pr.category || 'Community Build')}</div>
-            </div>
-          </a>`;
-        }).join('') || `<p class="li-muted text-xs text-zinc-500">No projects submitted yet.</p>`;
+        async function initProfile() {
+            const params = new URLSearchParams(window.location.search);
+            const publicId = params.get('id') || '';
+            let me = null;
 
-        document.getElementById('profile-loading').classList.add('hidden');
-        document.getElementById('profile-content').classList.remove('hidden');
-      } catch (e) {
-        document.getElementById('profile-loading').innerHTML = `<p class="text-sm font-bold">Unable to load profile right now.</p>`;
-      }
-    }
+            try {
+                me = (window.DevengersAuth && window.DevengersAuth.getUser) ? await window.DevengersAuth.getUser() : null;
+            } catch (e) {}
 
-    document.addEventListener('DOMContentLoaded', loadProfile);
-  </script>
+            const targetId = publicId || (me && me.id);
+            if (!targetId) {
+                document.getElementById('guest-card').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('profile-shell').classList.remove('hidden');
+            const isOwner = Boolean(me && String(me.id) === String(targetId));
+            if (!isOwner) document.getElementById('edit-profile-btn')?.classList.add('hidden');
+
+            try {
+                const res = await fetch(`/api/public-profile/${encodeURIComponent(targetId)}`, { cache: 'no-store' });
+                const data = await res.json();
+                const p = data.profile || data.user || me || {};
+
+                const av = document.getElementById('p-avatar');
+                av.src = (p.avatar_url && String(p.avatar_url).trim()) ? p.avatar_url : DEFAULT_AVATAR;
+                av.onerror = () => { av.onerror = null; av.src = DEFAULT_AVATAR; };
+
+                document.getElementById('p-name').textContent = p.name || 'Developer';
+                document.getElementById('p-headline').textContent = p.tagline || p.target_role || p.job_title || 'Student Builder on Devengers';
+                document.getElementById('p-bio').textContent = p.bio || '';
+
+                const chips = [p.college_name, p.branch, p.grad_year ? `Class of ${p.grad_year}` : ''].filter(Boolean);
+                document.getElementById('p-chips').innerHTML = chips.map(c =>
+                    `<span class="prof-subcard px-2.5 py-0.5 rounded-full bg-black/40 border border-zinc-700 font-mono text-[10px] font-bold">${esc(c)}</span>`
+                ).join('');
+
+                const rawSkills = Array.isArray(p.skills) ? p.skills : String(p.skills || '').split(',');
+                const skills = rawSkills.map(s => String(s || '').trim()).filter(Boolean);
+                if (skills.length) {
+                    document.getElementById('p-skills').innerHTML = skills.map(s =>
+                        `<span class="px-3 py-1 rounded-full bg-[#7B42F6]/15 border border-[#7B42F6]/40 text-[#7B42F6] font-mono text-xs font-bold">${esc(s)}</span>`
+                    ).join('');
+                }
+
+                // Completed courses from user object
+                const coursesDone = (me && Array.isArray(me.completed_course_ids)) ? me.completed_course_ids.length : (p.courses_completed || 0);
+                document.getElementById('st-courses').textContent = pad2(coursesDone);
+            } catch (e) {}
+
+            // Live DevCircle stats (followers, posts, post-streak badges)
+            try {
+                const stRes = await fetch('/api/devcircle/me-stats', { cache: 'no-store' });
+                const st = await stRes.json();
+                if (st && st.success && isOwner) {
+                    document.getElementById('st-followers').textContent = pad2(st.followers_count);
+                    document.getElementById('st-posts').textContent = pad2(st.posts_count);
+                    document.getElementById('st-badges').textContent = pad2(st.badges_count);
+                }
+            } catch (e) {}
+
+            // Live DSA stats (solved, streak)
+            try {
+                const dRes = await fetch('/api/user/dsa-progress', { cache: 'no-store' });
+                const d = await dRes.json();
+                if (d && d.success && isOwner) {
+                    document.getElementById('st-dsa-solved').textContent = pad2((d.solved || []).length);
+                    document.getElementById('st-dsa-streak').textContent = pad2(d.streak || 0);
+                }
+            } catch (e) {}
+        }
+
+        document.addEventListener('DOMContentLoaded', initProfile);
+    </script>
 </body>
 </html>
