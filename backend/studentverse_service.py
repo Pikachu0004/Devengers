@@ -1199,7 +1199,7 @@ def delete_post(post_id):
     try:
         cur = conn.cursor()
         cur.execute("DELETE FROM sv_replies WHERE post_id = ?", (post_id,))
-        cur.execute("DELETE FROM sv_helpful WHERE target_type = 'post' AND target_id = ?", (post_id,))
+        cur.execute("DELETE FROM sv_helpful_votes WHERE target_type = 'post' AND target_id = ?", (post_id,))
         cur.execute("DELETE FROM sv_posts WHERE id = ?", (post_id,))
         deleted = cur.rowcount
         conn.commit()
