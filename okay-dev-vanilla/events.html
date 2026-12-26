@@ -1357,9 +1357,71 @@
                     return false;
                 }
                 if (isJob || isInternship) {
-                    if (currentJobType && !(e.job_type || '').toLowerCase().includes(currentJobType.toLowerCase())) return false;
-                    if (currentExpLevel && !(e.experience_level || '').toLowerCase().includes(currentExpLevel.toLowerCase())) return false;
-                    if (currentLocation && !(e.location || '').toLowerCase().includes(currentLocation.toLowerCase())) return false;
+                    const norm = (s) => String(s || '').toLowerCase().replace(/[\s\-_/]+/g, ' ').trim();
+                    const compact = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+                    const rawType = `${e.job_type || ''} ${e.category || ''}`;
+                    const cType = compact(rawType);
+                    const fullHay = norm(`${e.title || ''} ${e.job_type || ''} ${e.experience_level || ''} ${e.location || ''} ${e.tags || ''} ${e.short_description || ''}`);
+
+                    if (currentJobType) {
+                        const sel = compact(currentJobType);
+                        if (sel === 'fulltime') {
+                            const isOtherType = /parttime|contract|freelance/.test(cType);
+                            const ok = cType.includes('fulltime') || fullHay.includes('full time') || (isJob && !isOtherType && !cType.includes('intern'));
+                            if (!ok) return false;
+                        } else if (sel === 'parttime') {
+                            if (!(cType.includes('parttime') || fullHay.includes('part time'))) return false;
+                        } else if (sel === 'internship') {
+                            if (!(isInternship || cType.includes('intern') || fullHay.includes('intern') || fullHay.includes('trainee'))) return false;
+                        } else if (sel === 'contract') {
+                            if (!(cType.includes('contract') || fullHay.includes('contract') || fullHay.includes('temporary'))) return false;
+                        } else if (sel === 'freelance') {
+                            if (!(cType.includes('freelance') || fullHay.includes('freelance') || fullHay.includes('gig'))) return false;
+                        } else if (!compact(fullHay).includes(sel)) {
+                            return false;
+                        }
+                    }
+
+                    if (currentExpLevel) {
+                        const expSel = compact(currentExpLevel);
+                        const expVal = norm(e.experience_level || '');
+                        const expHay = `${expVal} ${fullHay}`;
+                        if (expSel === 'studentfresher' || expSel === 'entrylevel') {
+                            // Backend maps Jobs->'Entry Level' and Internships->'Student / Fresher'; match both cleanly!
+                            const ok = /(fresher|entry|student|graduate|trainee|intern|everyone|junior|associate|0 1|0 2|new grad)/.test(expHay)
+                                || isInternship
+                                || !expVal;
+                            if (!ok) return false;
+                        } else if (expSel === 'junior') {
+                            if (!/(junior|\bjr\b|entry|associate|0 2|1 2|1 3|fresher)/.test(expHay)) return false;
+                        } else if (expSel === 'midlevel') {
+                            if (!/(mid|intermediate|2 4|2 5|3 5|sde 2|sde ii)/.test(expHay)) return false;
+                        } else if (expSel === 'seniorlevel') {
+                            if (!/(senior|\bsr\b|lead|staff|5\+|6\+|7\+|sde 3|sde iii)/.test(expHay)) return false;
+                        } else if (expSel === 'principal') {
+                            if (!/(principal|architect|director|vp|head of)/.test(expHay)) return false;
+                        } else if (!compact(expHay).includes(expSel)) {
+                            return false;
+                        }
+                    }
+
+                    if (currentLocation) {
+                        const locSel = compact(currentLocation);
+                        const locVal = norm(`${e.location || ''} ${e.job_type || ''}`);
+                        const locHay = `${locVal} ${fullHay}`;
+                        const isRemote = /(remote|work from home|\bwfh\b|online|virtual|anywhere|pan india)/.test(locVal);
+                        if (locSel === 'remote') {
+                            if (!(isRemote || /(remote|work from home|\bwfh\b|online|virtual)/.test(locHay))) return false;
+                        } else if (locSel === 'hybrid') {
+                            if (!locHay.includes('hybrid')) return false;
+                        } else if (locSel === 'onsite') {
+                            const hasCity = locVal.length > 0 && !/^(remote|online|virtual|anywhere|work from home|wfh)$/.test(locVal);
+                            const ok = /(onsite|on site|in office|office)/.test(locHay) || (hasCity && !isRemote);
+                            if (!ok) return false;
+                        } else if (!compact(locHay).includes(locSel)) {
+                            return false;
+                        }
+                    }
                     return true;
                 }
 
