@@ -992,6 +992,16 @@
             if (span) span.textContent = String(count);
         }
 
+        function _syncPostCacheLike(postId, liked, count) {
+            const pObj = postsCache.find(p => String(p.id) === String(postId));
+            if (pObj) {
+                pObj.is_helpful = liked;
+                pObj.user_liked = liked;
+                pObj.helpful_count = count;
+                try { localStorage.setItem('dvg_dc_posts_v1', JSON.stringify(postsCache.slice(0, 30))); } catch (_) {}
+            }
+        }
+
         function _flushLikePost(postId, useKeepalive = false) {
             const entry = _pendingLikes.get(postId);
             if (!entry) return;
@@ -1010,6 +1020,7 @@
                 if (!res.ok) throw new Error('like_failed');
                 const data = await res.json().catch(() => null);
                 if (data && data.success && typeof data.helpful_count === 'number') {
+                    _syncPostCacheLike(postId, Boolean(data.active), data.helpful_count);
                     const liveBtn = document.querySelector(`[data-like-btn="${CSS.escape(postId)}"]`);
                     if (liveBtn && !_pendingLikes.has(postId)) {
                         _applyLikeBtnVisual(liveBtn, Boolean(data.active), data.helpful_count);
@@ -1017,6 +1028,7 @@
                 }
             })
             .catch(() => {
+                _syncPostCacheLike(postId, entry.origLiked, entry.origCount);
                 const liveBtn = document.querySelector(`[data-like-btn="${CSS.escape(postId)}"]`);
                 if (liveBtn && !_pendingLikes.has(postId)) {
                     _applyLikeBtnVisual(liveBtn, entry.origLiked, entry.origCount);
@@ -1024,10 +1036,15 @@
             });
         }
 
-        window.addEventListener('pagehide', () => {
+        function _flushAllPendingLikes() {
             for (const postId of Array.from(_pendingLikes.keys())) {
                 _flushLikePost(postId, true);
             }
+        }
+        window.addEventListener('pagehide', _flushAllPendingLikes);
+        window.addEventListener('beforeunload', _flushAllPendingLikes);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') _flushAllPendingLikes();
         });
 
         function toggleLikePost(postId, btnEl) {
@@ -1040,8 +1057,9 @@
             const nextLiked = !curLiked;
             const nextCount = Math.max(0, curCount + (nextLiked ? 1 : -1));
 
-            // 0ms optimistic UI update!
+            // 0ms optimistic UI + instant localStorage cache sync so reload never flashes old state!
             _applyLikeBtnVisual(btn, nextLiked, nextCount);
+            _syncPostCacheLike(postId, nextLiked, nextCount);
 
             // Hold & batch rapid clicks so backend isn't overloaded
             const prev = _pendingLikes.get(postId);
@@ -1340,6 +1358,7 @@
             if (poll.options && poll.options[idx]) {
                 poll.options[idx].votes = Number(poll.options[idx].votes || 0) + 1;
             }
+            try { localStorage.setItem('dvg_dc_polls_v1', JSON.stringify(pollsCache)); } catch (_) {}
             renderPolls();
             showToast('Vote counted!', '✓');
 
