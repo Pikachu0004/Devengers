@@ -72,12 +72,27 @@
         }
         html[data-theme="peach"] .dc-heading { color: #0F172A !important; }
         html[data-theme="peach"] .dc-muted { color: #475569 !important; }
-        html[data-theme="peach"] .dc-input {
+        html[data-theme="peach"] body .dc-input {
             background: #F8FAFC !important;
             border-color: #0F172A !important;
             color: #0F172A !important;
         }
         html[data-theme="peach"] .dc-border { border-color: rgba(15, 23, 42, 0.14) !important; }
+        .border-3 { border-width: 3px; }
+        .dc-live-dot { background-color: #10B981; }
+        html[data-theme="peach"] .dc-live-dot { background-color: #047857; }
+        .dc-live-dot.is-active { background-color: #000000 !important; }
+        .dc-presence-live { color: #34D399; }
+        .dc-presence-dot { background-color: #34D399; }
+        html[data-theme="peach"] .dc-presence-live { color: #047857; }
+        html[data-theme="peach"] .dc-presence-dot { background-color: #047857; }
+        .dc-presence-typing { color: #A78BFA; }
+        html[data-theme="peach"] .dc-presence-typing { color: #6D28D9; }
+        .dc-status-open { color: #34D399; }
+        html[data-theme="peach"] .dc-status-open { color: #047857; }
+        .dc-status-full { color: #F87171; }
+        html[data-theme="peach"] .dc-status-full { color: #DC2626; }
+        [id^="live-presence-"]:empty { display: none; }
 
         .hashtag-pill {
             display: inline-block;
@@ -271,20 +286,20 @@
                 <!-- 4-Tab Switcher: POSTS | POLLS | NETWORK | SQUADS -->
                 <div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-1.5 shadow-brutal flex items-center gap-1 sm:gap-1.5 w-full">
                     <button type="button" id="tab-posts" onclick="switchCircleTab('posts')"
-                        class="flex-1 py-2 rounded-xl font-mono text-[10.5px] sm:text-xs font-black uppercase tracking-wider bg-[#CDFF29] text-black border-2 border-black shadow-brutal-sm cursor-pointer transition-all">
+                        class="flex-1 min-h-[38px] px-1 py-2 rounded-xl font-mono text-[9.5px] sm:text-xs font-black uppercase tracking-normal sm:tracking-wider bg-[#CDFF29] text-black border-2 border-black shadow-brutal-sm cursor-pointer transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap">
                         Posts
                     </button>
                     <button type="button" id="tab-polls" onclick="switchCircleTab('polls')"
-                        class="flex-1 py-2 rounded-xl font-mono text-[10.5px] sm:text-xs font-bold uppercase tracking-wider dc-muted text-gray-300 cursor-pointer transition-all">
+                        class="flex-1 min-h-[38px] px-1 py-2 rounded-xl font-mono text-[9.5px] sm:text-xs font-bold uppercase tracking-normal sm:tracking-wider dc-muted text-gray-300 border-2 border-transparent cursor-pointer transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap">
                         Polls
                     </button>
                     <button type="button" id="tab-network" onclick="switchCircleTab('network')"
-                        class="flex-1 py-2 rounded-xl font-mono text-[10.5px] sm:text-xs font-bold uppercase tracking-wider dc-muted text-gray-300 cursor-pointer transition-all">
+                        class="flex-1 min-h-[38px] px-1 py-2 rounded-xl font-mono text-[9.5px] sm:text-xs font-bold uppercase tracking-normal sm:tracking-wider dc-muted text-gray-300 border-2 border-transparent cursor-pointer transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap">
                         Network
                     </button>
                     <button type="button" id="tab-squads" onclick="switchCircleTab('squads')"
-                        class="flex-1 py-2 rounded-xl font-mono text-[10.5px] sm:text-xs font-bold uppercase tracking-wider dc-muted text-gray-300 cursor-pointer transition-all inline-flex items-center justify-center gap-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Squads
+                        class="flex-1 min-h-[38px] px-1 py-2 rounded-xl font-mono text-[9.5px] sm:text-xs font-bold uppercase tracking-normal sm:tracking-wider dc-muted text-gray-300 border-2 border-transparent cursor-pointer transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap">
+                        <span id="tab-squads-dot" class="dc-live-dot w-1.5 h-1.5 rounded-full animate-pulse shrink-0"></span>Squads
                     </button>
                 </div>
 
@@ -372,17 +387,17 @@
                                 <h3 class="dc-heading font-anton text-2xl uppercase leading-none">Hackathon Squads</h3>
                                 <p class="dc-muted text-[11px] font-mono text-gray-400 mt-1">Live team-finder &bull; Every squad auto-expires after 24h</p>
                             </div>
-                            <span class="px-2.5 py-1 rounded-full bg-[#C4F1BE] text-black border border-black font-mono text-[10px] font-black uppercase inline-flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span> Live 24h
+                            <span class="px-2.5 py-1 rounded-full bg-[#C4F1BE] text-black border border-black font-mono text-[10px] font-black uppercase inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                                <span class="w-1.5 h-1.5 rounded-full bg-black animate-pulse shrink-0"></span> Live 24h
                             </span>
                         </div>
                         <form id="squad-composer" onsubmit="submitSquad(event)" class="hidden space-y-2.5 pt-2 border-t border-zinc-800/80 dc-border">
                             <input type="text" id="squad-pitch" required maxlength="220" placeholder='1-line pitch: "Need 1 ML + 1 Frontend for SIH — 24h left"'
-                                class="dc-input w-full rounded-xl bg-black/50 border-2 border-zinc-700 focus:border-[#CDFF29] px-3.5 py-2 text-xs sm:text-sm outline-none">
+                                class="dc-input w-full min-w-0 min-h-[40px] rounded-xl bg-black/50 border-2 border-zinc-700 focus:border-[#CDFF29] px-3.5 py-2 text-sm outline-none">
                             <div class="flex flex-wrap items-center gap-2">
                                 <input type="text" id="squad-hackathon" maxlength="80" placeholder="Hackathon name (optional)"
-                                    class="dc-input flex-1 min-w-[140px] rounded-xl bg-black/50 border-2 border-zinc-700 focus:border-[#CDFF29] px-3 py-1.5 text-xs outline-none">
-                                <select id="squad-max" class="dc-input rounded-xl bg-black/50 border-2 border-zinc-700 px-2.5 py-1.5 text-xs font-mono font-bold outline-none">
+                                    class="dc-input flex-1 min-w-0 min-h-[40px] rounded-xl bg-black/50 border-2 border-zinc-700 focus:border-[#CDFF29] px-3 py-2 text-sm outline-none">
+                                <select id="squad-max" class="dc-input shrink-0 min-h-[40px] rounded-xl bg-black/50 border-2 border-zinc-700 px-2.5 py-2 text-xs font-mono font-bold outline-none">
                                     <option value="2">Max 2</option>
                                     <option value="3">Max 3</option>
                                     <option value="4" selected>Max 4</option>
@@ -390,7 +405,7 @@
                                     <option value="6">Max 6</option>
                                 </select>
                                 <button type="submit" id="squad-submit-btn"
-                                    class="px-4 py-1.5 rounded-xl bg-[#CDFF29] hover:bg-white text-black border-2 border-black font-mono text-xs font-black uppercase shadow-brutal-sm cursor-pointer">
+                                    class="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl bg-[#CDFF29] hover:bg-white text-black border-2 border-black font-mono text-xs font-black uppercase shadow-brutal-sm cursor-pointer whitespace-nowrap">
                                     Drop Squad &rarr;
                                 </button>
                             </div>
@@ -771,8 +786,8 @@
             const lSec = document.getElementById('section-polls');
             const nSec = document.getElementById('section-network');
             const sSec = document.getElementById('section-squads');
-            const activeCls = "flex-1 py-2 rounded-xl font-mono text-[10.5px] sm:text-xs font-black uppercase tracking-wider bg-[#CDFF29] text-black border-2 border-black shadow-brutal-sm cursor-pointer transition-all inline-flex items-center justify-center gap-1";
-            const idleCls = "flex-1 py-2 rounded-xl font-mono text-[10.5px] sm:text-xs font-bold uppercase tracking-wider dc-muted text-gray-300 cursor-pointer transition-all inline-flex items-center justify-center gap-1";
+            const activeCls = "flex-1 min-h-[38px] px-1 py-2 rounded-xl font-mono text-[9.5px] sm:text-xs font-black uppercase tracking-normal sm:tracking-wider bg-[#CDFF29] text-black border-2 border-black shadow-brutal-sm cursor-pointer transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap";
+            const idleCls = "flex-1 min-h-[38px] px-1 py-2 rounded-xl font-mono text-[9.5px] sm:text-xs font-bold uppercase tracking-normal sm:tracking-wider dc-muted text-gray-300 border-2 border-transparent cursor-pointer transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap";
 
             pSec.classList.toggle('hidden', tab !== 'posts');
             lSec.classList.toggle('hidden', tab !== 'polls');
@@ -783,7 +798,13 @@
             document.getElementById('tab-network').className = tab === 'network' ? activeCls : idleCls;
             const sTab = document.getElementById('tab-squads');
             if (sTab) sTab.className = tab === 'squads' ? activeCls : idleCls;
+            const sDot = document.getElementById('tab-squads-dot');
+            if (sDot) sDot.classList.toggle('is-active', tab === 'squads');
 
+            if (window.DevCircleLive) {
+                if (tab !== 'polls') window.DevCircleLive.unwatchAllPolls();
+                if (tab !== 'squads') window.DevCircleLive.unwatchSquads();
+            }
             if (tab === 'polls') loadPolls();
             if (tab === 'network') loadNetworkPage(1);
             if (tab === 'squads') loadSquadsLive();
@@ -801,42 +822,61 @@
             const box = document.getElementById('squads-list');
             if (!box || !window.DevCircleLive) return;
             box.innerHTML = dcPixelLoaderHtml('LOADING LIVE SQUADS');
-            window.DevCircleLive.watchSquads((squads, liveOk) => {
+            window.DevCircleLive.watchSquads((squads, liveOk, errCode) => {
                 if (!liveOk) {
-                    box.innerHTML = `<div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-6 text-center text-xs font-mono dc-muted text-gray-400">Live Squads are warming up. Publish Firestore rules in Firebase Console to go live!</div>`;
+                    const msg = errCode === 'permission-denied'
+                        ? 'Live Squads permissions pending — publish firestore.rules in Firebase Console.'
+                        : 'Live Squads are reconnecting. Please try again in a moment.';
+                    box.innerHTML = `<div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-6 text-center text-xs font-mono dc-muted text-gray-400">${msg}</div>`;
                     return;
                 }
                 if (!squads.length) {
                     box.innerHTML = `<div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-8 text-center text-xs font-mono dc-muted text-gray-400">No active squads right now. Drop the first 24h pitch above!</div>`;
                     return;
                 }
+                const myUid = (currentUser && currentUser.id) ? String(currentUser.id) : '';
                 box.innerHTML = squads.map(sq => {
                     const members = Array.isArray(sq.members) ? sq.members : [];
                     const maxN = Number(sq.max_size || 4);
                     const full = members.length >= maxN;
-                    const joined = currentUser && members.some(m => String(m.id) === String(currentUser.id));
+                    const isHost = Boolean(myUid && String(sq.host_id || '') === myUid);
+                    const joined = Boolean(myUid && members.some(m => String(m.id || '') === myUid));
                     return `
                     <article class="dc-card rounded-3xl bg-[#15151b] border-2 border-black p-4 shadow-brutal space-y-2.5">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                ${sq.hackathon ? `<span class="px-2 py-0.5 rounded-full bg-[#DCD0FF] text-black border border-black font-mono text-[10px] font-black uppercase">${esc(sq.hackathon)}</span>` : ''}
-                                <span class="px-2 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[10px] font-black">${esc(_squadTimeLeft(sq.expiresAt))}</span>
+                            <div class="flex items-center gap-1.5 flex-wrap min-w-0 max-w-full">
+                                ${sq.hackathon ? `<span class="px-2 py-0.5 rounded-full bg-[#DCD0FF] text-black border border-black font-mono text-[10px] font-black uppercase max-w-full truncate">${esc(sq.hackathon)}</span>` : ''}
+                                <span class="px-2 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[10px] font-black whitespace-nowrap shrink-0">${esc(_squadTimeLeft(sq.expiresAt))}</span>
                             </div>
-                            <span class="font-mono text-[11px] font-black ${full ? 'text-red-400' : 'text-emerald-500'}">${members.length}/${maxN} joined</span>
+                            <span class="font-mono text-[11px] font-black whitespace-nowrap shrink-0 ${full ? 'dc-status-full' : 'dc-status-open'}">${members.length}/${maxN} joined</span>
                         </div>
-                        <p class="dc-heading font-google-sans font-bold text-sm sm:text-base leading-snug">${esc(sq.pitch)}</p>
-                        <div class="flex items-center justify-between gap-2 pt-1">
-                            <div class="flex items-center gap-1 flex-wrap min-w-0">
+                        <p class="dc-heading font-google-sans font-bold text-sm sm:text-base leading-snug break-words">${esc(sq.pitch)}</p>
+                        <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                            <div class="flex items-center gap-1 flex-wrap min-w-0 flex-1">
                                 ${members.map(m => `<a href="/profile?u=${encodeURIComponent(m.id || '')}" class="px-2 py-0.5 rounded-full bg-white text-black border border-black font-mono text-[10px] font-bold truncate max-w-[110px]">${esc(m.name || 'Dev')}</a>`).join('')}
                             </div>
-                            ${joined
-                                ? `<span class="px-3 py-1.5 rounded-xl bg-[#C4F1BE] text-black border-2 border-black font-mono text-[10px] font-black uppercase shrink-0">✓ In Squad</span>`
-                                : `<button type="button" ${full ? 'disabled' : ''} onclick="joinSquadLive('${escJs(sq.id)}')"
-                                    class="px-3.5 py-1.5 rounded-xl ${full ? 'bg-zinc-600 text-zinc-300' : 'bg-[#CDFF29] hover:bg-white text-black cursor-pointer'} border-2 border-black font-mono text-[10px] font-black uppercase shadow-brutal-sm shrink-0">${full ? 'Full' : 'Join Squad'}</button>`}
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${joined
+                                    ? (isHost
+                                        ? `<span class="min-h-[38px] inline-flex items-center px-3 py-1.5 rounded-xl bg-[#C4F1BE] text-black border-2 border-black font-mono text-[10px] font-black uppercase whitespace-nowrap">✓ Host</span>`
+                                        : `<button type="button" onclick="leaveSquadLive('${escJs(sq.id)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFE4E6] text-black border-2 border-black font-mono text-[10px] font-black uppercase cursor-pointer whitespace-nowrap">Leave</button>`)
+                                    : `<button type="button" ${full ? 'disabled style="cursor:not-allowed"' : ''} onclick="joinSquadLive('${escJs(sq.id)}')"
+                                        class="min-h-[38px] px-3.5 py-2 rounded-xl ${full ? 'bg-zinc-600 text-zinc-200 opacity-60' : 'bg-[#CDFF29] hover:bg-white text-black cursor-pointer shadow-brutal-sm'} border-2 border-black font-mono text-[10px] font-black uppercase whitespace-nowrap">${full ? 'Full' : 'Join Squad'}</button>`}
+                            </div>
                         </div>
                     </article>`;
                 }).join('');
             });
+        }
+
+        async function leaveSquadLive(squadId) {
+            if (!requireLogin('Sign in first!')) return;
+            const res = await window.DevCircleLive.leaveSquad(squadId, currentUser);
+            if (res && res.success) {
+                showToast('Left squad.', '○');
+            } else {
+                showToast((res && res.error) || 'Could not leave squad.', '⚠️');
+            }
         }
 
         async function submitSquad(e) {
@@ -991,6 +1031,7 @@
 
         function renderPosts() {
             const box = document.getElementById('posts-list');
+            if (window.DevCircleLive) window.DevCircleLive.unwatchAllPostComments();
             if (!postsCache.length) {
                 box.innerHTML = `<div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-8 text-center text-xs font-mono dc-muted text-gray-400">No posts yet. Be the first to share something!</div>`;
                 return;
@@ -1042,7 +1083,7 @@
                             <button type="button" onclick="toggleComments('${escJs(p.id)}')"
                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#BDE6FF] text-black border-2 border-black font-mono text-xs font-bold cursor-pointer transition-colors">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                                <span data-reply-count="${esc(p.id)}">${replyCnt} Comment${replyCnt === 1 ? '' : 's'}</span>
+                                <span data-reply-count="${esc(p.id)}">${replyCnt}<span class="hidden sm:inline"> Comment${replyCnt === 1 ? '' : 's'}</span></span>
                             </button>
                             <button type="button" onclick="sharePost('${escJs(p.id)}')" aria-label="Share post" title="Share post link"
                                 class="w-8 h-8 rounded-xl bg-white hover:bg-[#CDFF29] text-black border-2 border-black flex items-center justify-center cursor-pointer transition-colors shrink-0">
@@ -1056,11 +1097,11 @@
                     </div>
 
                     <div id="comments-wrap-${esc(p.id)}" class="hidden space-y-2 pt-2">
-                        <div id="live-presence-${esc(p.id)}" class="text-[10.5px] font-mono dc-muted flex items-center gap-1.5 min-h-[16px]"></div>
+                        <div id="live-presence-${esc(p.id)}" class="text-[10.5px] font-mono dc-muted flex flex-wrap items-center gap-x-1.5 gap-y-0.5"></div>
                         <div id="comments-list-${esc(p.id)}" class="space-y-1.5"></div>
                         <form onsubmit="submitReply(event, '${escJs(p.id)}')" class="flex gap-2">
-                            <input type="text" id="reply-input-${esc(p.id)}" oninput="window.DevCircleLive && window.DevCircleLive.signalTyping('${escJs(p.id)}', currentUser)" placeholder="Write a comment..." class="dc-input flex-1 rounded-xl bg-black/40 border-2 border-zinc-700 px-3 py-1.5 text-xs outline-none">
-                            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-[#CDFF29] text-black border-2 border-black font-mono text-xs font-black cursor-pointer">Send</button>
+                            <input type="text" id="reply-input-${esc(p.id)}" oninput="window.DevCircleLive && window.DevCircleLive.signalTyping('${escJs(p.id)}', currentUser)" placeholder="Write a comment..." class="dc-input flex-1 min-w-0 min-h-[38px] rounded-xl bg-black/40 border-2 border-zinc-700 px-3 py-1.5 text-xs outline-none">
+                            <button type="submit" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#CDFF29] text-black border-2 border-black font-mono text-xs font-black cursor-pointer">Send</button>
                         </form>
                     </div>
                 </article>`;
@@ -1200,31 +1241,43 @@
             }
         }
 
+        const _seenReplyKeys = new Map();
+        function _replyNormKey(uid, body) {
+            return `${String(uid || '')}::${String(body || '').replace(/\s+/g, ' ').trim().toLowerCase()}`;
+        }
+
         async function toggleComments(postId) {
             const wrap = document.getElementById(`comments-wrap-${postId}`);
             if (!wrap) return;
             wrap.classList.toggle('hidden');
             if (wrap.classList.contains('hidden')) {
+                _seenReplyKeys.delete(postId);
                 if (window.DevCircleLive) window.DevCircleLive.unwatchPostComments(postId);
                 return;
             }
+            const seen = new Set();
+            _seenReplyKeys.set(postId, seen);
             const list = document.getElementById(`comments-list-${postId}`);
             list.innerHTML = `<p class="text-[11px] font-mono dc-muted">Loading...</p>`;
             if (window.DevCircleLive) {
                 window.DevCircleLive.watchPostComments(postId, currentUser, (liveReply) => {
+                    const key = _replyNormKey(liveReply.user_id, liveReply.body);
+                    const curSeen = _seenReplyKeys.get(postId) || seen;
+                    if (curSeen.has(key)) return;
+                    curSeen.add(key);
                     const liveList = document.getElementById(`comments-list-${postId}`);
                     if (!liveList) return;
                     const emptyMsg = liveList.querySelector('p');
                     if (emptyMsg && /No comments yet/i.test(emptyMsg.textContent || '')) liveList.innerHTML = '';
                     const el = document.createElement('div');
                     el.className = 'dc-subcard rounded-xl bg-black/30 border border-emerald-500/60 px-3 py-2 text-xs';
-                    el.innerHTML = `${liveReply.user_id ? `<a href="/profile?u=${encodeURIComponent(liveReply.user_id)}" class="font-bold hover:text-[#7B42F6] transition-colors">${esc(liveReply.author_name || 'Student')}</a>` : `<strong>${esc(liveReply.author_name || 'Student')}</strong>`} <span class="dc-muted text-[10px] font-mono text-emerald-500 font-bold">&bull; Live</span><div class="mt-0.5">${esc(liveReply.body || '')}</div>`;
+                    el.innerHTML = `${liveReply.user_id ? `<a href="/profile?u=${encodeURIComponent(liveReply.user_id)}" class="font-bold hover:text-[#7B42F6] transition-colors">${esc(liveReply.author_name || 'Student')}</a>` : `<strong>${esc(liveReply.author_name || 'Student')}</strong>`} <span class="dc-presence-live text-[10px] font-mono font-bold">&bull; Live</span><div class="mt-0.5 break-words">${esc(liveReply.body || '')}</div>`;
                     liveList.appendChild(el);
                     const postObj = postsCache.find(p => String(p.id) === String(postId));
                     if (postObj) {
                         postObj.reply_count = Number(postObj.reply_count || 0) + 1;
                         const cntSpan = document.querySelector(`[data-reply-count="${CSS.escape(postId)}"]`);
-                        if (cntSpan) cntSpan.textContent = `${postObj.reply_count} Comment${postObj.reply_count === 1 ? '' : 's'}`;
+                        if (cntSpan) cntSpan.innerHTML = `${postObj.reply_count}<span class="hidden sm:inline"> Comment${postObj.reply_count === 1 ? '' : 's'}</span>`;
                     }
                 });
             }
@@ -1232,8 +1285,9 @@
                 const res = await fetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/replies`, { cache: 'no-store' });
                 const data = await res.json();
                 const replies = data.replies || [];
+                replies.forEach(r => seen.add(_replyNormKey(r.user_id, r.body)));
                 list.innerHTML = replies.length
-                    ? replies.map(r => `<div class="dc-subcard rounded-xl bg-black/30 border border-zinc-800 px-3 py-2 text-xs">${r.user_id ? `<a href="/profile?u=${encodeURIComponent(r.user_id)}" class="font-bold hover:text-[#7B42F6] transition-colors">${esc(r.author_name || 'Student')}</a>` : `<strong>${esc(r.author_name || 'Student')}</strong>`} <span class="dc-muted text-[10px] font-mono text-gray-400">&bull; ${esc(timeAgo(r.created_at))}</span><div class="mt-0.5">${esc(r.body)}</div></div>`).join('')
+                    ? replies.map(r => `<div class="dc-subcard rounded-xl bg-black/30 border border-zinc-800 px-3 py-2 text-xs">${r.user_id ? `<a href="/profile?u=${encodeURIComponent(r.user_id)}" class="font-bold hover:text-[#7B42F6] transition-colors">${esc(r.author_name || 'Student')}</a>` : `<strong>${esc(r.author_name || 'Student')}</strong>`} <span class="dc-muted text-[10px] font-mono text-gray-400">&bull; ${esc(timeAgo(r.created_at))}</span><div class="mt-0.5 break-words">${esc(r.body)}</div></div>`).join('')
                     : `<p class="text-[11px] font-mono dc-muted">No comments yet.</p>`;
             } catch (e) {}
         }
@@ -1382,6 +1436,19 @@
             setTimeout(() => card.classList.remove('ring-4', 'ring-[#CDFF29]'), 2800);
         }
 
+        function _updatePollDomInPlace(pid, opts, total) {
+            const voteBadge = document.querySelector(`[data-poll-votes="${CSS.escape(pid)}"]`);
+            if (voteBadge) voteBadge.textContent = `${total} vote${total === 1 ? '' : 's'}`;
+            (opts || []).forEach((opt, idx) => {
+                const votes = Number((opt && opt.votes) || 0);
+                const pct = total > 0 ? Math.round((votes / total) * 100) : 0;
+                const bar = document.querySelector(`[data-poll-bar="${CSS.escape(pid)}:${idx}"]`);
+                if (bar) bar.style.width = `${pct}%`;
+                const pctEl = document.querySelector(`[data-poll-pct="${CSS.escape(pid)}:${idx}"]`);
+                if (pctEl) pctEl.textContent = `${pct}%`;
+            });
+        }
+
         async function loadPolls() {
             const box = document.getElementById('polls-list');
             if (!pollsCache.length) {
@@ -1405,12 +1472,13 @@
                 _focusLinkedPoll();
                 if (window.DevCircleLive) {
                     window.DevCircleLive.watchPolls(pollsCache.map(p => p.id), (pid, liveOpts, liveTotal) => {
+                        if (typeof _votingPolls !== 'undefined' && _votingPolls.has(String(pid))) return;
                         const target = pollsCache.find(p => String(p.id) === String(pid));
-                        if (!target || Number(target.total_votes || 0) === liveTotal) return;
+                        if (!target || liveTotal <= Number(target.total_votes || 0)) return;
                         target.options = liveOpts;
                         target.total_votes = liveTotal;
                         try { localStorage.setItem('dvg_dc_polls_v1', JSON.stringify(pollsCache)); } catch (_) {}
-                        renderPolls();
+                        _updatePollDomInPlace(String(pid), liveOpts, liveTotal);
                     });
                 }
             } catch (e) {
@@ -1432,22 +1500,22 @@
                 <article id="poll-card-${esc(poll.id)}" class="dc-card rounded-3xl bg-[#15151b] border-2 border-black p-4 sm:p-5 shadow-brutal space-y-3 transition-shadow">
                     <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
-                            ${(poll.user_id && poll.user_id !== 'system') ? `<a href="/profile?u=${encodeURIComponent(poll.user_id)}" class="dc-heading font-bold text-sm hover:text-[#7B42F6] transition-colors">${esc(poll.author_name || 'Student')}</a>` : `<span class="dc-heading font-bold text-sm">${esc(poll.author_name || 'Student')}</span>`}
-                            <span class="dc-muted text-[11px] font-mono text-gray-400"> &bull; <span class="text-emerald-500 font-bold">${esc(ago)}</span></span>
+                            ${(poll.user_id && poll.user_id !== 'system') ? `<a href="/profile?u=${encodeURIComponent(poll.user_id)}" class="dc-heading block font-bold text-sm truncate hover:text-[#7B42F6] transition-colors">${esc(poll.author_name || 'Student')}</a>` : `<span class="dc-heading block font-bold text-sm truncate">${esc(poll.author_name || 'Student')}</span>`}
+                            <span class="dc-muted block text-[11px] font-mono text-emerald-500 font-bold whitespace-nowrap">${esc(ago)}</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <span class="px-2 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[10px] font-black">${total} vote${total === 1 ? '' : 's'}</span>
+                            <span data-poll-votes="${esc(poll.id)}" class="px-2 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[10px] font-black whitespace-nowrap">${total} vote${total === 1 ? '' : 's'}</span>
                             <button type="button" onclick="sharePoll('${escJs(poll.id)}')" aria-label="Share poll" title="Share poll link"
-                                class="w-8 h-8 rounded-xl bg-white hover:bg-[#CDFF29] text-black border-2 border-black flex items-center justify-center cursor-pointer transition-colors shrink-0">
+                                class="w-9 h-9 rounded-xl bg-white hover:bg-[#CDFF29] text-black border-2 border-black flex items-center justify-center cursor-pointer transition-colors shrink-0">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                             </button>
                             ${isAdmin() ? `<button type="button" onclick="adminDeletePoll('${escJs(poll.id)}')" aria-label="Delete poll" title="Admin: Delete poll"
-                                class="w-8 h-8 rounded-xl bg-[#FFE4E6] hover:bg-[#E11D48] text-[#E11D48] hover:text-white border-2 border-black flex items-center justify-center cursor-pointer transition-colors shrink-0">
+                                class="w-9 h-9 rounded-xl bg-[#FFE4E6] hover:bg-[#E11D48] text-[#E11D48] hover:text-white border-2 border-black flex items-center justify-center cursor-pointer transition-colors shrink-0">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
                             </button>` : ''}
                         </div>
                     </div>
-                    <h3 class="dc-heading font-google-sans font-bold text-base sm:text-lg leading-snug tracking-tight">${esc(poll.question)}</h3>
+                    <h3 class="dc-heading font-google-sans font-bold text-base sm:text-lg leading-snug tracking-tight break-words">${esc(poll.question)}</h3>
                     <div class="space-y-2">
                         ${opts.map((opt, idx) => {
                             const votes = Number(opt.votes || 0);
@@ -1456,10 +1524,10 @@
                             return `
                             <button type="button" onclick="votePoll('${escJs(poll.id)}', ${idx})"
                                 class="relative w-full text-left rounded-xl border-2 border-black px-3.5 py-2.5 overflow-hidden cursor-pointer bg-white text-black font-semibold text-xs sm:text-sm">
-                                <span class="absolute inset-y-0 left-0 ${picked ? 'bg-[#CDFF29]' : 'bg-[#BDE6FF]/75'}" style="width:${pct}%; transition:width 0.3s ease;"></span>
+                                <span data-poll-bar="${esc(poll.id)}:${idx}" class="absolute inset-y-0 left-0 ${picked ? 'bg-[#CDFF29]' : 'bg-[#BDE6FF]/75'}" style="width:${pct}%; transition:width 0.3s ease;"></span>
                                 <span class="relative z-10 flex items-center justify-between gap-2">
                                     <span>${picked ? '✓ ' : ''}${esc(opt.label)}</span>
-                                    <span class="font-mono text-[11px] font-black">${pct}%</span>
+                                    <span data-poll-pct="${esc(poll.id)}:${idx}" class="font-mono text-[11px] font-black">${pct}%</span>
                                 </span>
                             </button>`;
                         }).join('')}

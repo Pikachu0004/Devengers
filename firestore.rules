@@ -2,52 +2,112 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // 1. Ephemeral 24h Live Comment Pulse (real-time delivery across open browsers)
+    // 1. Ephemeral 24h Live Comment Pulse (strictly bounded 24h expiry & schema)
     match /live_comments/{postId}/items/{itemId} {
       allow read: if true;
-      allow create: if request.resource.data.body is string
+      allow create: if request.resource.data.keys().hasOnly(['sid', 'user_id', 'author_name', 'body', 'createdAt', 'expiresAt'])
+                    && request.resource.data.body is string
                     && request.resource.data.body.size() >= 3
                     && request.resource.data.body.size() <= 1200
                     && request.resource.data.author_name is string
-                    && request.resource.data.expiresAt is int;
+                    && request.resource.data.author_name.size() <= 60
+                    && request.resource.data.sid is string
+                    && request.resource.data.sid.size() <= 32
+                    && request.resource.data.user_id is string
+                    && request.resource.data.user_id.size() <= 80
+                    && request.resource.data.createdAt is int
+                    && request.resource.data.createdAt >= request.time.toMillis() - 300000
+                    && request.resource.data.createdAt <= request.time.toMillis() + 300000
+                    && request.resource.data.expiresAt is int
+                    && request.resource.data.expiresAt > request.time.toMillis()
+                    && request.resource.data.expiresAt <= request.time.toMillis() + 86460000;
       allow delete: if resource.data.expiresAt < request.time.toMillis();
       allow update: if false;
     }
 
-    // 2. Ephemeral Presence ("X viewing" & "Kishan is typing...") — auto-expires in seconds
+    // 2. Ephemeral Presence ("X viewing" & "Kishan is typing...") — max 2m TTL
     match /live_presence/{postId}/users/{sessionId} {
       allow read: if true;
-      allow create, update: if request.resource.data.name is string
-                            && request.resource.data.expiresAt is int;
-      allow delete: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['sid', 'name', 'typing', 'typingUntil', 'expiresAt'])
+                            && request.resource.data.sid is string
+                            && request.resource.data.sid.size() <= 32
+                            && request.resource.data.name is string
+                            && request.resource.data.name.size() <= 24
+                            && request.resource.data.typing is bool
+                            && request.resource.data.typingUntil is int
+                            && request.resource.data.expiresAt is int
+                            && request.resource.data.expiresAt > request.time.toMillis()
+                            && request.resource.data.expiresAt <= request.time.toMillis() + 120000;
+      allow delete: if resource.data.expiresAt < request.time.toMillis()
+                    || resource.data.sid == sessionId;
     }
 
-    // 3. Real-Time Poll Bar Broadcasts (latest tallies synced live across viewers)
+    // 3. Real-Time Poll Bar Broadcasts (bounded options, monotonic/non-negative totals)
     match /live_polls/{pollId} {
       allow read: if true;
-      allow create, update: if request.resource.data.total_votes is int
-                            && request.resource.data.options is list
-                            && request.resource.data.updatedAt is int;
+      allow create: if request.resource.data.keys().hasOnly(['options', 'total_votes', 'updatedAt'])
+                    && request.resource.data.total_votes is int
+                    && request.resource.data.total_votes >= 0
+                    && request.resource.data.options is list
+                    && request.resource.data.options.size() <= 10
+                    && request.resource.data.updatedAt is int
+                    && request.resource.data.updatedAt >= request.time.toMillis() - 300000
+                    && request.resource.data.updatedAt <= request.time.toMillis() + 300000;
+      allow update: if request.resource.data.keys().hasOnly(['options', 'total_votes', 'updatedAt'])
+                    && request.resource.data.total_votes is int
+                    && request.resource.data.total_votes >= resource.data.total_votes
+                    && request.resource.data.options is list
+                    && request.resource.data.options.size() == resource.data.options.size()
+                    && request.resource.data.updatedAt is int
+                    && request.resource.data.updatedAt >= request.time.toMillis() - 300000
+                    && request.resource.data.updatedAt <= request.time.toMillis() + 300000;
       allow delete: if false;
     }
 
-    // 4. Live Hackathon Team-Finder Squads (strictly 24h auto-expiring — stays $0 forever!)
+    // 4. Live Hackathon Team-Finder Squads (strict 24h auto-expiry + immutable metadata)
     match /live_squads/{squadId} {
       allow read: if true;
-      allow create: if request.resource.data.pitch is string
+      allow create: if request.resource.data.keys().hasOnly(['pitch', 'hackathon', 'host_id', 'host_name', 'max_size', 'members', 'createdAt', 'expiresAt'])
+                    && request.resource.data.pitch is string
                     && request.resource.data.pitch.size() >= 6
                     && request.resource.data.pitch.size() <= 220
+                    && request.resource.data.hackathon is string
+                    && request.resource.data.hackathon.size() <= 80
                     && request.resource.data.host_id is string
+                    && request.resource.data.host_id.size() > 0
+                    && request.resource.data.host_id.size() <= 80
                     && request.resource.data.host_name is string
+                    && request.resource.data.host_name.size() <= 50
                     && request.resource.data.max_size is int
                     && request.resource.data.max_size >= 2
                     && request.resource.data.max_size <= 6
                     && request.resource.data.members is list
-                    && request.resource.data.expiresAt is int;
-      allow update: if request.resource.data.members is list
-                    && request.resource.data.members.size() <= resource.data.max_size
+                    && request.resource.data.members.size() == 1
+                    && request.resource.data.createdAt is int
+                    && request.resource.data.createdAt >= request.time.toMillis() - 300000
+                    && request.resource.data.createdAt <= request.time.toMillis() + 300000
+                    && request.resource.data.expiresAt is int
+                    && request.resource.data.expiresAt > request.time.toMillis()
+                    && request.resource.data.expiresAt <= request.time.toMillis() + 86460000;
+      allow update: if resource.data.expiresAt > request.time.toMillis()
+                    && request.resource.data.keys().hasOnly(['pitch', 'hackathon', 'host_id', 'host_name', 'max_size', 'members', 'createdAt', 'expiresAt'])
                     && request.resource.data.pitch == resource.data.pitch
-                    && request.resource.data.host_id == resource.data.host_id;
+                    && request.resource.data.hackathon == resource.data.hackathon
+                    && request.resource.data.host_id == resource.data.host_id
+                    && request.resource.data.host_name == resource.data.host_name
+                    && request.resource.data.max_size == resource.data.max_size
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.expiresAt == resource.data.expiresAt
+                    && request.resource.data.members is list
+                    && request.resource.data.members.size() >= 1
+                    && request.resource.data.members.size() <= resource.data.max_size
+                    && (
+                      (request.resource.data.members.size() == resource.data.members.size() + 1
+                        && request.resource.data.members.hasAll(resource.data.members))
+                      ||
+                      (request.resource.data.members.size() == resource.data.members.size() - 1
+                        && resource.data.members.hasAll(request.resource.data.members))
+                    );
       allow delete: if resource.data.expiresAt < request.time.toMillis();
     }
 
