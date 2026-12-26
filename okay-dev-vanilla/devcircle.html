@@ -1057,6 +1057,41 @@
             }
         }
 
+        function sharePoll(pollId) {
+            const url = `${window.location.origin}/devcircle?tab=polls&poll=${encodeURIComponent(pollId)}`;
+            const poll = pollsCache.find(x => String(x.id) === String(pollId));
+            const title = poll && poll.question ? `Vote: ${poll.question}` : 'Vote on this DevCircle Poll';
+            if (navigator.share) {
+                navigator.share({ title, url }).catch(err => {
+                    if (err && err.name === 'AbortError') return;
+                    navigator.clipboard?.writeText(url).then(() => showToast('Poll link copied! Share it to get votes.', '↗')).catch(() => showToast('Copy failed — please copy from address bar.', '⚠️'));
+                });
+                return;
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url)
+                    .then(() => showToast('Poll link copied! Share it to get votes.', '↗'))
+                    .catch(() => showToast('Copy failed — please copy from address bar.', '⚠️'));
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = url;
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); showToast('Poll link copied! Share it to get votes.', '↗'); } catch (_) {}
+                ta.remove();
+            }
+        }
+
+        function _focusLinkedPoll() {
+            const pid = new URLSearchParams(window.location.search).get('poll');
+            if (!pid) return;
+            const card = document.getElementById(`poll-card-${pid}`);
+            if (!card) return;
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('ring-4', 'ring-[#CDFF29]');
+            setTimeout(() => card.classList.remove('ring-4', 'ring-[#CDFF29]'), 2800);
+        }
+
         async function loadPolls() {
             const box = document.getElementById('polls-list');
             try {
@@ -1064,6 +1099,7 @@
                 const data = await res.json();
                 pollsCache = data.polls || [];
                 renderPolls();
+                _focusLinkedPoll();
             } catch (e) {
                 box.innerHTML = `<div class="dc-card rounded-2xl p-6 text-center text-xs font-mono text-red-400">Could not load polls.</div>`;
             }
@@ -1080,7 +1116,7 @@
                 const total = Math.max(0, Number(poll.total_votes || 0));
                 const ago = timeAgo(poll.created_at);
                 return `
-                <article class="dc-card rounded-3xl bg-[#15151b] border-2 border-black p-4 sm:p-5 shadow-brutal space-y-3">
+                <article id="poll-card-${esc(poll.id)}" class="dc-card rounded-3xl bg-[#15151b] border-2 border-black p-4 sm:p-5 shadow-brutal space-y-3 transition-shadow">
                     <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
                             <span class="dc-heading font-bold text-sm">${esc(poll.author_name || 'Student')}</span>
@@ -1088,6 +1124,10 @@
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <span class="px-2 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[10px] font-black">${total} vote${total === 1 ? '' : 's'}</span>
+                            <button type="button" onclick="sharePoll('${escJs(poll.id)}')" aria-label="Share poll" title="Share poll link"
+                                class="w-8 h-8 rounded-xl bg-white hover:bg-[#CDFF29] text-black border-2 border-black flex items-center justify-center cursor-pointer transition-colors shrink-0">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                            </button>
                             ${isAdmin() ? `<button type="button" onclick="adminDeletePoll('${escJs(poll.id)}')" aria-label="Delete poll" title="Admin: Delete poll"
                                 class="w-8 h-8 rounded-xl bg-[#FFE4E6] hover:bg-[#E11D48] text-[#E11D48] hover:text-white border-2 border-black flex items-center justify-center cursor-pointer transition-colors shrink-0">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
@@ -1305,6 +1345,11 @@
 
             loadPosts();
             loadPeople();
+            const urlParams = new URLSearchParams(window.location.search);
+            const initTab = urlParams.get('tab') || (urlParams.get('poll') ? 'polls' : '');
+            if (initTab === 'polls' || initTab === 'network') {
+                switchCircleTab(initTab);
+            }
             setInterval(() => { if (currentTab === 'posts') renderPosts(); else if (currentTab === 'polls') renderPolls(); }, 60000);
         }
 
