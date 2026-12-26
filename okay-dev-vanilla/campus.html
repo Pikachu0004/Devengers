@@ -465,9 +465,26 @@
                 </div>
             </div>
 
-            <!-- In-Page Direct PDF Viewer Frame (Zero Watermark, Zero Lag) -->
+            <!-- In-Page Smooth PDF Viewer Frame with Subtle Non-Blocking Devengers Watermark -->
             <div class="flex-grow bg-[#f3f4f6] relative overflow-hidden">
-                <iframe id="modal-pdf-frame" src="" class="w-full h-full border-none relative z-[1]" allow="autoplay"></iframe>
+                <div id="modal-pdf-loader" class="absolute inset-0 z-[2] flex items-center justify-center bg-[#141418]/90 pointer-events-none">
+                    <div class="dev-pixel-loader" role="status" aria-label="Loading PDF">
+                        <span class="dev-pixel-label">LOADING</span>
+                        <div class="dev-pixel-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    </div>
+                </div>
+                <iframe id="modal-pdf-frame" src="" class="w-full h-full border-none relative z-[1]" allow="autoplay" onload="document.getElementById('modal-pdf-loader')?.classList.add('hidden')"></iframe>
+                <div class="dev-pdf-watermark" aria-hidden="true" style="opacity:0.06;">
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                </div>
             </div>
 
             <!-- Modal Footer -->
@@ -802,16 +819,36 @@
             }
             const raw = paper.pdf_url || '';
             if (!raw) return '#';
-            if (forDownload) {
-                return `/api/pyqs/proxy?url=${encodeURIComponent(raw)}&download=1&filename=${encodeURIComponent(paper.download_filename || 'Devengers_PYQ.pdf')}`;
-            }
-            return raw;
+            if (forDownload) return raw;
+            // Google Docs viewer renders smoothly inline on BOTH mobile & desktop (0 Render bytes!)
+            return `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(raw)}`;
         }
 
         function openPdfModal(previewUrl, title, code, uniShort, year, downloadUrl) {
             if (!previewUrl || previewUrl === '#') return;
-            // Open clean direct PDF in native browser PDF viewer (instant, smooth, zero reload loop)
-            window.open(previewUrl, '_blank', 'noopener,noreferrer');
+            const modal = document.getElementById('pdf-modal');
+            const frame = document.getElementById('modal-pdf-frame');
+            const loader = document.getElementById('modal-pdf-loader');
+            document.getElementById('modal-paper-title').textContent = title || 'Question Paper';
+            document.getElementById('modal-paper-uni').textContent = uniShort || 'University';
+            document.getElementById('modal-paper-code').textContent = code || 'PYQ';
+            document.getElementById('modal-paper-session').textContent = year || '2024-2026';
+            const dlBtn = document.getElementById('modal-download-btn');
+            if (dlBtn) {
+                dlBtn.href = downloadUrl || previewUrl;
+                dlBtn.target = '_blank';
+                dlBtn.rel = 'noopener noreferrer';
+            }
+            if (loader) loader.classList.remove('hidden');
+            frame.src = previewUrl;
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            // Track in-website paper view in GA4 for accurate retention & engagement metrics
+            try {
+                if (typeof gtag === 'function') {
+                    gtag('event', 'campus_pdf_preview', { university: uniShort || '', subject: title || '', code: code || '' });
+                }
+            } catch (_) { }
         }
 
         function closePdfModal() {
@@ -1275,10 +1312,10 @@
                         <h3 class="vault-heading text-sm font-black text-white leading-snug line-clamp-2">${esc(p.subject_title)}</h3>
                         <p class="vault-muted text-[11px] text-gray-400 truncate">${esc(p.university_short || u.short)} &bull; Sem ${s} &bull; ${esc(p.paper_type || 'External Exam')}</p>
                     </div>
-                    <a href="${esc(prevUrl)}" target="_blank" rel="noopener noreferrer"
-                        class="block text-center w-full py-2 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase tracking-wide border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
-                        Open PDF &rarr;
-                    </a>
+                    <button type="button" onclick="openPdfModal('${escJs(prevUrl)}', '${escJs(p.subject_title)}', '${escJs(p.subject_code)}', '${escJs(p.university_short || u.short)}', '${escJs(p.exam_year)}', '${escJs(dlUrl)}')"
+                        class="w-full py-2 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase tracking-wide border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
+                        Open Paper Inside Devengers
+                    </button>
                 </article>`;
             }).join('');
 
