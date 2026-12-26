@@ -137,7 +137,7 @@
 
         <!-- GUEST BAR (When not signed in and not viewing a public profile) -->
         <div id="guest-card" class="hidden prof-card rounded-3xl bg-[#15151b] border-3 border-black p-8 text-center shadow-brutal space-y-4">
-            <img src="Assets/avatars/avatar-02.webp" alt="Default Avatar" class="w-20 h-20 rounded-full mx-auto border-3 border-black object-cover shadow-brutal-sm">
+            <img src="Assets/avatars/default-guest.webp" alt="Default Avatar" class="w-20 h-20 rounded-full mx-auto border-3 border-black object-cover shadow-brutal-sm">
             <h2 class="prof-heading font-anton text-3xl uppercase">Sign In to View Your Profile</h2>
             <p class="prof-muted text-sm text-gray-400 max-w-md mx-auto">Track your followers, DevCircle posts, DSA streak, courses, badges, and pick your custom avatar.</p>
             <div class="flex justify-center gap-3 pt-1">
@@ -153,7 +153,7 @@
             <section class="prof-card rounded-3xl bg-[#15151b] border-3 border-black p-5 sm:p-8 shadow-brutal flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                 <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 text-center sm:text-left min-w-0">
                     <div class="relative shrink-0">
-                        <img id="p-avatar" src="Assets/avatars/avatar-02.webp" alt="Avatar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-3 border-black shadow-brutal-sm bg-[#1e1b4b]">
+                        <img id="p-avatar" src="Assets/avatars/default-guest.webp" alt="Avatar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-3 border-black shadow-brutal-sm bg-[#1e1b4b]">
                     </div>
                     <div class="min-w-0 space-y-1.5">
                         <h2 id="p-name" class="prof-heading font-anton text-3xl sm:text-4xl uppercase leading-none truncate">Developer</h2>
@@ -476,7 +476,7 @@
     </footer>
 
     <script>
-        const DEFAULT_AVATAR = 'Assets/avatars/avatar-02.webp';
+        const DEFAULT_AVATAR = 'Assets/avatars/default-guest.webp';
         const pad2 = (n) => String(Math.max(0, Number(n) || 0)).padStart(2, '0');
         function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
