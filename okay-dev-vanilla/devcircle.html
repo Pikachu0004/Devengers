@@ -807,7 +807,7 @@
         async function loadPosts() {
             const box = document.getElementById('posts-list');
             try {
-                const res = await fetch('/api/devcircle/feed?sort=latest&limit=40', { cache: 'no-store' });
+                const res = await fetch('/api/devcircle/feed?sort=top&limit=40', { cache: 'no-store' });
                 const data = await res.json();
                 postsCache = data.posts || data.feed || [];
                 renderPosts();
@@ -890,7 +890,7 @@
 
             // Record batched impressions once per post per session so public view counts stay accurate
             if (!window._seenPostIds) window._seenPostIds = new Set();
-            const freshIds = posts.map(p => p && p.id).filter(id => id && !window._seenPostIds.has(id));
+            const freshIds = postsCache.map(p => p && p.id).filter(id => id && !window._seenPostIds.has(id));
             if (freshIds.length) {
                 freshIds.forEach(id => window._seenPostIds.add(id));
                 fetch('/api/devcircle/impressions', {
@@ -1162,7 +1162,7 @@
         async function loadPeople(q = '') {
             const box = document.getElementById('people-list');
             try {
-                const res = await fetch(`/api/devcircle/people?limit=200&q=${encodeURIComponent(q)}`, { cache: 'no-store' });
+                const res = await fetch(`/api/devcircle/people?limit=50&q=${encodeURIComponent(q)}`, { cache: 'no-store' });
                 const data = await res.json();
                 peopleCache = data.people || [];
                 document.getElementById('people-count-pill').textContent = pad2(peopleCache.length);
