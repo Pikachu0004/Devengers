@@ -1600,14 +1600,30 @@
                         </td>`;
                         tbody.appendChild(tr);
 
-                        if (window._rrObserver) window._rrObserver.disconnect();
-                        if ('IntersectionObserver' in window) {
-                            window._rrObserver = new IntersectionObserver((entries) => {
-                                if (entries.some(en => en.isIntersecting)) {
+                        if (window._rrObserver) { window._rrObserver.disconnect(); window._rrObserver = null; }
+                        // Explicit gesture-gated load: never auto-loads on sight; waits for user to scroll down again or tap
+                        if (!window._rrScrollGateBound) {
+                            window._rrScrollGateBound = true;
+                            let _touchStartY = 0;
+                            const _tryLoadIfAtBottom = () => {
+                                if (window._rrLoadingMore) return;
+                                const sent = document.getElementById('rr-scroll-sentinel');
+                                if (!sent) return;
+                                const rect = sent.getBoundingClientRect();
+                                if (rect.top <= window.innerHeight + 24) {
                                     _appendNextBatch(true);
                                 }
-                            }, { rootMargin: '120px' });
-                            window._rrObserver.observe(tr);
+                            };
+                            window.addEventListener('wheel', (e) => {
+                                if (e.deltaY > 18) _tryLoadIfAtBottom();
+                            }, { passive: true });
+                            window.addEventListener('touchstart', (e) => {
+                                if (e.touches && e.touches[0]) _touchStartY = e.touches[0].clientY;
+                            }, { passive: true });
+                            window.addEventListener('touchend', (e) => {
+                                const endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : _touchStartY;
+                                if (_touchStartY - endY > 36) _tryLoadIfAtBottom();
+                            }, { passive: true });
                         }
                     }
                 };
