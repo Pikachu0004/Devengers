@@ -646,7 +646,9 @@
                 const replyCnt = Number(p.reply_count ?? p.replies_count ?? 0);
                 const ago = timeAgo(p.created_at);
                 const content = p.body || p.title || '';
-                const tags = (p.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+                const rawTags = Array.isArray(p.tags) ? p.tags : (typeof p.tags === 'string' ? p.tags.split(',') : []);
+                const tags = rawTags.map(t => String(t || '').trim()).filter(Boolean);
+                const college = p.author_college || p.college || 'Devengers';
                 const tagsHtml = tags.length ? `<div class="flex flex-wrap gap-1.5 pt-1">${tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-[#7B42F6]/15 text-[#7B42F6] font-mono text-[10px] font-bold">#${esc(t.replace(/^#/,''))}</span>`).join('')}</div>` : '';
 
                 return `
@@ -656,7 +658,7 @@
                             ${avatarHtml(author, p.author_avatar, 'w-10 h-10')}
                             <div class="min-w-0">
                                 <div class="dc-heading font-bold text-sm truncate">${esc(author)}</div>
-                                <div class="dc-muted text-[11px] font-mono text-gray-400 truncate">${esc(p.college || 'Devengers')} &bull; <span class="text-emerald-500 font-bold">${esc(ago)}</span></div>
+                                <div class="dc-muted text-[11px] font-mono text-gray-400 truncate">${esc(college)} &bull; <span class="text-emerald-500 font-bold">${esc(ago)}</span></div>
                             </div>
                         </div>
                         ${isAdmin() ? `<button type="button" onclick="adminDeletePost('${escJs(p.id)}')" aria-label="Delete post" title="Admin: Delete post"
@@ -917,6 +919,10 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ target_user_id: targetUserId })
                 });
+                if (res.status === 404) {
+                    showToast('Backend updating — please retry in 1 min.', '⏳');
+                    return;
+                }
                 const data = await res.json();
                 if (res.ok && data.success) {
                     const person = peopleCache.find(p => String(p.id) === String(targetUserId));
