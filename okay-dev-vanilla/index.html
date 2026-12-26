@@ -2039,24 +2039,27 @@
             const track = document.getElementById('partner-logos-track');
             if (!track) return;
             const partners = [
-                { name: 'Google', logo: 'https://www.google.com/s2/favicons?domain=google.com&sz=64' },
-                { name: 'Microsoft', logo: 'https://www.google.com/s2/favicons?domain=microsoft.com&sz=64' },
-                { name: 'Amazon', logo: 'https://www.google.com/s2/favicons?domain=amazon.com&sz=64' },
-                { name: 'Atlassian', logo: 'https://www.google.com/s2/favicons?domain=atlassian.com&sz=64' },
-                { name: 'Razorpay', logo: 'https://www.google.com/s2/favicons?domain=razorpay.com&sz=64' },
-                { name: 'IIT Bombay', logo: 'https://www.google.com/s2/favicons?domain=iitb.ac.in&sz=64' },
-                { name: 'NIT Trichy', logo: 'https://www.google.com/s2/favicons?domain=nitt.edu&sz=64' },
+                { name: 'Red Bull', logo: 'Assets/redbull-logo.webp' },
+                { name: 'Google Cloud', logo: 'Assets/googlecloud-logo.webp' },
+                { name: 'AWS', logo: 'Assets/aws-logo.webp' },
+                { name: 'Google', logo: 'Assets/logos/google.svg' },
+                { name: 'Microsoft', logo: 'Assets/logos/microsoft.svg' },
+                { name: 'Amazon', logo: 'Assets/logos/amazon.svg' },
                 { name: 'Unstop', logo: 'Assets/unstop-logo.webp' },
                 { name: 'Devfolio', logo: 'Assets/devfolio-logo.webp' },
                 { name: 'MLH', logo: 'Assets/mlh-logo.webp' },
-                { name: 'AWS', logo: 'Assets/aws-logo.webp' },
-                { name: 'Devengers', logo: 'Assets/devengers-logo.png' }
+                { name: 'Arduino', logo: 'Assets/arduino-logo.webp' },
+                { name: '.xyz', logo: 'Assets/xyz-logo.webp' },
+                { name: 'Razorpay', logo: 'Assets/logos/razorpay.svg' },
+                { name: 'Flipkart', logo: 'Assets/logos/flipkart.svg' },
+                { name: 'Devnovate', logo: 'Assets/devnovate-logo.webp' },
+                { name: 'HackWithIndia', logo: 'Assets/hackwithindia-logo.webp' },
+                { name: 'Webhurry', logo: 'Assets/webhurry-logo.webp' }
             ];
             const doubled = [...partners, ...partners];
             track.innerHTML = doubled.map(p => `
-                <div class="flex items-center gap-2.5 px-4 py-2 rounded-full bg-white border border-slate-200 shadow-xs shrink-0">
-                    <img src="${esc(p.logo)}" alt="${esc(p.name)}" class="w-5 h-5 object-contain rounded" loading="lazy" onerror="this.src='Assets/company-default-logo.svg'">
-                    <span class="text-xs font-bold text-slate-700 whitespace-nowrap">${esc(p.name)}</span>
+                <div class="w-20 h-10 sm:w-24 sm:h-11 flex items-center justify-center shrink-0 opacity-90 hover:opacity-100 transition-opacity" title="${esc(p.name)}">
+                    <img src="${esc(p.logo)}" alt="${esc(p.name)}" class="max-w-full max-h-full object-contain" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'">
                 </div>
             `).join('');
         }
