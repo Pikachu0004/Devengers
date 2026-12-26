@@ -909,25 +909,28 @@
             ALL_UNIS = [...ranked, ...others, ...extras];
         }
 
+        let UNI_PAPER_CACHE = new Map();
         function matchUniPapers(uni, year = null, sem = null) {
             if (!uni) return [];
             const idLow = (uni.id || '').toLowerCase();
-            const mappedIds = REG_TO_CAT_IDS[idLow] || [];
-            const shortLow = (uni.short || '').toLowerCase();
-            const nameCore = (uni.name || '').toLowerCase().split('(')[0].trim().slice(0, 14);
-            return PAPERS_3YR.filter(p => {
-                const pid = (p.university_id || '').toLowerCase();
-                const ps = (p.university_short || '').toLowerCase();
-                const pn = (p.university_name || '').toLowerCase();
-                const uniMatch = pid === idLow ||
-                    mappedIds.includes(pid) ||
-                    (shortLow.length >= 4 && ps.includes(shortLow)) ||
-                    (nameCore.length >= 8 && pn.includes(nameCore));
-                if (!uniMatch) return false;
-                if (year && Number(p.year) !== Number(year)) return false;
-                if (sem && Number(p.semester) !== Number(sem)) return false;
-                return true;
-            });
+            let base = UNI_PAPER_CACHE.get(idLow);
+            if (!base) {
+                const mappedIds = REG_TO_CAT_IDS[idLow] || [];
+                const shortLow = (uni.short || '').toLowerCase();
+                const nameCore = (uni.name || '').toLowerCase().split('(')[0].trim().slice(0, 14);
+                base = PAPERS_3YR.filter(p => {
+                    const pid = (p.university_id || '').toLowerCase();
+                    const ps = (p.university_short || '').toLowerCase();
+                    const pn = (p.university_name || '').toLowerCase();
+                    return pid === idLow ||
+                        mappedIds.includes(pid) ||
+                        (shortLow.length >= 4 && ps.includes(shortLow)) ||
+                        (nameCore.length >= 8 && pn.includes(nameCore));
+                });
+                UNI_PAPER_CACHE.set(idLow, base);
+            }
+            if (!year && !sem) return base;
+            return base.filter(p => (!year || Number(p.year) === Number(year)) && (!sem || Number(p.semester) === Number(sem)));
         }
 
         function getSemesterSubjects(uni, year, sem) {
@@ -1039,14 +1042,18 @@
             renderStage();
         }
 
+        let _vaultSearchTimer = null;
         function handleVaultSearch(val) {
             vaultState.search = (val || '').trim();
             const clearBtn = document.getElementById('vault-search-clear');
             if (clearBtn) clearBtn.classList.toggle('hidden', !vaultState.search);
-            if (vaultState.search && vaultState.view !== 'universities') {
-                vaultState.view = 'universities';
-            }
-            renderStage();
+            clearTimeout(_vaultSearchTimer);
+            _vaultSearchTimer = setTimeout(() => {
+                if (vaultState.search && vaultState.view !== 'universities') {
+                    vaultState.view = 'universities';
+                }
+                renderStage();
+            }, 95);
         }
         function clearVaultSearch() {
             const inp = document.getElementById('vault-search-input');
