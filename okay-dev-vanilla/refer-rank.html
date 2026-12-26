@@ -1541,7 +1541,12 @@
             }
 
             const myUid = ME_DATA?.uid_code || '';
-            tbody.innerHTML = rows.map(r => {
+            window._rrAllRows = rows;
+            window._rrRenderedCount = 0;
+            window._rrLoadingMore = false;
+            tbody.innerHTML = '';
+
+            function _buildRowHtml(r) {
                 const isMe = myUid && r.uid_code === myUid;
                 let rowCls = isMe ? 'rr-my-row' : 'hover:bg-white/5';
                 let rankCls = 'rr-rank-std';
@@ -1562,7 +1567,72 @@
                         <td class="py-2.5 sm:py-3 px-2 sm:px-4 text-right font-mono font-black rr-reg-score whitespace-nowrap">${r.registrations}</td>
                     </tr>
                 `;
-            }).join('');
+            }
+
+            const RR_PAGE_SIZE = 50;
+            function _removeSentinel() {
+                document.getElementById('rr-scroll-sentinel')?.remove();
+            }
+
+            function _appendNextBatch(withAnim = false) {
+                const all = window._rrAllRows || [];
+                const start = window._rrRenderedCount || 0;
+                if (start >= all.length || window._rrLoadingMore) return;
+
+                const doAppend = () => {
+                    _removeSentinel();
+                    const slice = all.slice(start, start + RR_PAGE_SIZE);
+                    tbody.insertAdjacentHTML('beforeend', slice.map(_buildRowHtml).join(''));
+                    window._rrRenderedCount = start + slice.length;
+                    window._rrLoadingMore = false;
+
+                    if (window._rrRenderedCount < all.length) {
+                        const rem = all.length - window._rrRenderedCount;
+                        const tr = document.createElement('tr');
+                        tr.id = 'rr-scroll-sentinel';
+                        tr.innerHTML = `<td colspan="4" class="py-6 px-4 text-center">
+                            <button type="button" onclick="window._rrLoadMoreNow && window._rrLoadMoreNow()"
+                                class="inline-flex flex-col items-center gap-2 mx-auto cursor-pointer group focus:outline-none">
+                                <span class="px-4 py-1.5 rounded-full bg-[#CDFF29]/15 border border-[#CDFF29]/60 font-mono text-[11px] font-black uppercase tracking-wider text-[#CDFF29] animate-pulse">
+                                    ↓ Scroll to load more (${window._rrRenderedCount} / ${all.length} • ${rem} left)
+                                </span>
+                            </button>
+                        </td>`;
+                        tbody.appendChild(tr);
+
+                        if (window._rrObserver) window._rrObserver.disconnect();
+                        if ('IntersectionObserver' in window) {
+                            window._rrObserver = new IntersectionObserver((entries) => {
+                                if (entries.some(en => en.isIntersecting)) {
+                                    _appendNextBatch(true);
+                                }
+                            }, { rootMargin: '120px' });
+                            window._rrObserver.observe(tr);
+                        }
+                    }
+                };
+
+                if (withAnim) {
+                    window._rrLoadingMore = true;
+                    const sent = document.getElementById('rr-scroll-sentinel');
+                    if (sent) {
+                        sent.innerHTML = `<td colspan="4" class="py-5 px-4 text-center">
+                            <div class="inline-flex flex-col items-center justify-center">
+                                <div class="dev-pixel-loader" role="status" aria-label="Loading next 50">
+                                    <span class="dev-pixel-label">LOADING NEXT 50</span>
+                                    <div class="dev-pixel-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                                </div>
+                            </div>
+                        </td>`;
+                    }
+                    setTimeout(doAppend, 280);
+                } else {
+                    doAppend();
+                }
+            }
+
+            window._rrLoadMoreNow = () => _appendNextBatch(true);
+            _appendNextBatch(false);
         }
 
         function hydrateCachedLeaderboard() {
