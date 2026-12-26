@@ -603,17 +603,137 @@
             navigator.clipboard?.writeText(url).then(() => showToast('Profile link copied!', '↗')).catch(() => {});
         }
 
+        function applyProfileData(p, isOwner, me) {
+            if (!p) return;
+            const av = document.getElementById('p-avatar');
+            av.src = (p.avatar_url && String(p.avatar_url).trim()) ? p.avatar_url : DEFAULT_AVATAR;
+            av.onerror = () => { av.onerror = null; av.src = DEFAULT_AVATAR; };
+
+            document.getElementById('p-name').textContent = p.name || 'Developer';
+            document.getElementById('p-headline').textContent = p.tagline || p.target_role || p.job_title || 'Student Builder on Devengers';
+            document.getElementById('p-bio').textContent = '';
+
+            // 1. About
+            const aboutText = (p.bio || '').trim();
+            document.getElementById('p-about-body').textContent = aboutText || (isOwner ? 'Add your bio in Edit Profile & Avatar to introduce yourself to other developers.' : 'No bio added yet.');
+
+            // 2. Education
+            const eduItems = [];
+            if (Array.isArray(p.education)) {
+                p.education.forEach(ed => {
+                    if (!ed) return;
+                    eduItems.push({
+                        school: ed.institution || ed.school || ed.college || ed.title || 'University / College',
+                        detail: [ed.degree || ed.course, ed.field || ed.branch, ed.period || ed.year || ed.grad_year].filter(Boolean).join(' • '),
+                        desc: ed.desc || ed.description || ''
+                    });
+                });
+            }
+            if (!eduItems.length && (p.college_name || p.course || p.branch)) {
+                eduItems.push({
+                    school: p.college_name || 'University / College',
+                    detail: [p.course, p.branch, p.grad_year ? `Class of ${p.grad_year}` : ''].filter(Boolean).join(' • '),
+                    desc: ''
+                });
+            }
+            document.getElementById('p-edu-count').textContent = pad2(eduItems.length);
+            if (eduItems.length) {
+                document.getElementById('p-education-list').innerHTML = eduItems.map(ed => `
+                    <div class="prof-subcard rounded-2xl bg-black/30 border border-zinc-800 p-3 space-y-0.5">
+                        <div class="prof-heading font-bold text-sm">${esc(ed.school)}</div>
+                        ${ed.detail ? `<div class="prof-muted text-xs font-mono text-gray-400">${esc(ed.detail)}</div>` : ''}
+                        ${ed.desc ? `<div class="prof-muted text-xs text-gray-400 pt-0.5">${esc(ed.desc)}</div>` : ''}
+                    </div>
+                `).join('');
+            }
+
+            // 3. Certifications
+            window._baseCertItems = [];
+            if (Array.isArray(p.certifications)) {
+                p.certifications.forEach(ct => {
+                    if (!ct) return;
+                    window._baseCertItems.push({
+                        title: typeof ct === 'string' ? ct : (ct.name || ct.title || 'Certificate'),
+                        sub: typeof ct === 'object' ? [ct.issuer || ct.org, ct.date || ct.year].filter(Boolean).join(' • ') : 'Added by user',
+                        url: typeof ct === 'object' ? (ct.url || ct.link || '') : ''
+                    });
+                });
+            }
+            renderCertsList(window._baseCertItems);
+
+            // 4. Achievements (no reputation points — badges appear automatically)
+            const achItems = [];
+            if (Array.isArray(p.achievements)) {
+                p.achievements.forEach(a => {
+                    if (!a) return;
+                    const txt = typeof a === 'string' ? a : [a.title || a.name, a.issuer || a.org || a.year || a.date, a.desc || a.description].filter(Boolean).join(' • ');
+                    if (txt) achItems.push(txt);
+                });
+            }
+            if (p.profile_verified) achItems.push('Verified Devengers Member');
+            if (Array.isArray(p.badges)) {
+                p.badges.forEach(b => {
+                    const bTxt = typeof b === 'string' ? b : (b && (b.title || b.name));
+                    if (bTxt) achItems.push(`🏅 ${bTxt}`);
+                });
+            } else if (p.badges_count > 0) {
+                achItems.push(`🏅 ${p.badges_count} DevCircle Post Streak Badge${p.badges_count === 1 ? '' : 's'}`);
+            }
+            window._baseAchItems = achItems.filter(Boolean);
+            renderAchievements(window._baseAchItems);
+
+            const chips = [p.college_name, p.branch, p.grad_year ? `Class of ${p.grad_year}` : ''].filter(Boolean);
+            document.getElementById('p-chips').innerHTML = chips.map(c =>
+                `<span class="prof-subcard px-2.5 py-0.5 rounded-full bg-black/40 border border-zinc-700 font-mono text-[10px] font-bold">${esc(c)}</span>`
+            ).join('');
+
+            const rawSkills = Array.isArray(p.skills) ? p.skills : String(p.skills || '').split(',');
+            const skills = rawSkills.map(s => String(s || '').trim()).filter(Boolean);
+            if (skills.length) {
+                document.getElementById('p-skills').innerHTML = skills.map(s =>
+                    `<span class="px-3 py-1 rounded-full bg-[#7B42F6]/15 border border-[#7B42F6]/40 text-[#7B42F6] font-mono text-xs font-bold">${esc(s)}</span>`
+                ).join('');
+            }
+
+            // 5. All 6 dashboard stat cards (works for BOTH owner & public visitors!)
+            const pubStats = p.stats || {};
+            const coursesDone = (isOwner && me && Array.isArray(me.completed_course_ids)) ? me.completed_course_ids.length : (pubStats.courses_completed ?? p.courses_completed ?? 0);
+            document.getElementById('st-courses').textContent = pad2(coursesDone);
+            document.getElementById('st-followers').textContent = pad2(pubStats.followers_count ?? p.followers_count ?? 0);
+            document.getElementById('st-posts').textContent = pad2(pubStats.posts_count ?? pubStats.posts ?? p.posts_count ?? 0);
+            document.getElementById('st-dsa-solved').textContent = pad2(pubStats.questions_solved ?? p.questions_solved_total ?? 0);
+            document.getElementById('st-dsa-streak').textContent = pad2(pubStats.streak ?? p.streak_count ?? 0);
+            document.getElementById('st-badges').textContent = pad2(pubStats.badges_count ?? p.badges_count ?? 0);
+        }
+
         async function initProfile() {
             const params = new URLSearchParams(window.location.search);
             const publicId = params.get('u') || params.get('id') || '';
-            let me = null;
 
+            // Fire public profile fetch IMMEDIATELY in parallel with auth check if ?u= is present!
+            const earlyProfilePromise = publicId
+                ? fetch(`/api/public-profile/${encodeURIComponent(publicId)}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null)
+                : null;
+
+            // 0ms instant paint from localStorage cache if available!
+            if (publicId) {
+                try {
+                    const cached = JSON.parse(localStorage.getItem(`dvg_prof_v1_${publicId}`) || 'null');
+                    if (cached) {
+                        document.getElementById('profile-shell').classList.remove('hidden');
+                        applyProfileData(cached, false, null);
+                    }
+                } catch (_) {}
+            }
+
+            let me = null;
             try {
                 me = (window.DevengersAuth && window.DevengersAuth.getUser) ? await window.DevengersAuth.getUser() : null;
             } catch (e) {}
 
             const targetId = publicId || (me && me.id);
             if (!targetId) {
+                document.getElementById('profile-shell').classList.add('hidden');
                 document.getElementById('guest-card').classList.remove('hidden');
                 return;
             }
@@ -623,119 +743,33 @@
             if (!isOwner) {
                 document.getElementById('edit-profile-btn')?.classList.add('hidden');
                 document.querySelectorAll('.owner-only-edit').forEach(el => el.classList.add('hidden'));
+            } else if (!publicId) {
+                try {
+                    const cachedMe = JSON.parse(localStorage.getItem(`dvg_prof_v1_${targetId}`) || 'null');
+                    if (cachedMe) applyProfileData(cachedMe, true, me);
+                } catch (_) {}
             }
 
-            try {
-                const res = await fetch(`/api/public-profile/${encodeURIComponent(targetId)}`, { cache: 'no-store' });
-                const data = await res.json();
-                const p = data.profile || data.user || me || {};
+            // Run ALL API calls in PARALLEL instead of sequentially!
+            const profileReq = earlyProfilePromise || fetch(`/api/public-profile/${encodeURIComponent(targetId)}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null);
+            const tasks = [profileReq];
+            if (isOwner) {
+                tasks.push(fetch('/api/devcircle/me-stats', { cache: 'no-store' }).then(r => r.json()).catch(() => null));
+                tasks.push(fetch('/api/certificates/my-certificates', { cache: 'no-store' }).then(r => r.json()).catch(() => null));
+                tasks.push(fetch('/api/user/dsa-progress', { cache: 'no-store' }).then(r => r.json()).catch(() => null));
+            }
 
-                const av = document.getElementById('p-avatar');
-                av.src = (p.avatar_url && String(p.avatar_url).trim()) ? p.avatar_url : DEFAULT_AVATAR;
-                av.onerror = () => { av.onerror = null; av.src = DEFAULT_AVATAR; };
+            const [profRes, stRes, cRes, dRes] = await Promise.allSettled(tasks);
+            const data = profRes && profRes.status === 'fulfilled' ? profRes.value : null;
+            const p = (data && (data.profile || data.user)) || me || null;
+            if (p) {
+                try { localStorage.setItem(`dvg_prof_v1_${targetId}`, JSON.stringify(p)); } catch (_) {}
+                applyProfileData(p, isOwner, me);
+            }
 
-                document.getElementById('p-name').textContent = p.name || 'Developer';
-                document.getElementById('p-headline').textContent = p.tagline || p.target_role || p.job_title || 'Student Builder on Devengers';
-                document.getElementById('p-bio').textContent = '';
-
-                // 1. Individual About section
-                const aboutText = (p.bio || '').trim();
-                document.getElementById('p-about-body').textContent = aboutText || (isOwner ? 'Add your bio in Edit Profile & Avatar to introduce yourself to other developers.' : 'No bio added yet.');
-
-                // 2. Individual Education section (user-added list + primary college fields)
-                const eduItems = [];
-                if (Array.isArray(p.education)) {
-                    p.education.forEach(ed => {
-                        if (!ed) return;
-                        eduItems.push({
-                            school: ed.institution || ed.school || ed.college || ed.title || 'University / College',
-                            detail: [ed.degree || ed.course, ed.field || ed.branch, ed.period || ed.year || ed.grad_year].filter(Boolean).join(' • '),
-                            desc: ed.desc || ed.description || ''
-                        });
-                    });
-                }
-                if (!eduItems.length && (p.college_name || p.course || p.branch)) {
-                    eduItems.push({
-                        school: p.college_name || 'University / College',
-                        detail: [p.course, p.branch, p.grad_year ? `Class of ${p.grad_year}` : ''].filter(Boolean).join(' • '),
-                        desc: ''
-                    });
-                }
-                document.getElementById('p-edu-count').textContent = pad2(eduItems.length);
-                if (eduItems.length) {
-                    document.getElementById('p-education-list').innerHTML = eduItems.map(ed => `
-                        <div class="prof-subcard rounded-2xl bg-black/30 border border-zinc-800 p-3 space-y-0.5">
-                            <div class="prof-heading font-bold text-sm">${esc(ed.school)}</div>
-                            ${ed.detail ? `<div class="prof-muted text-xs font-mono text-gray-400">${esc(ed.detail)}</div>` : ''}
-                            ${ed.desc ? `<div class="prof-muted text-xs text-gray-400 pt-0.5">${esc(ed.desc)}</div>` : ''}
-                        </div>
-                    `).join('');
-                }
-
-                // 2b. Manual Certifications from Profile Settings
-                window._baseCertItems = [];
-                if (Array.isArray(p.certifications)) {
-                    p.certifications.forEach(ct => {
-                        if (!ct) return;
-                        window._baseCertItems.push({
-                            title: typeof ct === 'string' ? ct : (ct.name || ct.title || 'Certificate'),
-                            sub: typeof ct === 'object' ? [ct.issuer || ct.org, ct.date || ct.year].filter(Boolean).join(' • ') : 'Added by user',
-                            url: typeof ct === 'object' ? (ct.url || ct.link || '') : ''
-                        });
-                    });
-                }
-                renderCertsList(window._baseCertItems);
-
-                // 3. Initial Achievements (custom + verified + earned badges — no reputation points)
-                const achItems = [];
-                if (Array.isArray(p.achievements)) {
-                    p.achievements.forEach(a => {
-                        if (!a) return;
-                        const txt = typeof a === 'string' ? a : [a.title || a.name, a.issuer || a.org || a.year || a.date, a.desc || a.description].filter(Boolean).join(' • ');
-                        if (txt) achItems.push(txt);
-                    });
-                }
-                if (p.profile_verified) achItems.push('Verified Devengers Member');
-                if (Array.isArray(p.badges)) {
-                    p.badges.forEach(b => {
-                        const bTxt = typeof b === 'string' ? b : (b && (b.title || b.name));
-                        if (bTxt) achItems.push(`🏅 ${bTxt}`);
-                    });
-                } else if (p.badges_count > 0) {
-                    achItems.push(`🏅 ${p.badges_count} DevCircle Post Streak Badge${p.badges_count === 1 ? '' : 's'}`);
-                }
-                window._baseAchItems = achItems.filter(Boolean);
-                renderAchievements(window._baseAchItems);
-
-                const chips = [p.college_name, p.branch, p.grad_year ? `Class of ${p.grad_year}` : ''].filter(Boolean);
-                document.getElementById('p-chips').innerHTML = chips.map(c =>
-                    `<span class="prof-subcard px-2.5 py-0.5 rounded-full bg-black/40 border border-zinc-700 font-mono text-[10px] font-bold">${esc(c)}</span>`
-                ).join('');
-
-                const rawSkills = Array.isArray(p.skills) ? p.skills : String(p.skills || '').split(',');
-                const skills = rawSkills.map(s => String(s || '').trim()).filter(Boolean);
-                if (skills.length) {
-                    document.getElementById('p-skills').innerHTML = skills.map(s =>
-                        `<span class="px-3 py-1 rounded-full bg-[#7B42F6]/15 border border-[#7B42F6]/40 text-[#7B42F6] font-mono text-xs font-bold">${esc(s)}</span>`
-                    ).join('');
-                }
-
-                // Completed courses & all 6 dashboard stat cards (works for BOTH owner & public visitors!)
-                const pubStats = p.stats || {};
-                const coursesDone = (isOwner && me && Array.isArray(me.completed_course_ids)) ? me.completed_course_ids.length : (pubStats.courses_completed ?? p.courses_completed ?? 0);
-                document.getElementById('st-courses').textContent = pad2(coursesDone);
-                document.getElementById('st-followers').textContent = pad2(pubStats.followers_count ?? p.followers_count ?? 0);
-                document.getElementById('st-posts').textContent = pad2(pubStats.posts_count ?? pubStats.posts ?? p.posts_count ?? 0);
-                document.getElementById('st-dsa-solved').textContent = pad2(pubStats.questions_solved ?? p.questions_solved_total ?? 0);
-                document.getElementById('st-dsa-streak').textContent = pad2(pubStats.streak ?? p.streak_count ?? 0);
-                document.getElementById('st-badges').textContent = pad2(pubStats.badges_count ?? p.badges_count ?? 0);
-            } catch (e) {}
-
-            // Live DevCircle stats (followers, posts, post-streak badges)
-            try {
-                const stRes = await fetch('/api/devcircle/me-stats', { cache: 'no-store' });
-                const st = await stRes.json();
-                if (st && st.success && isOwner) {
+            if (isOwner) {
+                const st = stRes && stRes.status === 'fulfilled' ? stRes.value : null;
+                if (st && st.success) {
                     document.getElementById('st-followers').textContent = pad2(st.followers_count);
                     document.getElementById('st-posts').textContent = pad2(st.posts_count);
                     document.getElementById('st-badges').textContent = pad2(st.badges_count);
@@ -746,31 +780,21 @@
                         renderAchievements(window._baseAchItems);
                     }
                 }
-            } catch (e) {}
-
-            // Live Verified Certifications (merged with user-added certifications!)
-            if (isOwner) {
-                try {
-                    const cRes = await fetch('/api/certificates/my-certificates', { cache: 'no-store' });
-                    const cData = await cRes.json();
-                    const autoCerts = (cData.certificates || []).map(ct => ({
+                const cData = cRes && cRes.status === 'fulfilled' ? cRes.value : null;
+                if (cData && Array.isArray(cData.certificates)) {
+                    const autoCerts = cData.certificates.map(ct => ({
                         title: ct.competition_title || ct.title || 'Devengers Certificate',
                         sub: ct.certificate_number || ct.role || 'Verified Credential',
                         url: '/certificates'
                     }));
-                    renderCertsList([...(autoCerts), ...(window._baseCertItems || [])]);
-                } catch (e) {}
-            }
-
-            // Live DSA stats (solved, streak)
-            try {
-                const dRes = await fetch('/api/user/dsa-progress', { cache: 'no-store' });
-                const d = await dRes.json();
-                if (d && d.success && isOwner) {
+                    renderCertsList([...autoCerts, ...(window._baseCertItems || [])]);
+                }
+                const d = dRes && dRes.status === 'fulfilled' ? dRes.value : null;
+                if (d && d.success) {
                     document.getElementById('st-dsa-solved').textContent = pad2((d.solved || []).length);
                     document.getElementById('st-dsa-streak').textContent = pad2(d.streak || 0);
                 }
-            } catch (e) {}
+            }
         }
 
         document.addEventListener('DOMContentLoaded', initProfile);

@@ -766,12 +766,41 @@
         async function loadNetworkPage(page = 1) {
             networkPage = page;
             const grid = document.getElementById('network-grid');
-            grid.innerHTML = dcPixelLoaderHtml('LOADING NETWORK');
+            const netCacheKey = `dvg_dc_net_v1_${page}_${networkQuery}`;
+            if (!networkQuery && page === 1) {
+                try {
+                    const cachedNet = JSON.parse(localStorage.getItem(netCacheKey) || 'null');
+                    if (cachedNet && Array.isArray(cachedNet.people) && cachedNet.people.length) {
+                        const list = cachedNet.people;
+                        const total = Number(cachedNet.total ?? list.length);
+                        networkTotalPages = Math.max(1, Number(cachedNet.total_pages || Math.ceil(total / 50)));
+                        document.getElementById('network-total-pill').textContent = `${total} members`;
+                        document.getElementById('net-page-label').textContent = `Page ${page} of ${networkTotalPages}`;
+                        document.getElementById('net-prev-btn').disabled = page <= 1;
+                        document.getElementById('net-next-btn').disabled = page >= networkTotalPages;
+                        grid.innerHTML = list.map(u => {
+                            const isSelf = currentUser && String(currentUser.id) === String(u.id);
+                            const following = Boolean(u.is_following);
+                            const followers = Number(u.followers_count || 0);
+                            return `<div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-3.5 shadow-brutal-sm flex items-center justify-between gap-2.5"><a href="/profile?u=${encodeURIComponent(u.id)}" class="flex items-center gap-2.5 min-w-0 flex-1 group">${avatarHtml(u.name, u.avatar_url, 'w-11 h-11')}<div class="min-w-0"><div class="dc-heading font-bold text-xs sm:text-sm truncate group-hover:text-[#7B42F6] transition-colors">${esc(u.name || 'Developer')}</div><div class="dc-muted text-[10px] font-mono text-gray-400 truncate">${esc(u.college_name || u.tagline || 'Devengers')}</div><div class="text-[10px] font-mono font-bold text-[#7B42F6]">${followers} follower${followers === 1 ? '' : 's'}</div></div></a>${isSelf ? `<span class="px-2 py-0.5 rounded-full bg-black text-white font-mono text-[9.5px] font-bold">You</span>` : `<button type="button" onclick="toggleFollow('${escJs(u.id)}', true)" class="px-3 py-1.5 rounded-full border-2 border-black font-mono text-[10px] font-black uppercase cursor-pointer shrink-0 ${following ? 'bg-[#C4F1BE] text-black' : 'bg-[#CDFF29] hover:bg-white text-black'}">${following ? 'Following' : 'Connect'}</button>`}</div>`;
+                        }).join('');
+                    } else {
+                        grid.innerHTML = dcPixelLoaderHtml('LOADING NETWORK');
+                    }
+                } catch (_) {
+                    grid.innerHTML = dcPixelLoaderHtml('LOADING NETWORK');
+                }
+            } else {
+                grid.innerHTML = dcPixelLoaderHtml('LOADING NETWORK');
+            }
             try {
                 const res = await fetch(`/api/devcircle/people?limit=50&page=${page}&q=${encodeURIComponent(networkQuery)}`, { cache: 'no-store' });
                 const data = await res.json();
                 const list = data.people || [];
                 const total = Number(data.total ?? list.length);
+                if (!networkQuery && page === 1 && list.length) {
+                    try { localStorage.setItem(netCacheKey, JSON.stringify({ people: list, total, total_pages: data.total_pages })); } catch (_) {}
+                }
                 networkTotalPages = Math.max(1, Number(data.total_pages || Math.ceil(total / 50)));
                 document.getElementById('network-total-pill').textContent = `${total} members`;
                 document.getElementById('net-page-label').textContent = `Page ${page} of ${networkTotalPages}`;
@@ -810,6 +839,15 @@
 
         async function loadPosts() {
             const box = document.getElementById('posts-list');
+            if (!postsCache.length) {
+                try {
+                    const cached = JSON.parse(localStorage.getItem('dvg_dc_posts_v1') || 'null');
+                    if (Array.isArray(cached) && cached.length) {
+                        postsCache = cached;
+                        renderPosts();
+                    }
+                } catch (_) {}
+            }
             if (!postsCache.length && box) {
                 box.innerHTML = dcPixelLoaderHtml('LOADING POSTS');
             }
@@ -817,6 +855,7 @@
                 const res = await fetch('/api/devcircle/feed?sort=top&limit=40', { cache: 'no-store' });
                 const data = await res.json();
                 postsCache = data.posts || data.feed || [];
+                try { localStorage.setItem('dvg_dc_posts_v1', JSON.stringify(postsCache.slice(0, 30))); } catch (_) {}
                 renderPosts();
             } catch (e) {
                 box.innerHTML = `<div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-6 text-center text-xs font-mono text-red-400">Could not load posts.</div>`;
@@ -1148,6 +1187,15 @@
 
         async function loadPolls() {
             const box = document.getElementById('polls-list');
+            if (!pollsCache.length) {
+                try {
+                    const cached = JSON.parse(localStorage.getItem('dvg_dc_polls_v1') || 'null');
+                    if (Array.isArray(cached) && cached.length) {
+                        pollsCache = cached;
+                        renderPolls();
+                    }
+                } catch (_) {}
+            }
             if (!pollsCache.length && box) {
                 box.innerHTML = dcPixelLoaderHtml('LOADING POLLS');
             }
@@ -1155,6 +1203,7 @@
                 const res = await fetch('/api/devcircle/polls', { cache: 'no-store' });
                 const data = await res.json();
                 pollsCache = data.polls || [];
+                try { localStorage.setItem('dvg_dc_polls_v1', JSON.stringify(pollsCache)); } catch (_) {}
                 renderPolls();
                 _focusLinkedPoll();
             } catch (e) {
@@ -1399,6 +1448,16 @@
         }
 
         async function initDevCircle() {
+            // Fire Posts & People IMMEDIATELY in parallel with auth check (0ms wait!)
+            const urlParams = new URLSearchParams(window.location.search);
+            const initTab = urlParams.get('tab') || (urlParams.get('poll') ? 'polls' : '');
+            if (initTab === 'polls' || initTab === 'network') {
+                switchCircleTab(initTab);
+            }
+            loadPosts();
+            loadPeople();
+            setInterval(() => { if (currentTab === 'posts') renderPosts(); else if (currentTab === 'polls') renderPolls(); }, 60000);
+
             try {
                 const user = (window.DevengersAuth && window.DevengersAuth.getUser) ? await window.DevengersAuth.getUser() : null;
                 if (user) {
@@ -1438,15 +1497,6 @@
             } catch (e) {
                 document.getElementById('guest-signin-bar')?.classList.remove('hidden');
             }
-
-            loadPosts();
-            loadPeople();
-            const urlParams = new URLSearchParams(window.location.search);
-            const initTab = urlParams.get('tab') || (urlParams.get('poll') ? 'polls' : '');
-            if (initTab === 'polls' || initTab === 'network') {
-                switchCircleTab(initTab);
-            }
-            setInterval(() => { if (currentTab === 'posts') renderPosts(); else if (currentTab === 'polls') renderPolls(); }, 60000);
         }
 
         document.addEventListener('DOMContentLoaded', initDevCircle);

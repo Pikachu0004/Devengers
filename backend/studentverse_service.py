@@ -51,8 +51,16 @@ def _cache_set(key, val):
     _CACHE[key] = (time.time(), val)
 
 
+_PEOPLE_CACHE = {}
+_PEOPLE_CACHE_TTL_SEC = 45
+_PROFILE_CACHE = {}
+_PROFILE_CACHE_TTL_SEC = 30
+
+
 def _invalidate_cache():
     _CACHE.clear()
+    _PEOPLE_CACHE.clear()
+    _PROFILE_CACHE.clear()
 
 
 def _sanitize_text(val, max_len=2000):
@@ -359,6 +367,9 @@ def _user_row_to_public_card(r):
 def get_public_profile(user_id):
     if not user_id:
         return None
+    cached_p = _PROFILE_CACHE.get(user_id)
+    if cached_p and (time.time() - cached_p[0]) < _PROFILE_CACHE_TTL_SEC:
+        return cached_p[1]
     conn = get_connection()
     try:
         cur = conn.cursor()
@@ -447,7 +458,7 @@ def get_public_profile(user_id):
         except Exception:
             pass
 
-        return {
+        profile_obj = {
             "id": d.get('id'),
             "name": d.get('name') or 'Student Developer',
             "avatar_url": d.get('avatar_url') or DEFAULT_AVATAR_PRESETS.get(d.get('avatar_preset') or '', ''),
@@ -500,6 +511,10 @@ def get_public_profile(user_id):
             "projects": projects,
             "member_since": d.get('created_at') or '',
         }
+        if len(_PROFILE_CACHE) > 200:
+            _PROFILE_CACHE.clear()
+        _PROFILE_CACHE[user_id] = (time.time(), profile_obj)
+        return profile_obj
     finally:
         conn.close()
 
@@ -1331,6 +1346,22 @@ def _compute_network_score(d, post_count, last_post_iso, now_utc):
 def get_people_directory(search='', limit=50, offset=0, viewer_id=''):
     limit = min(100, max(1, int(limit or 50)))
     offset = max(0, int(offset or 0))
+    cache_key = (str(search or '').strip().lower(), limit, offset)
+    cached_entry = _PEOPLE_CACHE.get(cache_key)
+    if cached_entry and (time.time() - cached_entry[0]) < _PEOPLE_CACHE_TTL_SEC:
+        base_cards, total = cached_entry[1]
+        following_set = set()
+        if viewer_id:
+            conn_f = get_connection()
+            try:
+                cur_f = conn_f.cursor()
+                _ensure_follows_table(cur_f)
+                cur_f.execute("SELECT following_id FROM sv_follows WHERE follower_id = ?", (viewer_id,))
+                following_set = {r[0] for r in cur_f.fetchall()}
+            finally:
+                conn_f.close()
+        return [{**c, 'is_following': c.get('id') in following_set} for c in base_cards], total
+
     conn = get_connection()
     try:
         cur = conn.cursor()
@@ -1390,9 +1421,12 @@ def get_people_directory(search='', limit=50, offset=0, viewer_id=''):
             uid = card.get('id')
             card['followers_count'] = counts_map.get(uid, 0)
             card['posts_count'] = r.get('_post_count', 0)
-            card['is_following'] = uid in following_set
+            card['is_following'] = False
             cards.append(card)
-        return cards, total
+        if len(_PEOPLE_CACHE) > 40:
+            _PEOPLE_CACHE.clear()
+        _PEOPLE_CACHE[cache_key] = (time.time(), (cards, total))
+        return [{**c, 'is_following': c.get('id') in following_set} for c in cards], total
     finally:
         conn.close()
 
