@@ -290,34 +290,24 @@
                 </div>
             </div>
 
-            <!-- VIEW 0: TWO TEXTURED ENTRY BLOCKS -->
+            <!-- VIEW 0: TWO FULL-SIZE BANNER BLOCKS (Topic Wise FIRST, Day Wise SECOND) -->
             <div id="hub-blocks-view" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-                <!-- Block 1: Textured 102-Day Roadmap -->
-                <button type="button" onclick="openRoadmapView()"
-                    class="tex-peach rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-5 cursor-pointer min-h-[190px]">
-                    <div class="flex items-center justify-between w-full">
-                        <span class="px-3 py-1 rounded-full bg-[#0F172A] text-[#CDFF29] font-mono text-[10px] font-black uppercase tracking-wider">5 Questions / Day</span>
-                        <span id="roadmap-days-count" class="font-anton text-2xl text-[#0F172A]">00/102</span>
-                    </div>
-                    <div class="space-y-1.5">
-                        <h3 class="font-anton text-3xl sm:text-4xl uppercase leading-none text-[#0F172A]">102-Day DSA Roadmap</h3>
-                        <p class="text-xs sm:text-sm font-medium text-[#1E293B]">Finish all 510 problems in ~3.4 months. Check off Day 1, Day 2, Day 3 to build your streak.</p>
-                    </div>
-                    <span class="inline-flex self-start items-center gap-1.5 px-4 py-2 rounded-full bg-[#0F172A] text-white font-mono text-xs font-black uppercase">Open Daily Plan &rarr;</span>
+                <!-- Block 1: Topic Wise (Full-Size Edge-to-Edge Banner) -->
+                <button type="button" onclick="openTopicsView()" aria-label="Open Topic-Wise DSA Sheet"
+                    class="group relative w-full rounded-3xl overflow-hidden border-[3px] border-black shadow-brutal hover:-translate-y-1 hover:shadow-[6px_7px_0_0_#000] transition-all cursor-pointer bg-black p-0 block aspect-[1200/848]">
+                    <img src="Assets/dsa/topic-wise-banner.webp?v=1"
+                        alt="Topic Wise Easy to Hard DSA Sheet"
+                        width="1200" height="848" loading="eager" decoding="async"
+                        class="w-full h-full object-cover block group-hover:scale-[1.02] transition-transform duration-300">
                 </button>
 
-                <!-- Block 2: Textured Topic-Wise 510 Sheet -->
-                <button type="button" onclick="openTopicsView()"
-                    class="tex-sky rounded-3xl p-6 sm:p-7 text-left flex flex-col justify-between gap-5 cursor-pointer min-h-[190px]">
-                    <div class="flex items-center justify-between w-full">
-                        <span class="px-3 py-1 rounded-full bg-[#0F172A] text-[#BDE6FF] font-mono text-[10px] font-black uppercase tracking-wider">13 Core Topics</span>
-                        <span id="sheet-total-badge" class="font-anton text-2xl text-[#0F172A]">510 Qs</span>
-                    </div>
-                    <div class="space-y-1.5">
-                        <h3 class="font-anton text-3xl sm:text-4xl uppercase leading-none text-[#0F172A]">Topic-Wise Sheet</h3>
-                        <p class="text-xs sm:text-sm font-medium text-[#1E293B]">Browse all 510 curated problems by topic with LeetCode links, solutions &amp; bookmark hearts.</p>
-                    </div>
-                    <span class="inline-flex self-start items-center gap-1.5 px-4 py-2 rounded-full bg-[#0F172A] text-white font-mono text-xs font-black uppercase">Browse Topics &rarr;</span>
+                <!-- Block 2: Day Wise (Full-Size Edge-to-Edge Banner) -->
+                <button type="button" onclick="openRoadmapView()" aria-label="Open 102-Day Wise DSA Roadmap"
+                    class="group relative w-full rounded-3xl overflow-hidden border-[3px] border-black shadow-brutal hover:-translate-y-1 hover:shadow-[6px_7px_0_0_#000] transition-all cursor-pointer bg-[#FFD400] p-0 block aspect-[1200/848]">
+                    <img src="Assets/dsa/day-wise-banner.webp?v=1"
+                        alt="DSA Arena Day Wise Checklist"
+                        width="1200" height="848" loading="eager" decoding="async"
+                        class="w-full h-full object-cover block group-hover:scale-[1.02] transition-transform duration-300">
                 </button>
             </div>
 
@@ -656,8 +646,10 @@
             document.getElementById('stat-solved').textContent = pad2(solved);
             document.getElementById('stat-total-label').textContent = `/ ${total}`;
             document.getElementById('stat-streak').textContent = `${pad2(Math.max(currentStreak, checkedDays.size))}D`;
-            document.getElementById('sheet-total-badge').textContent = `${total} Qs`;
-            document.getElementById('roadmap-days-count').textContent = `${pad2(checkedDays.size)}/${dayBuckets.length || 102}`;
+            const totalBadge = document.getElementById('sheet-total-badge');
+            if (totalBadge) totalBadge.textContent = `${total} Qs`;
+            const daysCntEl = document.getElementById('roadmap-days-count');
+            if (daysCntEl) daysCntEl.textContent = `${pad2(checkedDays.size)}/${dayBuckets.length || 102}`;
 
             const arc = document.getElementById('progress-ring-arc');
             if (arc) {
