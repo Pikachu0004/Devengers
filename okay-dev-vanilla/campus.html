@@ -110,7 +110,10 @@
         <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css?v=20261221b">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261226e">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
 
@@ -195,6 +198,74 @@
             color: #000000 !important;
             border-color: #0F172A !important;
         }
+
+        .font-anton {
+            font-family: 'Anton', Impact, 'Space Grotesk', system-ui, sans-serif;
+            letter-spacing: 0.02em;
+        }
+        .folder-chip {
+            position: relative;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            touch-action: manipulation;
+        }
+        .folder-chip:hover {
+            transform: translateY(-3px);
+        }
+        .folder-chip:active {
+            transform: scale(0.97);
+        }
+        html[data-theme="peach"] .folder-chip-card {
+            background: #FFFFFF !important;
+            border-color: rgba(15, 23, 42, 0.14) !important;
+            color: #0F172A !important;
+            box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.12) !important;
+        }
+        html[data-theme="peach"] .folder-chip-card .folder-title {
+            color: #0F172A !important;
+        }
+        html[data-theme="peach"] .folder-chip-card .folder-meta {
+            color: #475569 !important;
+        }
+        html[data-theme="peach"] .campus-surface {
+            background: #FFFFFF !important;
+            border-color: rgba(15, 23, 42, 0.14) !important;
+            color: #0F172A !important;
+        }
+        html[data-theme="peach"] .campus-search-wrap {
+            background: #FFFFFF !important;
+            border-color: rgba(15, 23, 42, 0.18) !important;
+        }
+        html[data-theme="peach"] .campus-search-wrap input {
+            color: #0F172A !important;
+        }
+        .dev-pdf-watermark {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            place-items: center;
+            overflow: hidden;
+            opacity: 0.08;
+        }
+        .dev-pdf-watermark span {
+            transform: rotate(-28deg);
+            font-family: 'Anton', system-ui, sans-serif;
+            font-size: clamp(18px, 3vw, 32px);
+            letter-spacing: 0.12em;
+            color: #0F172A;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dev-pdf-watermark img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+        }
     </style>
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -265,388 +336,109 @@
         </div>
     </nav>
 
-    <!-- MAIN CONTENT -->
-    <main class="flex-grow w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 pt-36 md:pt-40 pb-24">
-        
-        <!-- HERO / HEADER -->
-        <div class="mb-10 text-center md:text-left">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#CDFF29] text-black font-mono text-xs font-black uppercase tracking-wider shadow-brutal-sm border-2 border-black mb-4">
-                <span>🏛️</span>
-                <span>CAMPUS RESOURCE VAULT // UNIVERSITY PYQS &amp; CURRICULUM</span>
+    <!-- MAIN CONTENT: ALL UNIVERSITY PAPERS (Apple Folder Chip Vault) -->
+    <main class="flex-grow w-full max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-10 pt-28 md:pt-36 pb-20 space-y-6 sm:space-y-8">
+
+        <!-- HERO HEADER (Compact, Clean, All University Papers) -->
+        <section class="text-center max-w-3xl mx-auto space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#CDFF29] text-black font-mono text-[10px] sm:text-xs font-black uppercase tracking-wider border-2 border-black shadow-brutal-sm">
+                <span>ALL UNIVERSITY PAPERS &bull; 2024&ndash;2026</span>
             </div>
-            <h1 class="font-black text-2xl sm:text-5xl lg:text-7xl uppercase tracking-tighter leading-tight mb-4 text-white drop-shadow-md">
-                PREVIOUS YEAR <span class="text-[#22C55E] underline decoration-[#22C55E]/60 decoration-4 underline-offset-4">PAPERS</span> &amp; CURRICULUM
+            <h1 class="font-anton text-4xl sm:text-6xl lg:text-7xl uppercase leading-[0.98] text-white tracking-wide">
+                ALL UNIVERSITY <span class="text-[#22C55E]">PAPERS</span> &amp; CURRICULUM
             </h1>
-            <p class="text-gray-400 text-xs sm:text-base max-w-3xl leading-relaxed">
-                Real, verified previous year examination question papers (<strong class="text-[#CDFF29]">last 5 years only: 2022–2026</strong> — zero generated mocks) and complete multi-branch B.Tech syllabi spanning <strong class="text-white">all 23 IITs, 31 NITs, top IIITs, and State Technical Universities</strong>. Auto-checked every week for new papers.
+            <p class="text-xs sm:text-sm text-gray-400 leading-relaxed max-w-xl mx-auto">
+                Last <strong class="text-[#CDFF29]">3 years external exam papers (2024&ndash;2026)</strong> organized by university, course, year &amp; semester &mdash; search any college or university and preview right inside Devengers.
             </p>
-
-            <!-- Quick Metrics Ticker -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-6 sm:mt-8">
-                <div class="bg-[#141414] border-2 border-black rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-brutal-sm">
-                    <div id="metric-real-papers" class="text-xl sm:text-3xl font-black text-[#CDFF29]">...</div>
-                    <div class="text-[10px] sm:text-[11px] font-mono uppercase text-gray-400 tracking-wider">Real PDFs (Last 5 Yrs)</div>
-                </div>
-                <div class="bg-[#141414] border-2 border-black rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-brutal-sm">
-                    <div id="metric-total-unis" class="text-xl sm:text-3xl font-black text-[#7B42F6]">90</div>
-                    <div class="text-[10px] sm:text-[11px] font-mono uppercase text-gray-400 tracking-wider">IITs, NITs, IIITs &amp; Unis</div>
-                </div>
-                <div class="bg-[#141414] border-2 border-black rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-brutal-sm">
-                    <div id="metric-total-subjects" class="text-xl sm:text-3xl font-black text-[#00D2FF]">40+</div>
-                    <div class="text-[10px] sm:text-[11px] font-mono uppercase text-gray-400 tracking-wider">All Subjects (Sem 1-8)</div>
-                </div>
-                <div class="bg-[#141414] border-2 border-black rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-brutal-sm">
-                    <div class="text-xl sm:text-3xl font-black text-emerald-400">Weekly</div>
-                    <div class="text-[10px] sm:text-[11px] font-mono uppercase text-gray-400 tracking-wider">Auto Paper Sync</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- BROWSE MODE SWITCHER & STEP 1: INSTITUTE SELECTOR -->
-        <div class="mb-8 bg-[#141414] border-3 border-black rounded-3xl p-5 sm:p-6 shadow-brutal-md space-y-5">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-gray-800 pb-4">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <button type="button" id="mode-btn-uni" onclick="setBrowseMode('university')"
-                            class="px-4 py-2 rounded-xl text-xs font-mono font-black uppercase border-2 border-black bg-[#CDFF29] text-black shadow-brutal-sm cursor-pointer transition-all">
-                        🏛️ Browse by Institute
-                    </button>
-                    <button type="button" id="mode-btn-subject" onclick="setBrowseMode('all_subjects')"
-                            class="px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase border-2 border-black bg-[#222] text-gray-300 hover:text-white cursor-pointer transition-all">
-                        📚 Browse All Subjects (Across IITs/NITs/Unis)
-                    </button>
-                </div>
-
-                <div class="flex items-center gap-2 text-[11px] font-mono text-gray-400">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span id="campus-sync-status-label">Real 5-Year Archives (2022–2026) • Weekly Check Active</span>
-                </div>
-            </div>
-
-            <!-- Institute Filter Bar -->
-            <div id="institute-selector-panel" class="space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <button type="button" onclick="setUniCategory('all')" data-unicat="all" class="uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-black uppercase bg-[#22C55E] text-black border border-black cursor-pointer">All Institutes</button>
-                        <button type="button" onclick="setUniCategory('IIT')" data-unicat="IIT" class="uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-bold uppercase bg-[#1e1e1e] text-gray-300 border border-gray-700 hover:border-white cursor-pointer">All 23 IITs</button>
-                        <button type="button" onclick="setUniCategory('NIT')" data-unicat="NIT" class="uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-bold uppercase bg-[#1e1e1e] text-gray-300 border border-gray-700 hover:border-white cursor-pointer">All 31 NITs</button>
-                        <button type="button" onclick="setUniCategory('IIIT')" data-unicat="IIIT" class="uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-bold uppercase bg-[#1e1e1e] text-gray-300 border border-gray-700 hover:border-white cursor-pointer">IIITs &amp; CFTIs</button>
-                        <button type="button" onclick="setUniCategory('University')" data-unicat="University" class="uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-bold uppercase bg-[#1e1e1e] text-gray-300 border border-gray-700 hover:border-white cursor-pointer">State &amp; Tech Unis</button>
-                        <button type="button" id="only-papers-toggle" onclick="toggleOnlyWithPapers()" class="px-3 py-1.5 rounded-full text-xs font-mono font-bold uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 cursor-pointer">
-                            ✅ PDFs Ready Only: OFF
-                        </button>
-                    </div>
-
-                    <div class="relative w-full sm:w-64">
-                        <input type="text" id="uni-search-input" oninput="renderUniversityTabs()" placeholder="Search IIT, NIT, AKTU, VTU..."
-                               class="w-full bg-[#1b1b1b] border-2 border-black text-white text-xs font-mono rounded-xl pl-8 pr-3 py-2 outline-none focus:border-[#CDFF29]">
-                        <span class="absolute left-2.5 top-2 text-gray-400 text-xs">🔍</span>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between text-xs font-mono text-gray-400">
-                    <span>Click any institute below to inspect its real 5-year papers &amp; official portal:</span>
-                    <span id="active-uni-badge" class="text-[#CDFF29] font-bold">Loading...</span>
-                </div>
-
-                <!-- Dynamic Scrollable / Multi-column Institutes Grid -->
-                <div id="university-tabs-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 max-h-64 overflow-y-auto pr-1">
-                    <div class="h-11 rounded-xl border border-zinc-800 dev-shimmer"></div>
-                    <div class="h-11 rounded-xl border border-zinc-800 dev-shimmer"></div>
-                    <div class="h-11 rounded-xl border border-zinc-800 dev-shimmer"></div>
-                    <div class="h-11 rounded-xl border border-zinc-800 dev-shimmer"></div>
-                    <div class="h-11 rounded-xl border border-zinc-800 dev-shimmer hidden sm:block"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- STEP 2: YEAR SELECTION & DYNAMIC SEMESTER ENABLING -->
-        <div class="bg-[#141414] border-3 border-black rounded-3xl p-6 sm:p-8 mb-10 shadow-brutal-md">
-            
-            <!-- Academic Year Tabs (1st, 2nd, 3rd, 4th Year) -->
-            <div class="mb-6">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-mono uppercase tracking-wider font-bold text-gray-400 flex items-center gap-2">
-                        <span>🎓</span>
-                        STEP 2: CHOOSE ACADEMIC YEAR (ACTIVATES ITS 2 SEMESTERS)
-                    </span>
-                    <span class="text-[11px] font-mono text-gray-400">Clicking a Year unlocks both its Semesters</span>
-                </div>
-                
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <!-- Year 1 -->
-                    <button type="button" id="year-btn-1" onclick="selectYear(1)" class="year-selector-btn p-4 rounded-2xl border-2 border-black font-mono font-bold text-left transition-all bg-[#222] text-gray-300 hover:bg-[#2a2a2a] shadow-brutal-sm">
-                        <div class="flex items-center justify-between">
-                            <span class="text-lg text-white">1st Year</span>
-                            <span class="text-xs px-2 py-0.5 rounded bg-black/40 text-gray-400">Sem 1 &amp; 2</span>
-                        </div>
-                        <div class="text-[10px] text-gray-400 font-sans font-normal mt-1">Applied Sciences &amp; Fundamentals</div>
-                    </button>
-
-                    <!-- Year 2 (Active by default for demonstration) -->
-                    <button type="button" id="year-btn-2" onclick="selectYear(2)" class="year-selector-btn p-4 rounded-2xl border-2 border-[#22C55E] font-mono font-bold text-left transition-all bg-[#1b2420] text-white shadow-brutal-sm">
-                        <div class="flex items-center justify-between">
-                            <span class="text-lg text-white">2nd Year</span>
-                            <span class="text-xs px-2 py-0.5 rounded bg-[#CDFF29] text-black font-bold">Sem 3 &amp; 4</span>
-                        </div>
-                        <div class="text-[10px] text-white/80 font-sans font-normal mt-1">Core CS &amp; Algorithms</div>
-                    </button>
-
-                    <!-- Year 3 -->
-                    <button type="button" id="year-btn-3" onclick="selectYear(3)" class="year-selector-btn p-4 rounded-2xl border-2 border-black font-mono font-bold text-left transition-all bg-[#222] text-gray-300 hover:bg-[#2a2a2a] shadow-brutal-sm">
-                        <div class="flex items-center justify-between">
-                            <span class="text-lg text-white">3rd Year</span>
-                            <span class="text-xs px-2 py-0.5 rounded bg-black/40 text-gray-400">Sem 5 &amp; 6</span>
-                        </div>
-                        <div class="text-[10px] text-gray-400 font-sans font-normal mt-1">Advanced Systems &amp; Web/AI</div>
-                    </button>
-
-                    <!-- Year 4 -->
-                    <button type="button" id="year-btn-4" onclick="selectYear(4)" class="year-selector-btn p-4 rounded-2xl border-2 border-black font-mono font-bold text-left transition-all bg-[#222] text-gray-300 hover:bg-[#2a2a2a] shadow-brutal-sm">
-                        <div class="flex items-center justify-between">
-                            <span class="text-lg text-white">4th Year</span>
-                            <span class="text-xs px-2 py-0.5 rounded bg-black/40 text-gray-400">Sem 7 &amp; 8</span>
-                        </div>
-                        <div class="text-[10px] text-gray-400 font-sans font-normal mt-1">Specialization &amp; Capstone</div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Dynamic Semester & Branch Bar -->
-            <div class="space-y-4">
-                <div class="flex items-center justify-between flex-wrap gap-2">
-                    <span class="text-xs font-mono uppercase tracking-wider font-bold text-gray-400 flex items-center gap-2">
-                        <span>⚡</span>
-                        SELECT SEMESTER &amp; ENGINEERING BRANCH
-                    </span>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <select id="branch-filter" onchange="renderCurriculum(); renderPapers();"
-                                class="bg-[#1b1b1b] border-2 border-black text-white text-xs font-mono font-bold rounded-xl px-3 py-1.5 outline-none focus:border-[#CDFF29]">
-                            <option value="all">All Engineering Branches</option>
-                            <option value="CSE / IT">CSE / IT / Software</option>
-                            <option value="CSE / AI-DS">AI &amp; Data Science</option>
-                            <option value="ECE / EE">ECE / Electrical</option>
-                            <option value="Mechanical / Civil">Mechanical &amp; Civil</option>
-                            <option value="1st Year Common">1st Year Common</option>
-                        </select>
-                        <span id="active-sem-indicator" class="text-xs font-mono text-[#CDFF29] font-bold">
-                            All Semesters
-                        </span>
-                    </div>
-                </div>
-
-                <!-- All Semesters Directly Clickable -->
-                <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2" id="semester-tabs-bar">
-                    <button type="button" id="sem-btn-all" onclick="selectSemester('all')" class="sem-btn py-2.5 px-2 rounded-xl border-2 border-black font-mono text-xs font-bold transition-all bg-[#CDFF29] text-black shadow-brutal-sm cursor-pointer">
-                        All Sems
-                    </button>
-                    <button type="button" id="sem-btn-1" onclick="selectSemester(1)" class="sem-btn py-2.5 px-2 rounded-xl border-2 border-black font-mono text-xs font-bold transition-all bg-[#242424] text-white hover:bg-[#333] cursor-pointer">Sem 1</button>
-                    <button type="button" id="sem-btn-2" onclick="selectSemester(2)" class="sem-btn py-2.5 px-2 rounded-xl border-2 border-black font-mono text-xs font-bold transition-all bg-[#242424] text-white hover:bg-[#333] cursor-pointer">Sem 2</button>
-                    <button type="button" id="sem-btn-3" onclick="selectSemester(3)" class="sem-btn py-2.5 px-2 rounded-xl border-2 border-black font-mono text-xs font-bold transition-all bg-[#242424] text-white hover:bg-[#333] cursor-pointer">Sem 3</button>
-                    <button type="button" id="sem-btn-4" onclick="selectSemester(4)" class="sem-btn py-2.5 px-2 rounded-xl border-2 border-black font-mono text-xs font-bold transition-all bg-[#242424] text-white hover:bg-[#333] cursor-pointer">Sem 4</button>
-                    <button type="button" id="sem-btn-5" onclick="selectSemester(5)" class="sem-btn py-2.5 px-2 rounded-xl border-2 border-black font-mono text-xs font-bold transition-all bg-[#242424] text-white hover:bg-[#333] cursor-pointer">Sem 5</button>
-                    <button type="button" id="sem-btn-6" onclick="selectSemester(6)" class="sem-btn py-2.5 px-2 rounded-xl border-2 border-black font-mono text-xs font-bold transition-all bg-[#242424] text-white hover:bg-[#333] cursor-pointer">Sem 6</button>
-                    <button type="button" id="sem-btn-7" onclick="selectSemester(7)" class="sem-btn py-2.5 px-2 rounded-xl border-2 border-black font-mono text-xs font-bold transition-all bg-[#242424] text-white hover:bg-[#333] cursor-pointer">Sem 7</button>
-                    <button type="button" id="sem-btn-8" onclick="selectSemester(8)" class="sem-btn py-2.5 px-2 rounded-xl border-2 border-black font-mono text-xs font-bold transition-all bg-[#242424] text-white hover:bg-[#333] cursor-pointer">Sem 8</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- SECTION 1: CURRICULUM FIRST (As requested by user: "whatever the curriculum, firstly") -->
-        <section id="curriculum-section" class="mb-14">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div>
-                    <div class="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#CDFF29] bg-[#CDFF29]/10 px-3 py-1 rounded-full border border-[#CDFF29]/30 mb-2">
-                        <span>📖</span>
-                        <span>FIRST: ACADEMIC CURRICULUM &amp; SYLLABUS OUTLINE</span>
-                    </div>
-                    <h2 id="curriculum-header-title" class="font-black text-2xl sm:text-3xl uppercase tracking-tight text-white">
-                        SEMESTER 3 // CORE CS CURRICULUM
-                    </h2>
-                    <p id="curriculum-header-desc" class="text-xs sm:text-sm text-gray-400 font-mono mt-1">
-                        Focus: Linear &amp; Non-Linear Data Structures, Discrete Mathematics, and Computer Architecture.
-                    </p>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <span class="text-xs font-mono text-gray-400 bg-[#181818] border border-gray-800 px-3 py-1.5 rounded-xl">
-                        AICTE &amp; UGC Standard Scheme
-                    </span>
-                </div>
-            </div>
-
-            <!-- Curriculum Subject Cards Grid -->
-            <div id="curriculum-cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="h-40 rounded-2xl border-2 border-black dev-shimmer"></div>
-                <div class="h-40 rounded-2xl border-2 border-black dev-shimmer"></div>
-                <div class="h-40 rounded-2xl border-2 border-black dev-shimmer"></div>
-            </div>
         </section>
 
-        <!-- SECTION 2: PREVIOUS YEAR PAPERS (Direct Downloadable PDFs) -->
-        <section id="papers-section" class="mb-14">
-            
-            <!-- Section Header & Filter Controls -->
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-                <div>
-                    <div class="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#7B42F6] bg-[#7B42F6]/15 px-3 py-1 rounded-full border border-[#7B42F6]/40 mb-2">
-                        <span>📥</span>
-                        <span>DIRECT DOWNLOADABLE PDF EXAMINATION PAPERS</span>
-                    </div>
-                    <h2 class="font-black text-2xl sm:text-4xl uppercase tracking-tight text-white flex items-center gap-3">
-                        PREVIOUS YEAR QUESTION PAPERS
-                        <span id="papers-count-badge" class="text-xs font-mono font-bold bg-[#CDFF29] text-black px-2.5 py-1 rounded-full border border-black shadow-brutal-sm">
-                            12 Papers Available
-                        </span>
-                    </h2>
-                    <p class="text-xs sm:text-sm text-gray-400 font-mono mt-1">
-                        Download genuine multi-page exam papers directly to your device or preview instantly in-browser.
-                    </p>
-                </div>
-
-                <!-- Session & Search Filters -->
-                <div class="flex flex-wrap items-center gap-3">
-                    <!-- Exam Year Filter (Last 5 Years Only: 2022-2026) -->
-                    <div class="flex items-center gap-1.5 bg-[#181818] border-2 border-black rounded-xl px-3 py-1.5 shadow-brutal-sm">
-                        <span class="text-xs font-mono text-gray-400 font-bold">Year (5-Yr):</span>
-                        <select id="exam-year-filter" onchange="applyFilters()" class="bg-transparent text-white text-xs font-mono font-bold outline-none cursor-pointer">
-                            <option value="all" class="bg-[#181818] text-white">All Last 5 Years (2022-26)</option>
-                            <option value="2026" class="bg-[#181818] text-white">2026 (Latest)</option>
-                            <option value="2025" class="bg-[#181818] text-white">2025</option>
-                            <option value="2024" class="bg-[#181818] text-white">2024</option>
-                            <option value="2023" class="bg-[#181818] text-white">2023</option>
-                            <option value="2022" class="bg-[#181818] text-white">2022</option>
-                        </select>
-                    </div>
-
-                    <!-- Search Input -->
-                    <div class="relative min-w-[220px]">
-                        <input type="text" id="subject-search-input" oninput="applyFilters()" placeholder="Search subject or code..." class="w-full bg-[#181818] border-2 border-black text-white text-xs font-mono rounded-xl pl-8 pr-3 py-2 outline-none focus:border-[#CDFF29] shadow-brutal-sm transition-colors">
-                        <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                        </svg>
-                    </div>
-                </div>
+        <!-- SMART SEARCH BAR (Matches BOTH University Name & Affiliated Colleges) -->
+        <section class="max-w-2xl mx-auto space-y-2">
+            <div class="campus-search-wrap relative flex items-center bg-[#15151b] border-2 border-gray-700 focus-within:border-[#CDFF29] rounded-2xl px-4 py-3 shadow-lg transition-colors">
+                <svg class="w-5 h-5 text-gray-400 shrink-0 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input type="text" id="vault-search-input" oninput="handleVaultSearch(this.value)"
+                    placeholder="Search university or college (e.g. AKTU, GL Bajaj, Anna, RMK, VTU, SPPU)..."
+                    class="w-full bg-transparent text-xs sm:text-sm font-medium text-white outline-none placeholder:text-gray-400 pr-8">
+                <button type="button" id="vault-search-clear" onclick="clearVaultSearch()" aria-label="Clear search"
+                    class="hidden absolute right-3.5 text-gray-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
             </div>
+            <p id="vault-search-hint" class="text-center text-[11px] font-mono text-gray-500">
+                External papers are shared across all affiliated colleges under each university.
+            </p>
+        </section>
 
-            <!-- Subject Quick Filter Pills -->
-            <div id="subject-quick-pills" class="flex flex-wrap items-center gap-2 mb-6">
-                <!-- Dynamically populated -->
-            </div>
+        <!-- BREADCRUMB BAR (Shown while drilling into University > Course > Year > Semester) -->
+        <nav id="vault-breadcrumbs" aria-label="Paper navigation" class="hidden flex items-center gap-1.5 sm:gap-2 flex-wrap px-1"></nav>
 
-            <!-- Papers Grid -->
-            <div id="papers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div class="col-span-full dev-brand-loader rounded-3xl bg-[#141418] border-2 border-black">
-                    <div class="dev-brand-loader-ring"><div class="dev-brand-loader-core">D</div></div>
-                    <div class="dev-brand-loader-title">Loading Question Papers...</div>
-                    <div class="dev-brand-loader-sub">Please wait while we load verified university papers.</div>
-                </div>
-                <div class="h-52 rounded-2xl border-2 border-black dev-shimmer"></div>
-                <div class="h-52 rounded-2xl border-2 border-black dev-shimmer"></div>
-                <div class="h-52 rounded-2xl border-2 border-black dev-shimmer"></div>
-            </div>
-
-            <!-- Empty State / Official Portal Fallback -->
-            <div id="papers-empty-state" class="hidden text-center py-12 bg-[#141414] border-2 border-dashed border-gray-800 rounded-3xl p-8">
-                <div class="text-4xl mb-3">🔍</div>
-                <h3 id="empty-state-title" class="font-bold text-lg text-white mb-1">No Examination Papers Match Your Filter</h3>
-                <p id="empty-state-desc" class="text-gray-400 text-xs font-mono max-w-lg mx-auto mb-5">Try clearing filters or browsing real papers across all IITs, NITs &amp; Technical Universities.</p>
-                <div class="flex flex-wrap items-center justify-center gap-3">
-                    <a id="empty-portal-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2 bg-[#7B42F6] text-white font-mono text-xs font-bold rounded-xl border-2 border-black shadow-brutal-sm hover:bg-white hover:text-black transition-colors">
-                        Open Institute Academic Portal &#8599;
-                    </a>
-                    <button type="button" onclick="setBrowseMode('all_subjects')" class="px-4 py-2 bg-[#CDFF29] text-black font-mono text-xs font-black rounded-xl border-2 border-black shadow-brutal-sm hover:bg-white transition-colors cursor-pointer">
-                        Browse Subject Papers Across India
-                    </button>
-                    <button type="button" onclick="resetFilters()" class="px-4 py-2 bg-[#1e1e1e] text-gray-200 font-mono text-xs font-bold rounded-xl border-2 border-black hover:bg-[#2a2a2a] transition-colors cursor-pointer">
-                        Reset Filters
-                    </button>
+        <!-- DYNAMIC APPLE-FINDER STAGE -->
+        <section id="vault-stage" class="space-y-6">
+            <div class="py-10 flex justify-center">
+                <div class="dev-pixel-loader" role="status" aria-label="Loading universities">
+                    <span class="dev-pixel-label">LOADING</span>
+                    <div class="dev-pixel-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                 </div>
             </div>
         </section>
-
-        <!-- UNIVERSITY CURRICULUM SYLLABUS DIRECTORY SUMMARY (FOOTER BANNER) -->
-        <div class="bento-card bg-[#141418] border-3 border-black rounded-3xl p-6 sm:p-10 shadow-brutal-md flex flex-col md:flex-row items-center justify-between gap-6">
-            <div class="max-w-2xl">
-                <div class="inline-flex items-center gap-2 text-xs font-mono font-bold text-[#CDFF29] uppercase tracking-wider mb-2">
-                    <span>⚡</span>
-                    <span>STUDENT ADVANTAGE // VERIFIED ARCHIVES</span>
-                </div>
-                <h3 class="text-2xl sm:text-3xl font-black uppercase text-white tracking-tight mb-2">
-                    Need Solutions or Previous Year Formula Sheets?
-                </h3>
-                <p class="text-gray-300 text-xs sm:text-sm leading-relaxed">
-                    All question papers in this archive are standard format examination papers with Section A (Short questions), Section B (Numericals &amp; proofs), and Section C (Comprehensive design &amp; derivations). Feel free to share this vault with your batchmates.
-                </p>
-            </div>
-            <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                <a href="https://whatsapp.com/channel/0029VbCVGAd8KMql7Ie3ew43" target="_blank" rel="noopener noreferrer" class="px-6 py-3 bg-[#25D366] text-black font-mono text-xs font-black uppercase tracking-wider rounded-2xl border-2 border-black shadow-brutal-sm hover:bg-[#20ba59] transition-all flex items-center justify-center gap-2">
-                    <span>💬</span>
-                    <span>Join Student Channel</span>
-                </a>
-                <a href="/learn" class="px-6 py-3 bg-white text-black font-mono text-xs font-black uppercase tracking-wider rounded-2xl border-2 border-black shadow-brutal-sm hover:bg-gray-100 transition-all flex items-center justify-center gap-2">
-                    <span>🚀</span>
-                    <span>Explore Free Courses &rarr;</span>
-                </a>
-            </div>
-        </div>
 
     </main>
 
-    <!-- IN-BROWSER PDF PREVIEW MODAL -->
-    <div id="pdf-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden" style="backdrop-filter: blur(8px);">
-        <div class="bg-[#121212] border-4 border-black rounded-3xl w-full max-w-5xl h-[88vh] flex flex-col shadow-2xl overflow-hidden relative">
-            
+    <!-- IN-WEBSITE PDF PREVIEW MODAL (Google Drive + Archive Proxy, Subtle Devengers Watermark) -->
+    <div id="pdf-modal" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-sm hidden">
+        <div class="bg-[#121216] border-2 sm:border-4 border-black rounded-2xl sm:rounded-3xl w-full max-w-5xl h-[90vh] flex flex-col shadow-2xl overflow-hidden relative">
+
             <!-- Modal Header -->
-            <div class="bg-[#1a1a1a] border-b-2 border-black px-6 py-4 flex items-center justify-between flex-shrink-0">
-                <div class="flex items-center gap-3">
-                    <span class="w-3 h-3 rounded-full bg-red-500 inline-block border border-black"></span>
-                    <span class="w-3 h-3 rounded-full bg-yellow-500 inline-block border border-black"></span>
-                    <span class="w-3 h-3 rounded-full bg-green-500 inline-block border border-black"></span>
-                    <div class="ml-2">
-                        <h4 id="modal-paper-title" class="font-bold text-white text-sm sm:text-base leading-tight">Data Structures &amp; Algorithms</h4>
-                        <div class="flex items-center gap-2 text-[10px] sm:text-xs font-mono text-gray-400 mt-0.5">
-                            <span id="modal-paper-uni" class="text-[#CDFF29] font-bold">AKTU</span>
-                            <span>•</span>
-                            <span id="modal-paper-code">KCS-301</span>
-                            <span>•</span>
-                            <span id="modal-paper-session">Session: 2024-25</span>
+            <div class="bg-[#18181f] border-b border-gray-800 px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <img src="Assets/devengers-logo.png" alt="Devengers" class="w-7 h-7 rounded-lg object-contain bg-black p-0.5 shrink-0">
+                    <div class="min-w-0">
+                        <h4 id="modal-paper-title" class="font-bold text-white text-xs sm:text-base leading-tight truncate">Question Paper</h4>
+                        <div class="flex items-center gap-1.5 text-[10px] sm:text-xs font-mono text-gray-400 truncate">
+                            <span id="modal-paper-uni" class="text-[#CDFF29] font-bold">University</span>
+                            <span>&bull;</span>
+                            <span id="modal-paper-code">Code</span>
+                            <span>&bull;</span>
+                            <span id="modal-paper-session">2024&ndash;2026</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <!-- Direct Download Button in Modal -->
-                    <a id="modal-download-btn" href="#" download="" class="px-4 py-2 bg-[#CDFF29] text-black font-mono text-xs font-bold uppercase rounded-xl border-2 border-black shadow-brutal-sm hover:bg-[#b8e822] transition-colors flex items-center gap-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        <span>Download PDF</span>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a id="modal-download-btn" href="#" download="" class="hidden sm:inline-flex px-3.5 py-1.5 bg-[#CDFF29] text-black font-mono text-xs font-black uppercase rounded-xl border-2 border-black shadow-brutal-sm hover:bg-[#b8e822] transition-colors items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span>Download</span>
                     </a>
-                    
-                    <!-- Open in New Tab -->
-                    <a id="modal-newtab-btn" href="#" target="_blank" rel="noopener noreferrer" class="hidden sm:flex px-3 py-2 bg-[#2a2a2a] text-white font-mono text-xs rounded-xl border-2 border-black hover:bg-[#333] transition-colors items-center gap-1.5" title="Open PDF in new tab">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                    </a>
-
-                    <!-- Close Button -->
-                    <button type="button" onclick="closePdfModal()" class="w-9 h-9 rounded-xl bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white border-2 border-black transition-colors flex items-center justify-center font-bold text-lg" title="Close Preview (Esc)">
+                    <button type="button" onclick="closePdfModal()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white border border-red-500/40 transition-colors flex items-center justify-center font-bold text-lg cursor-pointer" title="Close Preview (Esc)">
                         &times;
                     </button>
                 </div>
             </div>
 
-            <!-- PDF Viewer Frame -->
-            <div class="flex-grow bg-[#222] relative overflow-hidden">
-                <iframe id="modal-pdf-frame" src="" class="w-full h-full border-none"></iframe>
+            <!-- In-Page PDF Viewer Frame with Subtle Non-Blocking Devengers Watermark -->
+            <div class="flex-grow bg-[#f3f4f6] relative overflow-hidden">
+                <iframe id="modal-pdf-frame" src="" class="w-full h-full border-none relative z-[1]" allow="autoplay"></iframe>
+                <div class="dev-pdf-watermark" aria-hidden="true">
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
+                </div>
             </div>
 
-            <!-- Modal Footer Info -->
-            <div class="bg-[#141414] border-t-2 border-black px-6 py-2.5 flex items-center justify-between text-[11px] font-mono text-gray-400 flex-shrink-0">
+            <!-- Modal Footer -->
+            <div class="bg-[#141418] border-t border-gray-800 px-4 sm:px-6 py-2 flex items-center justify-between text-[10.5px] font-mono text-gray-400 shrink-0">
                 <span class="flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-                    Direct PDF stream from Devengers local archive
+                    Devengers In-Website Preview &bull; No Redirect
                 </span>
-                <span class="hidden sm:inline">Press ESC to dismiss</span>
+                <span class="hidden sm:inline">ESC to close</span>
             </div>
-
         </div>
     </div>
 
@@ -878,581 +670,89 @@
 
     <!-- CLIENT APPLICATION LOGIC -->
     <script>
-        // State
-        let CATALOG = { universities: [], curriculum: {}, papers: [] };
-        let selectedUni = 'iitkgp';
-        let selectedYear = 2;
-        let selectedSemester = 'all';
-        let activeSubjectFilter = 'all';
-        let browseMode = 'university';
-        let uniCategoryFilter = 'all';
-        let onlyWithPapers = false;
-        let UNI_META = {};
+        const DEFAULT_COURSES = ['B.Tech', 'M.Tech', 'BCA', 'MCA', 'MBA'];
+        const FOLDER_PALETTE = [
+            ['#38BDF8', '#0284C7'],
+            ['#A78BFA', '#7C3AED'],
+            ['#FB923C', '#EA580C'],
+            ['#34D399', '#059669'],
+            ['#F472B6', '#DB2777'],
+            ['#FBBF24', '#D97706'],
+            ['#60A5FA', '#2563EB'],
+            ['#2DD4BF', '#0D9488'],
+            ['#818CF8', '#4F46E5'],
+            ['#FB7185', '#E11D48']
+        ];
 
-        const YEAR_SEMS = {
-            1: [1, 2],
-            2: [3, 4],
-            3: [5, 6],
-            4: [7, 8]
+        let REGISTRY = { ranked_universities: [], other_universities: [], drive_folder_url: '' };
+        let PAPERS_3YR = [];
+        let ALL_UNIS = [];
+        let vaultState = {
+            view: 'universities', // universities | courses | years | semesters | papers
+            search: '',
+            showAllUnis: false,
+            uni: null,
+            course: null,
+            year: null,
+            semester: null
         };
 
-        const SEM_TO_YEAR = {
-            1: 1, 2: 1,
-            3: 2, 4: 2,
-            5: 3, 6: 3,
-            7: 4, 8: 4
-        };
-
-        function getPdfStreamUrl(rawUrl, downloadFlag, filename) {
-            if (!rawUrl) return '#';
-            if (rawUrl.startsWith('/Assets/') || rawUrl.startsWith('Assets/')) {
-                return rawUrl;
-            }
-            const dl = downloadFlag ? '1' : '0';
-            return `/api/pyqs/proxy?url=${encodeURIComponent(rawUrl)}&download=${dl}&filename=${encodeURIComponent(filename || 'Devengers_PYQ.pdf')}`;
+        function esc(s) {
+            if (!s) return '';
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function escJs(s) {
+            if (!s) return '';
+            return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, ' ');
         }
 
-        document.addEventListener('DOMContentLoaded', async () => {
-            await loadCatalog();
-            renderUniversityTabs();
-            updateYearAndSemesterUI();
-            renderCurriculum();
-            renderPapers();
-            checkAdminStatus();
-        });
-
-        async function checkAdminStatus() {
-            try {
-                const user = (window.DevengersAuth && window.DevengersAuth.getUser)
-                    ? await window.DevengersAuth.getUser()
-                    : await fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(d => d && d.authenticated ? d.user : null);
-                if (user && user.role === 'admin') {
-                    const sc = document.getElementById('admin-shortcut');
-                    if (sc) sc.classList.remove('hidden');
-                }
-            } catch (e) {}
+        function appleFolderSvg(topColor, mainColor, idKey) {
+            const gid = 'af_' + String(idKey).replace(/[^a-zA-Z0-9]/g, '_');
+            return `
+            <svg viewBox="0 0 88 72" class="w-14 h-12 sm:w-16 sm:h-14 drop-shadow-md shrink-0" aria-hidden="true">
+                <defs>
+                    <linearGradient id="${gid}_b" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="${topColor}"/>
+                        <stop offset="100%" stop-color="${mainColor}"/>
+                    </linearGradient>
+                    <linearGradient id="${gid}_t" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="${mainColor}"/>
+                        <stop offset="100%" stop-color="${mainColor}" stop-opacity="0.88"/>
+                    </linearGradient>
+                </defs>
+                <!-- Back tab -->
+                <path d="M4 14C4 9.58 7.58 6 12 6H29.5C32.2 6 34.7 7.35 36.2 9.6L39 14H76C80.42 14 84 17.58 84 22V56C84 61.52 79.52 66 74 66H14C8.48 66 4 61.52 4 56V14Z" fill="url(#${gid}_t)"/>
+                <!-- Glossy paper peek -->
+                <rect x="11" y="16" width="66" height="12" rx="3" fill="rgba(255,255,255,0.78)"/>
+                <!-- Front folder body -->
+                <rect x="4" y="21" width="80" height="45" rx="9" fill="url(#${gid}_b)"/>
+                <!-- Subtle top gloss -->
+                <path d="M13 22H75C79.42 22 83 25.58 83 30V31H5V30C5 25.58 8.58 22 13 22Z" fill="rgba(255,255,255,0.22)"/>
+            </svg>`;
         }
 
-        async function loadCatalog() {
-            try {
-                // Fast path: serve 1.3 MB catalog straight from Vercel Edge CDN (0 Render bytes)
-                const staticRes = await fetch('/Assets/pyqs/pyqs_catalog.json');
-                if (staticRes.ok) {
-                    CATALOG = await staticRes.json();
-                } else {
-                    const res = await fetch('/api/pyqs');
-                    CATALOG = await res.json();
-                }
-            } catch (e) {
-                const res = await fetch('/api/pyqs');
-                CATALOG = await res.json();
+        function getPdfStreamUrl(paper, forDownload) {
+            if (paper.drive_file_id) {
+                return forDownload
+                    ? `https://drive.google.com/uc?export=download&id=${encodeURIComponent(paper.drive_file_id)}`
+                    : `https://drive.google.com/file/d/${encodeURIComponent(paper.drive_file_id)}/preview`;
             }
-
-            UNI_META = {};
-            const unis = CATALOG.universities || [];
-            const countByUni = {};
-            (CATALOG.papers || []).forEach(p => {
-                const uid = (p.university_id || '').toLowerCase();
-                countByUni[uid] = (countByUni[uid] || 0) + 1;
-            });
-
-            unis.forEach(u => {
-                UNI_META[u.id] = {
-                    ...u,
-                    short: u.short_name || u.id.toUpperCase(),
-                    paperCount: countByUni[u.id] || u.paper_count || 0
-                };
-            });
-
-            if (!UNI_META[selectedUni] || (UNI_META[selectedUni].paperCount || 0) === 0) {
-                const firstPopulated = unis.find(u => (countByUni[u.id] || 0) > 0);
-                if (firstPopulated) selectedUni = firstPopulated.id;
-                else if (unis[0]) selectedUni = unis[0].id;
-            }
-
-            const papersEl = document.getElementById('metric-real-papers');
-            const unisEl = document.getElementById('metric-total-unis');
-            const subjEl = document.getElementById('metric-total-subjects');
-            const statusEl = document.getElementById('campus-sync-status-label');
-            if (papersEl) papersEl.textContent = `${(CATALOG.papers || []).length}`;
-            if (unisEl) unisEl.textContent = `${unis.length}`;
-            const totalSubj = Object.values(CATALOG.curriculum || {}).reduce((acc, s) => acc + ((s.subjects || []).length), 0);
-            if (subjEl && totalSubj) subjEl.textContent = `${totalSubj}+`;
-            if (statusEl && CATALOG.last_synced_at) {
-                const d = new Date(CATALOG.last_synced_at);
-                const formatted = isNaN(d.getTime()) ? CATALOG.last_synced_at : d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-                statusEl.textContent = `Real 5-Yr PDFs (${CATALOG.year_window || '2022-2026'}) • Weekly Check: ${formatted}`;
-            }
+            const raw = paper.pdf_url || '';
+            if (!raw) return '#';
+            const dl = forDownload ? '1' : '0';
+            return `/api/pyqs/proxy?url=${encodeURIComponent(raw)}&download=${dl}&filename=${encodeURIComponent(paper.download_filename || 'Devengers_PYQ.pdf')}`;
         }
 
-        function setBrowseMode(mode) {
-            browseMode = mode;
-            const panel = document.getElementById('institute-selector-panel');
-            const btnUni = document.getElementById('mode-btn-uni');
-            const btnSubj = document.getElementById('mode-btn-subject');
-            if (mode === 'university') {
-                if (panel) panel.classList.remove('hidden');
-                if (btnUni) btnUni.className = 'px-4 py-2 rounded-xl text-xs font-mono font-black uppercase border-2 border-black bg-[#CDFF29] text-black shadow-brutal-sm cursor-pointer transition-all';
-                if (btnSubj) btnSubj.className = 'px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase border-2 border-black bg-[#222] text-gray-300 hover:text-white cursor-pointer transition-all';
-            } else {
-                if (panel) panel.classList.add('hidden');
-                if (btnSubj) btnSubj.className = 'px-4 py-2 rounded-xl text-xs font-mono font-black uppercase border-2 border-black bg-[#CDFF29] text-black shadow-brutal-sm cursor-pointer transition-all';
-                if (btnUni) btnUni.className = 'px-4 py-2 rounded-xl text-xs font-mono font-bold uppercase border-2 border-black bg-[#222] text-gray-300 hover:text-white cursor-pointer transition-all';
-            }
-            renderCurriculum();
-            renderPapers();
-        }
-
-        function setUniCategory(cat) {
-            uniCategoryFilter = cat;
-            document.querySelectorAll('.uni-cat-btn').forEach(btn => {
-                const active = btn.getAttribute('data-unicat') === cat;
-                btn.className = active
-                    ? 'uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-black uppercase bg-[#22C55E] text-black border border-black cursor-pointer'
-                    : 'uni-cat-btn px-3 py-1.5 rounded-full text-xs font-mono font-bold uppercase bg-[#1e1e1e] text-gray-300 border border-gray-700 hover:border-white cursor-pointer';
-            });
-            renderUniversityTabs();
-        }
-
-        function toggleOnlyWithPapers() {
-            onlyWithPapers = !onlyWithPapers;
-            const btn = document.getElementById('only-papers-toggle');
-            if (btn) {
-                btn.textContent = onlyWithPapers ? '✅ PDFs Ready Only: ON' : '✅ PDFs Ready Only: OFF';
-                btn.className = onlyWithPapers
-                    ? 'px-3 py-1.5 rounded-full text-xs font-mono font-black uppercase bg-[#CDFF29] text-black border border-black cursor-pointer'
-                    : 'px-3 py-1.5 rounded-full text-xs font-mono font-bold uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 cursor-pointer';
-            }
-            renderUniversityTabs();
-        }
-
-        function selectUniversity(uniId) {
-            selectedUni = uniId;
-            setBrowseMode('university');
-            renderUniversityTabs();
-            renderCurriculum();
-            renderPapers();
-        }
-
-        function renderUniversityTabs() {
-            const container = document.getElementById('university-tabs-container');
-            if (!container) return;
-
-            const searchVal = (document.getElementById('uni-search-input')?.value || '').trim().toLowerCase();
-            let unis = [...(CATALOG.universities || [])];
-
-            if (uniCategoryFilter !== 'all') {
-                unis = unis.filter(u => (u.category || 'University') === uniCategoryFilter);
-            }
-            if (onlyWithPapers) {
-                unis = unis.filter(u => (UNI_META[u.id]?.paperCount || 0) > 0);
-            }
-            if (searchVal) {
-                unis = unis.filter(u =>
-                    (u.name || '').toLowerCase().includes(searchVal) ||
-                    (u.short_name || '').toLowerCase().includes(searchVal) ||
-                    (u.location || '').toLowerCase().includes(searchVal)
-                );
-            }
-
-            unis.sort((a, b) => {
-                const ca = UNI_META[a.id]?.paperCount || 0;
-                const cb = UNI_META[b.id]?.paperCount || 0;
-                if ((cb > 0) !== (ca > 0)) return cb > 0 ? 1 : -1;
-                if (cb !== ca) return cb - ca;
-                return (a.short_name || '').localeCompare(b.short_name || '');
-            });
-
-            if (unis.length === 0) {
-                container.innerHTML = `<div class="col-span-full py-6 text-center text-xs font-mono text-gray-500">No institutes matched your search/filter.</div>`;
-            } else {
-                container.innerHTML = unis.map(u => {
-                    const isSelected = u.id === selectedUni;
-                    const pCount = UNI_META[u.id]?.paperCount || 0;
-                    return `
-                        <button type="button" onclick="selectUniversity('${escapeJs(u.id)}')" data-uni="${escapeHtml(u.id)}"
-                                class="uni-tab text-left p-3 rounded-2xl border-2 transition-all font-sans cursor-pointer ${isSelected ? 'uni-tab-active bg-[#FF6B2C] border-black text-slate-950 shadow-brutal-sm' : 'uni-tab-inactive bg-[#181818] border-black text-gray-300 hover:bg-[#222]'}">
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="text-[10px] font-mono font-bold uppercase ${isSelected ? 'text-slate-950 font-black' : 'text-sky-400'}">${escapeHtml(u.category || 'Uni')}</span>
-                                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${isSelected ? 'uni-active-badge bg-slate-950 text-[#FCE205] font-bold' : (pCount > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-black/40 text-gray-500')}">
-                                    ${pCount > 0 ? `${pCount} PDFs` : 'Portal'}
-                                </span>
-                            </div>
-                            <div class="font-bold text-xs sm:text-sm leading-tight mt-1 truncate ${isSelected ? 'text-slate-950' : ''}">${escapeHtml(u.short_name)}</div>
-                            <div class="text-[10px] ${isSelected ? 'text-slate-900 font-semibold' : 'text-gray-500'} font-mono mt-0.5 truncate">${escapeHtml(u.location || 'India')}</div>
-                        </button>
-                    `;
-                }).join('');
-            }
-
-            const badge = document.getElementById('active-uni-badge');
-            if (badge && UNI_META[selectedUni]) {
-                const cnt = UNI_META[selectedUni].paperCount || 0;
-                badge.innerText = `${UNI_META[selectedUni].short} (${cnt} Real Papers)`;
-            }
-        }
-
-        function selectYear(yr) {
-            selectedYear = yr;
-            const validSems = YEAR_SEMS[yr];
-            if (validSems && selectedSemester !== 'all' && !validSems.includes(selectedSemester)) {
-                selectedSemester = validSems[0];
-            }
-            activeSubjectFilter = 'all';
-            updateYearAndSemesterUI();
-            renderCurriculum();
-            renderPapers();
-        }
-
-        function selectSemester(sem) {
-            if (sem !== 'all') {
-                const parentYear = SEM_TO_YEAR[sem];
-                if (parentYear) selectedYear = parentYear;
-            }
-            selectedSemester = sem;
-            activeSubjectFilter = 'all';
-            updateYearAndSemesterUI();
-            renderCurriculum();
-            renderPapers();
-        }
-
-        function updateYearAndSemesterUI() {
-            for (let y = 1; y <= 4; y++) {
-                const btn = document.getElementById(`year-btn-${y}`);
-                if (btn) {
-                    if (selectedSemester !== 'all' && y === selectedYear) {
-                        btn.classList.add('year-btn-active', 'bg-[#1b2420]', 'text-white', 'border-[#22C55E]');
-                        btn.classList.remove('bg-[#222]', 'text-gray-300', 'hover:bg-[#2a2a2a]', 'border-black');
-                        const badge = btn.querySelector('span:last-child');
-                        if (badge) badge.className = 'text-xs px-2 py-0.5 rounded bg-[#22C55E] text-black font-bold';
-                    } else {
-                        btn.classList.remove('year-btn-active', 'bg-[#1b2420]', 'text-white', 'border-[#22C55E]');
-                        btn.classList.add('bg-[#222]', 'text-gray-300', 'hover:bg-[#2a2a2a]', 'border-black');
-                        const badge = btn.querySelector('span:last-child');
-                        if (badge) badge.className = 'text-xs px-2 py-0.5 rounded bg-black/40 text-gray-400 font-normal';
-                    }
-                }
-            }
-
-            const allBtn = document.getElementById('sem-btn-all');
-            if (allBtn) {
-                allBtn.className = selectedSemester === 'all'
-                    ? 'sem-btn py-2.5 px-2 rounded-xl border-2 border-black font-mono text-xs font-black transition-all bg-[#CDFF29] text-black shadow-brutal-sm cursor-pointer'
-                    : 'sem-btn py-2.5 px-2 rounded-xl border-2 border-black font-mono text-xs font-bold transition-all bg-[#242424] text-white hover:bg-[#333] cursor-pointer';
-            }
-
-            for (let s = 1; s <= 8; s++) {
-                const btn = document.getElementById(`sem-btn-${s}`);
-                if (!btn) continue;
-                if (s === selectedSemester) {
-                    btn.className = 'sem-btn py-2.5 px-2 rounded-xl border-2 border-black font-mono text-xs font-black transition-all bg-[#CDFF29] text-black shadow-brutal-sm cursor-pointer';
-                    btn.innerHTML = `Sem ${s} ✨`;
-                } else {
-                    btn.className = 'sem-btn py-2.5 px-2 rounded-xl border-2 border-black font-mono text-xs font-bold transition-all bg-[#242424] text-white hover:bg-[#333] cursor-pointer';
-                    btn.innerHTML = `Sem ${s}`;
-                }
-            }
-
-            const ind = document.getElementById('active-sem-indicator');
-            if (ind) {
-                ind.innerText = selectedSemester === 'all'
-                    ? 'All Semesters (1–8)'
-                    : `Semester ${selectedSemester} (Year ${selectedYear})`;
-            }
-        }
-
-        function getActiveCurriculumSubjects() {
-            if (!CATALOG || !CATALOG.curriculum) return [];
-            const branchVal = document.getElementById('branch-filter')?.value || 'all';
-            let subjects = [];
-            if (selectedSemester === 'all') {
-                Object.keys(CATALOG.curriculum).sort((a, b) => Number(a) - Number(b)).forEach(k => {
-                    (CATALOG.curriculum[k]?.subjects || []).forEach(s => subjects.push({ ...s, sem: Number(k) }));
-                });
-            } else {
-                const semData = CATALOG.curriculum[String(selectedSemester)];
-                subjects = (semData?.subjects || []).map(s => ({ ...s, sem: selectedSemester }));
-            }
-            if (branchVal !== 'all') {
-                subjects = subjects.filter(s => (s.branch || 'CSE / IT').toLowerCase().includes(branchVal.toLowerCase()));
-            }
-            return subjects;
-        }
-
-        function renderCurriculum() {
-            if (!CATALOG || !CATALOG.curriculum) return;
-
-            const titleEl = document.getElementById('curriculum-header-title');
-            const descEl = document.getElementById('curriculum-header-desc');
-            const container = document.getElementById('curriculum-cards-grid');
-
-            const uniInfo = browseMode === 'all_subjects'
-                ? { short: 'ALL IITs, NITs & UNIS' }
-                : (UNI_META[selectedUni] || { short: selectedUni.toUpperCase() });
-
-            const semLabel = selectedSemester === 'all' ? 'ALL 8 SEMESTERS SYLLABUS' : `SEMESTER ${selectedSemester} SYLLABUS`;
-            if (titleEl) titleEl.innerHTML = `${escapeHtml(uniInfo.short)} // ${semLabel}`;
-            if (descEl) {
-                if (selectedSemester === 'all') {
-                    descEl.innerText = 'Complete B.Tech curriculum across CSE/IT, AI-DS, ECE/EE, Mechanical, Civil, and 1st Year Common subjects.';
-                } else {
-                    const semData = CATALOG.curriculum[String(selectedSemester)];
-                    descEl.innerText = `Academic Focus: ${semData?.focus || 'Core Engineering Subjects'}`;
-                }
-            }
-
-            if (!container) return;
-            container.innerHTML = '';
-
-            const subjects = getActiveCurriculumSubjects();
-            const showSubjects = selectedSemester === 'all' ? subjects.slice(0, 12) : subjects;
-            showSubjects.forEach(subj => {
-                const card = document.createElement('div');
-                card.className = 'curriculum-box bg-[#161616] border-2 border-black rounded-2xl p-5 shadow-brutal-sm flex flex-col justify-between transition-all hover:-translate-y-1';
-
-                const unitsListHtml = (subj.units || []).map((u, i) => `
-                    <li class="flex items-start gap-2 text-xs text-gray-300">
-                        <span class="text-[#CDFF29] font-mono font-bold">U${i+1}:</span>
-                        <span>${escapeHtml(u)}</span>
-                    </li>
-                `).join('');
-
-                card.innerHTML = `
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="px-2.5 py-1 rounded bg-[#7B42F6]/20 border border-[#7B42F6]/50 text-[#CDFF29] font-mono text-xs font-bold">
-                                ${escapeHtml(subj.code)}
-                            </span>
-                            <span class="text-[10px] font-mono text-sky-300 bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 rounded">
-                                Sem ${subj.sem} &bull; ${escapeHtml(subj.branch || 'Core')}
-                            </span>
-                        </div>
-                        <h3 class="font-bold text-lg text-white mb-2 leading-snug">
-                            ${escapeHtml(subj.title)}
-                        </h3>
-                        <ul class="space-y-1.5 mb-5 pl-1">
-                            ${unitsListHtml}
-                        </ul>
-                    </div>
-
-                    <div class="pt-3 border-t border-gray-800 flex items-center justify-between">
-                        <span class="text-[11px] font-mono text-gray-400">
-                            Credits: ${escapeHtml(subj.credits || '3-1-0')}
-                        </span>
-                        <button type="button" onclick="filterBySubject('${escapeJs(subj.title.split('(')[0].trim())}')" class="text-xs font-mono font-bold text-[#CDFF29] hover:underline flex items-center gap-1 cursor-pointer">
-                            Find Real Papers &darr;
-                        </button>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        function filterBySubject(subjTitle) {
-            activeSubjectFilter = subjTitle;
-            const searchInput = document.getElementById('subject-search-input');
-            if (searchInput) searchInput.value = '';
-            renderPapers();
-            const sec = document.getElementById('papers-section');
-            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        function renderPapers() {
-            if (!CATALOG || !CATALOG.papers) return;
-
-            const examYrFilter = document.getElementById('exam-year-filter') ? document.getElementById('exam-year-filter').value : 'all';
-            const branchFilter = document.getElementById('branch-filter') ? document.getElementById('branch-filter').value : 'all';
-            const searchVal = document.getElementById('subject-search-input') ? document.getElementById('subject-search-input').value.trim().toLowerCase() : '';
-
-            let filtered = CATALOG.papers.filter(p => {
-                if (browseMode === 'university' && p.university_id.toLowerCase() !== selectedUni.toLowerCase()) return false;
-                if (selectedSemester !== 'all' && p.semester !== selectedSemester) return false;
-                if (branchFilter !== 'all' && !(p.branch || 'CSE / IT').toLowerCase().includes(branchFilter.toLowerCase())) return false;
-                if (examYrFilter !== 'all' && String(p.exam_year) !== examYrFilter) return false;
-                if (activeSubjectFilter !== 'all') {
-                    const subClean = activeSubjectFilter.toLowerCase();
-                    if (!(p.subject_title || '').toLowerCase().includes(subClean)) return false;
-                }
-                if (searchVal) {
-                    const match = (p.subject_title || '').toLowerCase().includes(searchVal) ||
-                                  (p.subject_code || '').toLowerCase().includes(searchVal) ||
-                                  (p.university_short || '').toLowerCase().includes(searchVal) ||
-                                  (p.university_name || '').toLowerCase().includes(searchVal) ||
-                                  String(p.exam_year || '').toLowerCase().includes(searchVal);
-                    if (!match) return false;
-                }
-                return true;
-            });
-
-            const countBadge = document.getElementById('papers-count-badge');
-            if (countBadge) countBadge.innerText = `${filtered.length} Real PDFs`;
-
-            renderSubjectPills();
-
-            const grid = document.getElementById('papers-grid');
-            const empty = document.getElementById('papers-empty-state');
-            if (!grid) return;
-
-            grid.innerHTML = '';
-
-            if (filtered.length === 0) {
-                if (empty) {
-                    empty.classList.remove('hidden');
-                    const portalLink = document.getElementById('empty-portal-link');
-                    const emptyTitle = document.getElementById('empty-state-title');
-                    const emptyDesc = document.getElementById('empty-state-desc');
-                    const uni = UNI_META[selectedUni];
-                    if (browseMode === 'university' && uni) {
-                        if (emptyTitle) emptyTitle.textContent = `No Matched Papers for ${uni.short}`;
-                        if (emptyDesc) emptyDesc.textContent = `Weekly crawler checks ${uni.short} every 7 days for newly released 5-year PDFs (2022–2026). Meanwhile you can browse across all IITs/NITs or open the official portal.`;
-                        if (portalLink && uni.official_portal) {
-                            portalLink.href = uni.official_portal;
-                            portalLink.textContent = `Open ${uni.short} Portal ↗`;
-                            portalLink.classList.remove('hidden');
-                        }
-                    } else if (portalLink) {
-                        portalLink.classList.add('hidden');
-                    }
-                }
-                return;
-            } else {
-                if (empty) empty.classList.add('hidden');
-            }
-
-            filtered.slice(0, 90).forEach(paper => {
-                const card = document.createElement('div');
-                card.className = 'pyq-card bg-[#141414] border-3 border-black rounded-3xl p-6 shadow-brutal-md flex flex-col justify-between transition-all hover:-translate-y-1 group';
-
-                const isLatest = String(paper.exam_year) === '2026' || String(paper.exam_year) === '2025';
-                const sessionBadgeClass = isLatest ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' : 'bg-gray-800 text-gray-300 border-gray-700';
-
-                const termMatch = String(paper.pdf_url || paper.download_filename || '').match(/(autumn|spring|summer|winter|even|odd)[_-]?(endsem|midsem|ct\d*|quiz\d*)/i);
-                const termLabel = termMatch ? `${termMatch[1].charAt(0).toUpperCase() + termMatch[1].slice(1).toLowerCase()} ${termMatch[2].toUpperCase()}` : '';
-                const previewHref = getPdfStreamUrl(paper.pdf_url, false, paper.download_filename);
-                const downloadHref = getPdfStreamUrl(paper.pdf_url, true, paper.download_filename);
-
-                card.innerHTML = `
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#7B42F6]/20 border border-[#7B42F6]/40 text-[#CDFF29] font-mono text-xs font-bold truncate max-w-[160px]">
-                                <span>📄</span> ${escapeHtml(paper.subject_code)}${termLabel ? ` • ${escapeHtml(termLabel)}` : ''}
-                            </span>
-                            <span class="px-2.5 py-1 rounded-lg border font-mono text-xs font-bold shrink-0 ${sessionBadgeClass}">
-                                ${escapeHtml(paper.exam_year)}
-                            </span>
-                        </div>
-
-                        <h3 class="font-black text-lg sm:text-xl text-white mb-2 leading-snug group-hover:text-[#CDFF29] transition-colors line-clamp-2">
-                            ${escapeHtml(paper.subject_title)}
-                        </h3>
-
-                        <div class="text-xs font-mono text-gray-400 mb-4 flex flex-wrap items-center gap-x-2 gap-y-1">
-                            <span class="text-white font-bold">${escapeHtml(paper.university_short)}</span>
-                            <span>•</span>
-                            <span>Sem ${paper.semester}</span>
-                            <span>•</span>
-                            <span>${escapeHtml(paper.branch || 'Core')}</span>
-                            <span>•</span>
-                            <span class="text-emerald-400">${escapeHtml(paper.paper_type || 'Official PYQ')}</span>
-                        </div>
-
-                        <div class="mb-5 flex flex-wrap gap-1.5">
-                            ${(paper.units || []).slice(0, 2).map(u => `
-                                <span class="text-[10px] font-mono bg-black/40 text-gray-400 px-2 py-0.5 rounded border border-gray-800 truncate max-w-full">
-                                    ${escapeHtml(u)}
-                                </span>
-                            `).join('')}
-                        </div>
-                    </div>
-
-                    <div class="pt-4 border-t border-gray-800 flex items-center gap-2">
-                        <a href="${escapeHtml(downloadHref)}" download="${escapeHtml(paper.download_filename || 'PYQ.pdf')}"
-                           class="flex-1 py-2.5 px-3 bg-[#1E3A8A] hover:bg-[#1D4ED8] text-white font-mono text-xs font-black uppercase tracking-wider rounded-xl border-2 border-black shadow-brutal-sm transition-all flex items-center justify-center gap-1.5 text-center"
-                           style="background-color:#1E3A8A !important; color:#FFFFFF !important;">
-                            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            <span>Download PDF</span>
-                        </a>
-
-                        <button type="button" onclick="openPdfModal('${escapeJs(previewHref)}', '${escapeJs(paper.subject_title)}', '${escapeJs(paper.subject_code)}', '${escapeJs(paper.university_short)}', '${escapeJs(paper.exam_year)}', '${escapeJs(paper.download_filename)}', '${escapeJs(downloadHref)}')"
-                                class="py-2.5 px-3 bg-[#1e1e1e] text-white hover:text-[#CDFF29] font-mono text-xs font-bold rounded-xl border-2 border-black shadow-brutal-sm hover:bg-[#282828] transition-all flex items-center justify-center gap-1 cursor-pointer" title="Preview Real PDF">
-                            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                            <span class="hidden sm:inline">Preview</span>
-                        </button>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-        }
-
-        function renderSubjectPills() {
-            const container = document.getElementById('subject-quick-pills');
-            if (!container) return;
-
-            const subjects = getActiveCurriculumSubjects();
-            let html = `
-                <button type="button" onclick="setSubjectFilter('all')" class="text-xs font-mono font-bold px-3 py-1.5 rounded-xl border-2 border-black transition-all shadow-brutal-sm cursor-pointer ${activeSubjectFilter === 'all' ? 'bg-[#CDFF29] text-black font-black' : 'bg-[#181818] text-gray-300 hover:bg-[#222]'}">
-                    All Subjects (${subjects.length})
-                </button>
-            `;
-
-            subjects.slice(0, 12).forEach(s => {
-                const shortSubj = s.title.split('(')[0].trim();
-                const isActive = activeSubjectFilter.toLowerCase() === shortSubj.toLowerCase();
-                html += `
-                    <button type="button" onclick="setSubjectFilter('${escapeJs(shortSubj)}')" class="text-xs font-mono font-bold px-3 py-1.5 rounded-xl border-2 border-black transition-all shadow-brutal-sm cursor-pointer ${isActive ? 'bg-[#7B42F6] text-white font-black' : 'bg-[#181818] text-gray-300 hover:bg-[#222]'}">
-                        ${escapeHtml(s.code)}: ${escapeHtml(shortSubj)}
-                    </button>
-                `;
-            });
-
-            container.innerHTML = html;
-        }
-
-        function setSubjectFilter(title) {
-            activeSubjectFilter = title;
-            renderPapers();
-        }
-
-        function applyFilters() {
-            renderPapers();
-        }
-
-        function resetFilters() {
-            activeSubjectFilter = 'all';
-            selectedSemester = 'all';
-            const search = document.getElementById('subject-search-input');
-            const examYr = document.getElementById('exam-year-filter');
-            const branchEl = document.getElementById('branch-filter');
-            if (search) search.value = '';
-            if (examYr) examYr.value = 'all';
-            if (branchEl) branchEl.value = 'all';
-            updateYearAndSemesterUI();
-            renderCurriculum();
-            renderPapers();
-        }
-
-        function openPdfModal(previewUrl, title, code, uni, session, filename, downloadUrl) {
+        function openPdfModal(previewUrl, title, code, uniShort, year, downloadUrl) {
             const modal = document.getElementById('pdf-modal');
             const frame = document.getElementById('modal-pdf-frame');
-            const titleEl = document.getElementById('modal-paper-title');
-            const codeEl = document.getElementById('modal-paper-code');
-            const uniEl = document.getElementById('modal-paper-uni');
-            const sessionEl = document.getElementById('modal-paper-session');
-            const downloadBtn = document.getElementById('modal-download-btn');
-            const newTabBtn = document.getElementById('modal-newtab-btn');
-
-            if (!modal || !frame) return;
-
-            titleEl.innerText = title;
-            codeEl.innerText = code;
-            uniEl.innerText = uni;
-            sessionEl.innerText = `Exam Year: ${session}`;
-
-            frame.src = `${previewUrl}#toolbar=1&navpanes=0`;
-            downloadBtn.href = downloadUrl || previewUrl;
-            downloadBtn.setAttribute('download', filename || 'Question_Paper.pdf');
-            if (newTabBtn) newTabBtn.href = previewUrl;
-
+            document.getElementById('modal-paper-title').textContent = title || 'Question Paper';
+            document.getElementById('modal-paper-uni').textContent = uniShort || 'University';
+            document.getElementById('modal-paper-code').textContent = code || 'PYQ';
+            document.getElementById('modal-paper-session').textContent = year || '2024-2026';
+            const dlBtn = document.getElementById('modal-download-btn');
+            if (dlBtn) dlBtn.href = downloadUrl || '#';
+            frame.src = previewUrl;
             modal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
         }
@@ -1460,16 +760,11 @@
         function closePdfModal() {
             const modal = document.getElementById('pdf-modal');
             const frame = document.getElementById('modal-pdf-frame');
-            if (modal) {
-                modal.classList.add('hidden');
-            }
-            if (frame) {
-                frame.src = '';
-            }
+            frame.src = '';
+            modal.classList.add('hidden');
             document.body.style.overflow = '';
         }
 
-        // Close on ESC key or background click
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') closePdfModal();
         });
@@ -1477,25 +772,383 @@
             if (e.target.id === 'pdf-modal') closePdfModal();
         });
 
-        // Helper string sanitizers
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+        function buildUnifiedUniversities() {
+            const ranked = (REGISTRY.ranked_universities || []).map((u, idx) => ({
+                ...u,
+                isRanked: true,
+                color: u.color || FOLDER_PALETTE[idx % FOLDER_PALETTE.length][0],
+                accent: u.accent || FOLDER_PALETTE[idx % FOLDER_PALETTE.length][1],
+                courses: u.courses && u.courses.length ? u.courses : DEFAULT_COURSES,
+                colleges: u.colleges || []
+            }));
+            const others = (REGISTRY.other_universities || []).map((u, idx) => {
+                const pal = FOLDER_PALETTE[(idx + 3) % FOLDER_PALETTE.length];
+                return {
+                    ...u,
+                    isRanked: false,
+                    rank: null,
+                    color: pal[0],
+                    accent: pal[1],
+                    courses: u.courses && u.courses.length ? u.courses : DEFAULT_COURSES,
+                    colleges: u.colleges || []
+                };
+            });
+            ALL_UNIS = [...ranked, ...others];
         }
-        function escapeJs(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/\\/g, '\\\\')
-                .replace(/'/g, "\\'")
-                .replace(/"/g, '\\"')
-                .replace(/\n/g, '\\n')
-                .replace(/\r/g, '\\r');
+
+        function matchUniPapers(uni, year = null, sem = null) {
+            if (!uni) return [];
+            const idLow = (uni.id || '').toLowerCase();
+            const shortLow = (uni.short || '').toLowerCase();
+            const nameLow = (uni.name || '').toLowerCase();
+            return PAPERS_3YR.filter(p => {
+                const pid = (p.university_id || '').toLowerCase();
+                const ps = (p.university_short || '').toLowerCase();
+                const pn = (p.university_name || '').toLowerCase();
+                const uniMatch = pid === idLow ||
+                    (shortLow.length >= 3 && (ps.includes(shortLow) || pid.includes(idLow.replace(/-/g, '')))) ||
+                    (nameLow.length >= 6 && pn.includes(nameLow.split('(')[0].trim().slice(0, 12)));
+                if (!uniMatch) return false;
+                if (year && Number(p.year) !== Number(year)) return false;
+                if (sem && Number(p.semester) !== Number(sem)) return false;
+                return true;
+            });
         }
+
+        function renderBreadcrumbs() {
+            const bar = document.getElementById('vault-breadcrumbs');
+            if (!bar) return;
+            if (vaultState.view === 'universities') {
+                bar.classList.add('hidden');
+                return;
+            }
+            bar.classList.remove('hidden');
+            const crumbs = [
+                `<button type="button" onclick="navToUniversities()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-[#CDFF29] hover:text-black text-gray-200 text-xs font-bold cursor-pointer transition-colors">&larr; All Universities</button>`
+            ];
+            if (vaultState.uni) {
+                crumbs.push(`<span class="text-gray-500 text-xs">/</span>`);
+                crumbs.push(`<button type="button" onclick="selectUniversity('${escJs(vaultState.uni.id)}')" class="px-3 py-1 rounded-full ${vaultState.view === 'courses' ? 'bg-[#CDFF29] text-black font-black' : 'bg-white/10 text-gray-200 hover:bg-white/20'} text-xs cursor-pointer transition-colors">${esc(vaultState.uni.short)}</button>`);
+            }
+            if (vaultState.course) {
+                crumbs.push(`<span class="text-gray-500 text-xs">/</span>`);
+                crumbs.push(`<button type="button" onclick="selectCourse('${escJs(vaultState.course)}')" class="px-3 py-1 rounded-full ${vaultState.view === 'years' ? 'bg-[#CDFF29] text-black font-black' : 'bg-white/10 text-gray-200 hover:bg-white/20'} text-xs cursor-pointer transition-colors">${esc(vaultState.course)}</button>`);
+            }
+            if (vaultState.year) {
+                crumbs.push(`<span class="text-gray-500 text-xs">/</span>`);
+                crumbs.push(`<button type="button" onclick="selectYear(${vaultState.year})" class="px-3 py-1 rounded-full ${vaultState.view === 'semesters' ? 'bg-[#CDFF29] text-black font-black' : 'bg-white/10 text-gray-200 hover:bg-white/20'} text-xs cursor-pointer transition-colors">Year ${vaultState.year}</button>`);
+            }
+            if (vaultState.semester) {
+                crumbs.push(`<span class="text-gray-500 text-xs">/</span>`);
+                crumbs.push(`<span class="px-3 py-1 rounded-full bg-[#CDFF29] text-black font-black text-xs">Sem ${vaultState.semester}</span>`);
+            }
+            bar.innerHTML = crumbs.join('');
+        }
+
+        function navToUniversities() {
+            vaultState.view = 'universities';
+            vaultState.uni = null;
+            vaultState.course = null;
+            vaultState.year = null;
+            vaultState.semester = null;
+            renderStage();
+        }
+
+        function selectUniversity(uniId) {
+            const u = ALL_UNIS.find(x => x.id === uniId);
+            if (!u) return;
+            vaultState.uni = u;
+            vaultState.course = null;
+            vaultState.year = null;
+            vaultState.semester = null;
+            vaultState.view = 'courses';
+            renderStage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function selectCourse(course) {
+            vaultState.course = course;
+            vaultState.year = null;
+            vaultState.semester = null;
+            vaultState.view = 'years';
+            renderStage();
+        }
+
+        function selectYear(year) {
+            vaultState.year = Number(year);
+            vaultState.semester = null;
+            vaultState.view = 'semesters';
+            renderStage();
+        }
+
+        function selectSemester(sem) {
+            vaultState.semester = Number(sem);
+            vaultState.view = 'papers';
+            renderStage();
+        }
+
+        function toggleShowAllUnis() {
+            vaultState.showAllUnis = !vaultState.showAllUnis;
+            renderStage();
+        }
+
+        function handleVaultSearch(val) {
+            vaultState.search = (val || '').trim();
+            const clearBtn = document.getElementById('vault-search-clear');
+            if (clearBtn) clearBtn.classList.toggle('hidden', !vaultState.search);
+            if (vaultState.search && vaultState.view !== 'universities') {
+                vaultState.view = 'universities';
+            }
+            renderStage();
+        }
+
+        function clearVaultSearch() {
+            const inp = document.getElementById('vault-search-input');
+            if (inp) inp.value = '';
+            handleVaultSearch('');
+        }
+
+        function renderUniversitiesView(stage) {
+            const q = vaultState.search.toLowerCase();
+            let list = ALL_UNIS.map(u => {
+                if (!q) return { u, matchedCollege: '' };
+                const directHit = u.name.toLowerCase().includes(q) || u.short.toLowerCase().includes(q) || (u.location || '').toLowerCase().includes(q);
+                const collegeHit = (u.colleges || []).find(c => c.toLowerCase().includes(q)) || '';
+                if (!directHit && !collegeHit) return null;
+                return { u, matchedCollege: directHit ? '' : collegeHit };
+            }).filter(Boolean);
+
+            const hint = document.getElementById('vault-search-hint');
+            if (hint) {
+                hint.textContent = q
+                    ? `Found ${list.length} matching universit${list.length === 1 ? 'y' : 'ies'} for "${vaultState.search}"`
+                    : 'External papers are shared across all affiliated colleges under each university.';
+            }
+
+            if (!list.length) {
+                stage.innerHTML = `
+                    <div class="campus-surface rounded-3xl bg-[#15151b] border border-gray-800 p-8 text-center space-y-3">
+                        <p class="font-anton text-2xl text-white uppercase">No Match Found</p>
+                        <p class="text-xs text-gray-400">Try searching the university short name like <strong>AKTU</strong>, <strong>Anna</strong>, <strong>VTU</strong>, <strong>SPPU</strong>, or <strong>JNTUH</strong>.</p>
+                        <button type="button" onclick="clearVaultSearch()" class="px-4 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-black cursor-pointer">Show Top Universities</button>
+                    </div>`;
+                return;
+            }
+
+            const isMobile = window.innerWidth < 768;
+            const defaultLimit = isMobile ? 6 : 10;
+            const visible = (q || vaultState.showAllUnis) ? list : list.slice(0, defaultLimit);
+            const hasMore = !q && list.length > defaultLimit;
+
+            const cardsHtml = visible.map(({ u, matchedCollege }) => {
+                const count = matchUniPapers(u).length;
+                return `
+                <button type="button" onclick="selectUniversity('${escJs(u.id)}')"
+                    class="folder-chip folder-chip-card rounded-2xl bg-[#15151d] border border-gray-800/90 hover:border-[#CDFF29] p-3 sm:p-4 flex flex-col items-center justify-between text-center gap-2 cursor-pointer shadow-md aspect-square">
+                    <div class="w-full flex items-center justify-between">
+                        ${u.isRanked ? `<span class="px-1.5 py-0.5 rounded-md bg-[#CDFF29] text-black text-[9px] font-black">#${u.rank}</span>` : `<span></span>`}
+                        ${count > 0 ? `<span class="text-[9px] font-mono font-bold text-emerald-400">${count} PDF</span>` : `<span class="text-[9px] font-mono text-gray-500">3 Yrs</span>`}
+                    </div>
+                    ${appleFolderSvg(u.color, u.accent, u.id)}
+                    <div class="w-full min-w-0 space-y-0.5">
+                        <div class="folder-title font-anton text-sm sm:text-lg text-white uppercase leading-tight line-clamp-2">${esc(u.short)}</div>
+                        ${matchedCollege ? `<div class="text-[9px] font-bold text-emerald-400 truncate">✓ ${esc(matchedCollege)}</div>` : `<div class="folder-meta text-[9.5px] text-gray-400 truncate">${esc((u.location || '').split(',')[0])}</div>`}
+                    </div>
+                </button>`;
+            }).join('');
+
+            stage.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between gap-2 px-1">
+                        <h2 class="font-anton text-lg sm:text-2xl text-white uppercase tracking-wide">
+                            ${q ? 'Search Results' : 'Top Ranked Universities'}
+                        </h2>
+                        <span class="text-[11px] font-mono text-gray-400">${ALL_UNIS.length} Universities</span>
+                    </div>
+                    <div class="grid grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-4">
+                        ${cardsHtml}
+                    </div>
+                    ${hasMore ? `
+                        <div class="pt-2 flex justify-center">
+                            <button type="button" onclick="toggleShowAllUnis()"
+                                class="px-5 py-2.5 rounded-full bg-[#CDFF29] hover:bg-white text-black text-xs font-black uppercase tracking-wider border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
+                                ${vaultState.showAllUnis ? 'Show Top Only ↑' : `Show All ${list.length} Universities ↓`}
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>`;
+        }
+
+        function renderCoursesView(stage) {
+            const u = vaultState.uni;
+            const collegesHtml = (u.colleges || []).length ? `
+                <details class="pt-2">
+                    <summary class="text-[11px] font-mono text-[#CDFF29] cursor-pointer font-bold">
+                        View ${u.colleges.length} Affiliated College${u.colleges.length > 1 ? 's' : ''} under ${esc(u.short)}
+                    </summary>
+                    <div class="flex flex-wrap gap-1.5 pt-2.5">
+                        ${u.colleges.map(c => `<span class="px-2.5 py-1 rounded-full bg-white/5 border border-gray-700 text-[11px] text-gray-300">${esc(c)}</span>`).join('')}
+                    </div>
+                </details>` : '';
+
+            stage.innerHTML = `
+                <div class="campus-surface rounded-3xl bg-[#15151d] border border-gray-800 p-5 sm:p-7 space-y-5 shadow-xl">
+                    <div class="flex items-start gap-4 border-b border-gray-800/80 pb-4">
+                        ${appleFolderSvg(u.color, u.accent, u.id + '_hdr')}
+                        <div class="min-w-0 flex-1 space-y-1">
+                            ${u.isRanked ? `<span class="inline-block px-2 py-0.5 rounded-full bg-[#CDFF29] text-black text-[10px] font-black uppercase">Rank #${u.rank}</span>` : ''}
+                            <h2 class="font-anton text-2xl sm:text-4xl text-white uppercase leading-tight">${esc(u.name)}</h2>
+                            <p class="text-xs text-gray-400">📍 ${esc(u.location)} &bull; Select your course below</p>
+                            ${collegesHtml}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                        ${u.courses.map((course, idx) => {
+                            const pal = FOLDER_PALETTE[idx % FOLDER_PALETTE.length];
+                            return `
+                            <button type="button" onclick="selectCourse('${escJs(course)}')"
+                                class="folder-chip folder-chip-card rounded-2xl bg-[#1c1c26] border border-gray-700/80 hover:border-[#CDFF29] p-4 flex flex-col items-center justify-center gap-2.5 cursor-pointer aspect-square">
+                                ${appleFolderSvg(pal[0], pal[1], u.id + '_c_' + idx)}
+                                <span class="folder-title font-anton text-lg sm:text-xl text-white uppercase">${esc(course)}</span>
+                            </button>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+        }
+
+        function renderYearsView(stage) {
+            const u = vaultState.uni;
+            const years = [
+                { y: 1, label: 'Year 1', sub: 'Sem 1 & 2', pal: ['#38BDF8', '#0284C7'] },
+                { y: 2, label: 'Year 2', sub: 'Sem 3 & 4', pal: ['#A78BFA', '#7C3AED'] },
+                { y: 3, label: 'Year 3', sub: 'Sem 5 & 6', pal: ['#34D399', '#059669'] },
+                { y: 4, label: 'Year 4', sub: 'Sem 7 & 8', pal: ['#FB923C', '#EA580C'] }
+            ];
+            stage.innerHTML = `
+                <div class="campus-surface rounded-3xl bg-[#15151d] border border-gray-800 p-5 sm:p-7 space-y-5 shadow-xl">
+                    <div class="space-y-1">
+                        <p class="text-[11px] font-mono uppercase text-[#CDFF29] font-bold">${esc(u.short)} &bull; ${esc(vaultState.course)}</p>
+                        <h2 class="font-anton text-2xl sm:text-4xl text-white uppercase">Select Year</h2>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                        ${years.map(item => `
+                            <button type="button" onclick="selectYear(${item.y})"
+                                class="folder-chip folder-chip-card rounded-2xl bg-[#1c1c26] border border-gray-700/80 hover:border-[#CDFF29] p-5 flex flex-col items-center justify-center gap-2 cursor-pointer aspect-square">
+                                ${appleFolderSvg(item.pal[0], item.pal[1], 'yr_' + item.y)}
+                                <span class="folder-title font-anton text-2xl text-white uppercase">${item.label}</span>
+                                <span class="folder-meta text-[11px] font-mono text-gray-400">${item.sub}</span>
+                            </button>`).join('')}
+                    </div>
+                </div>`;
+        }
+
+        function renderSemestersView(stage) {
+            const u = vaultState.uni;
+            const y = vaultState.year;
+            const sems = [y * 2 - 1, y * 2];
+            stage.innerHTML = `
+                <div class="campus-surface rounded-3xl bg-[#15151d] border border-gray-800 p-5 sm:p-7 space-y-5 shadow-xl">
+                    <div class="space-y-1">
+                        <p class="text-[11px] font-mono uppercase text-[#CDFF29] font-bold">${esc(u.short)} &bull; ${esc(vaultState.course)} &bull; Year ${y}</p>
+                        <h2 class="font-anton text-2xl sm:text-4xl text-white uppercase">Select Semester</h2>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 sm:gap-5 max-w-xl">
+                        ${sems.map((s, idx) => {
+                            const cnt = matchUniPapers(u, y, s).length;
+                            const pal = FOLDER_PALETTE[(y + idx) % FOLDER_PALETTE.length];
+                            return `
+                            <button type="button" onclick="selectSemester(${s})"
+                                class="folder-chip folder-chip-card rounded-2xl bg-[#1c1c26] border border-gray-700/80 hover:border-[#CDFF29] p-6 flex flex-col items-center justify-center gap-2 cursor-pointer aspect-square">
+                                ${appleFolderSvg(pal[0], pal[1], 'sem_' + s)}
+                                <span class="folder-title font-anton text-2xl sm:text-3xl text-white uppercase">Sem ${s}</span>
+                                <span class="folder-meta text-[11px] font-mono text-gray-400">${cnt ? cnt + ' Papers (2024–26)' : '2024–26 Papers'}</span>
+                            </button>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+        }
+
+        function renderPapersView(stage) {
+            const u = vaultState.uni;
+            const y = vaultState.year;
+            const s = vaultState.semester;
+            const exact = matchUniPapers(u, y, s);
+            const fallback = exact.length ? [] : PAPERS_3YR.filter(p => Number(p.semester) === s).slice(0, 12);
+            const shown = exact.length ? exact : fallback;
+
+            const paperCards = shown.map(p => {
+                const prevUrl = getPdfStreamUrl(p, false);
+                const dlUrl = getPdfStreamUrl(p, true);
+                return `
+                <article class="campus-surface rounded-2xl bg-[#1b1b24] border border-gray-800 hover:border-[#CDFF29] p-4 flex flex-col justify-between gap-3 transition-colors">
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-full bg-[#CDFF29]/15 text-[#CDFF29] border border-[#CDFF29]/30 text-[10px] font-mono font-bold">${esc(p.exam_year || '2025')}</span>
+                            <span class="text-[10px] font-mono text-gray-400 truncate">${esc(p.subject_code || 'PYQ')}</span>
+                        </div>
+                        <h3 class="text-sm font-black text-white leading-snug line-clamp-2">${esc(p.subject_title)}</h3>
+                        <p class="text-[11px] text-gray-400 truncate">${esc(p.university_short || u.short)} &bull; Sem ${s} &bull; ${esc(p.paper_type || 'External Exam')}</p>
+                    </div>
+                    <button type="button" onclick="openPdfModal('${escJs(prevUrl)}', '${escJs(p.subject_title)}', '${escJs(p.subject_code)}', '${escJs(p.university_short || u.short)}', '${escJs(p.exam_year)}', '${escJs(dlUrl)}')"
+                        class="w-full py-2 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase tracking-wide border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
+                        Preview PDF Inside Devengers
+                    </button>
+                </article>`;
+            }).join('');
+
+            stage.innerHTML = `
+                <div class="space-y-5">
+                    <div class="campus-surface rounded-2xl bg-[#15151d] border border-gray-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-0.5">
+                            <p class="text-[11px] font-mono uppercase text-[#CDFF29] font-bold">${esc(u.short)} &bull; ${esc(vaultState.course)} &bull; Year ${y} &bull; Sem ${s}</p>
+                            <h2 class="font-anton text-2xl sm:text-3xl text-white uppercase">
+                                ${exact.length ? `${exact.length} Papers Found (2024&ndash;2026)` : `Semester ${s} Papers (2024&ndash;2026)`}
+                            </h2>
+                            ${!exact.length ? `<p class="text-xs text-gray-400">${esc(u.short)}-specific Drive PDFs are being uploaded. Preview matching 2024&ndash;2026 real external Semester ${s} papers below right inside Devengers.</p>` : ''}
+                        </div>
+                        <button type="button" onclick="selectYear(${y})" class="self-start sm:self-auto px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer">&larr; Change Sem</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                        ${paperCards || `<div class="col-span-full text-center text-sm text-gray-400 py-8">No papers indexed for Semester ${s} yet.</div>`}
+                    </div>
+                </div>`;
+        }
+
+        function renderStage() {
+            renderBreadcrumbs();
+            const stage = document.getElementById('vault-stage');
+            if (!stage) return;
+            if (vaultState.view === 'courses') renderCoursesView(stage);
+            else if (vaultState.view === 'years') renderYearsView(stage);
+            else if (vaultState.view === 'semesters') renderSemestersView(stage);
+            else if (vaultState.view === 'papers') renderPapersView(stage);
+            else renderUniversitiesView(stage);
+        }
+
+        async function initCampusVault() {
+            try {
+                const [regRes, catRes] = await Promise.all([
+                    fetch('/Assets/pyqs/universities_registry.json?v=1'),
+                    fetch('/Assets/pyqs/pyqs_catalog.json')
+                ]);
+                if (regRes.ok) REGISTRY = await regRes.json();
+                if (catRes.ok) {
+                    const cat = await catRes.json();
+                    // Keep strictly last 3 years (2024–2026)
+                    PAPERS_3YR = (cat.papers || []).filter(p => {
+                        const y = parseInt(String(p.exam_year || '').slice(0, 4), 10);
+                        return isNaN(y) || y >= 2024;
+                    });
+                }
+            } catch (e) {
+                console.warn('Campus vault init warning:', e);
+            }
+            buildUnifiedUniversities();
+            renderStage();
+        }
+
+        document.addEventListener('DOMContentLoaded', initCampusVault);
     </script>
 </body>
 </html>
