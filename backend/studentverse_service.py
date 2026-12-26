@@ -641,21 +641,62 @@ def get_feed(post_type='all', college='', tag='', limit=20, offset=0, user_id=''
         cur.execute(f"SELECT * FROM sv_posts WHERE {where_sql} ORDER BY created_at DESC LIMIT ?", tuple(params + [fetch_cap]))
         rows = [dict(r) for r in cur.fetchall()]
 
-        # Compute viral score & reach tier strictly server-side
+        # Fetch viewer's followed authors for LinkedIn-style network affinity boost
+        followed_authors = set()
+        if user_id and sort_mode != 'latest' and post_type != 'mine':
+            try:
+                _ensure_follows_table(cur)
+                cur.execute("SELECT following_id FROM sv_follows WHERE follower_id = ?", (user_id,))
+                followed_authors = {fr[0] for fr in cur.fetchall() if fr and fr[0]}
+            except Exception:
+                pass
+
+        # Compute LinkedIn-style viral score & reach tier strictly server-side
         for r in rows:
+            raw_uid = r.get('user_id') or ''
             if r.get('is_anonymous'):
                 r['author_name'] = 'Anonymous Developer'
                 r['author_avatar'] = ''
                 r['user_id'] = ''
             r['tags'] = [t for t in str(r.get('tags') or '').split(',') if t]
             score, tier, eng_pct = compute_viral_metrics(r)
+            # Affinity boost for people the viewer follows (unless anonymous)
+            if raw_uid and raw_uid in followed_authors and not r.get('is_anonymous'):
+                score = round(score * 1.45 + 0.6, 4)
             r['reach_tier'] = tier
             r['engagement_rate'] = eng_pct
             r['_rank_score'] = score
+            r['_author_key'] = raw_uid or (r.get('author_name') or 'anon')
             r['views_count'] = int(r.get('views_count') or 1)
 
         if sort_mode != 'latest' and post_type != 'mine':
             rows.sort(key=lambda x: (-x['_rank_score'], x.get('created_at') or ''))
+            # Creator-diversity mixing (LinkedIn rule: avoid same author back-to-back in feed)
+            mixed = []
+            deferred = []
+            for item in rows:
+                if mixed and mixed[-1]['_author_key'] == item['_author_key']:
+                    deferred.append(item)
+                else:
+                    mixed.append(item)
+            # Re-insert deferred posts spaced apart
+            for d_item in deferred:
+                inserted = False
+                for idx in range(1, len(mixed)):
+                    if mixed[idx - 1]['_author_key'] != d_item['_author_key'] and mixed[idx]['_author_key'] != d_item['_author_key']:
+                        mixed.insert(idx, d_item)
+                        inserted = True
+                        break
+                if not inserted:
+                    mixed.append(d_item)
+            # Ensure at least 1 very fresh post (< 24h) surfaces in the top 5 for discovery
+            if len(mixed) >= 5:
+                fresh_in_top = any(_age_hours(x.get('created_at')) <= 24.0 for x in mixed[:5])
+                if not fresh_in_top:
+                    fresh_idx = next((i for i in range(5, len(mixed)) if _age_hours(mixed[i].get('created_at')) <= 24.0), None)
+                    if fresh_idx is not None:
+                        mixed.insert(2, mixed.pop(fresh_idx))
+            rows = mixed
 
         sliced = rows[offset:offset + limit]
         liked_ids = set()
@@ -677,6 +718,7 @@ def get_feed(post_type='all', college='', tag='', limit=20, offset=0, user_id=''
             r['is_helpful'] = is_liked
             r['user_liked'] = is_liked
             r.pop('_rank_score', None)
+            r.pop('_author_key', None)
             r.pop('viral_score', None)
         return sliced
     finally:
@@ -1101,6 +1143,81 @@ def toggle_follow(follower_id, target_user_id):
     return {"success": True, "following": following, "followers_count": f_cnt, "target_user_id": target_user_id}
 
 
+def _compute_network_score(d, post_count, last_post_iso, now_utc):
+    """
+    Ranks DevCircle Network members by real engagement & recency:
+      1. Posts in DevCircle (count + recent post boost)
+      2. Active streak (streak_count)
+      3. App activity (questions_solved_total)
+      4. Updated / complete profile (avatar, bio, college, education, skills, tagline, socials)
+      5. Most recent activity on the website (last_active_date or latest post timestamp)
+    """
+    score = 0.0
+
+    # 1. Posts in DevCircle (highest priority signal)
+    if post_count > 0:
+        score += 120.0 + min(250.0, post_count * 25.0)
+    if last_post_iso:
+        age_h = _age_hours(last_post_iso)
+        if age_h <= 24.0:
+            score += 95.0
+        elif age_h <= 72.0:
+            score += 55.0
+        elif age_h <= 168.0:
+            score += 25.0
+
+    # 2. Streak
+    streak = max(0, int(d.get('streak_count') or 0))
+    if streak > 0:
+        score += min(120.0, streak * 10.0)
+
+    # 3. More active in our app (DSA solved + general engagement)
+    solved = max(0, int(d.get('questions_solved_total') or 0))
+    if solved > 0:
+        score += min(90.0, solved * 1.5)
+
+    # 4. Updated / complete profile (avatar, bio, education/college, tagline, skills, socials)
+    av = str(d.get('avatar_url') or '').strip()
+    if (av and 'default-guest' not in av) or str(d.get('avatar_preset') or '').strip():
+        score += 28.0
+    if len(str(d.get('bio') or '').strip()) >= 15:
+        score += 18.0
+    if len(str(d.get('tagline') or '').strip()) >= 5:
+        score += 12.0
+    col = str(d.get('college_name') or '').strip()
+    if col and col.lower() not in ('engineering institute', 'all colleges'):
+        score += 14.0
+    for jcol in ('education_json', 'certifications_json', 'achievements_json', 'experience_json'):
+        raw_j = str(d.get(jcol) or '').strip()
+        if raw_j and raw_j != '[]':
+            score += 12.0
+    if str(d.get('skills') or '').strip() and str(d.get('skills') or '').strip() != 'Python, JavaScript, React, DSA, SQL, Git':
+        score += 10.0
+    if str(d.get('linkedin_url') or '').strip() or str(d.get('github_handle') or '').strip():
+        score += 8.0
+
+    # 5. Just did something on the website (recency of last_active_date)
+    lad = str(d.get('last_active_date') or '').strip()[:10]
+    if lad:
+        try:
+            lad_dt = datetime.fromisoformat(lad).date()
+            days_ago = max(0, (now_utc.date() - lad_dt).days)
+            if days_ago == 0:
+                score += 85.0
+            elif days_ago == 1:
+                score += 55.0
+            elif days_ago <= 3:
+                score += 35.0
+            elif days_ago <= 7:
+                score += 18.0
+            elif days_ago <= 30:
+                score += 6.0
+        except Exception:
+            pass
+
+    return round(score, 2)
+
+
 def get_people_directory(search='', limit=50, offset=0, viewer_id=''):
     limit = min(100, max(1, int(limit or 50)))
     offset = max(0, int(offset or 0))
@@ -1108,34 +1225,49 @@ def get_people_directory(search='', limit=50, offset=0, viewer_id=''):
     try:
         cur = conn.cursor()
         _ensure_follows_table(cur)
+        base_cols = """
+            id, name, avatar_url, avatar_preset, banner_url, tagline, bio,
+            college_name, grad_year, branch, course, user_type, company_name,
+            job_title, target_role, skills, streak_count, questions_solved_total,
+            last_active_date, linkedin_url, github_handle,
+            education_json, certifications_json, achievements_json, experience_json,
+            profile_verified
+        """
         if search and search.strip():
             q = f"%{search.strip().lower()}%"
-            cur.execute("""
-                SELECT COUNT(*) FROM users
+            cur.execute(f"""
+                SELECT {base_cols} FROM users
                 WHERE LOWER(name) LIKE ? OR LOWER(college_name) LIKE ? OR LOWER(skills) LIKE ? OR LOWER(tagline) LIKE ?
             """, (q, q, q, q))
-            total = int((cur.fetchone() or [0])[0])
-            cur.execute("""
-                SELECT id, name, avatar_url, avatar_preset, banner_url, tagline, bio,
-                       college_name, grad_year, branch, course, user_type, company_name,
-                       job_title, target_role, skills, streak_count, reputation_points, profile_verified
-                FROM users
-                WHERE LOWER(name) LIKE ? OR LOWER(college_name) LIKE ? OR LOWER(skills) LIKE ? OR LOWER(tagline) LIKE ?
-                ORDER BY COALESCE(reputation_points, 0) DESC, COALESCE(streak_count, 0) DESC, LOWER(name) ASC
-                LIMIT ? OFFSET ?
-            """, (q, q, q, q, limit, offset))
         else:
-            cur.execute("SELECT COUNT(*) FROM users")
-            total = int((cur.fetchone() or [0])[0])
+            cur.execute(f"SELECT {base_cols} FROM users")
+        all_rows = [dict(r) for r in cur.fetchall()]
+        total = len(all_rows)
+
+        # Aggregate DevCircle posts per author (count + latest timestamp)
+        post_stats = {}
+        try:
             cur.execute("""
-                SELECT id, name, avatar_url, avatar_preset, banner_url, tagline, bio,
-                       college_name, grad_year, branch, course, user_type, company_name,
-                       job_title, target_role, skills, streak_count, reputation_points, profile_verified
-                FROM users
-                ORDER BY COALESCE(reputation_points, 0) DESC, COALESCE(streak_count, 0) DESC, LOWER(name) ASC
-                LIMIT ? OFFSET ?
-            """, (limit, offset))
-        rows = cur.fetchall()
+                SELECT user_id, COUNT(*) AS cnt, MAX(created_at) AS last_at
+                FROM sv_posts
+                WHERE status = 'published' AND COALESCE(is_anonymous, 0) = 0 AND user_id != ''
+                GROUP BY user_id
+            """)
+            for pr in cur.fetchall():
+                post_stats[pr[0]] = (int(pr[1] or 0), pr[2] or '')
+        except Exception:
+            pass
+
+        now_utc = datetime.now(timezone.utc)
+        for d in all_rows:
+            pcnt, lpost = post_stats.get(d.get('id'), (0, ''))
+            d['_post_count'] = pcnt
+            d['_last_post'] = lpost
+            d['_net_score'] = _compute_network_score(d, pcnt, lpost, now_utc)
+
+        all_rows.sort(key=lambda x: (-x['_net_score'], -x['_post_count'], (x.get('name') or '').lower()))
+        page_rows = all_rows[offset:offset + limit]
+
         cur.execute("SELECT following_id, COUNT(*) FROM sv_follows GROUP BY following_id")
         counts_map = {r[0]: int(r[1]) for r in cur.fetchall()}
         following_set = set()
@@ -1143,10 +1275,11 @@ def get_people_directory(search='', limit=50, offset=0, viewer_id=''):
             cur.execute("SELECT following_id FROM sv_follows WHERE follower_id = ?", (viewer_id,))
             following_set = {r[0] for r in cur.fetchall()}
         cards = []
-        for r in rows:
+        for r in page_rows:
             card = _user_row_to_public_card(r)
             uid = card.get('id')
             card['followers_count'] = counts_map.get(uid, 0)
+            card['posts_count'] = r.get('_post_count', 0)
             card['is_following'] = uid in following_set
             cards.append(card)
         return cards, total

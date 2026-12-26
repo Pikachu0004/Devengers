@@ -828,6 +828,7 @@
                 const likesCnt = Number(p.helpful_count ?? p.likes_count ?? 0);
                 const replyCnt = Number(p.reply_count ?? p.replies_count ?? 0);
                 const ago = timeAgo(p.created_at);
+                const viewsCnt = Math.max(1, parseInt(p.views_count || 1, 10) || 1);
                 const content = p.body || p.title || '';
                 const rawTags = Array.isArray(p.tags) ? p.tags : (typeof p.tags === 'string' ? p.tags.split(',') : []);
                 const tags = rawTags.map(t => String(t || '').trim()).filter(Boolean);
@@ -854,17 +855,23 @@
                     ${content.length > 220 ? `<button type="button" onclick="this.previousElementSibling.classList.toggle('post-clamped'); this.textContent=this.previousElementSibling.classList.contains('post-clamped')?'Read more':'Show less';" class="text-[11px] font-mono font-black text-[#7B42F6] cursor-pointer -mt-1">Read more</button>` : ''}
                     ${tagsHtml}
 
-                    <div class="flex items-center gap-2 pt-2 border-t border-zinc-800/70 dc-border">
-                        <button type="button" data-like-btn="${esc(p.id)}" data-liked="${liked ? '1' : '0'}" data-count="${likesCnt}" onclick="toggleLikePost('${escJs(p.id)}', this)"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-black font-mono text-xs font-bold cursor-pointer transition-colors active:scale-95 ${liked ? 'bg-[#FFE4E6] text-[#E11D48]' : 'bg-white text-black hover:bg-[#FFE4E6]'}">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${liked ? '#E11D48' : 'none'}" stroke="${liked ? '#E11D48' : '#000'}" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                            <span data-like-count>${likesCnt}</span>
-                        </button>
-                        <button type="button" onclick="toggleComments('${escJs(p.id)}')"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#BDE6FF] text-black border-2 border-black font-mono text-xs font-bold cursor-pointer transition-colors">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                            <span>${replyCnt} Comment${replyCnt === 1 ? '' : 's'}</span>
-                        </button>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/70 dc-border">
+                        <div class="flex items-center gap-2">
+                            <button type="button" data-like-btn="${esc(p.id)}" data-liked="${liked ? '1' : '0'}" data-count="${likesCnt}" onclick="toggleLikePost('${escJs(p.id)}', this)"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-black font-mono text-xs font-bold cursor-pointer transition-colors active:scale-95 ${liked ? 'bg-[#FFE4E6] text-[#E11D48]' : 'bg-white text-black hover:bg-[#FFE4E6]'}">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${liked ? '#E11D48' : 'none'}" stroke="${liked ? '#E11D48' : '#000'}" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                                <span data-like-count>${likesCnt}</span>
+                            </button>
+                            <button type="button" onclick="toggleComments('${escJs(p.id)}')"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#BDE6FF] text-black border-2 border-black font-mono text-xs font-bold cursor-pointer transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                <span>${replyCnt} Comment${replyCnt === 1 ? '' : 's'}</span>
+                            </button>
+                        </div>
+                        <span class="dc-muted inline-flex items-center gap-1 font-mono text-[11px] font-bold text-gray-400 shrink-0" title="Total views">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <span>${viewsCnt}</span>
+                        </span>
                     </div>
 
                     <div id="comments-wrap-${esc(p.id)}" class="hidden space-y-2 pt-2">
@@ -876,6 +883,18 @@
                     </div>
                 </article>`;
             }).join('');
+
+            // Record batched impressions once per post per session so public view counts stay accurate
+            if (!window._seenPostIds) window._seenPostIds = new Set();
+            const freshIds = posts.map(p => p && p.id).filter(id => id && !window._seenPostIds.has(id));
+            if (freshIds.length) {
+                freshIds.forEach(id => window._seenPostIds.add(id));
+                fetch('/api/devcircle/impressions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ post_ids: freshIds.slice(0, 25) })
+                }).catch(() => {});
+            }
         }
 
         async function submitPost(e) {
@@ -1076,6 +1095,7 @@
                     </div>
                 </article>`;
             }).join('');
+
         }
 
         async function submitPoll(e) {
@@ -1160,6 +1180,7 @@
                     </button>`}
                 </div>`;
             }).join('');
+
         }
 
         async function toggleFollow(targetUserId, refreshNetwork = false) {
