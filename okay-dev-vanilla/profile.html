@@ -201,6 +201,51 @@
                 </div>
             </section>
 
+            <!-- INDIVIDUAL SECTIONS: ABOUT | EDUCATION | CERTIFICATIONS | ACHIEVEMENTS -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- 1. About -->
+                <section class="prof-card rounded-3xl bg-[#15151b] border-2 border-black p-5 sm:p-6 shadow-brutal space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800/80 prof-border">
+                        <h3 class="prof-heading font-anton text-xl uppercase">About</h3>
+                        <span class="px-2 py-0.5 rounded-full bg-[#CDFF29] text-black border border-black font-mono text-[9.5px] font-black uppercase">Bio</span>
+                    </div>
+                    <p id="p-about-body" class="prof-muted text-xs sm:text-sm text-gray-300 leading-relaxed whitespace-pre-line">Tell developers about yourself in Edit Profile &amp; Avatar.</p>
+                </section>
+
+                <!-- 2. Education -->
+                <section class="prof-card rounded-3xl bg-[#15151b] border-2 border-black p-5 sm:p-6 shadow-brutal space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800/80 prof-border">
+                        <h3 class="prof-heading font-anton text-xl uppercase">Education</h3>
+                        <span id="p-edu-count" class="px-2 py-0.5 rounded-full bg-[#BDE6FF] text-black border border-black font-mono text-[9.5px] font-black uppercase">00</span>
+                    </div>
+                    <div id="p-education-list" class="space-y-2">
+                        <p class="prof-muted text-xs font-mono text-gray-400">Add your college &amp; degree in Edit Profile.</p>
+                    </div>
+                </section>
+
+                <!-- 3. Certifications -->
+                <section class="prof-card rounded-3xl bg-[#15151b] border-2 border-black p-5 sm:p-6 shadow-brutal space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800/80 prof-border">
+                        <h3 class="prof-heading font-anton text-xl uppercase">Certifications</h3>
+                        <span id="p-cert-count" class="px-2 py-0.5 rounded-full bg-[#C4F1BE] text-black border border-black font-mono text-[9.5px] font-black uppercase">00</span>
+                    </div>
+                    <div id="p-certs-list" class="space-y-2">
+                        <p class="prof-muted text-xs font-mono text-gray-400">Verified Devengers certificates appear here automatically.</p>
+                    </div>
+                </section>
+
+                <!-- 4. Achievements -->
+                <section class="prof-card rounded-3xl bg-[#15151b] border-2 border-black p-5 sm:p-6 shadow-brutal space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800/80 prof-border">
+                        <h3 class="prof-heading font-anton text-xl uppercase">Achievements</h3>
+                        <span id="p-ach-count" class="px-2 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[9.5px] font-black uppercase">00</span>
+                    </div>
+                    <div id="p-achievements-list" class="space-y-2">
+                        <p class="prof-muted text-xs font-mono text-gray-400">Keep posting &amp; solving DSA to unlock achievements.</p>
+                    </div>
+                </section>
+            </div>
+
             <!-- QUICK HUB LINKS + SKILLS -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <section class="prof-card rounded-3xl bg-[#15151b] border-2 border-black p-5 shadow-brutal space-y-3">
@@ -488,6 +533,17 @@
             setTimeout(() => t.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none'), 2200);
         }
 
+        function renderAchievements(items) {
+            document.getElementById('p-ach-count').textContent = pad2(items.length);
+            if (!items.length) return;
+            document.getElementById('p-achievements-list').innerHTML = items.map(txt => `
+                <div class="prof-subcard rounded-2xl bg-black/30 border border-zinc-800 p-3 flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+                    <span class="w-6 h-6 rounded-full bg-[#FFE58F] text-black border border-black flex items-center justify-center text-xs shrink-0">🏆</span>
+                    <span>${esc(txt)}</span>
+                </div>
+            `).join('');
+        }
+
         function shareProfile() {
             const url = window.location.href;
             if (navigator.share) { navigator.share({ title: 'Devengers Profile', url }).catch(() => {}); return; }
@@ -524,7 +580,39 @@
 
                 document.getElementById('p-name').textContent = p.name || 'Developer';
                 document.getElementById('p-headline').textContent = p.tagline || p.target_role || p.job_title || 'Student Builder on Devengers';
-                document.getElementById('p-bio').textContent = p.bio || '';
+                document.getElementById('p-bio').textContent = '';
+
+                // 1. Individual About section
+                const aboutText = (p.bio || '').trim();
+                document.getElementById('p-about-body').textContent = aboutText || 'Add your bio in Edit Profile & Avatar to introduce yourself to other developers.';
+
+                // 2. Individual Education section + count
+                const eduItems = [];
+                if (p.college_name || p.course || p.branch) {
+                    eduItems.push({
+                        school: p.college_name || 'University / College',
+                        detail: [p.course, p.branch, p.grad_year ? `Class of ${p.grad_year}` : ''].filter(Boolean).join(' • ')
+                    });
+                }
+                document.getElementById('p-edu-count').textContent = pad2(eduItems.length);
+                if (eduItems.length) {
+                    document.getElementById('p-education-list').innerHTML = eduItems.map(ed => `
+                        <div class="prof-subcard rounded-2xl bg-black/30 border border-zinc-800 p-3 space-y-0.5">
+                            <div class="prof-heading font-bold text-sm">${esc(ed.school)}</div>
+                            ${ed.detail ? `<div class="prof-muted text-xs font-mono text-gray-400">${esc(ed.detail)}</div>` : ''}
+                        </div>
+                    `).join('');
+                }
+
+                // 3. Initial Achievements (custom + reputation/verified)
+                const achItems = [];
+                if (Array.isArray(p.achievements)) {
+                    p.achievements.forEach(a => achItems.push(typeof a === 'string' ? a : (a.title || a.name || '')));
+                }
+                if (p.profile_verified) achItems.push('Verified Devengers Member');
+                if (p.reputation_points > 0) achItems.push(`${p.reputation_points} Community Reputation Points`);
+                window._baseAchItems = achItems.filter(Boolean);
+                renderAchievements(window._baseAchItems);
 
                 const chips = [p.college_name, p.branch, p.grad_year ? `Class of ${p.grad_year}` : ''].filter(Boolean);
                 document.getElementById('p-chips').innerHTML = chips.map(c =>
@@ -552,8 +640,33 @@
                     document.getElementById('st-followers').textContent = pad2(st.followers_count);
                     document.getElementById('st-posts').textContent = pad2(st.posts_count);
                     document.getElementById('st-badges').textContent = pad2(st.badges_count);
+                    if (st.badges_count > 0) {
+                        window._baseAchItems = [...(window._baseAchItems || []), `🏅 ${st.badges_count} DevCircle Post Streak Badge${st.badges_count === 1 ? '' : 's'}`];
+                        renderAchievements(window._baseAchItems);
+                    }
                 }
             } catch (e) {}
+
+            // Live Verified Certifications (for logged-in owner)
+            if (isOwner) {
+                try {
+                    const cRes = await fetch('/api/certificates/my-certificates', { cache: 'no-store' });
+                    const cData = await cRes.json();
+                    const certs = cData.certificates || [];
+                    document.getElementById('p-cert-count').textContent = pad2(certs.length);
+                    if (certs.length) {
+                        document.getElementById('p-certs-list').innerHTML = certs.map(ct => `
+                            <div class="prof-subcard rounded-2xl bg-black/30 border border-zinc-800 p-3 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="prof-heading font-bold text-xs sm:text-sm truncate">${esc(ct.competition_title || ct.title || 'Devengers Certificate')}</div>
+                                    <div class="prof-muted text-[10.5px] font-mono text-gray-400 truncate">${esc(ct.certificate_number || ct.role || 'Verified Credential')}</div>
+                                </div>
+                                <a href="/certificates" class="px-2.5 py-1 rounded-full bg-[#CDFF29] text-black border border-black font-mono text-[9.5px] font-black uppercase shrink-0">View &rarr;</a>
+                            </div>
+                        `).join('');
+                    }
+                } catch (e) {}
+            }
 
             // Live DSA stats (solved, streak)
             try {
