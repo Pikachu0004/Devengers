@@ -517,7 +517,7 @@
                     </div>
 
                     <!-- Vertical Course Chips Stack on Mobile (zero horizontal scroll!) -->
-                    <div id="courses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 w-full overflow-x-hidden"></div>
+                    <div id="learn-courses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 w-full"></div>
 
                     <!-- Empty State -->
                     <div id="courses-empty-state" class="hidden text-center py-12 border-2 border-dashed border-zinc-700 rounded-2xl p-6">
@@ -908,7 +908,7 @@
                 } catch (e) {}
             } catch (err) {
                 console.error('Failed to fetch courses:', err);
-                const grid = document.getElementById('courses-grid');
+                const grid = document.getElementById('learn-courses-grid');
                 if (grid) grid.innerHTML = `<div class="col-span-full py-10 text-center text-red-400 font-mono text-xs">Failed to load courses. Please refresh.</div>`;
             }
         }
@@ -1021,7 +1021,7 @@
         }
 
         function renderCourseChips(courses) {
-            const grid = document.getElementById('courses-grid');
+            const grid = document.getElementById('learn-courses-grid');
             const empty = document.getElementById('courses-empty-state');
             if (!courses.length) {
                 grid.innerHTML = '';
