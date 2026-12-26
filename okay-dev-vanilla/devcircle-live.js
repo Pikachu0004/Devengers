@@ -1,12 +1,10 @@
 /**
  * DevCircle Real-Time Engine (Firebase Firestore Spark Free Tier — $0/month)
- * - Ephemeral 24h live comments + replies (instant across all open browsers)
+ * - Pre-warmed Firestore connection on page load (zero cold-lag when opening comments!)
+ * - Instant 24h live comments (clock-skew safe, deduped against REST replies)
  * - Live presence ("● 3 viewing") & typing indicator ("Kishan is typing…")
  * - Real-time Poll Bar animations as other students vote
- * - Live 24h Auto-Expiring Hackathon Team-Finder Squads (join + leave)
- *
- * Quota-safe: bounded `.limit(50)` listeners, paused heartbeats when tab is hidden,
- * atomic poll transactions, clean unsubscribes, and 24h `expiresAt` pruning.
+ * - Live 24h Developer Pulse (no personal details — 1-line live check-ins + emoji reactions)
  */
 (function () {
   'use strict';
@@ -31,7 +29,7 @@
   const presenceTimers = new Map();
   const typingTimers = new Map();
   const pollUnsubs = new Map();
-  let squadsUnsub = null;
+  let pulseUnsub = null;
 
   function safeEsc(s) {
     return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,11 +37,17 @@
 
   function loadScript(src) {
     return new Promise((resolve, reject) => {
-      if (document.querySelector(`script[src="${src}"]`)) return resolve();
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) {
+        if (existing.dataset.loaded === '1') return resolve();
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', reject, { once: true });
+        return;
+      }
       const s = document.createElement('script');
       s.src = src;
       s.async = true;
-      s.onload = resolve;
+      s.onload = () => { s.dataset.loaded = '1'; resolve(); };
       s.onerror = reject;
       document.head.appendChild(s);
     });
@@ -81,11 +85,15 @@
         db = firebase.firestore();
         return db;
       } catch (_) {
-        readyPromise = null; // allow retry on transient network error
+        readyPromise = null;
         return null;
       }
     })();
     return readyPromise;
+  }
+
+  function warmup() {
+    ensureFirestore().catch(() => {});
   }
 
   function _getPresenceEl(postId) {
@@ -111,7 +119,7 @@
   }
 
   async function _writePresence(postId, user, isTyping) {
-    if (document.hidden && !isTyping) return; // save Spark free-tier writes when tab is hidden
+    if (document.hidden && !isTyping) return;
     const fs = await ensureFirestore();
     if (!fs || !desiredComments.has(postId)) return;
     const now = Date.now();
@@ -130,14 +138,13 @@
   async function watchPostComments(postId, user, onNewLiveReply) {
     desiredComments.add(postId);
     const fs = await ensureFirestore();
-    // Bail out if user closed drawer while Firestore was loading
     if (!fs || !desiredComments.has(postId) || commentUnsubs.has(postId)) return;
 
-    const since = Date.now();
+    // Query latest 30 comments with NO client-clock `since` filter (immune to clock skew!)
     try {
       const unsub = fs.collection('live_comments').doc(postId).collection('items')
-        .where('createdAt', '>=', since)
-        .limit(50)
+        .orderBy('createdAt', 'desc')
+        .limit(30)
         .onSnapshot((snap) => {
           const now = Date.now();
           snap.docChanges().forEach((ch) => {
@@ -285,23 +292,23 @@
     pollUnsubs.clear();
   }
 
-  // ============ 24h Auto-Expiring Hackathon Team-Finder Squads ============
-  function unwatchSquads() {
-    if (squadsUnsub) {
-      try { squadsUnsub(); } catch (_) {}
-      squadsUnsub = null;
+  // ============ Live 24h Developer Pulse (No Personal Details!) ============
+  function unwatchPulse() {
+    if (pulseUnsub) {
+      try { pulseUnsub(); } catch (_) {}
+      pulseUnsub = null;
     }
   }
 
-  async function watchSquads(onUpdate) {
+  async function watchPulse(onUpdate) {
     const fs = await ensureFirestore();
     if (!fs) {
       if (typeof onUpdate === 'function') onUpdate([], false, 'init_failed');
       return;
     }
-    unwatchSquads();
+    unwatchPulse();
     try {
-      squadsUnsub = fs.collection('live_squads')
+      pulseUnsub = fs.collection('live_pulse')
         .orderBy('createdAt', 'desc')
         .limit(40)
         .onSnapshot((snap) => {
@@ -324,88 +331,57 @@
     }
   }
 
-  async function createSquad(user, { pitch, hackathon, maxSize }) {
+  async function postPulse(user, { text, tag }) {
     const fs = await ensureFirestore();
-    if (!fs) return { success: false, error: 'Live Squads not ready yet.' };
+    if (!fs) return { success: false, error: 'Live Pulse not ready yet.' };
     const uid = String((user && user.id) || '').trim();
-    if (!uid) return { success: false, error: 'Please sign in again to post a squad.' };
-    const cleanPitch = String(pitch || '').trim().slice(0, 220);
-    if (cleanPitch.length < 6) return { success: false, error: 'Write at least a short 1-line pitch.' };
-    const maxN = Math.min(6, Math.max(2, parseInt(maxSize || 4, 10) || 4));
+    if (!uid) return { success: false, error: 'Please sign in first.' };
+    const cleanText = String(text || '').trim().slice(0, 160);
+    if (cleanText.length < 4) return { success: false, error: 'Write at least a few words.' };
     const now = Date.now();
-    const uname = String((user && user.name) || 'Developer').slice(0, 50);
     try {
-      await fs.collection('live_squads').add({
-        pitch: cleanPitch,
-        hackathon: String(hackathon || '').trim().slice(0, 80),
-        host_id: uid.slice(0, 80),
-        host_name: uname,
-        max_size: maxN,
-        members: [{ id: uid.slice(0, 80), name: uname }],
+      await fs.collection('live_pulse').add({
+        text: cleanText,
+        tag: String(tag || 'Building').slice(0, 24),
+        user_id: uid.slice(0, 80),
+        author_name: String((user && user.name) || 'Developer').slice(0, 50),
+        reactions: { fire: 0, idea: 0, rocket: 0, clap: 0 },
         createdAt: now,
         expiresAt: now + DAY_MS,
       });
       return { success: true };
-    } catch (e) {
-      return { success: false, error: 'Publish firestore.rules in Firebase Console to enable Squads.' };
+    } catch (_) {
+      return { success: false, error: 'Publish updated firestore.rules in Firebase Console.' };
     }
   }
 
-  async function joinSquad(squadId, user) {
+  async function reactPulse(pulseId, key) {
+    const allowed = new Set(['fire', 'idea', 'rocket', 'clap']);
+    if (!allowed.has(key)) return;
     const fs = await ensureFirestore();
-    if (!fs || !user) return { success: false, error: 'Sign in to join a squad.' };
-    const uid = String(user.id || '').trim();
-    if (!uid) return { success: false, error: 'Please sign in again to join.' };
-    const uname = String(user.name || 'Developer').slice(0, 50);
-    const ref = fs.collection('live_squads').doc(String(squadId));
+    if (!fs) return;
+    const ref = fs.collection('live_pulse').doc(String(pulseId));
     try {
-      return await fs.runTransaction(async (tx) => {
+      await fs.runTransaction(async (tx) => {
         const snap = await tx.get(ref);
-        if (!snap.exists) return { success: false, error: 'Squad expired.' };
+        if (!snap.exists) return;
         const d = snap.data() || {};
-        if (Number(d.expiresAt || 0) <= Date.now()) return { success: false, error: 'Squad expired.' };
-        const members = Array.isArray(d.members) ? d.members.slice() : [];
-        if (members.some(m => String(m.id || '') === uid)) return { success: true, already: true };
-        if (members.length >= Number(d.max_size || 4)) return { success: false, error: 'Squad is already full!' };
-        members.push({ id: uid.slice(0, 80), name: uname });
-        tx.update(ref, { members });
-        return { success: true };
+        if (Number(d.expiresAt || 0) <= Date.now()) return;
+        const reactions = Object.assign({ fire: 0, idea: 0, rocket: 0, clap: 0 }, d.reactions || {});
+        reactions[key] = Number(reactions[key] || 0) + 1;
+        tx.update(ref, { reactions });
       });
-    } catch (_) {
-      return { success: false, error: 'Could not join right now.' };
-    }
-  }
-
-  async function leaveSquad(squadId, user) {
-    const fs = await ensureFirestore();
-    if (!fs || !user) return { success: false, error: 'Sign in first.' };
-    const uid = String(user.id || '').trim();
-    if (!uid) return { success: false, error: 'Missing user ID.' };
-    const ref = fs.collection('live_squads').doc(String(squadId));
-    try {
-      return await fs.runTransaction(async (tx) => {
-        const snap = await tx.get(ref);
-        if (!snap.exists) return { success: false, error: 'Squad expired.' };
-        const d = snap.data() || {};
-        if (String(d.host_id || '') === uid) return { success: false, error: 'Host stays in the squad until it auto-expires.' };
-        const members = Array.isArray(d.members) ? d.members.slice() : [];
-        const next = members.filter(m => String(m.id || '') !== uid);
-        if (next.length === members.length) return { success: true };
-        tx.update(ref, { members: next });
-        return { success: true };
-      });
-    } catch (_) {
-      return { success: false, error: 'Could not leave right now.' };
-    }
+    } catch (_) {}
   }
 
   window.addEventListener('pagehide', () => {
     unwatchAllPostComments();
     unwatchAllPolls();
-    unwatchSquads();
+    unwatchPulse();
   });
 
   window.DevCircleLive = {
+    warmup,
     watchPostComments,
     unwatchPostComments,
     unwatchAllPostComments,
@@ -414,10 +390,9 @@
     watchPolls,
     unwatchAllPolls,
     publishPollVote,
-    watchSquads,
-    unwatchSquads,
-    createSquad,
-    joinSquad,
-    leaveSquad,
+    watchPulse,
+    unwatchPulse,
+    postPulse,
+    reactPulse,
   };
 })();

@@ -37,7 +37,7 @@
     <link rel="stylesheet" href="style.css?v=20261221b">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
-    <script src="devcircle-live.js?v=20261226a" defer></script>
+    <script src="devcircle-live.js?v=20261226b" defer></script>
 
     <style>
         body {
@@ -297,9 +297,9 @@
                         class="flex-1 min-h-[38px] px-1 py-2 rounded-xl font-mono text-[9.5px] sm:text-xs font-bold uppercase tracking-normal sm:tracking-wider dc-muted text-gray-300 border-2 border-transparent cursor-pointer transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap">
                         Network
                     </button>
-                    <button type="button" id="tab-squads" onclick="switchCircleTab('squads')"
+                    <button type="button" id="tab-pulse" onclick="switchCircleTab('pulse')"
                         class="flex-1 min-h-[38px] px-1 py-2 rounded-xl font-mono text-[9.5px] sm:text-xs font-bold uppercase tracking-normal sm:tracking-wider dc-muted text-gray-300 border-2 border-transparent cursor-pointer transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap">
-                        <span id="tab-squads-dot" class="dc-live-dot w-1.5 h-1.5 rounded-full animate-pulse shrink-0"></span>Squads
+                        <span id="tab-pulse-dot" class="dc-live-dot w-1.5 h-1.5 rounded-full animate-pulse shrink-0"></span>Pulse
                     </button>
                 </div>
 
@@ -379,40 +379,38 @@
                     </div>
                 </section>
 
-                <!-- SECTION 4: LIVE HACKATHON SQUADS (24h Auto-Expiring Team-Finder!) -->
-                <section id="section-squads" class="hidden space-y-4">
+                <!-- SECTION 4: LIVE 24H DEVELOPER PULSE (Zero Personal Details!) -->
+                <section id="section-pulse" class="hidden space-y-4">
                     <div class="dc-card rounded-3xl bg-[#15151b] border-3 border-black p-4 sm:p-5 shadow-brutal space-y-3">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <div>
-                                <h3 class="dc-heading font-anton text-2xl uppercase leading-none">Hackathon Squads</h3>
-                                <p class="dc-muted text-[11px] font-mono text-gray-400 mt-1">Live team-finder &bull; Every squad auto-expires after 24h</p>
+                                <h3 class="dc-heading font-anton text-2xl uppercase leading-none">Live Pulse</h3>
+                                <p class="dc-muted text-[11px] font-mono text-gray-400 mt-1">Share wins, moods &amp; quick updates &bull; Disappears in 24h</p>
                             </div>
                             <span class="px-2.5 py-1 rounded-full bg-[#C4F1BE] text-black border border-black font-mono text-[10px] font-black uppercase inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                                 <span class="w-1.5 h-1.5 rounded-full bg-black animate-pulse shrink-0"></span> Live 24h
                             </span>
                         </div>
-                        <form id="squad-composer" onsubmit="submitSquad(event)" class="hidden space-y-2.5 pt-2 border-t border-zinc-800/80 dc-border">
-                            <input type="text" id="squad-pitch" required maxlength="220" placeholder='1-line pitch: "Need 1 ML + 1 Frontend for SIH — 24h left"'
+                        <form id="pulse-composer" onsubmit="submitPulse(event)" class="hidden space-y-2.5 pt-2 border-t border-zinc-800/80 dc-border">
+                            <input type="text" id="pulse-text" required maxlength="160" placeholder='Quick update: "Solved 3 DP problems today!"'
                                 class="dc-input w-full min-w-0 min-h-[40px] rounded-xl bg-black/50 border-2 border-zinc-700 focus:border-[#CDFF29] px-3.5 py-2 text-sm outline-none">
                             <div class="flex flex-wrap items-center gap-2">
-                                <input type="text" id="squad-hackathon" maxlength="80" placeholder="Hackathon name (optional)"
-                                    class="dc-input flex-1 min-w-0 min-h-[40px] rounded-xl bg-black/50 border-2 border-zinc-700 focus:border-[#CDFF29] px-3 py-2 text-sm outline-none">
-                                <select id="squad-max" class="dc-input shrink-0 min-h-[40px] rounded-xl bg-black/50 border-2 border-zinc-700 px-2.5 py-2 text-xs font-mono font-bold outline-none">
-                                    <option value="2">Max 2</option>
-                                    <option value="3">Max 3</option>
-                                    <option value="4" selected>Max 4</option>
-                                    <option value="5">Max 5</option>
-                                    <option value="6">Max 6</option>
+                                <select id="pulse-tag" class="dc-input shrink-0 min-h-[40px] rounded-xl bg-black/50 border-2 border-zinc-700 px-3 py-2 text-xs font-mono font-bold outline-none">
+                                    <option value="Building">Building</option>
+                                    <option value="DSA Win">DSA Win</option>
+                                    <option value="Learning">Learning</option>
+                                    <option value="Debugging">Debugging</option>
+                                    <option value="Shipped">Shipped</option>
                                 </select>
-                                <button type="submit" id="squad-submit-btn"
-                                    class="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl bg-[#CDFF29] hover:bg-white text-black border-2 border-black font-mono text-xs font-black uppercase shadow-brutal-sm cursor-pointer whitespace-nowrap">
-                                    Drop Squad &rarr;
+                                <button type="submit" id="pulse-submit-btn"
+                                    class="flex-1 sm:flex-none min-h-[40px] px-5 py-2 rounded-xl bg-[#CDFF29] hover:bg-white text-black border-2 border-black font-mono text-xs font-black uppercase shadow-brutal-sm cursor-pointer whitespace-nowrap">
+                                    Drop Pulse &rarr;
                                 </button>
                             </div>
                         </form>
                     </div>
-                    <div id="squads-list" class="space-y-3">
-                        <div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-6 text-center text-xs font-mono dc-muted text-gray-400">Connecting to live squads...</div>
+                    <div id="pulse-list" class="space-y-3">
+                        <div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-6 text-center text-xs font-mono dc-muted text-gray-400">Connecting to live pulse...</div>
                     </div>
                 </section>
             </div>
@@ -785,32 +783,32 @@
             const pSec = document.getElementById('section-posts');
             const lSec = document.getElementById('section-polls');
             const nSec = document.getElementById('section-network');
-            const sSec = document.getElementById('section-squads');
+            const puSec = document.getElementById('section-pulse');
             const activeCls = "flex-1 min-h-[38px] px-1 py-2 rounded-xl font-mono text-[9.5px] sm:text-xs font-black uppercase tracking-normal sm:tracking-wider bg-[#CDFF29] text-black border-2 border-black shadow-brutal-sm cursor-pointer transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap";
             const idleCls = "flex-1 min-h-[38px] px-1 py-2 rounded-xl font-mono text-[9.5px] sm:text-xs font-bold uppercase tracking-normal sm:tracking-wider dc-muted text-gray-300 border-2 border-transparent cursor-pointer transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap";
 
             pSec.classList.toggle('hidden', tab !== 'posts');
             lSec.classList.toggle('hidden', tab !== 'polls');
             nSec.classList.toggle('hidden', tab !== 'network');
-            if (sSec) sSec.classList.toggle('hidden', tab !== 'squads');
+            if (puSec) puSec.classList.toggle('hidden', tab !== 'pulse');
             document.getElementById('tab-posts').className = tab === 'posts' ? activeCls : idleCls;
             document.getElementById('tab-polls').className = tab === 'polls' ? activeCls : idleCls;
             document.getElementById('tab-network').className = tab === 'network' ? activeCls : idleCls;
-            const sTab = document.getElementById('tab-squads');
-            if (sTab) sTab.className = tab === 'squads' ? activeCls : idleCls;
-            const sDot = document.getElementById('tab-squads-dot');
-            if (sDot) sDot.classList.toggle('is-active', tab === 'squads');
+            const puTab = document.getElementById('tab-pulse');
+            if (puTab) puTab.className = tab === 'pulse' ? activeCls : idleCls;
+            const puDot = document.getElementById('tab-pulse-dot');
+            if (puDot) puDot.classList.toggle('is-active', tab === 'pulse');
 
             if (window.DevCircleLive) {
                 if (tab !== 'polls') window.DevCircleLive.unwatchAllPolls();
-                if (tab !== 'squads') window.DevCircleLive.unwatchSquads();
+                if (tab !== 'pulse') window.DevCircleLive.unwatchPulse();
             }
             if (tab === 'polls') loadPolls();
             if (tab === 'network') loadNetworkPage(1);
-            if (tab === 'squads') loadSquadsLive();
+            if (tab === 'pulse') loadPulseLive();
         }
 
-        function _squadTimeLeft(expiresAt) {
+        function _pulseTimeLeft(expiresAt) {
             const ms = Number(expiresAt || 0) - Date.now();
             if (ms <= 0) return 'Expired';
             const hrs = Math.floor(ms / 3600000);
@@ -818,94 +816,70 @@
             return hrs > 0 ? `${hrs}h ${mins}m left` : `${mins}m left`;
         }
 
-        function loadSquadsLive() {
-            const box = document.getElementById('squads-list');
+        function loadPulseLive() {
+            const box = document.getElementById('pulse-list');
             if (!box || !window.DevCircleLive) return;
-            box.innerHTML = dcPixelLoaderHtml('LOADING LIVE SQUADS');
-            window.DevCircleLive.watchSquads((squads, liveOk, errCode) => {
+            box.innerHTML = dcPixelLoaderHtml('LOADING LIVE PULSE');
+            window.DevCircleLive.watchPulse((items, liveOk, errCode) => {
                 if (!liveOk) {
                     const msg = errCode === 'permission-denied'
-                        ? 'Live Squads permissions pending — publish firestore.rules in Firebase Console.'
-                        : 'Live Squads are reconnecting. Please try again in a moment.';
+                        ? 'Live Pulse permissions pending — publish the updated firestore.rules in Firebase Console.'
+                        : 'Live Pulse is reconnecting. Please try again in a moment.';
                     box.innerHTML = `<div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-6 text-center text-xs font-mono dc-muted text-gray-400">${msg}</div>`;
                     return;
                 }
-                if (!squads.length) {
-                    box.innerHTML = `<div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-8 text-center text-xs font-mono dc-muted text-gray-400">No active squads right now. Drop the first 24h pitch above!</div>`;
+                if (!items.length) {
+                    box.innerHTML = `<div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-8 text-center text-xs font-mono dc-muted text-gray-400">No live pulses yet. Drop the first 24h win or status above!</div>`;
                     return;
                 }
-                const myUid = (currentUser && currentUser.id) ? String(currentUser.id) : '';
-                box.innerHTML = squads.map(sq => {
-                    const members = Array.isArray(sq.members) ? sq.members : [];
-                    const maxN = Number(sq.max_size || 4);
-                    const full = members.length >= maxN;
-                    const isHost = Boolean(myUid && String(sq.host_id || '') === myUid);
-                    const joined = Boolean(myUid && members.some(m => String(m.id || '') === myUid));
+                const tagColors = { Building: '#BDE6FF', 'DSA Win': '#CDFF29', Learning: '#DCD0FF', Debugging: '#FFE58F', Shipped: '#C4F1BE' };
+                const emojis = [['fire', '🔥'], ['idea', '💡'], ['rocket', '🚀'], ['clap', '👏']];
+                box.innerHTML = items.map(it => {
+                    const r = it.reactions || {};
+                    const bg = tagColors[it.tag] || '#BDE6FF';
                     return `
                     <article class="dc-card rounded-3xl bg-[#15151b] border-2 border-black p-4 shadow-brutal space-y-2.5">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <div class="flex items-center gap-1.5 flex-wrap min-w-0 max-w-full">
-                                ${sq.hackathon ? `<span class="px-2 py-0.5 rounded-full bg-[#DCD0FF] text-black border border-black font-mono text-[10px] font-black uppercase max-w-full truncate">${esc(sq.hackathon)}</span>` : ''}
-                                <span class="px-2 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[10px] font-black whitespace-nowrap shrink-0">${esc(_squadTimeLeft(sq.expiresAt))}</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                ${it.user_id ? `<a href="/profile?u=${encodeURIComponent(it.user_id)}" class="dc-heading font-bold text-xs sm:text-sm truncate hover:text-[#7B42F6]">${esc(it.author_name || 'Dev')}</a>` : `<span class="dc-heading font-bold text-xs sm:text-sm truncate">${esc(it.author_name || 'Dev')}</span>`}
+                                <span class="px-2 py-0.5 rounded-full text-black border border-black font-mono text-[9.5px] font-black uppercase whitespace-nowrap shrink-0" style="background:${bg}">${esc(it.tag || 'Building')}</span>
                             </div>
-                            <span class="font-mono text-[11px] font-black whitespace-nowrap shrink-0 ${full ? 'dc-status-full' : 'dc-status-open'}">${members.length}/${maxN} joined</span>
+                            <span class="px-2 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[9.5px] font-black whitespace-nowrap shrink-0">${esc(_pulseTimeLeft(it.expiresAt))}</span>
                         </div>
-                        <p class="dc-heading font-google-sans font-bold text-sm sm:text-base leading-snug break-words">${esc(sq.pitch)}</p>
-                        <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
-                            <div class="flex items-center gap-1 flex-wrap min-w-0 flex-1">
-                                ${members.map(m => `<a href="/profile?u=${encodeURIComponent(m.id || '')}" class="px-2 py-0.5 rounded-full bg-white text-black border border-black font-mono text-[10px] font-bold truncate max-w-[110px]">${esc(m.name || 'Dev')}</a>`).join('')}
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                ${joined
-                                    ? (isHost
-                                        ? `<span class="min-h-[38px] inline-flex items-center px-3 py-1.5 rounded-xl bg-[#C4F1BE] text-black border-2 border-black font-mono text-[10px] font-black uppercase whitespace-nowrap">✓ Host</span>`
-                                        : `<button type="button" onclick="leaveSquadLive('${escJs(sq.id)}')" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFE4E6] text-black border-2 border-black font-mono text-[10px] font-black uppercase cursor-pointer whitespace-nowrap">Leave</button>`)
-                                    : `<button type="button" ${full ? 'disabled style="cursor:not-allowed"' : ''} onclick="joinSquadLive('${escJs(sq.id)}')"
-                                        class="min-h-[38px] px-3.5 py-2 rounded-xl ${full ? 'bg-zinc-600 text-zinc-200 opacity-60' : 'bg-[#CDFF29] hover:bg-white text-black cursor-pointer shadow-brutal-sm'} border-2 border-black font-mono text-[10px] font-black uppercase whitespace-nowrap">${full ? 'Full' : 'Join Squad'}</button>`}
-                            </div>
+                        <p class="dc-heading font-google-sans font-bold text-sm sm:text-base leading-snug break-words">${esc(it.text)}</p>
+                        <div class="flex items-center gap-1.5 flex-wrap pt-1">
+                            ${emojis.map(([k, emo]) => `
+                                <button type="button" onclick="reactPulseLive('${escJs(it.id)}', '${k}')"
+                                    class="min-h-[34px] px-2.5 py-1 rounded-xl bg-white hover:bg-[#CDFF29] text-black border-2 border-black font-mono text-xs font-black cursor-pointer transition-transform active:scale-90 inline-flex items-center gap-1">
+                                    <span>${emo}</span><span>${Number(r[k] || 0)}</span>
+                                </button>
+                            `).join('')}
                         </div>
                     </article>`;
                 }).join('');
             });
         }
 
-        async function leaveSquadLive(squadId) {
-            if (!requireLogin('Sign in first!')) return;
-            const res = await window.DevCircleLive.leaveSquad(squadId, currentUser);
-            if (res && res.success) {
-                showToast('Left squad.', '○');
-            } else {
-                showToast((res && res.error) || 'Could not leave squad.', '⚠️');
-            }
-        }
-
-        async function submitSquad(e) {
+        async function submitPulse(e) {
             e.preventDefault();
-            if (!requireLogin('Sign in to drop a Hackathon Squad!')) return;
-            const pitch = (document.getElementById('squad-pitch')?.value || '').trim();
-            const hackathon = (document.getElementById('squad-hackathon')?.value || '').trim();
-            const maxSize = document.getElementById('squad-max')?.value || '4';
-            const btn = document.getElementById('squad-submit-btn');
+            if (!requireLogin('Sign in to drop a live pulse!')) return;
+            const text = (document.getElementById('pulse-text')?.value || '').trim();
+            const tag = document.getElementById('pulse-tag')?.value || 'Building';
+            const btn = document.getElementById('pulse-submit-btn');
             btn.disabled = true;
-            const res = await window.DevCircleLive.createSquad(currentUser, { pitch, hackathon, maxSize });
+            const res = await window.DevCircleLive.postPulse(currentUser, { text, tag });
             btn.disabled = false;
             if (res && res.success) {
-                document.getElementById('squad-pitch').value = '';
-                document.getElementById('squad-hackathon').value = '';
-                showToast('Squad live for 24h!', '🚀');
+                document.getElementById('pulse-text').value = '';
+                showToast('Pulse live for 24h!', '⚡');
             } else {
-                showToast((res && res.error) || 'Could not post squad.', '⚠️');
+                showToast((res && res.error) || 'Could not post pulse.', '⚠️');
             }
         }
 
-        async function joinSquadLive(squadId) {
-            if (!requireLogin('Sign in to join a Hackathon Squad!')) return;
-            const res = await window.DevCircleLive.joinSquad(squadId, currentUser);
-            if (res && res.success) {
-                showToast(res.already ? 'Already in this squad!' : 'Joined squad!', '🤝');
-            } else {
-                showToast((res && res.error) || 'Could not join squad.', '⚠️');
-            }
+        function reactPulseLive(pulseId, key) {
+            if (!requireLogin('Sign in to react!')) return;
+            if (window.DevCircleLive) window.DevCircleLive.reactPulse(pulseId, key);
         }
 
         let networkPage = 1;
@@ -1736,6 +1710,9 @@
             }
             loadPosts();
             loadPeople();
+            if (window.DevCircleLive && typeof window.DevCircleLive.warmup === 'function') {
+                window.DevCircleLive.warmup();
+            }
             setInterval(() => { if (currentTab === 'posts') renderPosts(); else if (currentTab === 'polls') renderPolls(); }, 60000);
 
             try {
@@ -1744,7 +1721,7 @@
                     currentUser = user;
                     document.getElementById('post-composer')?.classList.remove('hidden');
                     document.getElementById('poll-composer')?.classList.remove('hidden');
-                    document.getElementById('squad-composer')?.classList.remove('hidden');
+                    document.getElementById('pulse-composer')?.classList.remove('hidden');
                     const lp = document.getElementById('left-profile-panel');
                     if (lp) lp.classList.add('lg:flex');
                     const grid = document.getElementById('devcircle-layout-grid');
