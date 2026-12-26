@@ -401,11 +401,51 @@ def get_public_profile(user_id):
         except Exception:
             projects = []
 
-        # Fetch reputation summary counts
+        # Fetch live dashboard stats: posts, followers, DSA solved, courses completed, badges
         cur.execute("SELECT COUNT(*) AS cnt FROM sv_replies WHERE user_id = ? AND is_accepted = 1", (user_id,))
         accepted_answers = int((cur.fetchone()['cnt'] or 0))
         cur.execute("SELECT COUNT(*) AS cnt FROM sv_posts WHERE user_id = ? AND is_anonymous = 0 AND status = 'published'", (user_id,))
         total_posts = int((cur.fetchone()['cnt'] or 0))
+
+        followers_count = 0
+        try:
+            _ensure_follows_table(cur)
+            cur.execute("SELECT COUNT(*) FROM sv_follows WHERE following_id = ?", (user_id,))
+            followers_count = int((cur.fetchone() or [0])[0])
+        except Exception:
+            followers_count = 0
+
+        courses_completed = 0
+        try:
+            cur.execute("SELECT COUNT(*) FROM user_course_progress WHERE user_id = ?", (user_id,))
+            courses_completed = int((cur.fetchone() or [0])[0])
+        except Exception:
+            courses_completed = 0
+
+        dsa_solved_count = int(d.get('questions_solved_total') or 0)
+        try:
+            cur.execute("SELECT COUNT(*) FROM user_dsa_progress WHERE user_id = ? AND status = 'solved'", (user_id,))
+            dsa_live = int((cur.fetchone() or [0])[0])
+            dsa_solved_count = max(dsa_solved_count, dsa_live)
+        except Exception:
+            pass
+
+        # Compute DevCircle 7-day post streak badges
+        badges_count = 0
+        post_streak = 0
+        try:
+            cur.execute("SELECT created_at FROM sv_posts WHERE user_id = ? AND is_anonymous = 0 AND status = 'published' ORDER BY created_at DESC", (user_id,))
+            date_set = {str(r[0])[:10] for r in cur.fetchall() if r[0]}
+            from datetime import timedelta
+            cursor_dt = datetime.now(timezone.utc).date()
+            if cursor_dt.isoformat() not in date_set:
+                cursor_dt = cursor_dt - timedelta(days=1)
+            while cursor_dt.isoformat() in date_set:
+                post_streak += 1
+                cursor_dt = cursor_dt - timedelta(days=1)
+            badges_count = post_streak // 7
+        except Exception:
+            pass
 
         return {
             "id": d.get('id'),
@@ -431,7 +471,12 @@ def get_public_profile(user_id):
             "twitter_handle": d.get('twitter_handle') or '',
             "skills": [s.strip() for s in str(d.get('skills') or '').split(',') if s.strip()][:20],
             "streak_count": int(d.get('streak_count') or 0),
-            "questions_solved_total": int(d.get('questions_solved_total') or 0),
+            "questions_solved_total": dsa_solved_count,
+            "courses_completed": courses_completed,
+            "followers_count": followers_count,
+            "posts_count": total_posts,
+            "post_streak": post_streak,
+            "badges_count": badges_count,
             "reputation_points": 0,
             "profile_verified": bool(d.get('profile_verified')) or (0 < wc <= 170),
             "experience": _safe_json_list(d.get('experience_json')),
@@ -440,6 +485,12 @@ def get_public_profile(user_id):
             "certifications": _safe_json_list(d.get('certifications_json')),
             "stats": {
                 "posts": total_posts,
+                "posts_count": total_posts,
+                "followers_count": followers_count,
+                "questions_solved": dsa_solved_count,
+                "courses_completed": courses_completed,
+                "post_streak": post_streak,
+                "badges_count": badges_count,
                 "accepted_answers": accepted_answers,
                 "projects": len(projects),
                 "reputation": 0,

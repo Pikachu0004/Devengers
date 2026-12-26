@@ -720,27 +720,15 @@
                     ).join('');
                 }
 
-                // Completed courses & public activity stats from profile payload
-                const coursesDone = (isOwner && me && Array.isArray(me.completed_course_ids)) ? me.completed_course_ids.length : (p.courses_completed || 0);
+                // Completed courses & all 6 dashboard stat cards (works for BOTH owner & public visitors!)
+                const pubStats = p.stats || {};
+                const coursesDone = (isOwner && me && Array.isArray(me.completed_course_ids)) ? me.completed_course_ids.length : (pubStats.courses_completed ?? p.courses_completed ?? 0);
                 document.getElementById('st-courses').textContent = pad2(coursesDone);
-                if (!isOwner) {
-                    const pubStats = p.stats || {};
-                    if (pubStats.followers_count != null || p.followers_count != null) {
-                        document.getElementById('st-followers').textContent = pad2(pubStats.followers_count ?? p.followers_count ?? 0);
-                    }
-                    if (pubStats.posts_count != null || p.posts_count != null) {
-                        document.getElementById('st-posts').textContent = pad2(pubStats.posts_count ?? p.posts_count ?? 0);
-                    }
-                    if (pubStats.questions_solved != null || p.questions_solved_total != null) {
-                        document.getElementById('st-dsa-solved').textContent = pad2(pubStats.questions_solved ?? p.questions_solved_total ?? 0);
-                    }
-                    if (pubStats.streak != null || p.streak_count != null) {
-                        document.getElementById('st-dsa-streak').textContent = pad2(pubStats.streak ?? p.streak_count ?? 0);
-                    }
-                    if (p.badges_count != null) {
-                        document.getElementById('st-badges').textContent = pad2(p.badges_count || 0);
-                    }
-                }
+                document.getElementById('st-followers').textContent = pad2(pubStats.followers_count ?? p.followers_count ?? 0);
+                document.getElementById('st-posts').textContent = pad2(pubStats.posts_count ?? pubStats.posts ?? p.posts_count ?? 0);
+                document.getElementById('st-dsa-solved').textContent = pad2(pubStats.questions_solved ?? p.questions_solved_total ?? 0);
+                document.getElementById('st-dsa-streak').textContent = pad2(pubStats.streak ?? p.streak_count ?? 0);
+                document.getElementById('st-badges').textContent = pad2(pubStats.badges_count ?? p.badges_count ?? 0);
             } catch (e) {}
 
             // Live DevCircle stats (followers, posts, post-streak badges)
