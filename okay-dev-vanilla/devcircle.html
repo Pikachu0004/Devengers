@@ -876,7 +876,7 @@
                             <button type="button" onclick="toggleComments('${escJs(p.id)}')"
                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#BDE6FF] text-black border-2 border-black font-mono text-xs font-bold cursor-pointer transition-colors">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                                <span>${replyCnt} Comment${replyCnt === 1 ? '' : 's'}</span>
+                                <span data-reply-count="${esc(p.id)}">${replyCnt} Comment${replyCnt === 1 ? '' : 's'}</span>
                             </button>
                         </div>
                         <span class="dc-muted inline-flex items-center gap-1 font-mono text-[11px] font-bold text-gray-400 shrink-0" title="Total views">
@@ -1029,6 +1029,7 @@
         }
 
         const _submittingReplies = new Set();
+        const _recentReplyKeys = new Set();
 
         async function submitReply(e, postId) {
             e.preventDefault();
@@ -1038,8 +1039,45 @@
             const btn = e.target && e.target.querySelector ? e.target.querySelector('button[type="submit"]') : null;
             const body = (inp?.value || '').trim();
             if (!body) return;
+            if (body.length < 3) {
+                showToast('Comment is too short.', '⚠️');
+                return;
+            }
+            const normKey = `${postId}::${body.replace(/\s+/g, ' ').toLowerCase()}`;
+            if (_recentReplyKeys.has(normKey)) {
+                showToast('You already posted this comment.', '⚠️');
+                return;
+            }
+
             _submittingReplies.add(postId);
+            _recentReplyKeys.add(normKey);
             if (btn) btn.disabled = true;
+
+            // 0ms optimistic UI: clear input, append comment immediately & bump counter
+            inp.value = '';
+            const list = document.getElementById(`comments-list-${postId}`);
+            const hadEmpty = list && list.querySelector('p') && /No comments yet/i.test(list.textContent || '');
+            const prevListHtml = list ? list.innerHTML : '';
+            const tempEl = document.createElement('div');
+            const myName = (currentUser && currentUser.name) ? currentUser.name : 'You';
+            const myUid = (currentUser && currentUser.id) ? currentUser.id : '';
+            tempEl.className = 'dc-subcard rounded-xl bg-black/30 border border-zinc-800 px-3 py-2 text-xs';
+            tempEl.innerHTML = `${myUid ? `<a href="/profile?u=${encodeURIComponent(myUid)}" class="font-bold hover:text-[#7B42F6] transition-colors">${esc(myName)}</a>` : `<strong>${esc(myName)}</strong>`} <span class="dc-muted text-[10px] font-mono text-gray-400">&bull; Just now</span><div class="mt-0.5">${esc(body)}</div>`;
+            if (list) {
+                if (hadEmpty) list.innerHTML = '';
+                list.appendChild(tempEl);
+            }
+
+            const postObj = postsCache.find(p => String(p.id) === String(postId));
+            const prevCnt = postObj ? Number(postObj.reply_count || 0) : 0;
+            const nextCnt = prevCnt + 1;
+            if (postObj) postObj.reply_count = nextCnt;
+            const cntSpan = document.querySelector(`[data-reply-count="${CSS.escape(postId)}"]`);
+            if (cntSpan) cntSpan.textContent = `${nextCnt} Comment${nextCnt === 1 ? '' : 's'}`;
+
+            showToast('Comment sent!', '💬');
+
+            // Sync with backend silently in background
             try {
                 const res = await fetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/replies`, {
                     method: 'POST',
@@ -1047,16 +1085,25 @@
                     body: JSON.stringify({ body })
                 });
                 const data = await res.json().catch(() => ({}));
-                if (res.ok && data.success) {
-                    inp.value = '';
-                    toggleComments(postId);
-                    toggleComments(postId);
-                    showToast('Comment added!', '💬');
-                    loadPosts();
-                } else {
+                if (!res.ok || !data.success) {
+                    // Roll back optimistic comment & counter
+                    if (tempEl.parentNode) tempEl.remove();
+                    if (hadEmpty && list) list.innerHTML = prevListHtml;
+                    if (postObj) postObj.reply_count = prevCnt;
+                    if (cntSpan) cntSpan.textContent = `${prevCnt} Comment${prevCnt === 1 ? '' : 's'}`;
+                    if (!data.duplicate) {
+                        _recentReplyKeys.delete(normKey);
+                        inp.value = body;
+                    }
                     showToast(data.error || 'Could not post comment.', '⚠️');
                 }
             } catch (err) {
+                if (tempEl.parentNode) tempEl.remove();
+                if (hadEmpty && list) list.innerHTML = prevListHtml;
+                if (postObj) postObj.reply_count = prevCnt;
+                if (cntSpan) cntSpan.textContent = `${prevCnt} Comment${prevCnt === 1 ? '' : 's'}`;
+                _recentReplyKeys.delete(normKey);
+                inp.value = body;
                 showToast('Network error posting comment.', '⚠️');
             } finally {
                 _submittingReplies.delete(postId);
