@@ -937,12 +937,21 @@
                         </div>
                         <p class="dc-heading font-google-sans font-bold text-sm sm:text-base leading-snug break-words">${esc(it.text)}</p>
                         <div class="flex items-center gap-1.5 flex-wrap pt-1">
-                            ${emojis.map(([k, emo]) => `
-                                <button type="button" onclick="reactPulseLive('${escJs(it.id)}', '${k}')"
-                                    class="min-h-[34px] px-2.5 py-1 rounded-xl bg-white hover:bg-[#CDFF29] text-black border-2 border-black font-mono text-xs font-black cursor-pointer transition-transform active:scale-90 inline-flex items-center gap-1">
+                            ${emojis.map(([k, emo]) => {
+                                const used = (window.DevCircleLive && typeof window.DevCircleLive.getPulseReactCount === 'function')
+                                    ? window.DevCircleLive.getPulseReactCount(it.id, k) : 0;
+                                const isCapped = used >= 5;
+                                const btnCls = used > 0
+                                    ? (isCapped ? 'bg-[#CDFF29] opacity-85 cursor-not-allowed' : 'bg-[#CDFF29] cursor-pointer')
+                                    : 'bg-white hover:bg-[#CDFF29] cursor-pointer';
+                                return `
+                                <button type="button" onclick="reactPulseLive('${escJs(it.id)}', '${k}', '${emo}')"
+                                    title="${isCapped ? 'Max 5 reactions reached' : (used > 0 ? `${used}/5 tapped` : 'React (max 5)')}"
+                                    data-pulse-rx="${esc(it.id)}:${k}"
+                                    class="min-h-[34px] px-2.5 py-1 rounded-xl ${btnCls} text-black border-2 border-black font-mono text-xs font-black transition-transform active:scale-90 inline-flex items-center gap-1">
                                     <span>${emo}</span><span>${Number(r[k] || 0)}</span>
-                                </button>
-                            `).join('')}
+                                </button>`;
+                            }).join('')}
                         </div>
                     </article>`;
                 }).join('');
@@ -966,9 +975,26 @@
             }
         }
 
-        function reactPulseLive(pulseId, key) {
+        async function reactPulseLive(pulseId, key, emo) {
             if (!requireLogin('Sign in to react!')) return;
-            if (window.DevCircleLive) window.DevCircleLive.reactPulse(pulseId, key);
+            if (!window.DevCircleLive) return;
+            const res = await window.DevCircleLive.reactPulse(pulseId, key);
+            if (res && res.capped) {
+                showToast(`Max 5 ${emo || ''} per pulse!`, '✨');
+                return;
+            }
+            if (res && res.success) {
+                const btn = document.querySelector(`[data-pulse-rx="${pulseId}:${key}"]`);
+                if (btn) {
+                    btn.classList.remove('bg-white', 'hover:bg-[#CDFF29]');
+                    btn.classList.add('bg-[#CDFF29]');
+                    btn.title = res.count >= 5 ? 'Max 5 reactions reached' : `${res.count}/5 tapped`;
+                    if (res.count >= 5) {
+                        btn.classList.remove('cursor-pointer');
+                        btn.classList.add('opacity-85', 'cursor-not-allowed');
+                    }
+                }
+            }
         }
 
         let networkPage = 1;

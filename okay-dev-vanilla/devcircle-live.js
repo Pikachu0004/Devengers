@@ -367,11 +367,51 @@
     }
   }
 
+  const MAX_PULSE_REACTIONS = 5;
+  const PULSE_RX_KEY = 'dvg_pulse_rx_v1';
+
+  function _readPulseRxMap() {
+    try {
+      const raw = localStorage.getItem(PULSE_RX_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (_) { return {}; }
+  }
+
+  function _writePulseRxMap(map) {
+    try {
+      const keys = Object.keys(map);
+      if (keys.length > 200) {
+        keys.slice(0, keys.length - 150).forEach((k) => { delete map[k]; });
+      }
+      localStorage.setItem(PULSE_RX_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
+  function getPulseReactCount(pulseId, key) {
+    const map = _readPulseRxMap();
+    return Math.max(0, Number(map[`${pulseId}:${key}`] || 0));
+  }
+
   async function reactPulse(pulseId, key) {
     const allowed = new Set(['fire', 'idea', 'rocket', 'clap']);
-    if (!allowed.has(key)) return;
+    if (!allowed.has(key)) return { success: false };
+    const rxKey = `${pulseId}:${key}`;
+    const map = _readPulseRxMap();
+    const cur = Math.max(0, Number(map[rxKey] || 0));
+    if (cur >= MAX_PULSE_REACTIONS) {
+      return { success: false, capped: true, count: cur, max: MAX_PULSE_REACTIONS };
+    }
+    const next = cur + 1;
+    map[rxKey] = next;
+    _writePulseRxMap(map);
+
     const fs = await ensureFirestore();
-    if (!fs) return;
+    if (!fs) {
+      map[rxKey] = cur;
+      _writePulseRxMap(map);
+      return { success: false };
+    }
     const ref = fs.collection('live_pulse').doc(String(pulseId));
     try {
       await fs.runTransaction(async (tx) => {
@@ -383,7 +423,12 @@
         reactions[key] = Number(reactions[key] || 0) + 1;
         tx.update(ref, { reactions });
       });
-    } catch (_) {}
+      return { success: true, count: next, max: MAX_PULSE_REACTIONS };
+    } catch (_) {
+      map[rxKey] = cur;
+      _writePulseRxMap(map);
+      return { success: false };
+    }
   }
 
   async function deletePulse(pulseId) {
@@ -418,6 +463,8 @@
     unwatchPulse,
     postPulse,
     reactPulse,
+    getPulseReactCount,
+    MAX_PULSE_REACTIONS,
     deletePulse,
   };
 })();
