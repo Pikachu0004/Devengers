@@ -1058,8 +1058,9 @@ def toggle_follow(follower_id, target_user_id):
         conn.close()
 
 
-def get_people_directory(search='', limit=200, viewer_id=''):
-    limit = min(300, max(1, int(limit or 200)))
+def get_people_directory(search='', limit=50, offset=0, viewer_id=''):
+    limit = min(100, max(1, int(limit or 50)))
+    offset = max(0, int(offset or 0))
     conn = get_connection()
     try:
         cur = conn.cursor()
@@ -1067,23 +1068,30 @@ def get_people_directory(search='', limit=200, viewer_id=''):
         if search and search.strip():
             q = f"%{search.strip().lower()}%"
             cur.execute("""
-                SELECT id, name, avatar_url, avatar_preset, banner_url, tagline, bio,
-                       college_name, grad_year, branch, course, user_type, company_name,
-                       job_title, target_role, skills, streak_count, reputation_points, profile_verified
-                FROM users
+                SELECT COUNT(*) FROM users
                 WHERE LOWER(name) LIKE ? OR LOWER(college_name) LIKE ? OR LOWER(skills) LIKE ? OR LOWER(tagline) LIKE ?
-                ORDER BY COALESCE(reputation_points, 0) DESC, COALESCE(streak_count, 0) DESC
-                LIMIT ?
-            """, (q, q, q, q, limit))
-        else:
+            """, (q, q, q, q))
+            total = int((cur.fetchone() or [0])[0])
             cur.execute("""
                 SELECT id, name, avatar_url, avatar_preset, banner_url, tagline, bio,
                        college_name, grad_year, branch, course, user_type, company_name,
                        job_title, target_role, skills, streak_count, reputation_points, profile_verified
                 FROM users
-                ORDER BY COALESCE(reputation_points, 0) DESC, COALESCE(streak_count, 0) DESC
-                LIMIT ?
-            """, (limit,))
+                WHERE LOWER(name) LIKE ? OR LOWER(college_name) LIKE ? OR LOWER(skills) LIKE ? OR LOWER(tagline) LIKE ?
+                ORDER BY COALESCE(reputation_points, 0) DESC, COALESCE(streak_count, 0) DESC, LOWER(name) ASC
+                LIMIT ? OFFSET ?
+            """, (q, q, q, q, limit, offset))
+        else:
+            cur.execute("SELECT COUNT(*) FROM users")
+            total = int((cur.fetchone() or [0])[0])
+            cur.execute("""
+                SELECT id, name, avatar_url, avatar_preset, banner_url, tagline, bio,
+                       college_name, grad_year, branch, course, user_type, company_name,
+                       job_title, target_role, skills, streak_count, reputation_points, profile_verified
+                FROM users
+                ORDER BY COALESCE(reputation_points, 0) DESC, COALESCE(streak_count, 0) DESC, LOWER(name) ASC
+                LIMIT ? OFFSET ?
+            """, (limit, offset))
         rows = cur.fetchall()
         cur.execute("SELECT following_id, COUNT(*) FROM sv_follows GROUP BY following_id")
         counts_map = {r[0]: int(r[1]) for r in cur.fetchall()}
@@ -1098,7 +1106,46 @@ def get_people_directory(search='', limit=200, viewer_id=''):
             card['followers_count'] = counts_map.get(uid, 0)
             card['is_following'] = uid in following_set
             cards.append(card)
-        return cards
+        return cards, total
+    finally:
+        conn.close()
+
+
+def get_my_circle_stats(user_id):
+    if not user_id:
+        return {"followers_count": 0, "posts_count": 0, "post_streak": 0, "badges_count": 0, "streak_dates": []}
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        _ensure_follows_table(cur)
+        cur.execute("SELECT COUNT(*) FROM sv_follows WHERE following_id = ?", (user_id,))
+        followers_count = int((cur.fetchone() or [0])[0])
+        cur.execute("SELECT created_at FROM sv_posts WHERE user_id = ? AND status = 'published' ORDER BY created_at DESC", (user_id,))
+        dates = sorted({str(r[0])[:10] for r in cur.fetchall() if r[0]}, reverse=True)
+        posts_count = len(dates)
+        # Re-count total published posts (not just distinct dates)
+        cur.execute("SELECT COUNT(*) FROM sv_posts WHERE user_id = ? AND status = 'published'", (user_id,))
+        posts_count = int((cur.fetchone() or [0])[0])
+
+        # Compute consecutive daily posting streak
+        from datetime import datetime, timedelta
+        date_set = set(dates)
+        streak = 0
+        cursor_dt = datetime.utcnow().date()
+        if cursor_dt.isoformat() not in date_set:
+            cursor_dt = cursor_dt - timedelta(days=1)
+        while cursor_dt.isoformat() in date_set:
+            streak += 1
+            cursor_dt = cursor_dt - timedelta(days=1)
+
+        badges_count = streak // 7
+        return {
+            "followers_count": followers_count,
+            "posts_count": posts_count,
+            "post_streak": streak,
+            "badges_count": badges_count,
+            "streak_dates": dates[:14]
+        }
     finally:
         conn.close()
 

@@ -1533,14 +1533,37 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"success": True, "challenges": studentverse_service.get_challenges(user_id=(user['id'] if user else ''))})
             return
 
+        if path in ('/api/devcircle/me-stats', '/api/studentverse/me-stats'):
+            viewer = self.get_current_user()
+            if not viewer:
+                self.send_json({"success": True, "authenticated": False, "followers_count": 0, "posts_count": 0, "post_streak": 0, "badges_count": 0, "streak_dates": []})
+                return
+            st = studentverse_service.get_my_circle_stats(viewer['id'])
+            self.send_json({"success": True, "authenticated": True, **st})
+            return
+
         if path in ('/api/devcircle/people', '/api/studentverse/people'):
             q = (query.get('q', [''])[0] or '').strip()
             try:
-                limit = int((query.get('limit', ['200'])[0] or '200'))
+                limit = int((query.get('limit', ['50'])[0] or '50'))
             except (ValueError, TypeError):
-                limit = 200
+                limit = 50
+            try:
+                page = max(1, int((query.get('page', ['1'])[0] or '1')))
+            except (ValueError, TypeError):
+                page = 1
+            offset = (page - 1) * limit
             viewer = self.get_current_user()
-            self.send_json({"success": True, "people": studentverse_service.get_people_directory(search=q, limit=limit, viewer_id=(viewer['id'] if viewer else ''))})
+            people, total = studentverse_service.get_people_directory(search=q, limit=limit, offset=offset, viewer_id=(viewer['id'] if viewer else ''))
+            total_pages = max(1, (total + limit - 1) // limit)
+            self.send_json({
+                "success": True,
+                "people": people,
+                "total": total,
+                "page": page,
+                "limit": limit,
+                "total_pages": total_pages
+            })
             return
 
         if clean_path and not os.path.exists(file_path) and not path.startswith('/api/'):
