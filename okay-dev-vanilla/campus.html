@@ -1248,6 +1248,17 @@
             const y = vaultState.year;
             const s = vaultState.semester;
             const subjects = getSemesterSubjects(u, y, s);
+            const sylUrl = u.syllabus_url || u.official_portal || '';
+            const sylIsPdf = /\.pdf(\?|$)/i.test(sylUrl);
+            const sylButtons = sylUrl ? `
+                <button type="button" onclick="${sylIsPdf ? `openPdfModal('https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(sylUrl)}', '${escJs(u.short)} Syllabus', 'SYLLABUS', '${escJs(u.short)}', 'Sem ${s}', '${escJs(sylUrl)}')` : `window.open('${escJs(sylUrl)}', '_blank', 'noopener,noreferrer')`}"
+                    class="vault-ghost-btn px-3.5 py-2 rounded-full text-xs font-extrabold whitespace-nowrap cursor-pointer transition-colors">
+                    Preview Syllabus
+                </button>
+                <a href="${esc(sylUrl)}" target="_blank" rel="noopener noreferrer" download
+                    class="px-3.5 py-2 rounded-full bg-white/15 hover:bg-[#CDFF29] hover:text-black vault-ghost-btn text-xs font-extrabold whitespace-nowrap transition-colors">
+                    Download Syllabus &darr;
+                </a>` : '';
 
             stage.innerHTML = `
                 <div class="campus-surface rounded-3xl bg-[#15151d] border border-gray-800 p-5 sm:p-7 space-y-5 shadow-xl">
@@ -1256,10 +1267,13 @@
                             <p class="vault-accent-text text-[11px] font-mono uppercase font-bold">${esc(u.short)} &bull; ${esc(vaultState.course)} &bull; Year ${y} &bull; Sem ${s} ${s <= 2 ? '(Common Subjects)' : ''}</p>
                             <h2 class="vault-heading font-anton text-2xl sm:text-4xl text-white uppercase">Select Subject</h2>
                         </div>
-                        <button type="button" onclick="selectSubject('__ALL__')"
-                            class="self-start sm:self-auto px-4 py-2 rounded-full bg-[#CDFF29] hover:bg-white text-black text-xs font-black uppercase border-2 border-black shadow-brutal-sm cursor-pointer transition-colors whitespace-nowrap">
-                            All Sem ${s} Papers &rarr;
-                        </button>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            ${sylButtons}
+                            <button type="button" onclick="selectSubject('__ALL__')"
+                                class="px-4 py-2 rounded-full bg-[#CDFF29] hover:bg-white text-black text-xs font-black uppercase border-2 border-black shadow-brutal-sm cursor-pointer transition-colors whitespace-nowrap">
+                                All Sem ${s} Papers &rarr;
+                            </button>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3.5">
@@ -1380,7 +1394,7 @@
         async function initCampusVault() {
             try {
                 const [regRes, catRes] = await Promise.all([
-                    fetch('/Assets/pyqs/universities_registry.json?v=2'),
+                    fetch('/Assets/pyqs/universities_registry.json?v=3'),
                     fetch('/Assets/pyqs/pyqs_catalog.json')
                 ]);
                 if (regRes.ok) REGISTRY = await regRes.json();
