@@ -1035,7 +1035,31 @@
         function escJs(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
 
         async function initDsa() {
-            loadLocal();
+            // Check auth FIRST so logged-out visitors never see stale localStorage counts!
+            try {
+                const user = (window.DevengersAuth && window.DevengersAuth.getUser) ? await window.DevengersAuth.getUser() : null;
+                if (user) {
+                    currentUser = user;
+                }
+            } catch (e) {}
+
+            if (currentUser) {
+                loadLocal();
+            } else {
+                userSolved = new Set();
+                userLikes = new Set();
+                checkedDays = new Set();
+                activeDates = new Set();
+                currentStreak = 0;
+                try {
+                    localStorage.removeItem(LS_SOLVED_KEY);
+                    localStorage.removeItem(LS_REVISION_KEY);
+                    localStorage.removeItem(LS_DAYS_KEY);
+                    localStorage.removeItem(LS_DATES_KEY);
+                    localStorage.removeItem(LS_STREAK_KEY);
+                } catch (e) {}
+            }
+
             renderMonthHeatmap();
 
             try {
@@ -1063,22 +1087,22 @@
             if (!potdProblem && allProblems.length) potdProblem = allProblems[0];
             updatePotdUi();
 
-            try {
-                const user = (window.DevengersAuth && window.DevengersAuth.getUser) ? await window.DevengersAuth.getUser() : null;
-                if (user) {
-                    currentUser = user;
+            if (currentUser) {
+                try {
                     const sRes = await fetch('/api/user/dsa-progress');
                     const sData = await sRes.json();
                     if (sData && sData.success) {
-                        (sData.solved_ids || []).forEach(id => userSolved.add(id));
-                        (sData.active_dates || sData.solved_dates || []).forEach(dt => activeDates.add(String(dt).slice(0, 10)));
-                        if (sData.streak) currentStreak = Math.max(currentStreak, sData.streak);
+                        userSolved = new Set(sData.solved_ids || []);
+                        if (Array.isArray(sData.active_dates || sData.solved_dates)) {
+                            activeDates = new Set((sData.active_dates || sData.solved_dates).map(dt => String(dt).slice(0, 10)));
+                        }
+                        if (typeof sData.streak === 'number') currentStreak = sData.streak;
                         saveLocal();
                         updateStatsAndRing();
                         updatePotdUi();
                     }
-                }
-            } catch (e) {}
+                } catch (e) {}
+            }
         }
 
         document.addEventListener('DOMContentLoaded', initDsa);
