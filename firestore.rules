@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Ephemeral 24h Live Comment Pulse (real-time delivery across open browsers)
+    match /live_comments/{postId}/items/{itemId} {
+      allow read: if true;
+      allow create: if request.resource.data.body is string
+                    && request.resource.data.body.size() >= 3
+                    && request.resource.data.body.size() <= 1200
+                    && request.resource.data.author_name is string
+                    && request.resource.data.expiresAt is int;
+      allow delete: if resource.data.expiresAt < request.time.toMillis();
+      allow update: if false;
+    }
+
+    // 2. Ephemeral Presence ("X viewing" & "Kishan is typing...") — auto-expires in seconds
+    match /live_presence/{postId}/users/{sessionId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.name is string
+                            && request.resource.data.expiresAt is int;
+      allow delete: if true;
+    }
+
+    // 3. Real-Time Poll Bar Broadcasts (latest tallies synced live across viewers)
+    match /live_polls/{pollId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.total_votes is int
+                            && request.resource.data.options is list
+                            && request.resource.data.updatedAt is int;
+      allow delete: if false;
+    }
+
+    // 4. Live Hackathon Team-Finder Squads (strictly 24h auto-expiring — stays $0 forever!)
+    match /live_squads/{squadId} {
+      allow read: if true;
+      allow create: if request.resource.data.pitch is string
+                    && request.resource.data.pitch.size() >= 6
+                    && request.resource.data.pitch.size() <= 220
+                    && request.resource.data.host_id is string
+                    && request.resource.data.host_name is string
+                    && request.resource.data.max_size is int
+                    && request.resource.data.max_size >= 2
+                    && request.resource.data.max_size <= 6
+                    && request.resource.data.members is list
+                    && request.resource.data.expiresAt is int;
+      allow update: if request.resource.data.members is list
+                    && request.resource.data.members.size() <= resource.data.max_size
+                    && request.resource.data.pitch == resource.data.pitch
+                    && request.resource.data.host_id == resource.data.host_id;
+      allow delete: if resource.data.expiresAt < request.time.toMillis();
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
