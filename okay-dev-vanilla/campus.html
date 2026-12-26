@@ -1258,13 +1258,194 @@
                 </div>`;
         }
 
+        let _jsPdfPromise = null;
+        function loadJsPdf() {
+            if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+            if (_jsPdfPromise) return _jsPdfPromise;
+            _jsPdfPromise = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js';
+                s.async = true;
+                s.onload = () => resolve(window.jspdf.jsPDF);
+                s.onerror = () => { _jsPdfPromise = null; reject(new Error('Could not load PDF generator')); };
+                document.head.appendChild(s);
+            });
+            return _jsPdfPromise;
+        }
+
+        let _lastSyllabusBlobUrl = '';
+        async function openGeneratedSyllabusPdf(uniId, year, sem) {
+            const u = ALL_UNIS.find(x => x.id === uniId) || vaultState.uni;
+            if (!u) return;
+            const course = vaultState.course || (u.courses && u.courses[0]) || 'B.Tech';
+            const subjects = getSemesterSubjects(u, year, sem);
+            const portalUrl = u.syllabus_url || u.official_portal || '';
+
+            const modal = document.getElementById('pdf-modal');
+            const loader = document.getElementById('modal-pdf-loader');
+            if (modal) modal.classList.remove('hidden');
+            if (loader) loader.classList.remove('hidden');
+
+            try {
+                const jsPDF = await loadJsPdf();
+                const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+                const W = doc.internal.pageSize.getWidth();   // 595.28
+                const H = doc.internal.pageSize.getHeight();  // 841.89
+                const M = 40;
+
+                // Subtle diagonal watermark (keeps text crisp)
+                doc.saveGraphicsState();
+                doc.setTextColor(228, 232, 238);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(34);
+                doc.text('DEVENGERS  •  CAMPUS RESOURCES', W / 2, H / 2 + 20, { align: 'center', angle: 32 });
+                doc.restoreGraphicsState();
+
+                // Header banner
+                doc.setFillColor(15, 23, 42);
+                doc.rect(0, 0, W, 108, 'F');
+                doc.setFillColor(205, 255, 41);
+                doc.rect(0, 104, W, 6, 'F');
+
+                doc.setTextColor(205, 255, 41);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9.5);
+                doc.text(`DEVENGERS CAMPUS RESOURCES  •  SYLLABUS SUMMARY (${YEAR_WINDOW_LABEL})`, M, 30);
+
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(17);
+                const uniLines = doc.splitTextToSize(String(u.name || u.short).toUpperCase(), W - M * 2);
+                doc.text(uniLines[0], M, 56);
+
+                doc.setTextColor(203, 213, 225);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10.5);
+                doc.text(`${course}  •  Year ${year}  •  Semester ${sem}${sem <= 2 ? ' (Common Subjects)' : ''}`, M, 76);
+                doc.text(`${u.location || 'India'}${u.isRanked ? `  •  Rank #${u.rank}` : ''}`, M, 92);
+
+                // Subjects table header
+                let yPos = 136;
+                doc.setTextColor(15, 23, 42);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11.5);
+                doc.text(`Semester ${sem} Subjects & Course Structure`, M, yPos);
+                yPos += 12;
+
+                const cols = [M, M + 28, M + 106, W - M - 115, W - M - 52];
+                doc.setFillColor(241, 245, 249);
+                doc.rect(M, yPos, W - M * 2, 22, 'F');
+                doc.setDrawColor(15, 23, 42);
+                doc.setLineWidth(0.75);
+                doc.rect(M, yPos, W - M * 2, 22, 'S');
+                doc.setFontSize(8.5);
+                doc.setTextColor(15, 23, 42);
+                doc.text('#', cols[0] + 6, yPos + 14);
+                doc.text('CODE', cols[1] + 4, yPos + 14);
+                doc.text('SUBJECT NAME', cols[2] + 4, yPos + 14);
+                doc.text('TYPE', cols[3] + 4, yPos + 14);
+                doc.text('PYQs', cols[4] + 4, yPos + 14);
+                yPos += 22;
+
+                doc.setFont('helvetica', 'normal');
+                const maxRows = Math.min(subjects.length, 16);
+                for (let i = 0; i < maxRows; i++) {
+                    const sub = subjects[i];
+                    const cleanName = String(sub.title || '').replace(/\s+/g, ' ').trim();
+                    const code = sub.code || extractSubjectCode(cleanName) || 'CORE';
+                    const nameLines = doc.splitTextToSize(cleanName, cols[3] - cols[2] - 10);
+                    const rowH = Math.max(22, nameLines.length * 11 + 10);
+                    if (yPos + rowH > H - 120) break;
+
+                    if (i % 2 === 1) {
+                        doc.setFillColor(248, 250, 252);
+                        doc.rect(M, yPos, W - M * 2, rowH, 'F');
+                    }
+                    doc.setDrawColor(203, 213, 225);
+                    doc.setLineWidth(0.5);
+                    doc.rect(M, yPos, W - M * 2, rowH, 'S');
+
+                    doc.setTextColor(71, 85, 105);
+                    doc.setFontSize(8.5);
+                    doc.text(String(i + 1), cols[0] + 6, yPos + 14);
+                    doc.setTextColor(2, 132, 199);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(String(code).slice(0, 12), cols[1] + 4, yPos + 14);
+                    doc.setTextColor(15, 23, 42);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text(nameLines, cols[2] + 4, yPos + 14);
+                    doc.setTextColor(71, 85, 105);
+                    doc.text(sub.isCommon ? 'Common' : 'Core', cols[3] + 4, yPos + 14);
+                    doc.setTextColor(5, 150, 105);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(sub.count > 0 ? `${sub.count} PDF` : 'Ref', cols[4] + 4, yPos + 14);
+                    doc.setFont('helvetica', 'normal');
+                    yPos += rowH;
+                }
+
+                if (!subjects.length) {
+                    doc.setDrawColor(203, 213, 225);
+                    doc.rect(M, yPos, W - M * 2, 28, 'S');
+                    doc.setTextColor(71, 85, 105);
+                    doc.setFontSize(9.5);
+                    doc.text('Refer to the official university portal below for detailed unit-wise syllabus.', M + 10, yPos + 18);
+                    yPos += 28;
+                }
+
+                // Affiliated colleges summary (if any)
+                const colleges = (u.colleges || []).slice(0, 8);
+                if (colleges.length && yPos < H - 125) {
+                    yPos += 18;
+                    doc.setTextColor(15, 23, 42);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(9.5);
+                    doc.text(`Affiliated Colleges Sharing This External Syllabus (${u.colleges.length}):`, M, yPos);
+                    yPos += 12;
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    doc.setTextColor(71, 85, 105);
+                    const cLines = doc.splitTextToSize(colleges.join('  •  '), W - M * 2);
+                    doc.text(cLines.slice(0, 3), M, yPos);
+                }
+
+                // Footer
+                doc.setDrawColor(203, 213, 225);
+                doc.line(M, H - 56, W - M, H - 56);
+                doc.setFontSize(8);
+                doc.setTextColor(100, 116, 139);
+                doc.text('Note: Concise syllabus overview built from indexed university subjects & exam codes.', M, H - 42);
+                if (portalUrl) {
+                    doc.text(`Official University Website: ${portalUrl}`, M, H - 29);
+                }
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(15, 23, 42);
+                doc.text('devengers.org/campus', W - M, H - 29, { align: 'right' });
+
+                const blob = doc.output('blob');
+                if (_lastSyllabusBlobUrl) URL.revokeObjectURL(_lastSyllabusBlobUrl);
+                _lastSyllabusBlobUrl = URL.createObjectURL(blob);
+
+                const safeFile = `${u.short}_${course}_Sem${sem}_Syllabus.pdf`.replace(/[^A-Za-z0-9._-]+/g, '_');
+                openPdfModal(_lastSyllabusBlobUrl, `${u.short} Sem ${sem} Syllabus`, 'SYLLABUS PDF', u.short, `Sem ${sem}`, _lastSyllabusBlobUrl);
+                const dlBtn = document.getElementById('modal-download-btn');
+                if (dlBtn) {
+                    dlBtn.href = _lastSyllabusBlobUrl;
+                    dlBtn.download = safeFile;
+                }
+            } catch (err) {
+                console.error(err);
+                if (portalUrl) window.open(portalUrl, '_blank', 'noopener,noreferrer');
+            }
+        }
+
         function renderSyllabusCard(u, s, compact = false) {
-            const sylUrl = (u && (u.syllabus_url || u.official_portal)) || '';
-            if (!sylUrl) return '';
-            const sylIsPdf = /\.pdf(\?|$)/i.test(sylUrl);
-            const previewAction = sylIsPdf
-                ? `openPdfModal('https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(sylUrl)}', '${escJs(u.short)} Syllabus', 'SYLLABUS', '${escJs(u.short)}', 'Sem ${s}', '${escJs(sylUrl)}')`
-                : `window.open('${escJs(sylUrl)}', '_blank', 'noopener,noreferrer')`;
+            if (!u) return '';
+            const y = vaultState.year || Math.ceil(s / 2);
+            const directPdfUrl = u.syllabus_pdf_url || (/\.pdf(\?|$)/i.test(u.syllabus_url || '') ? u.syllabus_url : '');
+            const officialUrl = u.official_portal || u.syllabus_url || '';
+            const hasDirectPdf = Boolean(directPdfUrl);
+            const pdfAction = hasDirectPdf
+                ? `openPdfModal('https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(directPdfUrl)}', '${escJs(u.short)} Sem ${s} Syllabus', 'OFFICIAL PDF', '${escJs(u.short)}', 'Sem ${s}', '${escJs(directPdfUrl)}')`
+                : `openGeneratedSyllabusPdf('${escJs(u.id)}', ${y}, ${s})`;
 
             return `
                 <div class="syllabus-card rounded-2xl ${compact ? 'p-3.5 sm:p-4' : 'p-4 sm:p-5'} flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-md transition-colors">
@@ -1279,22 +1460,23 @@
                         </div>
                         <div class="min-w-0 space-y-0.5">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <span class="px-2 py-0.5 rounded-md bg-[#0ea5e9] text-white text-[9.5px] font-black uppercase tracking-wider">Official Syllabus</span>
+                                <span class="px-2 py-0.5 rounded-md bg-[#0ea5e9] text-white text-[9.5px] font-black uppercase tracking-wider">${hasDirectPdf ? 'Official Syllabus PDF' : 'Syllabus PDF'}</span>
                                 <span class="vault-muted text-[10.5px] font-mono text-gray-400">Sem ${s} &bull; ${esc(vaultState.course || 'B.Tech')}</span>
                             </div>
-                            <h3 class="vault-heading font-anton text-lg sm:text-xl text-white uppercase leading-tight truncate">${esc(u.short)} Verified Syllabus</h3>
-                            ${compact ? '' : `<p class="vault-muted text-[11px] text-gray-400">Preview the official university syllabus online or download it directly.</p>`}
+                            <h3 class="vault-heading font-anton text-lg sm:text-xl text-white uppercase leading-tight truncate">${esc(u.short)} Sem ${s} Syllabus</h3>
+                            ${compact ? '' : `<p class="vault-muted text-[11px] text-gray-400">${hasDirectPdf ? 'Direct official university syllabus PDF ready to preview inside Devengers.' : 'One-page Devengers Syllabus PDF built from this semester’s subjects & codes.'}</p>`}
                         </div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0 flex-wrap">
-                        <button type="button" onclick="${previewAction}"
+                        <button type="button" onclick="${pdfAction}"
                             class="px-4 py-2 rounded-xl bg-[#0ea5e9] hover:bg-[#38BDF8] text-white text-xs font-black uppercase tracking-wide border-2 border-black shadow-brutal-sm cursor-pointer transition-colors whitespace-nowrap">
-                            Preview Syllabus
+                            Syllabus PDF
                         </button>
-                        <a href="${esc(sylUrl)}" target="_blank" rel="noopener noreferrer" download
+                        ${officialUrl ? `
+                        <a href="${esc(officialUrl)}" target="_blank" rel="noopener noreferrer"
                             class="vault-ghost-btn px-4 py-2 rounded-xl bg-white/10 hover:bg-[#CDFF29] hover:text-black text-xs font-black uppercase tracking-wide border border-gray-600 cursor-pointer transition-colors whitespace-nowrap">
-                            Download &darr;
-                        </a>
+                            Official Website &#8599;
+                        </a>` : ''}
                     </div>
                 </div>`;
         }
