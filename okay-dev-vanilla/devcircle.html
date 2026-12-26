@@ -759,10 +759,14 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        function dcPixelLoaderHtml(label = 'LOADING') {
+            return `<div class="col-span-full py-10 px-4 flex flex-col items-center justify-center"><div class="dev-pixel-loader" role="status" aria-label="${esc(label)}"><span class="dev-pixel-label">${esc(label)}</span><div class="dev-pixel-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>`;
+        }
+
         async function loadNetworkPage(page = 1) {
             networkPage = page;
             const grid = document.getElementById('network-grid');
-            grid.innerHTML = `<p class="col-span-full dc-muted text-xs font-mono text-center py-8">Loading page ${page}...</p>`;
+            grid.innerHTML = dcPixelLoaderHtml('LOADING NETWORK');
             try {
                 const res = await fetch(`/api/devcircle/people?limit=50&page=${page}&q=${encodeURIComponent(networkQuery)}`, { cache: 'no-store' });
                 const data = await res.json();
@@ -806,6 +810,9 @@
 
         async function loadPosts() {
             const box = document.getElementById('posts-list');
+            if (!postsCache.length && box) {
+                box.innerHTML = dcPixelLoaderHtml('LOADING POSTS');
+            }
             try {
                 const res = await fetch('/api/devcircle/feed?sort=top&limit=40', { cache: 'no-store' });
                 const data = await res.json();
@@ -1094,6 +1101,9 @@
 
         async function loadPolls() {
             const box = document.getElementById('polls-list');
+            if (!pollsCache.length && box) {
+                box.innerHTML = dcPixelLoaderHtml('LOADING POLLS');
+            }
             try {
                 const res = await fetch('/api/devcircle/polls', { cache: 'no-store' });
                 const data = await res.json();
