@@ -13,7 +13,12 @@
       "type": "Affiliating University",
       "color": "#38BDF8",
       "accent": "#0284C7",
-      "courses": ["B.E. / B.Tech", "M.E. / M.Tech", "MCA", "MBA"],
+      "courses": [
+        "B.E. / B.Tech",
+        "M.E. / M.Tech",
+        "MCA",
+        "MBA"
+      ],
       "colleges": [
         "R.M.K. Engineering College",
         "Madras Institute of Technology, Chromepet",
@@ -23,7 +28,8 @@
         "VSB Engineering College, Karur",
         "Sri Ramakrishna Engineering College",
         "RMK College of Engineering and Technology"
-      ]
+      ],
+      "drive_folder_id": "1AGEVY-qmGCfCytRo3suB3RzWU57MONiK"
     },
     {
       "rank": 2,
@@ -34,12 +40,19 @@
       "type": "Affiliating University",
       "color": "#A78BFA",
       "accent": "#7C3AED",
-      "courses": ["B.Tech", "M.Tech", "B.Pharm", "MCA", "MBA"],
+      "courses": [
+        "B.Tech",
+        "M.Tech",
+        "B.Pharm",
+        "MCA",
+        "MBA"
+      ],
       "colleges": [
         "GL Bajaj Institute of Technology and Management, Greater Noida",
         "Raj Kumar Goel Institute of Technology, Ghaziabad",
         "United Institute of Technology, Prayagraj"
-      ]
+      ],
+      "drive_folder_id": "1uCUkYaJnx6hdqMGi31BW-XQEY83dKezc"
     },
     {
       "rank": 3,
@@ -50,13 +63,19 @@
       "type": "Affiliating University",
       "color": "#FB923C",
       "accent": "#EA580C",
-      "courses": ["B.E. / B.Tech", "M.E. / M.Tech", "MCA", "MBA"],
+      "courses": [
+        "B.E. / B.Tech",
+        "M.E. / M.Tech",
+        "MCA",
+        "MBA"
+      ],
       "colleges": [
         "D.Y. Patil College of Engineering, Akurdi",
         "Pimpri Chinchwad College of Engineering, Pune",
         "Vishwakarma Institute of Technology, Pune",
         "MIT Academy of Engineering, Alandi, Pune"
-      ]
+      ],
+      "drive_folder_id": "1Ikx_pSBaf_Y7TehW8JqAOChcIrfX4KP8"
     },
     {
       "rank": 4,
@@ -67,7 +86,13 @@
       "type": "Affiliating University",
       "color": "#34D399",
       "accent": "#059669",
-      "courses": ["B.Tech", "M.Tech", "B.Pharm", "MCA", "MBA"],
+      "courses": [
+        "B.Tech",
+        "M.Tech",
+        "B.Pharm",
+        "MCA",
+        "MBA"
+      ],
       "colleges": [
         "Malla Reddy College of Engineering and Technology (MRCET)",
         "G. Narayanamma Institute of Technology and Science",
@@ -75,7 +100,8 @@
         "Vignana Bharathi Institute of Technology",
         "CVR College of Engineering",
         "BVRIT Hyderabad College of Engineering for Women"
-      ]
+      ],
+      "drive_folder_id": "1Ug-CqPgI8IolaBQ-FRJMsa6FZGS_d1hg"
     },
     {
       "rank": 5,
@@ -86,12 +112,19 @@
       "type": "Affiliating University",
       "color": "#F472B6",
       "accent": "#DB2777",
-      "courses": ["B.Tech", "M.Tech", "B.Pharm", "MCA", "MBA"],
+      "courses": [
+        "B.Tech",
+        "M.Tech",
+        "B.Pharm",
+        "MCA",
+        "MBA"
+      ],
       "colleges": [
         "Pragati Engineering College",
         "Narasaraopeta Engineering College",
         "Sasi Institute of Technology and Engineering"
-      ]
+      ],
+      "drive_folder_id": "1mJEYlgjtoen6kcapgGDhAFzzi9UQCctv"
     },
     {
       "rank": 6,
@@ -102,7 +135,12 @@
       "type": "Affiliating University",
       "color": "#FBBF24",
       "accent": "#D97706",
-      "courses": ["B.E. / B.Tech", "M.Tech", "MCA", "MBA"],
+      "courses": [
+        "B.E. / B.Tech",
+        "M.Tech",
+        "MCA",
+        "MBA"
+      ],
       "colleges": [
         "PES College of Engineering, Mandya",
         "Acharya Institute of Technology, Bengaluru",
@@ -110,7 +148,8 @@
         "M.S. Ramaiah Institute of Technology, Bengaluru",
         "K.S. Institute of Technology, Bengaluru",
         "Vijaya Vittala Institute of Technology, Bengaluru"
-      ]
+      ],
+      "drive_folder_id": "1Q33w3GAUfhI8jIRnHVmHhHqOo3RfLDDO"
     },
     {
       "rank": 7,
@@ -121,10 +160,17 @@
       "type": "Affiliating University",
       "color": "#60A5FA",
       "accent": "#2563EB",
-      "courses": ["B.Tech", "M.Tech", "BCA", "MCA", "BBA"],
+      "courses": [
+        "B.Tech",
+        "M.Tech",
+        "BCA",
+        "MCA",
+        "BBA"
+      ],
       "colleges": [
         "Dr. Sudhir Chandra Sur Institute of Technology and Sports Complex"
-      ]
+      ],
+      "drive_folder_id": "18VaiZ5n_6iy19zk6QUQIIghPkN2fw7jF"
     },
     {
       "rank": 8,
@@ -135,11 +181,18 @@
       "type": "Affiliating University",
       "color": "#2DD4BF",
       "accent": "#0D9488",
-      "courses": ["B.Tech", "M.Tech", "BCA", "MCA", "MBA"],
+      "courses": [
+        "B.Tech",
+        "M.Tech",
+        "BCA",
+        "MCA",
+        "MBA"
+      ],
       "colleges": [
         "Dronacharya College of Engineering, Gurugram",
         "World College of Technology and Management, Gurugram"
-      ]
+      ],
+      "drive_folder_id": "1uY_Z4fQWqPLXX1CN5F6KQKjxfK4s0GWU"
     },
     {
       "rank": 9,
@@ -150,11 +203,18 @@
       "type": "Affiliating University",
       "color": "#818CF8",
       "accent": "#4F46E5",
-      "courses": ["B.E. / B.Tech", "M.E.", "Diploma", "MCA", "MBA"],
+      "courses": [
+        "B.E. / B.Tech",
+        "M.E.",
+        "Diploma",
+        "MCA",
+        "MBA"
+      ],
       "colleges": [
         "Government Engineering College, Rajkot",
         "Bhagwan Mahavir College of Engineering and Technology, Surat"
-      ]
+      ],
+      "drive_folder_id": "1M14dW7MgWoZ9Yqq3wwnB6lWRBqOSSMET"
     },
     {
       "rank": 10,
@@ -165,11 +225,18 @@
       "type": "Affiliating University",
       "color": "#FB7185",
       "accent": "#E11D48",
-      "courses": ["B.Tech", "M.Tech", "B.Pharm", "MCA", "MBA"],
+      "courses": [
+        "B.Tech",
+        "M.Tech",
+        "B.Pharm",
+        "MCA",
+        "MBA"
+      ],
       "colleges": [
         "Technocrats Institute of Technology – Excellence",
         "IPS Academy, Indore"
-      ]
+      ],
+      "drive_folder_id": "1C-B37Zlis8vCtn3vSRDdPP0cscpYpEyk"
     },
     {
       "rank": 11,
@@ -180,8 +247,17 @@
       "type": "Deemed University",
       "color": "#C084FC",
       "accent": "#9333EA",
-      "courses": ["B.Tech", "M.Tech", "BCA", "MCA", "MBA"],
-      "colleges": ["Maharishi Markandeshwar University, Mullana"]
+      "courses": [
+        "B.Tech",
+        "M.Tech",
+        "BCA",
+        "MCA",
+        "MBA"
+      ],
+      "colleges": [
+        "Maharishi Markandeshwar University, Mullana"
+      ],
+      "drive_folder_id": "1GcAeZHysoNxzOr5VFv0tKc9e9dYrgAI1"
     },
     {
       "rank": 12,
@@ -192,8 +268,17 @@
       "type": "Affiliating University",
       "color": "#4ADE80",
       "accent": "#16A34A",
-      "courses": ["B.Tech", "B.E.", "M.Tech", "BCA", "MCA"],
-      "colleges": ["R.C. Patel Institute of Technology, Shirpur"]
+      "courses": [
+        "B.Tech",
+        "B.E.",
+        "M.Tech",
+        "BCA",
+        "MCA"
+      ],
+      "colleges": [
+        "R.C. Patel Institute of Technology, Shirpur"
+      ],
+      "drive_folder_id": "1O6EKqjEbok5ADPXtLG100mzi5Y2IdXY3"
     },
     {
       "rank": 13,
@@ -204,8 +289,16 @@
       "type": "Affiliating University",
       "color": "#FCD34D",
       "accent": "#CA8A04",
-      "courses": ["B.E. / B.Tech", "M.E.", "B.Sc CS", "MCA"],
-      "colleges": ["Rajiv Gandhi Institute of Technology, Mumbai"]
+      "courses": [
+        "B.E. / B.Tech",
+        "M.E.",
+        "B.Sc CS",
+        "MCA"
+      ],
+      "colleges": [
+        "Rajiv Gandhi Institute of Technology, Mumbai"
+      ],
+      "drive_folder_id": "1DEvv6yog8t2F9oclB_eDG1xt-z73EvCF"
     },
     {
       "rank": 14,
@@ -216,8 +309,17 @@
       "type": "Affiliating University",
       "color": "#F87171",
       "accent": "#DC2626",
-      "courses": ["B.Tech", "B.E.", "M.Tech", "BCA", "MCA"],
-      "colleges": ["Maharashtra Institute of Technology, Chhatrapati Sambhajinagar"]
+      "courses": [
+        "B.Tech",
+        "B.E.",
+        "M.Tech",
+        "BCA",
+        "MCA"
+      ],
+      "colleges": [
+        "Maharashtra Institute of Technology, Chhatrapati Sambhajinagar"
+      ],
+      "drive_folder_id": "1fd84cOiO66kLRulmW3WtG_ffA1umidrz"
     },
     {
       "rank": 15,
@@ -228,81 +330,514 @@
       "type": "Affiliating University",
       "color": "#22D3EE",
       "accent": "#0891B2",
-      "courses": ["B.Tech", "M.Tech", "B.Pharm", "MCA", "MBA"],
-      "colleges": []
+      "courses": [
+        "B.Tech",
+        "M.Tech",
+        "B.Pharm",
+        "MCA",
+        "MBA"
+      ],
+      "colleges": [],
+      "drive_folder_id": "1GSQ6sv5P9SemNz__xpxEUMkTJxT6xyNb"
     }
   ],
   "other_universities": [
-    { "id": "msu", "short": "MSU Tirunelveli", "name": "Manonmaniam Sundaranar University", "location": "Tirunelveli, Tamil Nadu, India" },
-    { "id": "sr-university", "short": "SR University", "name": "SR University", "location": "Warangal, Telangana, India" },
-    { "id": "mgkvp", "short": "MGKVP", "name": "Mahatma Gandhi Kashi Vidyapith", "location": "Varanasi, Uttar Pradesh, India" },
-    { "id": "osmania", "short": "Osmania Univ", "name": "Osmania University", "location": "Hyderabad, Telangana, India" },
-    { "id": "nit-srinagar", "short": "NIT Srinagar", "name": "National Institute of Technology Srinagar", "location": "Srinagar, Jammu and Kashmir, India" },
-    { "id": "mangalore-u", "short": "Mangalore Univ", "name": "Mangalore University", "location": "Mangalagangothri, Karnataka, India" },
-    { "id": "utu", "short": "UTU (VMSBUTU)", "name": "Veer Madho Singh Bhandari Uttarakhand Technical University", "location": "Dehradun, Uttarakhand, India" },
-    { "id": "nfsu", "short": "NFSU", "name": "National Forensic Sciences University", "location": "Gandhinagar, Gujarat, India" },
-    { "id": "jmi", "short": "Jamia Millia", "name": "Jamia Millia Islamia", "location": "New Delhi, India" },
-    { "id": "quantum", "short": "Quantum Univ", "name": "Quantum University", "location": "Roorkee, Uttarakhand, India" },
-    { "id": "vignan", "short": "Vignan VFSTR", "name": "Vignan's Foundation for Science, Technology and Research", "location": "Guntur, Andhra Pradesh, India" },
-    { "id": "presidency", "short": "Presidency Univ", "name": "Presidency University", "location": "Bengaluru, Karnataka, India" },
-    { "id": "woxsen", "short": "Woxsen Univ", "name": "Woxsen University", "location": "Hyderabad, Telangana, India" },
-    { "id": "rtu", "short": "RTU Kota", "name": "Rajasthan Technical University (RTU)", "location": "Kota, Rajasthan, India" },
-    { "id": "sliet", "short": "SLIET", "name": "Sant Longowal Institute of Engineering and Technology", "location": "Longowal, Punjab, India" },
-    { "id": "ksou", "short": "KSOU", "name": "Karnataka State Open University", "location": "Mysuru, Karnataka, India" },
-    { "id": "igdtuw", "short": "IGDTUW", "name": "Indira Gandhi Delhi Technical University for Women", "location": "Delhi, India" },
-    { "id": "svyasa", "short": "SVYASA", "name": "Swami Vivekananda Yoga Anusandhana Samsthana (SVYASA)", "location": "Bengaluru, Karnataka, India" },
-    { "id": "rgukt", "short": "RGUKT Basar", "name": "Rajiv Gandhi University of Knowledge Technologies (RGUKT)", "location": "Basar, Telangana, India" },
-    { "id": "kiit", "short": "KIIT Univ", "name": "KIIT Deemed to be University", "location": "Bhubaneswar, Odisha, India" },
-    { "id": "mrsptu", "short": "MRSPTU", "name": "Maharaja Ranjit Singh Punjab Technical University", "location": "Bathinda, Punjab, India" },
-    { "id": "ramdeobaba", "short": "RBU Nagpur", "name": "Ramdeobaba University", "location": "Nagpur, Maharashtra, India" },
-    { "id": "srhu", "short": "SRHU", "name": "Swami Rama Himalayan University", "location": "Dehradun, Uttarakhand, India" },
-    { "id": "rai", "short": "Rai Univ", "name": "Rai University", "location": "Ahmedabad, Gujarat, India" },
-    { "id": "dsu", "short": "DSU Trichy", "name": "Dhanalakshmi Srinivasan University", "location": "Tiruchirappalli, Tamil Nadu, India" },
-    { "id": "jss-stu", "short": "JSS STU", "name": "JSS Science and Technology University", "location": "Mysuru, Karnataka, India" },
-    { "id": "vit-bhopal", "short": "VIT Bhopal", "name": "VIT Bhopal University", "location": "Bhopal, Madhya Pradesh, India" },
-    { "id": "pes-u", "short": "PES Univ", "name": "PES University", "location": "Bengaluru, Karnataka, India" },
-    { "id": "rayat-bahra", "short": "RBU Mohali", "name": "Rayat Bahra University", "location": "Mohali, Punjab, India" },
-    { "id": "psg-itech", "short": "PSG iTech", "name": "PSG Institute of Technology and Applied Research", "location": "Coimbatore, Tamil Nadu, India" },
-    { "id": "gehu", "short": "Graphic Era", "name": "Graphic Era Hill University", "location": "Dehradun, Uttarakhand, India" },
-    { "id": "bbau", "short": "BBAU", "name": "Babasaheb Bhimrao Ambedkar University", "location": "Lucknow, Uttar Pradesh, India" },
-    { "id": "cvm", "short": "CVM Univ", "name": "CVM University", "location": "Vallabh Vidyanagar, Gujarat, India" },
-    { "id": "amity", "short": "Amity Noida", "name": "Amity University", "location": "Noida, Uttar Pradesh, India" },
-    { "id": "burdwan", "short": "Burdwan Univ", "name": "University of Burdwan", "location": "Bardhaman, West Bengal, India" },
-    { "id": "srm-ncr", "short": "SRM NCR", "name": "SRM University Delhi-NCR", "location": "Sonepat, Haryana, India" },
-    { "id": "gurugram-u", "short": "Gurugram Univ", "name": "Gurugram University", "location": "Gurugram, Haryana, India" },
-    { "id": "utkal", "short": "Utkal Univ", "name": "Utkal University", "location": "Bhubaneswar, Odisha, India" },
-    { "id": "gla", "short": "GLA Univ", "name": "GLA University", "location": "Mathura, Uttar Pradesh, India" },
-    { "id": "lnct", "short": "LNCT Univ", "name": "LNCT University", "location": "Bhopal, Madhya Pradesh, India" },
-    { "id": "indus", "short": "Indus Univ", "name": "Indus University", "location": "Ahmedabad, Gujarat, India" },
-    { "id": "iilm", "short": "IILM Univ", "name": "IILM University", "location": "Greater Noida, Uttar Pradesh, India" },
-    { "id": "lucknow-u", "short": "Lucknow Univ", "name": "University of Lucknow", "location": "Lucknow, Uttar Pradesh, India" },
-    { "id": "dtu", "short": "DTU Delhi", "name": "Delhi Technological University", "location": "Delhi, India" },
-    { "id": "cuh", "short": "CU Haryana", "name": "Central University of Haryana", "location": "Mahendragarh, Haryana, India" },
-    { "id": "kmclu", "short": "KMCLU", "name": "Khwaja Moinuddin Chishti Language University", "location": "Lucknow, Uttar Pradesh, India" },
-    { "id": "andhra-u", "short": "Andhra Univ", "name": "Andhra University", "location": "Visakhapatnam, Andhra Pradesh, India" },
-    { "id": "parul", "short": "Parul Univ", "name": "Parul University", "location": "Vadodara, Gujarat, India" },
-    { "id": "chandigarh-u", "short": "Chandigarh Univ", "name": "Chandigarh University", "location": "Mohali, Punjab, India" },
-    { "id": "sage", "short": "SAGE Indore", "name": "SAGE University", "location": "Indore, Madhya Pradesh, India" },
-    { "id": "prsu", "short": "PRSU Raipur", "name": "Pt. Ravishankar Shukla University", "location": "Raipur, Chhattisgarh, India" },
-    { "id": "ggsipu", "short": "GGSIPU", "name": "Guru Gobind Singh Indraprastha University", "location": "Delhi, India" },
-    { "id": "lpu", "short": "LPU", "name": "Lovely Professional University", "location": "Phagwara, Punjab, India" },
-    { "id": "cutm", "short": "Centurion Univ", "name": "Centurion University of Technology and Management", "location": "Paralakhemundi, Odisha, India" },
-    { "id": "dbatu", "short": "DBATU", "name": "Dr. Babasaheb Ambedkar Technological University", "location": "Lonere, Maharashtra, India" },
-    { "id": "bit-sindri", "short": "BIT Sindri", "name": "BIT Sindri", "location": "Sindri, Jharkhand, India" },
-    { "id": "hnbgu", "short": "HNBGU", "name": "Hemvati Nandan Bahuguna Garhwal University", "location": "Srinagar, Uttarakhand, India" },
-    { "id": "bits-pilani", "short": "BITS Pilani", "name": "Birla Institute of Technology and Science (BITS Pilani)", "location": "Pilani, Rajasthan, India" },
-    { "id": "uet-lahore", "short": "UET Lahore", "name": "University of Engineering and Technology", "location": "Lahore, Pakistan" },
-    { "id": "vu-pk", "short": "Virtual Univ", "name": "Virtual University of Pakistan", "location": "Lahore, Pakistan" },
-    { "id": "iit-delhi", "short": "IIT Delhi", "name": "IIT Delhi", "location": "New Delhi, India" },
-    { "id": "iit-bombay", "short": "IIT Bombay", "name": "IIT Bombay", "location": "Mumbai, Maharashtra, India" },
-    { "id": "iit-roorkee", "short": "IIT Roorkee", "name": "IIT Roorkee", "location": "Roorkee, Uttarakhand, India" },
-    { "id": "sndt", "short": "SNDT Women's", "name": "SNDT Women's University", "location": "Mumbai, Maharashtra, India" },
-    { "id": "avantika", "short": "Avantika Univ", "name": "Avantika University", "location": "Ujjain, Madhya Pradesh, India" },
-    { "id": "rimt", "short": "RIMT Univ", "name": "RIMT University", "location": "Mandi Gobindgarh, Punjab, India" },
-    { "id": "beu-patna", "short": "BEU Patna", "name": "Bihar Engineering University", "location": "Patna, Bihar, India" },
-    { "id": "vnsgu", "short": "VNSGU", "name": "Veer Narmad South Gujarat University", "location": "Surat, Gujarat, India" },
-    { "id": "bu-jhansi", "short": "Bundelkhand Univ", "name": "Bundelkhand University", "location": "Jhansi, Uttar Pradesh, India" },
-    { "id": "driems", "short": "DRIEMS Univ", "name": "DRIEMS University", "location": "Cuttack, Odisha, India" },
-    { "id": "mbspsu", "short": "MBSPSU", "name": "Maharaja Bhupinder Singh Punjab Sports University", "location": "Patiala, Punjab, India" }
+    {
+      "id": "msu",
+      "short": "MSU Tirunelveli",
+      "name": "Manonmaniam Sundaranar University",
+      "location": "Tirunelveli, Tamil Nadu, India",
+      "drive_folder_id": "1K18PZHBWqQJ3kKGbyfn-Kv3lu0e6nVBR"
+    },
+    {
+      "id": "sr-university",
+      "short": "SR University",
+      "name": "SR University",
+      "location": "Warangal, Telangana, India",
+      "drive_folder_id": "1r1ZinYkD7L2vVnu4HNd5QwIC4tBAtdr8"
+    },
+    {
+      "id": "mgkvp",
+      "short": "MGKVP",
+      "name": "Mahatma Gandhi Kashi Vidyapith",
+      "location": "Varanasi, Uttar Pradesh, India",
+      "drive_folder_id": "15VJNX6Gy8KfWHnuy261pLRWgedBNlOGr"
+    },
+    {
+      "id": "osmania",
+      "short": "Osmania Univ",
+      "name": "Osmania University",
+      "location": "Hyderabad, Telangana, India",
+      "drive_folder_id": "1MaMd8FE4VzH4fWdEGxmRxs_NuTjKupIP"
+    },
+    {
+      "id": "nit-srinagar",
+      "short": "NIT Srinagar",
+      "name": "National Institute of Technology Srinagar",
+      "location": "Srinagar, Jammu and Kashmir, India",
+      "drive_folder_id": "1Ltcp4KezNnX1d7OpkY3rEC6FPzBuf_Qt"
+    },
+    {
+      "id": "mangalore-u",
+      "short": "Mangalore Univ",
+      "name": "Mangalore University",
+      "location": "Mangalagangothri, Karnataka, India",
+      "drive_folder_id": "1x_HD4s54dOhg674w-Pb6jGSMQBbSfin7"
+    },
+    {
+      "id": "utu",
+      "short": "UTU (VMSBUTU)",
+      "name": "Veer Madho Singh Bhandari Uttarakhand Technical University",
+      "location": "Dehradun, Uttarakhand, India",
+      "drive_folder_id": "1iywdJvuFxS5Yn60z_Ekt0u8UF2xZoNbq"
+    },
+    {
+      "id": "nfsu",
+      "short": "NFSU",
+      "name": "National Forensic Sciences University",
+      "location": "Gandhinagar, Gujarat, India",
+      "drive_folder_id": "1EiKmzi0P2qdlmu6RGgPfCsJuz_tzepr0"
+    },
+    {
+      "id": "jmi",
+      "short": "Jamia Millia",
+      "name": "Jamia Millia Islamia",
+      "location": "New Delhi, India",
+      "drive_folder_id": "1ISDoajedmy4r-XlL8U1ilw7GldBlk4pW"
+    },
+    {
+      "id": "quantum",
+      "short": "Quantum Univ",
+      "name": "Quantum University",
+      "location": "Roorkee, Uttarakhand, India",
+      "drive_folder_id": "1f9gAq3C7-XAiC4jZpyDPnWJ-_1GvSTlp"
+    },
+    {
+      "id": "vignan",
+      "short": "Vignan VFSTR",
+      "name": "Vignan's Foundation for Science, Technology and Research",
+      "location": "Guntur, Andhra Pradesh, India",
+      "drive_folder_id": "1T7ILFFhg691H6pTp44sYdiSJSGunNp7f"
+    },
+    {
+      "id": "presidency",
+      "short": "Presidency Univ",
+      "name": "Presidency University",
+      "location": "Bengaluru, Karnataka, India",
+      "drive_folder_id": "1YA15y_6_yyQ9p63KIe7p_0d4ncWuaZj-"
+    },
+    {
+      "id": "woxsen",
+      "short": "Woxsen Univ",
+      "name": "Woxsen University",
+      "location": "Hyderabad, Telangana, India",
+      "drive_folder_id": "1KrAZ5wfWgEP_Ar1S4LVPfbM9y7Uzoy5t"
+    },
+    {
+      "id": "rtu",
+      "short": "RTU Kota",
+      "name": "Rajasthan Technical University (RTU)",
+      "location": "Kota, Rajasthan, India",
+      "drive_folder_id": "1BPs1MRg2ZEC-vBX9tur3OG0XcNArr8WX"
+    },
+    {
+      "id": "sliet",
+      "short": "SLIET",
+      "name": "Sant Longowal Institute of Engineering and Technology",
+      "location": "Longowal, Punjab, India",
+      "drive_folder_id": "1upJzDcF_oN5TGWkGKx3TD5jq3fmFV4Ep"
+    },
+    {
+      "id": "ksou",
+      "short": "KSOU",
+      "name": "Karnataka State Open University",
+      "location": "Mysuru, Karnataka, India",
+      "drive_folder_id": "11mnLFpsN3xZul5u769Z7yA8DxV6ACaSv"
+    },
+    {
+      "id": "igdtuw",
+      "short": "IGDTUW",
+      "name": "Indira Gandhi Delhi Technical University for Women",
+      "location": "Delhi, India",
+      "drive_folder_id": "1Qw0zKGFJXguL56mCAzxKbE-RzAQl3E0-"
+    },
+    {
+      "id": "svyasa",
+      "short": "SVYASA",
+      "name": "Swami Vivekananda Yoga Anusandhana Samsthana (SVYASA)",
+      "location": "Bengaluru, Karnataka, India",
+      "drive_folder_id": "1dhprqcF9V5KNgfI2NqRNTOpHRHIlJpsd"
+    },
+    {
+      "id": "rgukt",
+      "short": "RGUKT Basar",
+      "name": "Rajiv Gandhi University of Knowledge Technologies (RGUKT)",
+      "location": "Basar, Telangana, India",
+      "drive_folder_id": "1shjIZV24T2GUxs0xvvAYcnCqjGTKd-Xx"
+    },
+    {
+      "id": "kiit",
+      "short": "KIIT Univ",
+      "name": "KIIT Deemed to be University",
+      "location": "Bhubaneswar, Odisha, India",
+      "drive_folder_id": "18OiPy9rQoq2gEiQX_6kri3Mzi-lt022f"
+    },
+    {
+      "id": "mrsptu",
+      "short": "MRSPTU",
+      "name": "Maharaja Ranjit Singh Punjab Technical University",
+      "location": "Bathinda, Punjab, India",
+      "drive_folder_id": "1KNSxqUcAD1FeNQnWgVo_KfAhdOcJtQ8x"
+    },
+    {
+      "id": "ramdeobaba",
+      "short": "RBU Nagpur",
+      "name": "Ramdeobaba University",
+      "location": "Nagpur, Maharashtra, India",
+      "drive_folder_id": "1G3JfrdQ6YfQrGPIUhG-uA9JirNdLheWE"
+    },
+    {
+      "id": "srhu",
+      "short": "SRHU",
+      "name": "Swami Rama Himalayan University",
+      "location": "Dehradun, Uttarakhand, India",
+      "drive_folder_id": "1nkgZ8XILZ0ZY0M72ydFXS6acXBWq5b9h"
+    },
+    {
+      "id": "rai",
+      "short": "Rai Univ",
+      "name": "Rai University",
+      "location": "Ahmedabad, Gujarat, India",
+      "drive_folder_id": "1FeKzzLQA4_uXk8T1poq8VGgUWZBvWoj8"
+    },
+    {
+      "id": "dsu",
+      "short": "DSU Trichy",
+      "name": "Dhanalakshmi Srinivasan University",
+      "location": "Tiruchirappalli, Tamil Nadu, India",
+      "drive_folder_id": "1t-Ou-1Fia1z84PJToDALVqNDW3G60o9J"
+    },
+    {
+      "id": "jss-stu",
+      "short": "JSS STU",
+      "name": "JSS Science and Technology University",
+      "location": "Mysuru, Karnataka, India",
+      "drive_folder_id": "16GvF6pRPQ0dwMZrVkGoPJhWLl_qxY8P7"
+    },
+    {
+      "id": "vit-bhopal",
+      "short": "VIT Bhopal",
+      "name": "VIT Bhopal University",
+      "location": "Bhopal, Madhya Pradesh, India",
+      "drive_folder_id": "1LVASSMPX-BI6khcR1d5Se6QW0knMRvXM"
+    },
+    {
+      "id": "pes-u",
+      "short": "PES Univ",
+      "name": "PES University",
+      "location": "Bengaluru, Karnataka, India",
+      "drive_folder_id": "1Ac9ZofJFR0mDotTIpvAMK535PClmyzQt"
+    },
+    {
+      "id": "rayat-bahra",
+      "short": "RBU Mohali",
+      "name": "Rayat Bahra University",
+      "location": "Mohali, Punjab, India",
+      "drive_folder_id": "1RC8rfgxntwEOYRLo_-Z9M1ljyjsi--QY"
+    },
+    {
+      "id": "psg-itech",
+      "short": "PSG iTech",
+      "name": "PSG Institute of Technology and Applied Research",
+      "location": "Coimbatore, Tamil Nadu, India",
+      "drive_folder_id": "1NbQ647U7Kk_t9lgk9S-b-Et4NkqseWKb"
+    },
+    {
+      "id": "gehu",
+      "short": "Graphic Era",
+      "name": "Graphic Era Hill University",
+      "location": "Dehradun, Uttarakhand, India",
+      "drive_folder_id": "1_X5QF0rMx7e1pksXaUSUTPXclRfybzfw"
+    },
+    {
+      "id": "bbau",
+      "short": "BBAU",
+      "name": "Babasaheb Bhimrao Ambedkar University",
+      "location": "Lucknow, Uttar Pradesh, India",
+      "drive_folder_id": "1M-lBtSDZ6nLVRyYJy-CDoz4WyFv5zgXM"
+    },
+    {
+      "id": "cvm",
+      "short": "CVM Univ",
+      "name": "CVM University",
+      "location": "Vallabh Vidyanagar, Gujarat, India",
+      "drive_folder_id": "12KF3Wf9un0l69fsPZhF3za6a_8Sd4ZhV"
+    },
+    {
+      "id": "amity",
+      "short": "Amity Noida",
+      "name": "Amity University",
+      "location": "Noida, Uttar Pradesh, India",
+      "drive_folder_id": "1QZp0kwPUJYKaELpSsiXMAL7d-DGPxU0t"
+    },
+    {
+      "id": "burdwan",
+      "short": "Burdwan Univ",
+      "name": "University of Burdwan",
+      "location": "Bardhaman, West Bengal, India",
+      "drive_folder_id": "1WFynlOj_yezjm8CyIRs5dkh-g2xXc00P"
+    },
+    {
+      "id": "srm-ncr",
+      "short": "SRM NCR",
+      "name": "SRM University Delhi-NCR",
+      "location": "Sonepat, Haryana, India",
+      "drive_folder_id": "1wlQ9ChycpvUr7JXVpGGBEU_GTbhjXAfO"
+    },
+    {
+      "id": "gurugram-u",
+      "short": "Gurugram Univ",
+      "name": "Gurugram University",
+      "location": "Gurugram, Haryana, India",
+      "drive_folder_id": "1Sau3QAIskGHPf9FoEaK6ybyNByQGvRvL"
+    },
+    {
+      "id": "utkal",
+      "short": "Utkal Univ",
+      "name": "Utkal University",
+      "location": "Bhubaneswar, Odisha, India",
+      "drive_folder_id": "1RYduPYJ1VVHAGR3MzQTWSlBlChF6vnKj"
+    },
+    {
+      "id": "gla",
+      "short": "GLA Univ",
+      "name": "GLA University",
+      "location": "Mathura, Uttar Pradesh, India",
+      "drive_folder_id": "1XGox_ktrvkBozOUVUmeZgjTpqAYbOMTz"
+    },
+    {
+      "id": "lnct",
+      "short": "LNCT Univ",
+      "name": "LNCT University",
+      "location": "Bhopal, Madhya Pradesh, India",
+      "drive_folder_id": "17aK_pwqLNGTyJV60eu0SHbaAQbNt0FvC"
+    },
+    {
+      "id": "indus",
+      "short": "Indus Univ",
+      "name": "Indus University",
+      "location": "Ahmedabad, Gujarat, India",
+      "drive_folder_id": "10-68sVIQqkSgoTH5XZXHxKNew-q8R6uX"
+    },
+    {
+      "id": "iilm",
+      "short": "IILM Univ",
+      "name": "IILM University",
+      "location": "Greater Noida, Uttar Pradesh, India",
+      "drive_folder_id": "1xdCr2NCOwEpIZuhddgf5oYg5b5j80Vca"
+    },
+    {
+      "id": "lucknow-u",
+      "short": "Lucknow Univ",
+      "name": "University of Lucknow",
+      "location": "Lucknow, Uttar Pradesh, India",
+      "drive_folder_id": "1zRb3fTTx0CKrbp7_W3OGWjCmBiJUIdUn"
+    },
+    {
+      "id": "dtu",
+      "short": "DTU Delhi",
+      "name": "Delhi Technological University",
+      "location": "Delhi, India",
+      "drive_folder_id": "1cV1S4wpdd8UGh-WgBMRVQR8-A7F1ge2y"
+    },
+    {
+      "id": "cuh",
+      "short": "CU Haryana",
+      "name": "Central University of Haryana",
+      "location": "Mahendragarh, Haryana, India",
+      "drive_folder_id": "1P0g7nNmx9bQdbHm94FEjeutOHzuN2a9n"
+    },
+    {
+      "id": "kmclu",
+      "short": "KMCLU",
+      "name": "Khwaja Moinuddin Chishti Language University",
+      "location": "Lucknow, Uttar Pradesh, India",
+      "drive_folder_id": "1J2AdSkO79GdtGniTCnCtAVgTcYUvzwcl"
+    },
+    {
+      "id": "andhra-u",
+      "short": "Andhra Univ",
+      "name": "Andhra University",
+      "location": "Visakhapatnam, Andhra Pradesh, India",
+      "drive_folder_id": "1Z6tqyvYONxNIjV-GfpElyhupujczNwqC"
+    },
+    {
+      "id": "parul",
+      "short": "Parul Univ",
+      "name": "Parul University",
+      "location": "Vadodara, Gujarat, India",
+      "drive_folder_id": "1Cs2FoprDIF9OuPzPNqGNERaiCrVl1oOd"
+    },
+    {
+      "id": "chandigarh-u",
+      "short": "Chandigarh Univ",
+      "name": "Chandigarh University",
+      "location": "Mohali, Punjab, India",
+      "drive_folder_id": "1s8UpB-Lt7HjMvc4xI_GVz_STcM1viXcW"
+    },
+    {
+      "id": "sage",
+      "short": "SAGE Indore",
+      "name": "SAGE University",
+      "location": "Indore, Madhya Pradesh, India",
+      "drive_folder_id": "1JDzWEu9rM6SVR2PoEVvOYfr2VqBUlZ6R"
+    },
+    {
+      "id": "prsu",
+      "short": "PRSU Raipur",
+      "name": "Pt. Ravishankar Shukla University",
+      "location": "Raipur, Chhattisgarh, India",
+      "drive_folder_id": "1E2y6FzFtKBgmkJe8Jm2U4htkWIZ6v0TD"
+    },
+    {
+      "id": "ggsipu",
+      "short": "GGSIPU",
+      "name": "Guru Gobind Singh Indraprastha University",
+      "location": "Delhi, India",
+      "drive_folder_id": "1VGkmFiUeZqw_u5BMHf1w23gH_3OSGsXN"
+    },
+    {
+      "id": "lpu",
+      "short": "LPU",
+      "name": "Lovely Professional University",
+      "location": "Phagwara, Punjab, India",
+      "drive_folder_id": "1NAy_i6aI-Or2n74gLyuwg-58VuuJlHzs"
+    },
+    {
+      "id": "cutm",
+      "short": "Centurion Univ",
+      "name": "Centurion University of Technology and Management",
+      "location": "Paralakhemundi, Odisha, India",
+      "drive_folder_id": "1puZaLHYzi2lT49W3kSkmvmDcizjAq3hk"
+    },
+    {
+      "id": "dbatu",
+      "short": "DBATU",
+      "name": "Dr. Babasaheb Ambedkar Technological University",
+      "location": "Lonere, Maharashtra, India",
+      "drive_folder_id": "1r_WJqHaw1I6x-VbVllMMPU8lWDqnQESd"
+    },
+    {
+      "id": "bit-sindri",
+      "short": "BIT Sindri",
+      "name": "BIT Sindri",
+      "location": "Sindri, Jharkhand, India",
+      "drive_folder_id": "1oqCCkF9JSpKjlsml6rxNHhfKBZ7EIsaM"
+    },
+    {
+      "id": "hnbgu",
+      "short": "HNBGU",
+      "name": "Hemvati Nandan Bahuguna Garhwal University",
+      "location": "Srinagar, Uttarakhand, India",
+      "drive_folder_id": "1BY8V-1JcjmXWODdxddtmpbo-UPmDW3Lu"
+    },
+    {
+      "id": "bits-pilani",
+      "short": "BITS Pilani",
+      "name": "Birla Institute of Technology and Science (BITS Pilani)",
+      "location": "Pilani, Rajasthan, India",
+      "drive_folder_id": "17gL0FDtn7BiIjJGZl5KGZvpzfTw0W-aw"
+    },
+    {
+      "id": "uet-lahore",
+      "short": "UET Lahore",
+      "name": "University of Engineering and Technology",
+      "location": "Lahore, Pakistan",
+      "drive_folder_id": "1rDqc2Qp6CXCZiP1DJrJNO0zT7ie-ULaE"
+    },
+    {
+      "id": "vu-pk",
+      "short": "Virtual Univ",
+      "name": "Virtual University of Pakistan",
+      "location": "Lahore, Pakistan",
+      "drive_folder_id": "1fp1I9t-jd1ffqZx2-V3ktOEodJyO8gHZ"
+    },
+    {
+      "id": "iit-delhi",
+      "short": "IIT Delhi",
+      "name": "IIT Delhi",
+      "location": "New Delhi, India",
+      "drive_folder_id": "18Ad7Co4BWcMHube4zlPZ0eF0EPPDpnuP"
+    },
+    {
+      "id": "iit-bombay",
+      "short": "IIT Bombay",
+      "name": "IIT Bombay",
+      "location": "Mumbai, Maharashtra, India",
+      "drive_folder_id": "1FJALXpFoFv-PkiquzT41VSEGJIS3joQo"
+    },
+    {
+      "id": "iit-roorkee",
+      "short": "IIT Roorkee",
+      "name": "IIT Roorkee",
+      "location": "Roorkee, Uttarakhand, India",
+      "drive_folder_id": "1y_SYsjEWElZukp3wPO2wZnIo3euXC-_7"
+    },
+    {
+      "id": "sndt",
+      "short": "SNDT Women's",
+      "name": "SNDT Women's University",
+      "location": "Mumbai, Maharashtra, India",
+      "drive_folder_id": "1L1H5yGTi1rylHHKxo8r-n_mQIHJDDMmr"
+    },
+    {
+      "id": "avantika",
+      "short": "Avantika Univ",
+      "name": "Avantika University",
+      "location": "Ujjain, Madhya Pradesh, India",
+      "drive_folder_id": "1S6XYzZ0nBu6WRk8AIUkOYywGWqyXHD2Q"
+    },
+    {
+      "id": "rimt",
+      "short": "RIMT Univ",
+      "name": "RIMT University",
+      "location": "Mandi Gobindgarh, Punjab, India",
+      "drive_folder_id": "19211qLpSd1rR-qIuQg05SB_icVNQLFQw"
+    },
+    {
+      "id": "beu-patna",
+      "short": "BEU Patna",
+      "name": "Bihar Engineering University",
+      "location": "Patna, Bihar, India",
+      "drive_folder_id": "1UpLb6koanWAokNv_bArfvXWHDIUaulnI"
+    },
+    {
+      "id": "vnsgu",
+      "short": "VNSGU",
+      "name": "Veer Narmad South Gujarat University",
+      "location": "Surat, Gujarat, India",
+      "drive_folder_id": "1tJBPdxBOx9ef3_tN39Hv5kumhckt4uzR"
+    },
+    {
+      "id": "bu-jhansi",
+      "short": "Bundelkhand Univ",
+      "name": "Bundelkhand University",
+      "location": "Jhansi, Uttar Pradesh, India",
+      "drive_folder_id": "1qS0x1K-TPsJisiLiuY9iy0kPmyVGt1Gw"
+    },
+    {
+      "id": "driems",
+      "short": "DRIEMS Univ",
+      "name": "DRIEMS University",
+      "location": "Cuttack, Odisha, India",
+      "drive_folder_id": "10y7gA-mBzpIc14Hmoj4cTUaD1COKFsk5"
+    },
+    {
+      "id": "mbspsu",
+      "short": "MBSPSU",
+      "name": "Maharaja Bhupinder Singh Punjab Sports University",
+      "location": "Patiala, Punjab, India",
+      "drive_folder_id": "18J1GtNlsrC43BrBhYHe65Q0Do-E_neRl"
+    }
   ]
 }

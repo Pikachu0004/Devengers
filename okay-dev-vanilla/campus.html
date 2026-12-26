@@ -1129,7 +1129,7 @@
         async function initCampusVault() {
             try {
                 const [regRes, catRes] = await Promise.all([
-                    fetch('/Assets/pyqs/universities_registry.json?v=1'),
+                    fetch('/Assets/pyqs/universities_registry.json?v=2'),
                     fetch('/Assets/pyqs/pyqs_catalog.json')
                 ]);
                 if (regRes.ok) REGISTRY = await regRes.json();
