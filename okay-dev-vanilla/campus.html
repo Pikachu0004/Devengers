@@ -465,20 +465,9 @@
                 </div>
             </div>
 
-            <!-- In-Page PDF Viewer Frame with Subtle Non-Blocking Devengers Watermark -->
+            <!-- In-Page Direct PDF Viewer Frame (Zero Watermark, Zero Lag) -->
             <div class="flex-grow bg-[#f3f4f6] relative overflow-hidden">
                 <iframe id="modal-pdf-frame" src="" class="w-full h-full border-none relative z-[1]" allow="autoplay"></iframe>
-                <div class="dev-pdf-watermark" aria-hidden="true">
-                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
-                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
-                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
-                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
-                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
-                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
-                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
-                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
-                    <span><img src="Assets/devengers-logo.png" alt="">DEVENGERS</span>
-                </div>
             </div>
 
             <!-- Modal Footer -->
@@ -813,22 +802,16 @@
             }
             const raw = paper.pdf_url || '';
             if (!raw) return '#';
-            const dl = forDownload ? '1' : '0';
-            return `/api/pyqs/proxy?url=${encodeURIComponent(raw)}&download=${dl}&filename=${encodeURIComponent(paper.download_filename || 'Devengers_PYQ.pdf')}`;
+            if (forDownload) {
+                return `/api/pyqs/proxy?url=${encodeURIComponent(raw)}&download=1&filename=${encodeURIComponent(paper.download_filename || 'Devengers_PYQ.pdf')}`;
+            }
+            return raw;
         }
 
         function openPdfModal(previewUrl, title, code, uniShort, year, downloadUrl) {
-            const modal = document.getElementById('pdf-modal');
-            const frame = document.getElementById('modal-pdf-frame');
-            document.getElementById('modal-paper-title').textContent = title || 'Question Paper';
-            document.getElementById('modal-paper-uni').textContent = uniShort || 'University';
-            document.getElementById('modal-paper-code').textContent = code || 'PYQ';
-            document.getElementById('modal-paper-session').textContent = year || '2024-2026';
-            const dlBtn = document.getElementById('modal-download-btn');
-            if (dlBtn) dlBtn.href = downloadUrl || '#';
-            frame.src = previewUrl;
-            modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
+            if (!previewUrl || previewUrl === '#') return;
+            // Open clean direct PDF in native browser PDF viewer (instant, smooth, zero reload loop)
+            window.open(previewUrl, '_blank', 'noopener,noreferrer');
         }
 
         function closePdfModal() {
@@ -1292,10 +1275,10 @@
                         <h3 class="vault-heading text-sm font-black text-white leading-snug line-clamp-2">${esc(p.subject_title)}</h3>
                         <p class="vault-muted text-[11px] text-gray-400 truncate">${esc(p.university_short || u.short)} &bull; Sem ${s} &bull; ${esc(p.paper_type || 'External Exam')}</p>
                     </div>
-                    <button type="button" onclick="openPdfModal('${escJs(prevUrl)}', '${escJs(p.subject_title)}', '${escJs(p.subject_code)}', '${escJs(p.university_short || u.short)}', '${escJs(p.exam_year)}', '${escJs(dlUrl)}')"
-                        class="w-full py-2 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase tracking-wide border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
-                        Preview PDF Inside Devengers
-                    </button>
+                    <a href="${esc(prevUrl)}" target="_blank" rel="noopener noreferrer"
+                        class="block text-center w-full py-2 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase tracking-wide border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
+                        Open PDF &rarr;
+                    </a>
                 </article>`;
             }).join('');
 
