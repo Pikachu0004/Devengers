@@ -17,6 +17,18 @@
       ]
     },
     {
+      "source": "/tailwind.min.css",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/api/(events|events/featured|courses|courses/sync-info|pyqs|dsa/sheet|dsa/potd|gallery/posters|gallery/previous-events|gallery/sync-info|community/projects|community/project-of-the-day|certificates/competitions|refer-rank/events|refer-rank/leaderboard|devcircle/trending)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }
+      ]
+    },
+    {
       "source": "/manifest.webmanifest",
       "headers": [
         { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" }

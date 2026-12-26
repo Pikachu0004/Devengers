@@ -4,9 +4,10 @@
  * - Timeout-guarded Network-First (1.8s) for HTML navigations so mobile tabs never stall
  * - Zero interference with /api/, /admin-*, or Firebase auth requests
  */
-const SHELL_CACHE = 'devengers-shell-v20261226za21';
+const SHELL_CACHE = 'devengers-shell-v20261226za22';
 const MEDIA_CACHE = 'devengers-media-v1';
 const SHELL_ASSETS = [
+  '/tailwind.min.css?v=20261226a',
   '/style.css',
   '/theme.js',
   '/auth.js',
