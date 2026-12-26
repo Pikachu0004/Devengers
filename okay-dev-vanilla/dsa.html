@@ -51,6 +51,36 @@
             background-size: 24px 24px, 96px 96px, 96px 96px;
         }
 
+        /* Bold Retro Poster POTD Bar (Inspired by Yellow/Red/Black Halftone Banners) */
+        .potd-poster {
+            background-color: #FFD400;
+            background-image:
+                radial-gradient(rgba(15, 23, 42, 0.14) 1.4px, transparent 1.4px),
+                repeating-linear-gradient(
+                    -45deg,
+                    rgba(15, 23, 42, 0.0) 0px,
+                    rgba(15, 23, 42, 0.0) 14px,
+                    rgba(15, 23, 42, 0.06) 14px,
+                    rgba(15, 23, 42, 0.06) 22px
+                );
+            background-size: 14px 14px, 100% 100%;
+            border: 3px solid #000;
+            box-shadow: 5px 5px 0 0 #000;
+            color: #0B0B0F;
+        }
+        .potd-stripe-edge {
+            width: 14px;
+            align-self: stretch;
+            flex-shrink: 0;
+            background: repeating-linear-gradient(
+                -45deg,
+                #0B0B0F 0px,
+                #0B0B0F 6px,
+                #FFD400 6px,
+                #FFD400 12px
+            );
+        }
+
         /* Textured Entry Blocks */
         .tex-peach {
             background-color: #FFE0C8;
@@ -222,29 +252,44 @@
             </div>
         </header>
 
-        <!-- STRICT 1-ROW POTD BAR (Never wraps on mobile!) -->
-        <section id="potd-bar" class="dsa-surface rounded-2xl bg-[#15151b] border-2 border-black px-3 sm:px-5 py-2.5 sm:py-3.5 shadow-brutal flex flex-nowrap items-center justify-between gap-2 overflow-hidden">
-            <div class="flex flex-nowrap items-center gap-2 min-w-0 flex-1">
-                <span class="px-2 py-0.5 rounded-md bg-[#CDFF29] text-black border border-black font-mono text-[9.5px] sm:text-[10px] font-black uppercase shrink-0">POTD</span>
-                <span id="potd-title" class="dsa-heading font-bold text-xs sm:text-sm text-white truncate">Loading today's challenge...</span>
+        <!-- FANTASTIC RETRO POSTER POTD BAR (Full-width, strict 1-row on mobile!) -->
+        <section id="potd-bar" class="potd-poster rounded-2xl sm:rounded-3xl overflow-hidden flex flex-nowrap items-stretch">
+            <div class="potd-stripe-edge hidden sm:block"></div>
+            <div class="flex-1 min-w-0 px-3 sm:px-6 py-3 sm:py-4 flex flex-nowrap items-center justify-between gap-2 sm:gap-4">
+                <div class="flex flex-nowrap items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                    <span class="px-2 sm:px-3 py-1 rounded-lg bg-[#E11D48] text-white border-2 border-black font-mono text-[9.5px] sm:text-[11px] font-black uppercase tracking-wider shadow-brutal-sm shrink-0">
+                        POTD
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <div class="hidden sm:flex items-center gap-1.5 text-[10px] font-mono font-black uppercase tracking-widest text-[#0F172A]/75">
+                            <span>Daily Challenge</span>
+                            <span>&bull;</span>
+                            <span id="potd-diff-label">Keep Your Streak Alive</span>
+                        </div>
+                        <h2 id="potd-title" class="font-anton text-sm sm:text-2xl uppercase tracking-wide text-[#0B0B0F] truncate leading-tight">
+                            Loading today's challenge...
+                        </h2>
+                    </div>
+                </div>
+                <div class="flex flex-nowrap items-center gap-1.5 sm:gap-2.5 shrink-0">
+                    <a id="potd-solve-btn" href="https://leetcode.com/problemset/" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 px-3 sm:px-5 py-1.5 sm:py-2.5 rounded-xl bg-[#0B0B0F] hover:bg-[#E11D48] text-[#CDFF29] hover:text-white font-mono text-[10.5px] sm:text-xs font-black uppercase border-2 border-black shadow-brutal-sm transition-colors whitespace-nowrap">
+                        <span>Solve</span><span>&rarr;</span>
+                    </a>
+                    <button type="button" id="potd-check-btn" onclick="togglePotdSolved()" aria-label="Mark POTD solved" title="Mark Solved"
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-[#CDFF29] text-black border-2 border-black shadow-brutal-sm flex items-center justify-center cursor-pointer transition-colors shrink-0">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.4l2.3 2.3 4.8-5.1"/></svg>
+                    </button>
+                </div>
             </div>
-            <div class="flex flex-nowrap items-center gap-1.5 shrink-0">
-                <a id="potd-solve-btn" href="https://leetcode.com/problemset/" target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-mono text-[10.5px] sm:text-xs font-black uppercase border-2 border-black shadow-brutal-sm whitespace-nowrap">
-                    Solve &rarr;
-                </a>
-                <button type="button" id="potd-check-btn" onclick="togglePotdSolved()" aria-label="Mark POTD solved"
-                    class="w-8 h-8 rounded-xl bg-white hover:bg-[#CDFF29] text-black border-2 border-black flex items-center justify-center cursor-pointer shrink-0">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.4l2.3 2.3 4.8-5.1"/></svg>
-                </button>
-            </div>
+            <div class="potd-stripe-edge hidden sm:block"></div>
         </section>
 
-        <!-- 1-ROW STREAK CIRCLE + CURRENT MONTH HEATMAP -->
-        <section class="grid grid-cols-[126px_1fr] sm:grid-cols-[200px_1fr] gap-2.5 sm:gap-4 items-stretch">
+        <!-- COMPACT 1-ROW STREAK CIRCLE + MONTH CALENDAR HEATMAP (Balanced width on laptop!) -->
+        <section class="grid grid-cols-[126px_1fr] sm:grid-cols-[190px_1fr] gap-2.5 sm:gap-4 items-stretch max-w-3xl mx-auto w-full">
             <!-- Left Chip: Circular Progress Ring + Streak -->
             <div class="dsa-surface rounded-2xl bg-[#15151b] border-2 border-black p-3 sm:p-4 shadow-brutal flex flex-col items-center justify-center text-center gap-1.5">
-                <div class="relative w-[78px] h-[78px] sm:w-[98px] sm:h-[98px]">
+                <div class="relative w-[78px] h-[78px] sm:w-[96px] sm:h-[96px]">
                     <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
                         <circle cx="50" cy="50" r="41" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="10"/>
                         <circle id="progress-ring-arc" cx="50" cy="50" r="41" fill="none" stroke="#34D399" stroke-width="10" stroke-linecap="round"
@@ -261,11 +306,17 @@
                 </div>
             </div>
 
-            <!-- Right Chip: Current Month Only Pastel Heatmap -->
+            <!-- Right Chip: Compact Month Calendar with Prev/Next Month Arrows -->
             <div class="dsa-surface rounded-2xl bg-[#15151b] border-2 border-black p-3 sm:p-4 shadow-brutal flex flex-col justify-between gap-2 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                    <h2 id="cal-month-title" class="dsa-heading font-anton text-base sm:text-xl uppercase tracking-wide truncate">Month</h2>
-                    <span id="cal-active-pill" class="px-2 py-0.5 rounded-md bg-[#C4F1BE] text-black border border-black font-mono text-[9px] sm:text-[10px] font-black uppercase whitespace-nowrap">00 Active</span>
+                <div class="flex items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <button type="button" onclick="shiftCalMonth(-1)" aria-label="Previous month" title="Previous month"
+                            class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#CDFF29] hover:bg-white text-black border border-black font-black flex items-center justify-center cursor-pointer shrink-0 text-sm leading-none">&lsaquo;</button>
+                        <h2 id="cal-month-title" class="dsa-heading font-anton text-sm sm:text-lg uppercase tracking-wide truncate">Month</h2>
+                        <button type="button" onclick="shiftCalMonth(1)" aria-label="Next month" title="Next month"
+                            class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#CDFF29] hover:bg-white text-black border border-black font-black flex items-center justify-center cursor-pointer shrink-0 text-sm leading-none">&rsaquo;</button>
+                    </div>
+                    <span id="cal-active-pill" class="px-2 py-0.5 rounded-md bg-[#C4F1BE] text-black border border-black font-mono text-[9px] sm:text-[10px] font-black uppercase whitespace-nowrap shrink-0">00 Active</span>
                 </div>
                 <div class="grid grid-cols-7 gap-1 text-center font-mono text-[9px] sm:text-[10px] font-bold dsa-muted text-gray-400">
                     <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
@@ -660,11 +711,27 @@
             renderMonthHeatmap();
         }
 
+        let calViewYear = new Date().getFullYear();
+        let calViewMonth = new Date().getMonth();
+
+        function requireSignIn() {
+            if (currentUser) return true;
+            showToast('Please sign in first to save progress!', '🔒');
+            setTimeout(() => { window.location.href = '/login?redirect=/dsa'; }, 1050);
+            return false;
+        }
+
+        function shiftCalMonth(delta) {
+            calViewMonth += delta;
+            if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+            if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+            renderMonthHeatmap();
+        }
+
         function renderMonthHeatmap() {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = now.getMonth();
-            const monthName = now.toLocaleString('en-US', { month: 'long' }).toUpperCase();
+            const year = calViewYear;
+            const month = calViewMonth;
+            const monthName = new Date(year, month, 1).toLocaleString('en-US', { month: 'long' }).toUpperCase();
             document.getElementById('cal-month-title').textContent = `${monthName} ${year}`;
 
             const firstDay = new Date(year, month, 1).getDay(); // 0=Sun..6=Sat
@@ -673,20 +740,20 @@
             const todayStr = todayIso();
 
             let cells = [];
-            for (let i = 0; i < mondayOffset; i++) cells.push(`<span class="h-5 sm:h-6 rounded-md"></span>`);
+            for (let i = 0; i < mondayOffset; i++) cells.push(`<span class="h-6 sm:h-7 rounded-md"></span>`);
 
             let activeInMonth = 0;
             for (let d = 1; d <= daysInMonth; d++) {
                 const iso = `${year}-${pad2(month + 1)}-${pad2(d)}`;
                 const isToday = iso === todayStr;
-                const isActive = activeDates.has(iso) || (checkedDays.has(d) && isToday);
+                const isActive = activeDates.has(iso);
                 if (isActive) activeInMonth++;
                 const bgStyle = isActive
                     ? 'background:#86EFAC;border-color:#0F172A;color:#0F172A;font-weight:900;'
                     : isToday
                         ? 'background:#FFE58F;border-color:#0F172A;color:#0F172A;font-weight:900;'
                         : '';
-                cells.push(`<span class="h-5 sm:h-6 rounded-md border flex items-center justify-center font-mono text-[9px] sm:text-[10px] ${!isActive && !isToday ? 'cal-cell-empty border-zinc-700/80 bg-zinc-900/60 text-gray-500' : ''}" style="${bgStyle}" title="${iso}">${d}</span>`);
+                cells.push(`<span class="h-6 sm:h-7 rounded-md border flex items-center justify-center font-mono text-[9.5px] sm:text-[10.5px] ${!isActive && !isToday ? 'cal-cell-empty border-zinc-700/80 bg-zinc-900/60 text-gray-500' : ''}" style="${bgStyle}" title="${iso}">${d}</span>`);
             }
             document.getElementById('cal-days-grid').innerHTML = cells.join('');
             document.getElementById('cal-active-pill').textContent = `${pad2(activeInMonth)} Active`;
@@ -748,6 +815,7 @@
 
         function toggleDayDone(dayNum, e) {
             if (e) { e.preventDefault(); e.stopPropagation(); }
+            if (!requireSignIn()) return;
             if (checkedDays.has(dayNum)) {
                 checkedDays.delete(dayNum);
             } else {
@@ -880,6 +948,7 @@
         }
 
         function toggleLike(probId) {
+            if (!requireSignIn()) return;
             if (userLikes.has(probId)) {
                 userLikes.delete(probId);
                 showToast('Removed bookmark', '♡');
@@ -893,6 +962,7 @@
 
         async function toggleSolved(probId) {
             if (!probId) return;
+            if (!requireSignIn()) return;
             if (userSolved.has(probId)) {
                 userSolved.delete(probId);
             } else {
@@ -949,12 +1019,14 @@
         function updatePotdUi() {
             if (!potdProblem) return;
             document.getElementById('potd-title').textContent = potdProblem.title || 'Problem of the Day';
+            const dl = document.getElementById('potd-diff-label');
+            if (dl) dl.textContent = `${potdProblem.difficulty || 'Medium'} • ${potdProblem.topic_name || 'Keep Your Streak Alive'}`;
             const btn = document.getElementById('potd-solve-btn');
             if (btn) btn.href = potdProblem.leetcode_url || potdProblem.url || 'https://leetcode.com/problemset/';
             const chk = document.getElementById('potd-check-btn');
             if (chk) {
                 const done = userSolved.has(potdProblem.id);
-                chk.className = `w-8 h-8 rounded-xl border-2 border-black flex items-center justify-center cursor-pointer shrink-0 ${done ? 'bg-[#CDFF29] text-black' : 'bg-white hover:bg-[#CDFF29] text-black'}`;
+                chk.className = `w-8 h-8 sm:w-10 sm:h-10 rounded-xl border-2 border-black shadow-brutal-sm flex items-center justify-center cursor-pointer transition-colors shrink-0 ${done ? 'bg-[#0B0B0F] text-[#CDFF29]' : 'bg-white hover:bg-[#CDFF29] text-black'}`;
                 chk.innerHTML = checkSvg(done);
             }
         }
@@ -999,6 +1071,7 @@
                     const sData = await sRes.json();
                     if (sData && sData.success) {
                         (sData.solved_ids || []).forEach(id => userSolved.add(id));
+                        (sData.active_dates || sData.solved_dates || []).forEach(dt => activeDates.add(String(dt).slice(0, 10)));
                         if (sData.streak) currentStreak = Math.max(currentStreak, sData.streak);
                         saveLocal();
                         updateStatsAndRing();

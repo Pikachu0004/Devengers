@@ -1041,6 +1041,11 @@
 
         function toggleSaveCourse(courseId, e) {
             if (e) { e.preventDefault(); e.stopPropagation(); }
+            if (!currentUser) {
+                showToast('Please sign in first to save courses!', '🔒');
+                setTimeout(() => { window.location.href = '/login?redirect=/learn'; }, 1050);
+                return;
+            }
             const key = String(courseId);
             if (savedCourseIds.has(key)) {
                 savedCourseIds.delete(key);
