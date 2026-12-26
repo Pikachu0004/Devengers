@@ -1191,22 +1191,61 @@
             } finally { btn.disabled = false; }
         }
 
+        const _votingPolls = new Set();
+
         async function votePoll(pollId, idx) {
             if (!requireLogin('Sign in to vote in polls!')) return;
+            const poll = pollsCache.find(p => String(p.id) === String(pollId));
+            if (!poll) return;
+            if (poll.user_vote !== null && poll.user_vote !== undefined) {
+                showToast('You already voted on this poll.', '✓');
+                return;
+            }
+            if (_votingPolls.has(pollId)) return;
+            _votingPolls.add(pollId);
+
+            // Snapshot for safe rollback on error
+            const prevVote = poll.user_vote;
+            const prevTotal = Number(poll.total_votes || 0);
+            const prevOpts = (poll.options || []).map(o => ({ ...o }));
+
+            // 0ms optimistic UI update!
+            poll.user_vote = idx;
+            poll.total_votes = prevTotal + 1;
+            if (poll.options && poll.options[idx]) {
+                poll.options[idx].votes = Number(poll.options[idx].votes || 0) + 1;
+            }
+            renderPolls();
+            showToast('Vote counted!', '✓');
+
+            // Sync with backend silently in background
             try {
                 const res = await fetch(`/api/devcircle/polls/${encodeURIComponent(pollId)}/vote`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ option_index: idx })
                 });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (res.ok && data.success) {
-                    showToast('Vote counted!', '✓');
-                    loadPolls();
+                    if (Array.isArray(data.options)) poll.options = data.options;
+                    if (typeof data.total_votes === 'number') poll.total_votes = data.total_votes;
+                    renderPolls();
                 } else {
+                    poll.user_vote = prevVote;
+                    poll.total_votes = prevTotal;
+                    poll.options = prevOpts;
+                    renderPolls();
                     showToast(data.error || 'Could not vote.', '⚠️');
                 }
-            } catch (e) {}
+            } catch (e) {
+                poll.user_vote = prevVote;
+                poll.total_votes = prevTotal;
+                poll.options = prevOpts;
+                renderPolls();
+                showToast('Network error — vote not saved.', '⚠️');
+            } finally {
+                _votingPolls.delete(pollId);
+            }
         }
 
         async function loadPeople(q = '') {
