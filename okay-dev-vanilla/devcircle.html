@@ -21,7 +21,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Google+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="style.css?v=20261221b">
@@ -30,10 +30,11 @@
 
     <style>
         body {
-            font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+            font-family: 'Google Sans', 'Plus Jakarta Sans', 'Space Grotesk', system-ui, -apple-system, sans-serif;
             background-color: #111111;
         }
         .font-anton { font-family: 'Anton', Impact, sans-serif; letter-spacing: 0.02em; }
+        .font-google-sans { font-family: 'Google Sans', 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif; }
         .shadow-brutal { box-shadow: 4px 4px 0 0 #000; }
         .shadow-brutal-sm { box-shadow: 2px 2px 0 0 #000; }
 
@@ -806,7 +807,7 @@
                             </button>` : ''}
                         </div>
                     </div>
-                    <h3 class="dc-heading font-anton text-xl uppercase leading-snug">${esc(poll.question)}</h3>
+                    <h3 class="dc-heading font-google-sans font-bold text-base sm:text-lg leading-snug tracking-tight">${esc(poll.question)}</h3>
                     <div class="space-y-2">
                         ${opts.map((opt, idx) => {
                             const votes = Number(opt.votes || 0);
