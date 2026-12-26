@@ -212,8 +212,8 @@
             </div>
         </div>
 
-        <!-- 3-COLUMN BALANCED LAPTOP LAYOUT (Left Profile | Narrower Feed | Right People) -->
-        <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr_290px] gap-5 items-start">
+        <!-- BALANCED LAPTOP LAYOUT (2-col when signed out | 3-col when signed in with Left Profile!) -->
+        <div id="devcircle-layout-grid" class="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-5 items-start">
 
             <!-- LEFT PANEL: MY PROFILE CARD (Strictly laptop only; never shown on phone!) -->
             <aside id="left-profile-panel" class="hidden flex-col gap-4 lg:sticky lg:top-28">
@@ -1155,6 +1155,11 @@
                     document.getElementById('poll-composer')?.classList.remove('hidden');
                     const lp = document.getElementById('left-profile-panel');
                     if (lp) lp.classList.add('lg:flex');
+                    const grid = document.getElementById('devcircle-layout-grid');
+                    if (grid) {
+                        grid.classList.remove('lg:grid-cols-[1fr_300px]');
+                        grid.classList.add('lg:grid-cols-[260px_1fr_290px]');
+                    }
                     document.getElementById('mobile-profile-bar')?.classList.remove('hidden');
                     document.getElementById('guest-signin-bar')?.classList.add('hidden');
 
