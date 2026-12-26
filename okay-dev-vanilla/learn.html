@@ -1034,6 +1034,53 @@
             renderCourseChips(filtered);
         }
 
+        const LEARN_SAVED_KEY = 'devengers_learn_saved';
+        let savedCourseIds = new Set((() => {
+            try { return JSON.parse(localStorage.getItem(LEARN_SAVED_KEY) || '[]'); } catch (e) { return []; }
+        })());
+
+        function toggleSaveCourse(courseId, e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const key = String(courseId);
+            if (savedCourseIds.has(key)) {
+                savedCourseIds.delete(key);
+                showToast('Removed from favorites.', '♡');
+            } else {
+                savedCourseIds.add(key);
+                showToast('Saved to favorites!', '♥');
+            }
+            try { localStorage.setItem(LEARN_SAVED_KEY, JSON.stringify(Array.from(savedCourseIds))); } catch (err) {}
+            applyFilters();
+        }
+
+        async function shareCourse(courseId, e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const c = allCourses.find(x => String(x.id) === String(courseId));
+            if (!c) return;
+            const shareUrl = c.destination_url || window.location.href;
+            const shareText = `${c.title} (${c.provider || 'Devengers'}) — Free on Devengers Learn`;
+            try {
+                if (navigator.share) {
+                    await navigator.share({ title: c.title, text: shareText, url: shareUrl });
+                    return;
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+            }
+            try {
+                await navigator.clipboard.writeText(shareUrl);
+                showToast('Course link copied!', '↗');
+            } catch (err) {
+                showToast('Could not copy link.', '⚠️');
+            }
+        }
+
+        function completeBadgeSvg(isDone) {
+            return isDone
+                ? `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="#000" stroke="#000"/><path d="M8 12.5l2.7 2.7 5.5-6" stroke="#CDFF29" stroke-width="2.6"/></svg>`
+                : `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 12.4l2.3 2.3 4.8-5.1" opacity="0.55"/></svg>`;
+        }
+
         function renderCourseChips(courses) {
             const grid = document.getElementById('learn-courses-grid');
             const empty = document.getElementById('courses-empty-state');
@@ -1045,6 +1092,7 @@
             empty.classList.add('hidden');
             grid.innerHTML = courses.map(c => {
                 const isDone = completedCourseIds.has(c.id);
+                const isSaved = savedCourseIds.has(String(c.id));
                 const dotColor = TRACK_COLORS[c.category] || '#CDFF29';
                 const typeText = c.type === 'pdf' ? 'PDF' : c.type === 'doc' ? 'DOCS' : 'FREE';
                 const firstLine = (c.what_you_learn || '').split('\n').map(l => l.replace(/^[•\-\*]\s*/, '').trim()).find(Boolean) || c.what_you_get || 'Free structured resource';
@@ -1060,10 +1108,25 @@
                                 <span class="px-2 py-0.5 rounded-md bg-black text-white font-mono text-[9.5px] font-black uppercase">${typeText}</span>
                                 ${c.has_certificate ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-500 text-[9px] font-mono font-bold uppercase">Cert</span>` : ''}
                             </div>
-                            <button type="button" onclick="toggleCourseCompleted('${escapeHtml(c.id)}', event)"
-                                class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold border ${isDone ? 'bg-[#CDFF29] text-black border-black' : 'bg-black/40 text-gray-400 border-zinc-700 hover:border-[#CDFF29]'} cursor-pointer shrink-0">
-                                ${isDone ? '✓ Done' : '○'}
-                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="toggleSaveCourse('${escapeHtml(c.id)}', event)" aria-label="Save course" title="Save"
+                                    class="w-7 h-7 rounded-full bg-white hover:bg-[#FFE4E6] text-black border border-black/80 flex items-center justify-center cursor-pointer transition-colors">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${isSaved ? '#EF4444' : 'none'}" stroke="${isSaved ? '#EF4444' : '#000000'}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                    </svg>
+                                </button>
+                                <button type="button" onclick="shareCourse('${escapeHtml(c.id)}', event)" aria-label="Share course" title="Share"
+                                    class="w-7 h-7 rounded-full bg-white hover:bg-[#CDFF29] text-black border border-black/80 flex items-center justify-center cursor-pointer transition-colors">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                                    </svg>
+                                </button>
+                                <button type="button" onclick="toggleCourseCompleted('${escapeHtml(c.id)}', event)" aria-label="Mark Complete" title="${isDone ? 'Completed' : 'Mark Complete'}"
+                                    class="w-7 h-7 rounded-full border flex items-center justify-center cursor-pointer transition-colors ${isDone ? 'bg-[#CDFF29] text-black border-black' : 'bg-white text-black border-black/80 hover:bg-[#CDFF29]'}">
+                                    ${completeBadgeSvg(isDone)}
+                                </button>
+                            </div>
                         </div>
 
                         <h3 class="chip-title font-bold text-sm sm:text-base text-white leading-snug line-clamp-2">${escapeHtml(c.title)}</h3>
