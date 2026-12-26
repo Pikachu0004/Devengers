@@ -718,6 +718,20 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.path = '/Assets/' + self.path[len('/Assest/'):]
             path = urllib.parse.urlparse(self.path).path
 
+        # Proper HEAD responses for WhatsApp / Meta / Telegram link-preview crawlers
+        if path.startswith('/api/og/') and path.endswith('.png'):
+            self.send_response(200)
+            self.send_header('Content-Type', 'image/png')
+            self.send_header('Cache-Control', 'public, max-age=1800, s-maxage=3600')
+            self.end_headers()
+            return
+        if path.startswith(('/o/', '/poll/', '/post/', '/u/')):
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Cache-Control', 'public, max-age=120, s-maxage=300')
+            self.end_headers()
+            return
+
         # UptimeRobot / health-check: respond 200 OK for any /api/ HEAD request
         # without executing the full handler (HEAD must not send a body)
         if path.startswith('/api/'):
