@@ -130,6 +130,13 @@
         @media (min-width: 640px) {
             .cat-peek-shell { margin-bottom: -18px; }
         }
+        @media (min-width: 1024px) {
+            /* Laptop: pull cat up cleanly between LEARN MORE. and Completed 00! */
+            .cat-peek-shell {
+                margin-top: -124px;
+                margin-bottom: -19px;
+            }
+        }
         .cat-peek-img {
             width: 196px;
             height: auto;
@@ -139,7 +146,7 @@
             .cat-peek-img { width: 248px; }
         }
         @media (min-width: 1024px) {
-            .cat-peek-img { width: 280px; }
+            .cat-peek-img { width: 268px; }
         }
 
         /* Canva-style Track Cards */
@@ -334,9 +341,9 @@
             </div>
 
             <!-- 2-Column Split: Left (Big LEARN MORE + sub-text) | Right (Square Completed 00 Card) -->
-            <div class="flex items-end justify-between gap-3 px-1">
-                <div class="min-w-0 max-w-[70%] sm:max-w-2xl">
-                    <h1 class="learn-heading font-anton text-5xl sm:text-7xl lg:text-[106px] text-white uppercase leading-[0.9] select-none tracking-tight text-left">
+            <div class="flex items-end lg:items-center justify-between gap-3 px-1 lg:pb-8">
+                <div class="min-w-0 max-w-[70%] sm:max-w-2xl lg:max-w-[44%]">
+                    <h1 class="learn-heading font-anton text-5xl sm:text-7xl lg:text-[98px] text-white uppercase leading-[0.9] select-none tracking-tight text-left">
                         LEARN MORE<span class="text-[#7B42F6] ml-1.5 inline-block" style="-webkit-text-stroke: 2px #000;">.</span>
                     </h1>
                     <p class="learn-muted text-gray-300 text-xs sm:text-sm md:text-base leading-snug mt-2 text-left">
@@ -345,9 +352,7 @@
                 </div>
 
                 <!-- Right Side: Square Completed Card (2-digit Bold Anton Number) -->
-                <div class="flex flex-col items-end gap-2 shrink-0">
-                    <img src="Assets/learn/headphones.webp?v=2" alt="" aria-hidden="true"
-                        class="hidden md:block art-sticker art-headphones float-headphones w-20 lg:w-24 h-auto -mb-1">
+                <div class="flex flex-col items-end shrink-0">
                     <div class="learn-surface bg-zinc-900 border-2 border-black rounded-2xl w-[78px] h-[78px] sm:w-[92px] sm:h-[92px] p-2 shadow-brutal-sm flex flex-col items-center justify-center text-center gap-0.5">
                         <span class="learn-muted text-[8.5px] sm:text-[9.5px] font-mono font-bold uppercase tracking-widest text-gray-400">Completed</span>
                         <span id="stat-user-completed" class="font-anton text-3xl sm:text-4xl text-[#00D2FF] leading-none">00</span>
@@ -407,94 +412,100 @@
                         <span class="learn-muted text-[11px] font-mono text-gray-400">Tap any card to open</span>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5" id="track-cards-grid">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5" id="track-cards-grid">
                         <button type="button" onclick="openTrack('all')" data-cat="all"
-                            class="track-card rounded-2xl p-3.5 sm:p-4 text-left flex flex-col justify-between min-h-[112px] sm:min-h-[126px] cursor-pointer"
+                            class="track-card rounded-2xl p-3.5 sm:p-5 lg:p-6 text-left flex flex-col justify-between min-h-[112px] sm:min-h-[140px] lg:min-h-[176px] cursor-pointer"
                             style="background:#CDFF29;">
                             <div class="flex items-center justify-between w-full">
-                                <span class="w-8 h-8 rounded-xl bg-black text-[#CDFF29] flex items-center justify-center">
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                <span class="w-8 h-8 lg:w-11 lg:h-11 rounded-xl bg-black text-[#CDFF29] flex items-center justify-center">
+                                    <svg class="w-4 h-4 lg:w-5 lg:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                                 </span>
-                                <span class="track-count text-[10px] font-mono font-black bg-black/15 px-1.5 py-0.5 rounded-md" data-count-for="all">—</span>
+                                <span class="track-count text-[10px] lg:text-xs font-mono font-black bg-black/15 px-2 py-0.5 rounded-md" data-count-for="all">—</span>
                             </div>
-                            <div class="mt-2">
-                                <div class="font-anton text-lg sm:text-xl uppercase leading-none">All</div>
-                                <div class="text-[10px] font-bold opacity-75 mt-0.5">Every Track</div>
+                            <div class="mt-2 lg:mt-4">
+                                <div class="font-anton text-lg sm:text-xl lg:text-3xl uppercase leading-none">All Tracks</div>
+                                <div class="text-[10px] lg:text-xs font-bold opacity-80 mt-1">Browse every free course, official doc &amp; PDF in one place.</div>
+                                <div class="hidden lg:inline-flex items-center gap-1 mt-3 text-[11px] font-mono font-black uppercase bg-black text-[#CDFF29] px-3 py-1 rounded-full">Explore Track &rarr;</div>
                             </div>
                         </button>
 
                         <button type="button" onclick="openTrack('Web Development')" data-cat="Web Development"
-                            class="track-card rounded-2xl p-3.5 sm:p-4 text-left flex flex-col justify-between min-h-[112px] sm:min-h-[126px] cursor-pointer"
+                            class="track-card rounded-2xl p-3.5 sm:p-5 lg:p-6 text-left flex flex-col justify-between min-h-[112px] sm:min-h-[140px] lg:min-h-[176px] cursor-pointer"
                             style="background:#BDE6FF;">
                             <div class="flex items-center justify-between w-full">
-                                <span class="w-8 h-8 rounded-xl bg-black text-[#BDE6FF] flex items-center justify-center">
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                                <span class="w-8 h-8 lg:w-11 lg:h-11 rounded-xl bg-black text-[#BDE6FF] flex items-center justify-center">
+                                    <svg class="w-4 h-4 lg:w-5 lg:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
                                 </span>
-                                <span class="track-count text-[10px] font-mono font-black bg-black/15 px-1.5 py-0.5 rounded-md" data-count-for="Web Development">—</span>
+                                <span class="track-count text-[10px] lg:text-xs font-mono font-black bg-black/15 px-2 py-0.5 rounded-md" data-count-for="Web Development">—</span>
                             </div>
-                            <div class="mt-2">
-                                <div class="font-anton text-lg sm:text-xl uppercase leading-none">Web Dev</div>
-                                <div class="text-[10px] font-bold opacity-75 mt-0.5">Frontend &amp; Fullstack</div>
+                            <div class="mt-2 lg:mt-4">
+                                <div class="font-anton text-lg sm:text-xl lg:text-3xl uppercase leading-none">Web Dev</div>
+                                <div class="text-[10px] lg:text-xs font-bold opacity-80 mt-1">HTML, CSS, JavaScript, React, Node.js &amp; MDN docs.</div>
+                                <div class="hidden lg:inline-flex items-center gap-1 mt-3 text-[11px] font-mono font-black uppercase bg-black text-[#BDE6FF] px-3 py-1 rounded-full">Explore Track &rarr;</div>
                             </div>
                         </button>
 
                         <button type="button" onclick="openTrack('DSA & Algorithms')" data-cat="DSA & Algorithms"
-                            class="track-card rounded-2xl p-3.5 sm:p-4 text-left flex flex-col justify-between min-h-[112px] sm:min-h-[126px] cursor-pointer"
+                            class="track-card rounded-2xl p-3.5 sm:p-5 lg:p-6 text-left flex flex-col justify-between min-h-[112px] sm:min-h-[140px] lg:min-h-[176px] cursor-pointer"
                             style="background:#DCD0FF;">
                             <div class="flex items-center justify-between w-full">
-                                <span class="w-8 h-8 rounded-xl bg-black text-[#DCD0FF] flex items-center justify-center">
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                                <span class="w-8 h-8 lg:w-11 lg:h-11 rounded-xl bg-black text-[#DCD0FF] flex items-center justify-center">
+                                    <svg class="w-4 h-4 lg:w-5 lg:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                                 </span>
-                                <span class="track-count text-[10px] font-mono font-black bg-black/15 px-1.5 py-0.5 rounded-md" data-count-for="DSA & Algorithms">—</span>
+                                <span class="track-count text-[10px] lg:text-xs font-mono font-black bg-black/15 px-2 py-0.5 rounded-md" data-count-for="DSA & Algorithms">—</span>
                             </div>
-                            <div class="mt-2">
-                                <div class="font-anton text-lg sm:text-xl uppercase leading-none">DSA</div>
-                                <div class="text-[10px] font-bold opacity-75 mt-0.5">Patterns &amp; Algo</div>
+                            <div class="mt-2 lg:mt-4">
+                                <div class="font-anton text-lg sm:text-xl lg:text-3xl uppercase leading-none">DSA</div>
+                                <div class="text-[10px] lg:text-xs font-bold opacity-80 mt-1">Trees, graphs, dynamic programming &amp; interview prep.</div>
+                                <div class="hidden lg:inline-flex items-center gap-1 mt-3 text-[11px] font-mono font-black uppercase bg-black text-[#DCD0FF] px-3 py-1 rounded-full">Explore Track &rarr;</div>
                             </div>
                         </button>
 
                         <button type="button" onclick="openTrack('AI & Machine Learning')" data-cat="AI & Machine Learning"
-                            class="track-card rounded-2xl p-3.5 sm:p-4 text-left flex flex-col justify-between min-h-[112px] sm:min-h-[126px] cursor-pointer"
+                            class="track-card rounded-2xl p-3.5 sm:p-5 lg:p-6 text-left flex flex-col justify-between min-h-[112px] sm:min-h-[140px] lg:min-h-[176px] cursor-pointer"
                             style="background:#FFA67F;">
                             <div class="flex items-center justify-between w-full">
-                                <span class="w-8 h-8 rounded-xl bg-black text-[#FFA67F] flex items-center justify-center">
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/></svg>
+                                <span class="w-8 h-8 lg:w-11 lg:h-11 rounded-xl bg-black text-[#FFA67F] flex items-center justify-center">
+                                    <svg class="w-4 h-4 lg:w-5 lg:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/></svg>
                                 </span>
-                                <span class="track-count text-[10px] font-mono font-black bg-black/15 px-1.5 py-0.5 rounded-md" data-count-for="AI & Machine Learning">—</span>
+                                <span class="track-count text-[10px] lg:text-xs font-mono font-black bg-black/15 px-2 py-0.5 rounded-md" data-count-for="AI & Machine Learning">—</span>
                             </div>
-                            <div class="mt-2">
-                                <div class="font-anton text-lg sm:text-xl uppercase leading-none">AI / ML</div>
-                                <div class="text-[10px] font-bold opacity-75 mt-0.5">LLMs &amp; Data</div>
+                            <div class="mt-2 lg:mt-4">
+                                <div class="font-anton text-lg sm:text-xl lg:text-3xl uppercase leading-none">AI / ML</div>
+                                <div class="text-[10px] lg:text-xs font-bold opacity-80 mt-1">Python, neural networks, LLMs &amp; data science guides.</div>
+                                <div class="hidden lg:inline-flex items-center gap-1 mt-3 text-[11px] font-mono font-black uppercase bg-black text-[#FFA67F] px-3 py-1 rounded-full">Explore Track &rarr;</div>
                             </div>
                         </button>
 
                         <button type="button" onclick="openTrack('Core CS & Systems')" data-cat="Core CS & Systems"
-                            class="track-card rounded-2xl p-3.5 sm:p-4 text-left flex flex-col justify-between min-h-[112px] sm:min-h-[126px] cursor-pointer"
+                            class="track-card rounded-2xl p-3.5 sm:p-5 lg:p-6 text-left flex flex-col justify-between min-h-[112px] sm:min-h-[140px] lg:min-h-[176px] cursor-pointer"
                             style="background:#C4F1BE;">
                             <div class="flex items-center justify-between w-full">
-                                <span class="w-8 h-8 rounded-xl bg-black text-[#C4F1BE] flex items-center justify-center">
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                                <span class="w-8 h-8 lg:w-11 lg:h-11 rounded-xl bg-black text-[#C4F1BE] flex items-center justify-center">
+                                    <svg class="w-4 h-4 lg:w-5 lg:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
                                 </span>
-                                <span class="track-count text-[10px] font-mono font-black bg-black/15 px-1.5 py-0.5 rounded-md" data-count-for="Core CS & Systems">—</span>
+                                <span class="track-count text-[10px] lg:text-xs font-mono font-black bg-black/15 px-2 py-0.5 rounded-md" data-count-for="Core CS & Systems">—</span>
                             </div>
-                            <div class="mt-2">
-                                <div class="font-anton text-lg sm:text-xl uppercase leading-none">Core CS</div>
-                                <div class="text-[10px] font-bold opacity-75 mt-0.5">OS, DBMS &amp; CN</div>
+                            <div class="mt-2 lg:mt-4">
+                                <div class="font-anton text-lg sm:text-xl lg:text-3xl uppercase leading-none">Core CS</div>
+                                <div class="text-[10px] lg:text-xs font-bold opacity-80 mt-1">Operating systems, DBMS, computer networks &amp; Linux.</div>
+                                <div class="hidden lg:inline-flex items-center gap-1 mt-3 text-[11px] font-mono font-black uppercase bg-black text-[#C4F1BE] px-3 py-1 rounded-full">Explore Track &rarr;</div>
                             </div>
                         </button>
 
                         <button type="button" onclick="openTrack('Cheatsheets & PDFs')" data-cat="Cheatsheets & PDFs"
-                            class="track-card rounded-2xl p-3.5 sm:p-4 text-left flex flex-col justify-between min-h-[112px] sm:min-h-[126px] cursor-pointer"
+                            class="track-card rounded-2xl p-3.5 sm:p-5 lg:p-6 text-left flex flex-col justify-between min-h-[112px] sm:min-h-[140px] lg:min-h-[176px] cursor-pointer"
                             style="background:#FFE58F;">
                             <div class="flex items-center justify-between w-full">
-                                <span class="w-8 h-8 rounded-xl bg-black text-[#FFE58F] flex items-center justify-center">
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                <span class="w-8 h-8 lg:w-11 lg:h-11 rounded-xl bg-black text-[#FFE58F] flex items-center justify-center">
+                                    <svg class="w-4 h-4 lg:w-5 lg:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                                 </span>
-                                <span class="track-count text-[10px] font-mono font-black bg-black/15 px-1.5 py-0.5 rounded-md" data-count-for="Cheatsheets & PDFs">—</span>
+                                <span class="track-count text-[10px] lg:text-xs font-mono font-black bg-black/15 px-2 py-0.5 rounded-md" data-count-for="Cheatsheets & PDFs">—</span>
                             </div>
-                            <div class="mt-2">
-                                <div class="font-anton text-lg sm:text-xl uppercase leading-none">PDFs</div>
-                                <div class="text-[10px] font-bold opacity-75 mt-0.5">Cheat Sheets</div>
+                            <div class="mt-2 lg:mt-4">
+                                <div class="font-anton text-lg sm:text-xl lg:text-3xl uppercase leading-none">PDFs</div>
+                                <div class="text-[10px] lg:text-xs font-bold opacity-80 mt-1">Downloadable revision notes, books &amp; quick cheatsheets.</div>
+                                <div class="hidden lg:inline-flex items-center gap-1 mt-3 text-[11px] font-mono font-black uppercase bg-black text-[#FFE58F] px-3 py-1 rounded-full">Explore Track &rarr;</div>
                             </div>
                         </button>
                     </div>
