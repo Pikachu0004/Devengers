@@ -737,7 +737,7 @@
 
                             <!-- Interactive Crop Tool Trigger -->
                             <div class="flex flex-col gap-1.5 justify-end">
-                                <button type="button" onclick="openCropModal()" class="w-full py-2.5 px-4 rounded-xl border-2 border-[#CDFF29] bg-[#CDFF29]/10 hover:bg-[#CDFF29] text-black hover:text-black font-mono text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-brutal-sm">
+                                <button type="button" onclick="openCropModal()" class="w-full py-2.5 px-4 rounded-xl border-2 border-[#CDFF29] bg-[#CDFF29]/10 hover:bg-[#CDFF29] text-[#CDFF29] hover:text-black font-mono text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-brutal-sm">
                                     <span>✂️ Crop &amp; Position to 16:9</span>
                                 </button>
                             </div>
@@ -1229,7 +1229,7 @@
                             return fallbackTile;
                         }
 
-                        return `<img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(org)}" class="w-full h-full object-contain" onerror="this.onerror=null; this.parentElement.innerHTML=\`${fallbackTile}\`;">`;
+                        return `<img src="${escapeHtml(logoSrc)}" alt="${escapeHtml(org)}" class="w-full h-full object-contain" data-fallback-initial="${escapeHtml(initial)}" data-fallback-bg="${escapeHtml(bgClass)}" onerror="this.onerror=null; const d=document.createElement('div'); d.className='w-full h-full rounded bg-gradient-to-br '+this.dataset.fallbackBg+' border flex items-center justify-center text-white font-black text-sm select-none'; d.textContent=this.dataset.fallbackInitial; this.parentElement.replaceChildren(d);">`;
                     }
 
                     const fallbackLogo = e.org_logo || e.thumbnail || 'Assets/devengers-logo.png';
@@ -2028,7 +2028,7 @@
                 prize_description: document.getElementById('field-prize-desc').value.trim(),
                 reg_fee: parseFloat(document.getElementById('field-reg-fee').value || 0),
                 destination_url: document.getElementById('field-dest-url').value.trim(),
-                status: document.querySelector('input[name="modal-status"]:checked').value,
+                status: document.querySelector('input[name="modal-status"]:checked')?.value || 'published',
                 is_featured: Boolean(document.getElementById('field-is-featured')?.checked)
             };
 

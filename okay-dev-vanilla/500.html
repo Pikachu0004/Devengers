@@ -295,19 +295,23 @@
                 const resp = await fetch('/api/auth/me?ping=' + Date.now(), { method: 'GET', cache: 'no-store' });
                 const elapsed = Math.round(performance.now() - startTime);
 
-                resBox.classList.remove('hidden', 'bg-[#FF3366]', 'text-white', 'bg-[#CDFF29]', 'text-black', 'bg-yellow-400');
-                if (resp.ok) {
-                    resBox.classList.add('bg-[#CDFF29]', 'text-black');
-                    resBox.innerHTML = `<span>🟢</span><span>Server Core Online! Response time: ${elapsed}ms. Safe to reload!</span>`;
-                } else {
-                    resBox.classList.add('bg-yellow-400', 'text-black');
-                    resBox.innerHTML = `<span>🟡</span><span>Core Gateway Status ${resp.status} (${elapsed}ms). Nanobots still recalibrating.</span>`;
+                if (resBox) {
+                    resBox.classList.remove('hidden', 'bg-[#FF3366]', 'text-white', 'bg-[#CDFF29]', 'text-black', 'bg-yellow-400');
+                    if (resp.ok) {
+                        resBox.classList.add('bg-[#CDFF29]', 'text-black');
+                        resBox.innerHTML = `<span>🟢</span><span>Server Core Online! Response time: ${elapsed}ms. Safe to reload!</span>`;
+                    } else {
+                        resBox.classList.add('bg-yellow-400', 'text-black');
+                        resBox.innerHTML = `<span>🟡</span><span>Core Gateway Status ${resp.status} (${elapsed}ms). Nanobots still recalibrating.</span>`;
+                    }
                 }
             } catch (err) {
                 const elapsed = Math.round(performance.now() - startTime);
-                resBox.classList.remove('hidden', 'bg-[#CDFF29]', 'text-black', 'bg-yellow-400');
-                resBox.classList.add('bg-[#FF3366]', 'text-white');
-                resBox.innerHTML = `<span>🔴</span><span>Core offline (${elapsed}ms). Stand by while servers reboot.</span>`;
+                if (resBox) {
+                    resBox.classList.remove('hidden', 'bg-[#CDFF29]', 'text-black', 'bg-yellow-400');
+                    resBox.classList.add('bg-[#FF3366]', 'text-white');
+                    resBox.innerHTML = `<span>🔴</span><span>Core offline (${elapsed}ms). Stand by while servers reboot.</span>`;
+                }
             } finally {
                 if (text) text.textContent = 'Test Server Ping';
             }

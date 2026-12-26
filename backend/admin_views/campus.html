@@ -611,8 +611,11 @@
         }
 
         async function handleLogout() {
-            await logout();
-            window.location.href = 'login.html';
+            if (window.DevengersAuth && window.DevengersAuth.logout) {
+                await window.DevengersAuth.logout();
+            } else {
+                window.location.href = 'login.html';
+            }
         }
 
         // Summary Counters
