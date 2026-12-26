@@ -2921,6 +2921,46 @@ body.theme-peach .dev-pixel-label {
     75%, 100% { opacity: 0; }
 }
 
+/* ==========================================================================
+   Seamless App-Like Navigation (Cross-Document View Transitions)
+   SEO-safe progressive enhancement — navbar stays anchored across pages.
+   ========================================================================== */
+@view-transition {
+    navigation: auto;
+}
+
+.devengers-navbar-fixed {
+    view-transition-name: devengers-navbar;
+}
+
+@keyframes dv-page-fade-out {
+    from { opacity: 1; }
+    to   { opacity: 0.92; }
+}
+
+@keyframes dv-page-fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+::view-transition-old(root) {
+    animation: dv-page-fade-out 120ms ease-out both;
+}
+
+::view-transition-new(root) {
+    animation: dv-page-fade-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-old(devengers-navbar),
+::view-transition-new(devengers-navbar) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+}
+
 
 
 

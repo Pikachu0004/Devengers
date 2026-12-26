@@ -1602,3 +1602,77 @@ document.addEventListener('error', function(e) {
 
     setInterval(showPopup, DELAY_MS);
 })();
+
+/* ==========================================================================
+   Seamless Navigation Prefetcher (Speculation Rules + Hover/Touch Fallback)
+   Prefetches static HTML from Vercel edge CDN only — zero Render API load.
+   ========================================================================== */
+(function initSeamlessPrefetch() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (window.location.pathname.startsWith('/dvg-studio-')) return;
+
+    const EXCLUDED = ['/api/', '/dvg-studio-', '/logout', '/login', '/register', '/settings', '/o/'];
+    const prefetched = new Set();
+
+    function isEligiblePath(url) {
+        if (!url || url.origin !== window.location.origin) return false;
+        const p = url.pathname || '';
+        if (p === window.location.pathname && url.search === window.location.search) return false;
+        if (/\.(pdf|zip|png|jpe?g|webp|svg|css|js|json|xml|ico)$/i.test(p)) return false;
+        if (EXCLUDED.some(ex => p.startsWith(ex))) return false;
+        return true;
+    }
+
+    // 1. Native Speculation Rules API (Chrome/Edge) for near-instant transitions
+    try {
+        if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+            const spec = document.createElement('script');
+            spec.type = 'speculationrules';
+            spec.textContent = JSON.stringify({
+                prefetch: [{
+                    where: {
+                        and: [
+                            { href_matches: '/*' },
+                            { not: { href_matches: '/api/*' } },
+                            { not: { href_matches: '/dvg-studio-*' } },
+                            { not: { href_matches: '/o/*' } },
+                            { not: { href_matches: '/login*' } },
+                            { not: { href_matches: '/register*' } },
+                            { not: { href_matches: '/settings*' } },
+                            { not: { href_matches: '/logout*' } },
+                            { not: { selector_matches: '[download], [target="_blank"], [data-no-prefetch]' } }
+                        ]
+                    },
+                    eagerness: 'moderate'
+                }]
+            });
+            document.head.appendChild(spec);
+            return;
+        }
+    } catch (_) {}
+
+    // 2. Lightweight hover/touch fallback for Safari & Firefox
+    function prefetchLink(anchor) {
+        if (!anchor || !anchor.href) return;
+        if (anchor.hasAttribute('download') || anchor.target === '_blank' || anchor.hasAttribute('data-no-prefetch')) return;
+        let url;
+        try { url = new URL(anchor.href, window.location.origin); } catch (_) { return; }
+        if (!isEligiblePath(url)) return;
+        const key = url.pathname + url.search;
+        if (prefetched.has(key)) return;
+        prefetched.add(key);
+
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.as = 'document';
+        link.href = key;
+        document.head.appendChild(link);
+    }
+
+    const onIntent = (e) => {
+        const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (a) prefetchLink(a);
+    };
+    document.addEventListener('pointerenter', onIntent, { capture: true, passive: true });
+    document.addEventListener('touchstart', onIntent, { capture: true, passive: true });
+})();
