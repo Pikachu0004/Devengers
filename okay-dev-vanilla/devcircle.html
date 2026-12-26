@@ -741,13 +741,71 @@
             return Boolean(currentUser && String(currentUser.role || '').toLowerCase() === 'admin');
         }
 
-        async function adminDeletePost(postId) {
-            if (!isAdmin()) return;
-            if (!confirm('Delete this post permanently?')) return;
+        function canDeleteItem(ownerId) {
+            if (!currentUser) return false;
+            if (isAdmin()) return true;
+            return Boolean(ownerId && String(currentUser.id || '') === String(ownerId));
+        }
+
+        function confirmDeleteModal(title, message) {
+            return new Promise((resolve) => {
+                const existing = document.getElementById('dc-delete-confirm-modal');
+                if (existing) existing.remove();
+                const isLight = document.documentElement.getAttribute('data-theme') === 'peach';
+                const overlay = document.createElement('div');
+                overlay.id = 'dc-delete-confirm-modal';
+                overlay.setAttribute('role', 'alertdialog');
+                overlay.setAttribute('aria-modal', 'true');
+                overlay.setAttribute('aria-label', title || 'Confirm delete');
+                overlay.style.cssText = 'position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,0.68);backdrop-filter:blur(6px);';
+                const cardBg = isLight ? '#FFFFFF' : '#15151b';
+                const cardInk = isLight ? '#18181B' : '#FFFFFF';
+                const subInk = isLight ? '#52525B' : '#A1A1AA';
+                const cancelBg = isLight ? '#F4F4F5' : 'rgba(255,255,255,0.08)';
+                const cancelInk = isLight ? '#18181B' : '#E4E4E7';
+                overlay.innerHTML = `
+                    <div style="width:100%;max-width:360px;background:${cardBg};color:${cardInk};border:3px solid #000;border-radius:22px;padding:24px;box-shadow:6px 6px 0 #000;text-align:center;">
+                        <div style="width:48px;height:48px;border-radius:14px;background:#FFE4E6;color:#E11D48;border:2px solid #000;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                        </div>
+                        <h3 style="margin:0 0 6px;font-size:18px;font-weight:900;letter-spacing:-0.02em;color:${cardInk};">${esc(title || 'Delete item?')}</h3>
+                        <p style="margin:0 0 18px;font-size:12.5px;line-height:1.45;color:${subInk};">${esc(message || 'This action cannot be undone.')}</p>
+                        <div style="display:flex;gap:10px;">
+                            <button type="button" id="dc-del-cancel" style="flex:1;padding:10px 14px;border-radius:12px;background:${cancelBg};color:${cancelInk};border:2px solid #000;font-weight:800;font-size:12px;text-transform:uppercase;cursor:pointer;">Cancel</button>
+                            <button type="button" id="dc-del-confirm" style="flex:1;padding:10px 14px;border-radius:12px;background:#E11D48;color:#FFFFFF;border:2px solid #000;font-weight:900;font-size:12px;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 #000;">Delete</button>
+                        </div>
+                    </div>
+                `;
+                const finish = (ok) => {
+                    document.removeEventListener('keydown', onKey);
+                    overlay.remove();
+                    resolve(ok);
+                };
+                const onKey = (ev) => { if (ev.key === 'Escape') finish(false); };
+                document.addEventListener('keydown', onKey);
+                overlay.addEventListener('click', (ev) => { if (ev.target === overlay) finish(false); });
+                document.body.appendChild(overlay);
+                overlay.querySelector('#dc-del-cancel').addEventListener('click', () => finish(false));
+                overlay.querySelector('#dc-del-confirm').addEventListener('click', () => finish(true));
+            });
+        }
+
+        async function adminDeletePost(postId, ownerId) {
+            if (!canDeleteItem(ownerId)) {
+                showToast('You can only delete your own post.', '🔒');
+                return;
+            }
+            const ok = await confirmDeleteModal('Delete this post?', 'This post and its comments will be removed permanently.');
+            if (!ok) return;
+            const endpoint = isAdmin()
+                ? `/api/admin/devcircle/posts/${encodeURIComponent(postId)}`
+                : `/api/devcircle/posts/${encodeURIComponent(postId)}`;
             try {
-                const res = await fetch(`/api/admin/devcircle/posts/${encodeURIComponent(postId)}`, { method: 'DELETE' });
+                const res = await fetch(endpoint, { method: 'DELETE' });
                 const data = await res.json();
                 if (res.ok && data.success) {
+                    postsCache = postsCache.filter(x => String(x.id) !== String(postId));
+                    try { localStorage.setItem('dvg_dc_posts_v1', JSON.stringify(postsCache)); } catch (_) {}
                     showToast('Post deleted!', '🗑️');
                     loadPosts();
                 } else {
@@ -756,19 +814,44 @@
             } catch (e) { showToast('Network error.', '⚠️'); }
         }
 
-        async function adminDeletePoll(pollId) {
-            if (!isAdmin()) return;
-            if (!confirm('Delete this poll permanently?')) return;
+        async function adminDeletePoll(pollId, ownerId) {
+            if (!canDeleteItem(ownerId)) {
+                showToast('You can only delete your own poll.', '🔒');
+                return;
+            }
+            const ok = await confirmDeleteModal('Delete this poll?', 'This poll and all votes will be removed permanently.');
+            if (!ok) return;
+            const endpoint = isAdmin()
+                ? `/api/admin/devcircle/polls/${encodeURIComponent(pollId)}`
+                : `/api/devcircle/polls/${encodeURIComponent(pollId)}`;
             try {
-                const res = await fetch(`/api/admin/devcircle/polls/${encodeURIComponent(pollId)}`, { method: 'DELETE' });
+                const res = await fetch(endpoint, { method: 'DELETE' });
                 const data = await res.json();
                 if (res.ok && data.success) {
+                    pollsCache = pollsCache.filter(x => String(x.id) !== String(pollId));
+                    try { localStorage.setItem('dvg_dc_polls_v1', JSON.stringify(pollsCache)); } catch (_) {}
                     showToast('Poll deleted!', '🗑️');
                     loadPolls();
                 } else {
                     showToast(data.error || 'Could not delete poll.', '⚠️');
                 }
             } catch (e) { showToast('Network error.', '⚠️'); }
+        }
+
+        async function deletePulseLive(pulseId, ownerId) {
+            if (!canDeleteItem(ownerId)) {
+                showToast('You can only delete your own pulse.', '🔒');
+                return;
+            }
+            if (!window.DevCircleLive || typeof window.DevCircleLive.deletePulse !== 'function') return;
+            const ok = await confirmDeleteModal('Delete this live pulse?', 'It will disappear instantly for everyone.');
+            if (!ok) return;
+            const res = await window.DevCircleLive.deletePulse(pulseId);
+            if (res && res.success) {
+                showToast('Pulse deleted!', '🗑️');
+            } else {
+                showToast((res && res.error) || 'Could not delete pulse.', '⚠️');
+            }
         }
 
         function requireLogin(msg = 'Please sign in first!') {
@@ -844,7 +927,13 @@
                                 ${it.user_id ? `<a href="/profile?u=${encodeURIComponent(it.user_id)}" class="dc-heading font-bold text-xs sm:text-sm truncate hover:text-[#7B42F6]">${esc(it.author_name || 'Dev')}</a>` : `<span class="dc-heading font-bold text-xs sm:text-sm truncate">${esc(it.author_name || 'Dev')}</span>`}
                                 <span class="px-2 py-0.5 rounded-full text-black border border-black font-mono text-[9.5px] font-black uppercase whitespace-nowrap shrink-0" style="background:${bg}">${esc(it.tag || 'Building')}</span>
                             </div>
-                            <span class="px-2 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[9.5px] font-black whitespace-nowrap shrink-0">${esc(_pulseTimeLeft(it.expiresAt))}</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="px-2 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[9.5px] font-black whitespace-nowrap shrink-0">${esc(_pulseTimeLeft(it.expiresAt))}</span>
+                                ${canDeleteItem(it.user_id) ? `<button type="button" onclick="deletePulseLive('${escJs(it.id)}', '${escJs(it.user_id || '')}')" aria-label="Delete pulse" title="${isAdmin() ? 'Admin: Delete pulse' : 'Delete your pulse'}"
+                                    class="w-7 h-7 rounded-lg bg-[#FFE4E6] hover:bg-[#E11D48] text-[#E11D48] hover:text-white border-2 border-black flex items-center justify-center cursor-pointer transition-colors shrink-0">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                </button>` : ''}
+                            </div>
                         </div>
                         <p class="dc-heading font-google-sans font-bold text-sm sm:text-base leading-snug break-words">${esc(it.text)}</p>
                         <div class="flex items-center gap-1.5 flex-wrap pt-1">
@@ -1037,7 +1126,7 @@
                                 </div>
                             </div>
                         ${(p.user_id && !p.is_anonymous) ? `</a>` : `</div>`}
-                        ${isAdmin() ? `<button type="button" onclick="adminDeletePost('${escJs(p.id)}')" aria-label="Delete post" title="Admin: Delete post"
+                        ${canDeleteItem(p.user_id) ? `<button type="button" onclick="adminDeletePost('${escJs(p.id)}', '${escJs(p.user_id || '')}')" aria-label="Delete post" title="${isAdmin() ? 'Admin: Delete post' : 'Delete your post'}"
                             class="w-8 h-8 rounded-xl bg-[#FFE4E6] hover:bg-[#E11D48] text-[#E11D48] hover:text-white border-2 border-black flex items-center justify-center cursor-pointer transition-colors shrink-0">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
                         </button>` : ''}
@@ -1483,7 +1572,7 @@
                                 class="w-9 h-9 rounded-xl bg-white hover:bg-[#CDFF29] text-black border-2 border-black flex items-center justify-center cursor-pointer transition-colors shrink-0">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                             </button>
-                            ${isAdmin() ? `<button type="button" onclick="adminDeletePoll('${escJs(poll.id)}')" aria-label="Delete poll" title="Admin: Delete poll"
+                            ${canDeleteItem(poll.user_id) ? `<button type="button" onclick="adminDeletePoll('${escJs(poll.id)}', '${escJs(poll.user_id || '')}')" aria-label="Delete poll" title="${isAdmin() ? 'Admin: Delete poll' : 'Delete your poll'}"
                                 class="w-9 h-9 rounded-xl bg-[#FFE4E6] hover:bg-[#E11D48] text-[#E11D48] hover:text-white border-2 border-black flex items-center justify-center cursor-pointer transition-colors shrink-0">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
                             </button>` : ''}

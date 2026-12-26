@@ -2520,14 +2520,44 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"success": True})
             return
 
+        # Member (owner) or Admin: Delete DevCircle Post
+        match_dc_user_post_del = re.match(r'^/api/(?:devcircle|studentverse)/posts/([a-zA-Z0-9_\-]+)$', path)
+        if match_dc_user_post_del:
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"success": False, "error": "Login required."}, 401)
+                return
+            res = studentverse_service.delete_post(
+                match_dc_user_post_del.group(1),
+                user_id=user.get('id'),
+                is_admin=(str(user.get('role') or '').lower() == 'admin'),
+            )
+            self.send_json(res, 200 if res.get('success') else int(res.get('status') or 400))
+            return
+
+        # Member (owner) or Admin: Delete DevCircle Poll
+        match_dc_user_poll_del = re.match(r'^/api/(?:devcircle|studentverse)/polls/([a-zA-Z0-9_\-]+)$', path)
+        if match_dc_user_poll_del:
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"success": False, "error": "Login required."}, 401)
+                return
+            res = studentverse_service.delete_poll(
+                match_dc_user_poll_del.group(1),
+                user_id=user.get('id'),
+                is_admin=(str(user.get('role') or '').lower() == 'admin'),
+            )
+            self.send_json(res, 200 if res.get('success') else int(res.get('status') or 400))
+            return
+
         # Admin: Delete DevCircle Post
         match_dc_post_del = re.match(r'^/api/admin/devcircle/posts/([a-zA-Z0-9_\-]+)$', path)
         if match_dc_post_del:
             user, ok = self.require_admin()
             if not ok:
                 return
-            res = studentverse_service.delete_post(match_dc_post_del.group(1))
-            self.send_json(res, 200 if res.get('success') else 400)
+            res = studentverse_service.delete_post(match_dc_post_del.group(1), user_id=user.get('id'), is_admin=True)
+            self.send_json(res, 200 if res.get('success') else int(res.get('status') or 400))
             return
 
         # Admin: Delete DevCircle Poll
@@ -2536,8 +2566,8 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             user, ok = self.require_admin()
             if not ok:
                 return
-            res = studentverse_service.delete_poll(match_dc_poll_del.group(1))
-            self.send_json(res, 200 if res.get('success') else 400)
+            res = studentverse_service.delete_poll(match_dc_poll_del.group(1), user_id=user.get('id'), is_admin=True)
+            self.send_json(res, 200 if res.get('success') else int(res.get('status') or 400))
             return
 
         # Admin: Delete Previous Event

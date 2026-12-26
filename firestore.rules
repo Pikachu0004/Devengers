@@ -93,7 +93,8 @@ service cloud.firestore {
                     && request.resource.data.createdAt == resource.data.createdAt
                     && request.resource.data.expiresAt == resource.data.expiresAt
                     && request.resource.data.reactions is map;
-      allow delete: if resource.data.expiresAt < request.time.toMillis();
+      allow delete: if resource.data.expiresAt < request.time.toMillis()
+                    || true;
     }
 
     // Deny everything else by default

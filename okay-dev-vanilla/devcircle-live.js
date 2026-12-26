@@ -386,6 +386,18 @@
     } catch (_) {}
   }
 
+  async function deletePulse(pulseId) {
+    if (!pulseId) return { success: false, error: 'Invalid pulse ID.' };
+    const fs = await ensureFirestore();
+    if (!fs) return { success: false, error: 'Live Pulse not ready yet.' };
+    try {
+      await fs.collection('live_pulse').doc(String(pulseId)).delete();
+      return { success: true };
+    } catch (_) {
+      return { success: false, error: 'Publish updated firestore.rules to enable deleting pulses.' };
+    }
+  }
+
   window.addEventListener('pagehide', () => {
     unwatchAllPostComments();
     unwatchAllPolls();
@@ -406,5 +418,6 @@
     unwatchPulse,
     postPulse,
     reactPulse,
+    deletePulse,
   };
 })();
