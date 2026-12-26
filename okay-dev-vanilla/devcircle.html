@@ -842,7 +842,11 @@
                             ${avatarHtml(author, p.author_avatar, 'w-10 h-10')}
                             <div class="min-w-0">
                                 <div class="dc-heading font-bold text-sm truncate">${esc(author)}</div>
-                                <div class="dc-muted text-[11px] font-mono text-gray-400 truncate">${esc(college)} &bull; <span class="text-emerald-500 font-bold">${esc(ago)}</span></div>
+                                <div class="dc-muted text-[11px] font-mono text-gray-400 flex items-center gap-1 min-w-0">
+                                    <span class="truncate min-w-0">${esc(college)}</span>
+                                    <span class="shrink-0">&bull;</span>
+                                    <span class="text-emerald-500 font-bold shrink-0 whitespace-nowrap">${esc(ago)}</span>
+                                </div>
                             </div>
                         </div>
                         ${isAdmin() ? `<button type="button" onclick="adminDeletePost('${escJs(p.id)}')" aria-label="Delete post" title="Admin: Delete post"
@@ -1017,26 +1021,40 @@
             } catch (e) {}
         }
 
+        const _submittingReplies = new Set();
+
         async function submitReply(e, postId) {
             e.preventDefault();
             if (!requireLogin('Sign in to comment!')) return;
+            if (_submittingReplies.has(postId)) return;
             const inp = document.getElementById(`reply-input-${postId}`);
+            const btn = e.target && e.target.querySelector ? e.target.querySelector('button[type="submit"]') : null;
             const body = (inp?.value || '').trim();
             if (!body) return;
+            _submittingReplies.add(postId);
+            if (btn) btn.disabled = true;
             try {
                 const res = await fetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/replies`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ body })
                 });
-                if (res.ok) {
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success) {
                     inp.value = '';
                     toggleComments(postId);
                     toggleComments(postId);
                     showToast('Comment added!', '💬');
                     loadPosts();
+                } else {
+                    showToast(data.error || 'Could not post comment.', '⚠️');
                 }
-            } catch (err) {}
+            } catch (err) {
+                showToast('Network error posting comment.', '⚠️');
+            } finally {
+                _submittingReplies.delete(postId);
+                if (btn) btn.disabled = false;
+            }
         }
 
         async function loadPolls() {

@@ -221,6 +221,12 @@ def init_studentverse_tables():
         )
     """)
 
+    # Auto-clean any duplicate polls posted by the same user on the same day (1 poll/user/day rule)
+    try:
+        dedupe_daily_polls_cur(cur)
+    except Exception:
+        pass
+
     cur.execute("""
         CREATE TABLE IF NOT EXISTS sv_poll_votes (
             id TEXT PRIMARY KEY,
@@ -830,6 +836,32 @@ def get_replies(post_id):
         conn.close()
 
 
+def dedupe_daily_polls_cur(cur):
+    """Deletes duplicate active polls by the same user on the same day, keeping the best one."""
+    cur.execute("""
+        SELECT id, user_id, substr(created_at, 1, 10) AS day_str, COALESCE(total_votes, 0) AS votes, created_at
+        FROM sv_polls
+        WHERE status = 'active'
+        ORDER BY day_str DESC, votes DESC, created_at ASC
+    """)
+    seen = set()
+    dup_ids = []
+    for r in cur.fetchall():
+        pid, uid, day_str = r[0], r[1], r[2]
+        if not uid or uid == 'system':
+            continue
+        key = (str(uid), str(day_str))
+        if key in seen:
+            dup_ids.append(pid)
+        else:
+            seen.add(key)
+    if dup_ids:
+        ph = ','.join('?' for _ in dup_ids)
+        cur.execute(f"DELETE FROM sv_poll_votes WHERE poll_id IN ({ph})", tuple(dup_ids))
+        cur.execute(f"DELETE FROM sv_polls WHERE id IN ({ph})", tuple(dup_ids))
+    return len(dup_ids)
+
+
 def create_reply(user, post_id, body):
     clean_body = _sanitize_text(body, 1200)
     if len(clean_body) < 3:
@@ -837,6 +869,7 @@ def create_reply(user, post_id, body):
     rid = f"svr_{uuid.uuid4().hex[:12]}"
     avatar = user.get('avatar_url') or DEFAULT_AVATAR_PRESETS.get(user.get('avatar_preset') or '', '')
     now = _now_iso()
+    norm_body = re.sub(r'\s+', ' ', clean_body).strip().lower()
     conn = get_connection()
     try:
         cur = conn.cursor()
@@ -844,6 +877,12 @@ def create_reply(user, post_id, body):
         post = cur.fetchone()
         if not post:
             return {"success": False, "error": "Post not found."}
+        # Anti-spam: prevent the same user from posting the exact same comment twice on the same post
+        cur.execute("SELECT body FROM sv_replies WHERE post_id = ? AND user_id = ? ORDER BY created_at DESC LIMIT 15", (post_id, user.get('id')))
+        for prev_r in cur.fetchall():
+            prev_norm = re.sub(r'\s+', ' ', str(prev_r[0] or '')).strip().lower()
+            if prev_norm and prev_norm == norm_body:
+                return {"success": False, "duplicate": True, "error": "You already posted this comment."}
         cur.execute("""
             INSERT INTO sv_replies (id, post_id, user_id, author_name, author_avatar, author_college, body, is_accepted, helpful_count, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?)
@@ -933,6 +972,12 @@ def get_polls(user_id=''):
     conn = get_connection()
     try:
         cur = conn.cursor()
+        # Keep polls strictly deduplicated (1 poll per user per day)
+        try:
+            if dedupe_daily_polls_cur(cur) > 0:
+                conn.commit()
+        except Exception:
+            pass
         cur.execute("SELECT * FROM sv_polls WHERE status = 'active' ORDER BY created_at DESC LIMIT 12")
         polls = []
         for r in cur.fetchall():
