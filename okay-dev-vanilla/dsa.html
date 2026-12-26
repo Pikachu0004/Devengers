@@ -732,8 +732,9 @@
         function renderMonthHeatmap() {
             const year = calViewYear;
             const month = calViewMonth;
-            const monthName = new Date(year, month, 1).toLocaleString('en-US', { month: 'long' }).toUpperCase();
-            document.getElementById('cal-month-title').textContent = `${monthName} ${year}`;
+            const monthFull = new Date(year, month, 1).toLocaleString('en-US', { month: 'long' }).toUpperCase();
+            const monthShort = new Date(year, month, 1).toLocaleString('en-US', { month: 'short' }).toUpperCase();
+            document.getElementById('cal-month-title').innerHTML = `<span class="sm:hidden">${monthShort} ${year}</span><span class="hidden sm:inline">${monthFull} ${year}</span>`;
 
             const firstDay = new Date(year, month, 1).getDay(); // 0=Sun..6=Sat
             const mondayOffset = (firstDay + 6) % 7;
