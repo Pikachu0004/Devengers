@@ -537,6 +537,10 @@
             background-color: #FAF9F6 !important;
         }
 
+        /* Keep dark monochrome SVG logos crisp white in Dark Mode */
+        html:not([data-theme="peach"]) body.landing-white .logo-mono-invert {
+            filter: brightness(0) invert(1) !important;
+        }
         /* Keep empty-state black Track banner crisp in both Light & Dark mode */
         html[data-theme="peach"] body.landing-white .myopp-track-banner,
         .myopp-track-banner {
@@ -2039,27 +2043,42 @@
             const track = document.getElementById('partner-logos-track');
             if (!track) return;
             const partners = [
-                { name: 'Red Bull', logo: 'Assets/redbull-logo.webp' },
-                { name: 'Google Cloud', logo: 'Assets/googlecloud-logo.webp' },
-                { name: 'AWS', logo: 'Assets/aws-logo.webp' },
+                { name: 'Red Bull', logo: 'Assets/logos/redbull.svg' },
+                { name: 'Google Cloud', logo: 'Assets/logos/google-cloud.svg' },
+                { name: 'AWS', logo: 'Assets/logos/aws.svg', mono: true },
                 { name: 'Google', logo: 'Assets/logos/google.svg' },
                 { name: 'Microsoft', logo: 'Assets/logos/microsoft.svg' },
-                { name: 'Amazon', logo: 'Assets/logos/amazon.svg' },
+                { name: 'NVIDIA', logo: 'Assets/logos/nvidia.svg' },
+                { name: 'OpenAI', logo: 'Assets/logos/openai.svg', mono: true },
+                { name: 'Meta', logo: 'Assets/logos/meta.svg' },
+                { name: 'Apple', logo: 'Assets/logos/apple.svg', mono: true },
+                { name: 'GitHub', logo: 'Assets/logos/github.svg', mono: true },
+                { name: 'Atlassian', logo: 'Assets/logos/atlassian.svg' },
+                { name: 'Stripe', logo: 'Assets/logos/stripe.svg' },
+                { name: 'Adobe', logo: 'Assets/logos/adobe.svg' },
+                { name: 'Netflix', logo: 'Assets/logos/netflix.svg' },
+                { name: 'IBM', logo: 'Assets/logos/ibm.svg' },
+                { name: 'Intel', logo: 'Assets/logos/intel.svg' },
+                { name: 'Qualcomm', logo: 'Assets/logos/qualcomm.svg' },
+                { name: 'Infosys', logo: 'Assets/logos/infosys.svg' },
+                { name: 'TCS', logo: 'Assets/logos/tcs.svg' },
+                { name: 'Razorpay', logo: 'Assets/logos/razorpay.svg' },
+                { name: 'Swiggy', logo: 'Assets/logos/swiggy.svg' },
+                { name: 'Zomato', logo: 'Assets/logos/zomato.svg' },
+                { name: 'Arduino', logo: 'Assets/logos/arduino.svg' },
+                { name: 'Vercel', logo: 'Assets/logos/vercel.svg', mono: true },
+                { name: 'Cloudflare', logo: 'Assets/logos/cloudflare.svg' },
+                { name: 'Docker', logo: 'Assets/logos/docker.svg' },
+                { name: 'MongoDB', logo: 'Assets/logos/mongodb.svg' },
                 { name: 'Unstop', logo: 'Assets/unstop-logo.webp' },
                 { name: 'Devfolio', logo: 'Assets/devfolio-logo.webp' },
                 { name: 'MLH', logo: 'Assets/mlh-logo.webp' },
-                { name: 'Arduino', logo: 'Assets/arduino-logo.webp' },
-                { name: '.xyz', logo: 'Assets/xyz-logo.webp' },
-                { name: 'Razorpay', logo: 'Assets/logos/razorpay.svg' },
-                { name: 'Flipkart', logo: 'Assets/logos/flipkart.svg' },
-                { name: 'Devnovate', logo: 'Assets/devnovate-logo.webp' },
-                { name: 'HackWithIndia', logo: 'Assets/hackwithindia-logo.webp' },
                 { name: 'Webhurry', logo: 'Assets/webhurry-logo.webp' }
             ];
             const doubled = [...partners, ...partners];
             track.innerHTML = doubled.map(p => `
-                <div class="w-20 h-10 sm:w-24 sm:h-11 flex items-center justify-center shrink-0 opacity-90 hover:opacity-100 transition-opacity" title="${esc(p.name)}">
-                    <img src="${esc(p.logo)}" alt="${esc(p.name)}" class="max-w-full max-h-full object-contain" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'">
+                <div class="w-16 h-8 sm:w-20 sm:h-9 flex items-center justify-center shrink-0 opacity-90 hover:opacity-100 transition-opacity" title="${esc(p.name)}">
+                    <img src="${esc(p.logo)}" alt="${esc(p.name)}" class="max-w-full max-h-full object-contain ${p.mono ? 'logo-mono-invert' : ''}" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'">
                 </div>
             `).join('');
         }
