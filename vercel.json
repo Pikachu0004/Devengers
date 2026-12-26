@@ -40,6 +40,18 @@
       "src": "/o/([^/]+)/?",
       "dest": "https://devengers-api.onrender.com/o/$1"
     },
+    {
+      "src": "/poll/([^/]+)/?",
+      "dest": "https://devengers-api.onrender.com/poll/$1"
+    },
+    {
+      "src": "/post/([^/]+)/?",
+      "dest": "https://devengers-api.onrender.com/post/$1"
+    },
+    {
+      "src": "/u/([^/]+)/?",
+      "dest": "https://devengers-api.onrender.com/u/$1"
+    },
     { "src": "/opportunity",     "dest": "/okay-dev-vanilla/opportunity.html" },
     { "src": "/login",           "dest": "/okay-dev-vanilla/login.html" },
     { "src": "/register",        "dest": "/okay-dev-vanilla/register.html" },

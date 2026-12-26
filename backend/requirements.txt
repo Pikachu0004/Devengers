@@ -1,4 +1,4 @@
 # Devengers Platform dependencies
-# Zero external runtime dependencies - powered by Python 3 standard library & SQLite
-# Standard build compatibility
+# Core server runs on Python 3 stdlib & SQLite; Pillow powers dynamic WhatsApp/OG preview cards
+Pillow>=10.0.0
 

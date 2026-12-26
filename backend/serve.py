@@ -457,6 +457,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         self._cache_header_sent = True
         self.end_headers()
         self.wfile.write(payload)
+
         return True
 
     def send_json(self, data, status_code=200, extra_headers=None):
@@ -926,6 +927,31 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             evt_id = urllib.parse.unquote(path[len('/o/'):]).strip('/')
             if evt_id and '/' not in evt_id:
                 self.handle_opportunity_page_with_og(evt_id)
+                return
+
+        # 3a-og2. Dynamic WhatsApp/Social Preview Cards for Polls, Posts & Profiles
+        if path.startswith('/api/og/poll/') and path.endswith('.png'):
+            poll_id = urllib.parse.unquote(path[len('/api/og/poll/'):-4]).strip('/')
+            self.handle_og_poll_png(poll_id)
+            return
+        if path.startswith('/api/og/post/') and path.endswith('.png'):
+            post_id = urllib.parse.unquote(path[len('/api/og/post/'):-4]).strip('/')
+            self.handle_og_post_png(post_id)
+            return
+        if path.startswith('/poll/'):
+            poll_id = urllib.parse.unquote(path[len('/poll/'):]).strip('/')
+            if poll_id and '/' not in poll_id:
+                self.handle_poll_page_with_og(poll_id)
+                return
+        if path.startswith('/post/'):
+            post_id = urllib.parse.unquote(path[len('/post/'):]).strip('/')
+            if post_id and '/' not in post_id:
+                self.handle_post_page_with_og(post_id)
+                return
+        if path.startswith('/u/'):
+            user_id = urllib.parse.unquote(path[len('/u/'):]).strip('/')
+            if user_id and '/' not in user_id:
+                self.handle_profile_page_with_og(user_id)
                 return
 
         # 3a. Public API: Featured Events Sidebar (Admin-curated or Auto Devengers fallback)
@@ -3305,9 +3331,12 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             thumb = (evt.get('thumbnail') or '').strip()
             logo = (evt.get('org_logo') or '').strip()
             og_img = 'https://www.devengers.org/og-image.jpg'
-            for cand in (thumb, logo):
+            for cand in (logo, thumb) if (logo and not thumb) else (thumb, logo):
                 if cand.startswith('https://') or cand.startswith('http://'):
                     og_img = cand
+                    break
+                if cand.startswith('Assets/') or cand.startswith('/Assets/'):
+                    og_img = 'https://www.devengers.org/' + cand.lstrip('/')
                     break
 
             page_url = f"https://www.devengers.org/o/{urllib.parse.quote(event_id)}"
@@ -3363,6 +3392,151 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         self._cache_header_sent = True
         self.end_headers()
         self.wfile.write(payload)
+
+    def _send_og_html(self, html_str: str):
+        raw = html_str.encode('utf-8')
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(raw)))
+        self.send_header('Cache-Control', 'public, max-age=120, s-maxage=300')
+        self._cache_header_sent = True
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _send_png_bytes(self, png_bytes: bytes):
+        self.send_response(200)
+        self.send_header('Content-Type', 'image/png')
+        self.send_header('Content-Length', str(len(png_bytes)))
+        self.send_header('Cache-Control', 'public, max-age=1800, s-maxage=3600')
+        self._cache_header_sent = True
+        self.end_headers()
+        self.wfile.write(png_bytes)
+
+    def _fetch_poll_by_id(self, poll_id: str):
+        conn = get_connection()
+        try:
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM sv_polls WHERE id = ? LIMIT 1", (poll_id,))
+            row = cur.fetchone()
+            if not row:
+                return None
+            d = dict(row)
+            try:
+                d['options'] = json.loads(d.get('options_json') or '[]')
+            except Exception:
+                d['options'] = []
+            return d
+        except Exception:
+            return None
+        finally:
+            conn.close()
+
+    def _fetch_post_by_id(self, post_id: str):
+        conn = get_connection()
+        try:
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM sv_posts WHERE id = ? AND status = 'published' LIMIT 1", (post_id,))
+            row = cur.fetchone()
+            return dict(row) if row else None
+        except Exception:
+            return None
+        finally:
+            conn.close()
+
+    def handle_og_poll_png(self, poll_id: str):
+        import og_preview_service
+        poll = self._fetch_poll_by_id(poll_id)
+        if not poll:
+            self.send_json({"error": "Poll not found"}, 404)
+            return
+        try:
+            self._send_png_bytes(og_preview_service.render_poll_og_png(poll))
+        except Exception:
+            self.send_response(302)
+            self.send_header('Location', 'https://www.devengers.org/og-image.jpg')
+            self.end_headers()
+
+    def handle_og_post_png(self, post_id: str):
+        import og_preview_service
+        post = self._fetch_post_by_id(post_id)
+        if not post:
+            self.send_json({"error": "Post not found"}, 404)
+            return
+        try:
+            self._send_png_bytes(og_preview_service.render_post_og_png(post))
+        except Exception:
+            self.send_response(302)
+            self.send_header('Location', 'https://www.devengers.org/og-image.jpg')
+            self.end_headers()
+
+    def handle_poll_page_with_og(self, poll_id: str):
+        import og_preview_service
+        poll = self._fetch_poll_by_id(poll_id)
+        canonical = f"https://www.devengers.org/poll/{urllib.parse.quote(poll_id)}"
+        target = f"https://www.devengers.org/devcircle?tab=polls&poll={urllib.parse.quote(poll_id)}"
+        if not poll:
+            self._send_og_html(og_preview_service.build_og_redirect_html(
+                "DevCircle Poll | Devengers",
+                "Vote on live developer polls on Devengers DevCircle.",
+                og_preview_service.DEFAULT_OG_IMAGE, canonical, target
+            ))
+            return
+        q_text = (poll.get('question') or 'Vote on this DevCircle Poll').strip()
+        author = (poll.get('author_name') or 'Devengers Member').strip()
+        total = int(poll.get('total_votes') or 0)
+        img_url = f"https://www.devengers.org/api/og/poll/{urllib.parse.quote(poll_id)}.png"
+        self._send_og_html(og_preview_service.build_og_redirect_html(
+            f"Poll: {q_text[:70]} | DevCircle",
+            f"Asked by {author} • {total} vote{'s' if total != 1 else ''} — Tap to vote on Devengers!",
+            img_url, canonical, target
+        ))
+
+    def handle_post_page_with_og(self, post_id: str):
+        import og_preview_service
+        post = self._fetch_post_by_id(post_id)
+        canonical = f"https://www.devengers.org/post/{urllib.parse.quote(post_id)}"
+        target = f"https://www.devengers.org/devcircle?post={urllib.parse.quote(post_id)}"
+        if not post:
+            self._send_og_html(og_preview_service.build_og_redirect_html(
+                "DevCircle Post | Devengers",
+                "Read developer posts, discussions & polls on Devengers DevCircle.",
+                og_preview_service.DEFAULT_OG_IMAGE, canonical, target
+            ))
+            return
+        author = 'Anonymous Developer' if post.get('is_anonymous') else (post.get('author_name') or 'Developer')
+        body = (post.get('body') or post.get('title') or '').replace('**', '').strip()
+        img_url = f"https://www.devengers.org/api/og/post/{urllib.parse.quote(post_id)}.png"
+        self._send_og_html(og_preview_service.build_og_redirect_html(
+            f"{author} on DevCircle | Devengers",
+            body[:180],
+            img_url, canonical, target, og_type="article"
+        ))
+
+    def handle_profile_page_with_og(self, user_id: str):
+        import og_preview_service
+        prof = studentverse_service.get_public_profile(user_id)
+        canonical = f"https://www.devengers.org/u/{urllib.parse.quote(user_id)}"
+        target = f"https://www.devengers.org/profile?u={urllib.parse.quote(user_id)}"
+        if not prof:
+            self._send_og_html(og_preview_service.build_og_redirect_html(
+                "Developer Profile | Devengers",
+                "View student developer profiles on Devengers.",
+                og_preview_service.DEFAULT_OG_IMAGE, canonical, target, og_type="profile"
+            ))
+            return
+        name = (prof.get('name') or 'Developer').strip()
+        tagline = (prof.get('tagline') or prof.get('college_name') or 'Student Developer on Devengers').strip()
+        stats_line = f"{prof.get('posts_count', 0)} posts • {prof.get('followers_count', 0)} followers • {prof.get('questions_solved_total', 0)} DSA solved"
+        desc = f"{tagline} — {stats_line}"
+        avatar = og_preview_service._abs_image_url(
+            prof.get('avatar_url') or '',
+            "https://www.devengers.org/Assets/avatars/default-guest.webp"
+        )
+        self._send_og_html(og_preview_service.build_og_redirect_html(
+            f"{name} | Devengers Profile",
+            desc,
+            avatar, canonical, target, og_type="profile"
+        ))
 
     def handle_featured_events(self):
         """

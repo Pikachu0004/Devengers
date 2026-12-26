@@ -597,9 +597,12 @@
             `).join('');
         }
 
+        window._currentProfileId = '';
         function shareProfile() {
-            const url = window.location.href;
-            if (navigator.share) { navigator.share({ title: 'Devengers Profile', url }).catch(() => {}); return; }
+            const url = window._currentProfileId
+                ? `${window.location.origin}/u/${encodeURIComponent(window._currentProfileId)}`
+                : window.location.href;
+            if (navigator.share) { navigator.share({ title: `${document.getElementById('p-name')?.textContent || 'Developer'} | Devengers`, url }).catch(() => {}); return; }
             navigator.clipboard?.writeText(url).then(() => showToast('Profile link copied!', '↗')).catch(() => {});
         }
 
@@ -732,6 +735,7 @@
             } catch (e) {}
 
             const targetId = publicId || (me && me.id);
+            window._currentProfileId = targetId || '';
             if (!targetId) {
                 document.getElementById('profile-shell').classList.add('hidden');
                 document.getElementById('guest-card').classList.remove('hidden');
