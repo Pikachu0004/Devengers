@@ -958,19 +958,19 @@
             const seen = new Set();
             const pushSub = (title, code = '', count = 0, isCommon = false) => {
                 const clean = String(title || '').trim();
-                const key = clean.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 22);
+                const key = clean.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 26);
                 if (!clean || seen.has(key)) return;
                 seen.add(key);
                 items.push({ title: clean, code, count, isCommon });
             };
 
-            // 1) Subjects from exact university's real papers in this semester
+            // 1) PRIORITY: Exact university's REAL syllabus subjects for this semester (NO fake/unrelated subjects!)
             const uniPapers = matchUniPapers(uni, year, sem);
             const subCounts = {};
             const subCodes = {};
             uniPapers.forEach(p => {
                 const t = (p.subject_title || '').trim();
-                if (!t) return;
+                if (!t || /^hindi\s*v?\d*$/i.test(t) || /syllabus/i.test(t)) return;
                 subCounts[t] = (subCounts[t] || 0) + 1;
                 if (p.subject_code && !subCodes[t]) subCodes[t] = p.subject_code;
             });
@@ -978,16 +978,17 @@
                 pushSub(t, subCodes[t] || '', subCounts[t], sem <= 2);
             });
 
-            // 2) Structured curriculum subjects for Sem 1..8 (Year 1 = Common Subjects!)
-            const cur = CURRICULUM[String(sem)] || {};
-            (cur.subjects || []).forEach(s => {
-                const t = typeof s === 'string' ? s : (s.title || s.name || '');
-                const code = typeof s === 'object' ? (s.code || '') : '';
-                // Match count across all real 2024-26 papers of this semester
-                const kw = t.toLowerCase().split(/[(&/,-]/)[0].trim().slice(0, 12);
-                const cAll = PAPERS_3YR.filter(p => Number(p.semester) === Number(sem) && (p.subject_title || '').toLowerCase().includes(kw)).length;
-                pushSub(t, code, cAll, sem <= 2);
-            });
+            // 2) Only use generic curriculum list if this university has NO indexed papers in this semester yet
+            if (!items.length) {
+                const cur = CURRICULUM[String(sem)] || {};
+                (cur.subjects || []).forEach(s => {
+                    const t = typeof s === 'string' ? s : (s.title || s.name || '');
+                    const code = typeof s === 'object' ? (s.code || '') : '';
+                    const kw = t.toLowerCase().split(/[(&/,-]/)[0].trim().slice(0, 12);
+                    const cAll = PAPERS_3YR.filter(p => (p.subject_title || '').toLowerCase().includes(kw)).length;
+                    pushSub(t, code, cAll, sem <= 2);
+                });
+            }
 
             return items;
         }
@@ -1279,23 +1280,35 @@
                 </div>`;
         }
 
+        function subjectMatchesPaper(subjectName, paper) {
+            const target = String(subjectName || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+            const title = String(paper.subject_title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+            const code = String(paper.subject_code || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+            if (!target) return false;
+            if (title === target || title.includes(target) || target.includes(title)) return true;
+            // Word-based strict match (never match unrelated subjects like Thermodynamics for DSTL!)
+            const stop = new Set(['and', 'of', 'the', 'for', 'to', 'in', 'with', 'theory', 'engineering', 'paper', 'basics', 'basic', 'fundamentals']);
+            const tWords = target.split(' ').filter(w => w.length >= 3 && !stop.has(w));
+            if (!tWords.length) return false;
+            const hay = `${title} ${code}`;
+            const hits = tWords.filter(w => hay.includes(w));
+            return hits.length >= Math.min(2, tWords.length);
+        }
+
         function renderPapersView(stage) {
             const u = vaultState.uni;
             const y = vaultState.year;
             const s = vaultState.semester;
             const sub = vaultState.subject;
             const isAll = !sub || sub === '__ALL__';
-            const kw = isAll ? '' : sub.toLowerCase().split(/[(&/,-]/)[0].trim().slice(0, 12);
 
             const uniSemPapers = matchUniPapers(u, y, s);
             const exact = isAll
                 ? uniSemPapers
-                : uniSemPapers.filter(p => (p.subject_title || '').toLowerCase().includes(kw));
+                : uniSemPapers.filter(p => subjectMatchesPaper(sub, p));
 
-            const fallback = exact.length ? [] : PAPERS_3YR.filter(p => {
-                if (isAll) return Number(p.semester) === s;
-                return (p.subject_title || '').toLowerCase().includes(kw) || Number(p.semester) === s;
-            }).slice(0, 12);
+            // Only show cross-university fallback if title STRICTLY matches the exact subject (NEVER unrelated subjects!)
+            const fallback = (exact.length || isAll) ? [] : PAPERS_3YR.filter(p => subjectMatchesPaper(sub, p)).slice(0, 12);
 
             const shown = exact.length ? exact : fallback;
 
