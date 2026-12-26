@@ -189,18 +189,56 @@ def get_public_competitions():
 def verify_and_fetch_certificate(competition_id, query_str):
     """
     Real-time backend check.
-    Supports matching by email OR name (or both).
+    Supports matching by:
+      1. Certificate ID (certificate_number) — works WITH or WITHOUT selecting a competition!
+      2. Email (exact match)
+      3. Name (exact / partial match)
     Case-insensitive, whitespace-trimmed.
     """
-    if not query_str or not competition_id:
-        return {"found": False, "message": "Competition and Name or Email are required."}
+    if not query_str:
+        return {"found": False, "message": "Please enter a Certificate ID, Name, or Email."}
 
     query = query_str.strip()
+    comp_id = (competition_id or "").strip()
     conn = db.get_connection()
     cursor = conn.cursor()
 
+    # 0. Exact Certificate ID lookup (works globally without needing competition_id!)
+    if comp_id:
+        cursor.execute("""
+            SELECT * FROM certificate_participants
+            WHERE competition_id = ? AND LOWER(TRIM(COALESCE(certificate_number, ''))) = LOWER(?)
+            LIMIT 1
+        """, (comp_id, query))
+    else:
+        cursor.execute("""
+            SELECT p.* FROM certificate_participants p
+            JOIN certificates_competitions c ON c.id = p.competition_id
+            WHERE c.status = 'Published'
+              AND LOWER(TRIM(COALESCE(p.certificate_number, ''))) = LOWER(?)
+            LIMIT 1
+        """, (query,))
+    id_row = cursor.fetchone()
+    if id_row:
+        participant = dict(id_row)
+        cursor.execute("SELECT * FROM certificates_competitions WHERE id = ? AND status = 'Published'", (participant["competition_id"],))
+        c_row = cursor.fetchone()
+        conn.close()
+        if c_row:
+            return {
+                "found": True,
+                "participant": participant,
+                "competition": dict(c_row),
+                "matched_by": "certificate_id"
+            }
+        return {"found": False, "message": "Certificate record exists, but its competition is not currently published."}
+
+    if not comp_id:
+        conn.close()
+        return {"found": False, "message": f"No published certificate found with ID '{query}'. Double-check the Certificate ID written on your certificate."}
+
     # 1. Fetch competition config
-    cursor.execute("SELECT * FROM certificates_competitions WHERE id = ? AND status = 'Published'", (competition_id,))
+    cursor.execute("SELECT * FROM certificates_competitions WHERE id = ? AND status = 'Published'", (comp_id,))
     comp_row = cursor.fetchone()
     if not comp_row:
         conn.close()
