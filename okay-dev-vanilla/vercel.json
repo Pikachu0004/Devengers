@@ -22,12 +22,22 @@
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
     },
-    {
-      "source": "/api/(events|events/featured|courses|courses/sync-info|pyqs|dsa/sheet|dsa/potd|gallery/posters|gallery/previous-events|gallery/sync-info|community/projects|community/project-of-the-day|certificates/competitions|refer-rank/events|refer-rank/leaderboard|devcircle/trending)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }
-      ]
-    },
+    { "source": "/api/events", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/events/featured", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/courses", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/courses/sync-info", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/pyqs", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/dsa/sheet", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/dsa/potd", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/gallery/posters", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/gallery/previous-events", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/gallery/sync-info", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/community/projects", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/community/project-of-the-day", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/certificates/competitions", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/refer-rank/events", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/refer-rank/leaderboard", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
+    { "source": "/api/devcircle/trending", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" }] },
     {
       "source": "/manifest.webmanifest",
       "headers": [

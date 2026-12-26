@@ -658,10 +658,8 @@ def delete_previous_event(event_id):
 
 _USER_PROFILE_SELECT = """
                u.name AS author_name,
-               u.email AS author_email,
                u.avatar_emoji AS author_emoji,
                u.avatar_url AS author_avatar,
-               u.role AS author_role,
                COALESCE(NULLIF(TRIM(u.bio), ''), NULLIF(TRIM(u.target_role), ''), '') AS author_tagline,
                COALESCE(u.bio, '') AS author_bio,
                COALESCE(u.college_name, '') AS author_college

@@ -1424,10 +1424,9 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"success": True, "paper": paper})
             return
 
-        # 13. Gallery Posters API (Auto Horizontal Advertising Banner)
+        # 13. Gallery Posters API (Auto Horizontal Advertising Banner — strictly active only on public route)
         if path == '/api/gallery/posters':
-            only_active = query.get("all", ["0"])[0] != "1"
-            self.send_json({"success": True, "posters": gallery_service.get_posters(only_active=only_active)})
+            self.send_json({"success": True, "posters": gallery_service.get_posters(only_active=True)})
             return
 
         if path == '/api/admin/gallery/posters':
@@ -3597,6 +3596,8 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             if ok_live:
                 if fixes:
                     e.update(fixes)
+                e.pop('created_by', None)
+                e.pop('updated_at', None)
                 seen_ids.add(e['id'])
                 merged.append(e)
 
