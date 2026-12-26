@@ -214,18 +214,65 @@
         .folder-chip:active {
             transform: scale(0.97);
         }
+        /* --- Scoped Light/Dark AAA Contrast System for Campus Vault --- */
+        .vault-accent-text { color: #CDFF29; }
+        html[data-theme="peach"] .vault-accent-text { color: #166534 !important; }
+        .vault-pdf-count { color: #34D399; }
+        html[data-theme="peach"] .vault-pdf-count { color: #047857 !important; }
+        .vault-crumb {
+            background: rgba(255, 255, 255, 0.1);
+            color: #E2E8F0;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .vault-crumb:hover { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
+        html[data-theme="peach"] .vault-crumb {
+            background: #FFFFFF !important;
+            color: #0F172A !important;
+            border: 1px solid rgba(15, 23, 42, 0.18) !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+        }
+        html[data-theme="peach"] .vault-crumb:hover { background: #F1F5F9 !important; }
+        .vault-crumb-active {
+            background: #CDFF29 !important;
+            color: #0A0B0D !important;
+            border: 1px solid #0A0B0D !important;
+            font-weight: 900 !important;
+        }
+        .vault-ghost-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+        .vault-ghost-btn:hover { background: rgba(255, 255, 255, 0.2); }
+        html[data-theme="peach"] .vault-ghost-btn {
+            background: #F1F5F9 !important;
+            color: #0F172A !important;
+            border: 1px solid rgba(15, 23, 42, 0.18) !important;
+        }
+        html[data-theme="peach"] .vault-college-pill {
+            background: #F1F5F9 !important;
+            color: #1E293B !important;
+            border-color: rgba(15, 23, 42, 0.14) !important;
+        }
+        html[data-theme="peach"] .vault-heading { color: #0F172A !important; }
+        html[data-theme="peach"] .vault-muted { color: #475569 !important; }
+        html[data-theme="peach"] .vault-year-pill {
+            background: #0F172A !important;
+            color: #CDFF29 !important;
+            border-color: #0F172A !important;
+        }
         html[data-theme="peach"] .folder-chip-card {
             background: #FFFFFF !important;
             border-color: rgba(15, 23, 42, 0.14) !important;
             color: #0F172A !important;
             box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.12) !important;
         }
-        html[data-theme="peach"] .folder-chip-card .folder-title {
-            color: #0F172A !important;
+        html[data-theme="peach"] .folder-chip-card:hover {
+            border-color: #0F172A !important;
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.18) !important;
         }
-        html[data-theme="peach"] .folder-chip-card .folder-meta {
-            color: #475569 !important;
-        }
+        html[data-theme="peach"] .folder-chip-card .folder-title { color: #0F172A !important; }
+        html[data-theme="peach"] .folder-chip-card .folder-meta { color: #475569 !important; }
         html[data-theme="peach"] .campus-surface {
             background: #FFFFFF !important;
             border-color: rgba(15, 23, 42, 0.14) !important;
@@ -233,10 +280,13 @@
         }
         html[data-theme="peach"] .campus-search-wrap {
             background: #FFFFFF !important;
-            border-color: rgba(15, 23, 42, 0.18) !important;
+            border-color: rgba(15, 23, 42, 0.2) !important;
         }
-        html[data-theme="peach"] .campus-search-wrap input {
-            color: #0F172A !important;
+        html[data-theme="peach"] .campus-search-wrap input { color: #0F172A !important; }
+        html[data-theme="peach"] .campus-search-wrap input::placeholder { color: #64748B !important; }
+        html[data-theme="peach"] .vault-cat-badge {
+            background: #DBEAFE !important;
+            color: #1E40AF !important;
         }
         .dev-pdf-watermark {
             position: absolute;
@@ -337,7 +387,7 @@
     </nav>
 
     <!-- MAIN CONTENT: ALL UNIVERSITY PAPERS (Apple Folder Chip Vault) -->
-    <main class="flex-grow w-full max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-10 pt-28 md:pt-36 pb-20 space-y-6 sm:space-y-8">
+    <main class="flex-grow w-full max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-10 pt-32 md:pt-40 pb-20 space-y-6 sm:space-y-8">
 
         <!-- HERO HEADER (Compact, Clean, All University Papers) -->
         <section class="text-center max-w-3xl mx-auto space-y-3">
@@ -347,8 +397,8 @@
             <h1 class="font-anton text-4xl sm:text-6xl lg:text-7xl uppercase leading-[0.98] text-white tracking-wide">
                 ALL UNIVERSITY <span class="text-[#22C55E]">PAPERS</span> &amp; CURRICULUM
             </h1>
-            <p class="text-xs sm:text-sm text-gray-400 leading-relaxed max-w-xl mx-auto">
-                Last <strong class="text-[#CDFF29]">3 years external exam papers (2024&ndash;2026)</strong> organized by university, course, year &amp; semester &mdash; search any college or university and preview right inside Devengers.
+            <p class="vault-muted text-xs sm:text-sm text-gray-400 leading-relaxed max-w-xl mx-auto">
+                Last <strong class="vault-accent-text font-extrabold">3 years external exam papers (2024&ndash;2026)</strong> organized by university, course, year &amp; semester &mdash; search any college or university and preview right inside Devengers.
             </p>
         </section>
 
@@ -405,9 +455,9 @@
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">
-                    <a id="modal-download-btn" href="#" download="" class="hidden sm:inline-flex px-3.5 py-1.5 bg-[#CDFF29] text-black font-mono text-xs font-black uppercase rounded-xl border-2 border-black shadow-brutal-sm hover:bg-[#b8e822] transition-colors items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        <span>Download</span>
+                    <a id="modal-download-btn" href="#" download="" aria-label="Download PDF" class="inline-flex px-2.5 sm:px-3.5 py-1.5 bg-[#CDFF29] text-black font-mono text-xs font-black uppercase rounded-xl border-2 border-black shadow-brutal-sm hover:bg-[#b8e822] transition-colors items-center gap-1.5">
+                        <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span class="hidden sm:inline">Download</span>
                     </a>
                     <button type="button" onclick="closePdfModal()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white border border-red-500/40 transition-colors flex items-center justify-center font-bold text-lg cursor-pointer" title="Close Preview (Esc)">
                         &times;
@@ -732,7 +782,7 @@
         function appleFolderSvg(topColor, mainColor, idKey) {
             const gid = 'af_' + String(idKey).replace(/[^a-zA-Z0-9]/g, '_');
             return `
-            <svg viewBox="0 0 88 72" class="w-14 h-12 sm:w-16 sm:h-14 drop-shadow-md shrink-0" aria-hidden="true">
+            <svg viewBox="0 0 88 72" class="w-11 h-9 sm:w-16 sm:h-14 drop-shadow-md shrink-0" aria-hidden="true">
                 <defs>
                     <linearGradient id="${gid}_b" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stop-color="${topColor}"/>
@@ -923,27 +973,27 @@
             }
             bar.classList.remove('hidden');
             const crumbs = [
-                `<button type="button" onclick="navToUniversities()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-[#CDFF29] hover:text-black text-gray-200 text-xs font-bold cursor-pointer transition-colors">&larr; All Universities</button>`
+                `<button type="button" onclick="navToUniversities()" class="vault-crumb px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-colors">&larr; All Universities</button>`
             ];
             if (vaultState.uni) {
-                crumbs.push(`<span class="text-gray-500 text-xs">/</span>`);
-                crumbs.push(`<button type="button" onclick="selectUniversity('${escJs(vaultState.uni.id)}')" class="px-3 py-1 rounded-full ${vaultState.view === 'courses' ? 'bg-[#CDFF29] text-black font-black' : 'bg-white/10 text-gray-200 hover:bg-white/20'} text-xs cursor-pointer transition-colors">${esc(vaultState.uni.short)}</button>`);
+                crumbs.push(`<span class="vault-muted text-gray-500 text-xs">/</span>`);
+                crumbs.push(`<button type="button" onclick="selectUniversity('${escJs(vaultState.uni.id)}')" class="${vaultState.view === 'courses' ? 'vault-crumb-active' : 'vault-crumb'} px-3 py-1 rounded-full text-xs cursor-pointer transition-colors">${esc(vaultState.uni.short)}</button>`);
             }
             if (vaultState.course) {
-                crumbs.push(`<span class="text-gray-500 text-xs">/</span>`);
-                crumbs.push(`<button type="button" onclick="selectCourse('${escJs(vaultState.course)}')" class="px-3 py-1 rounded-full ${vaultState.view === 'years' ? 'bg-[#CDFF29] text-black font-black' : 'bg-white/10 text-gray-200 hover:bg-white/20'} text-xs cursor-pointer transition-colors">${esc(vaultState.course)}</button>`);
+                crumbs.push(`<span class="vault-muted text-gray-500 text-xs">/</span>`);
+                crumbs.push(`<button type="button" onclick="selectCourse('${escJs(vaultState.course)}')" class="${vaultState.view === 'years' ? 'vault-crumb-active' : 'vault-crumb'} px-3 py-1 rounded-full text-xs cursor-pointer transition-colors">${esc(vaultState.course)}</button>`);
             }
             if (vaultState.year) {
-                crumbs.push(`<span class="text-gray-500 text-xs">/</span>`);
-                crumbs.push(`<button type="button" onclick="selectYear(${vaultState.year})" class="px-3 py-1 rounded-full ${vaultState.view === 'semesters' ? 'bg-[#CDFF29] text-black font-black' : 'bg-white/10 text-gray-200 hover:bg-white/20'} text-xs cursor-pointer transition-colors">Year ${vaultState.year}</button>`);
+                crumbs.push(`<span class="vault-muted text-gray-500 text-xs">/</span>`);
+                crumbs.push(`<button type="button" onclick="selectYear(${vaultState.year})" class="${vaultState.view === 'semesters' ? 'vault-crumb-active' : 'vault-crumb'} px-3 py-1 rounded-full text-xs cursor-pointer transition-colors">Year ${vaultState.year}</button>`);
             }
             if (vaultState.semester) {
-                crumbs.push(`<span class="text-gray-500 text-xs">/</span>`);
-                crumbs.push(`<button type="button" onclick="selectSemester(${vaultState.semester})" class="px-3 py-1 rounded-full ${vaultState.view === 'subjects' ? 'bg-[#CDFF29] text-black font-black' : 'bg-white/10 text-gray-200 hover:bg-white/20'} text-xs cursor-pointer transition-colors">Sem ${vaultState.semester}</button>`);
+                crumbs.push(`<span class="vault-muted text-gray-500 text-xs">/</span>`);
+                crumbs.push(`<button type="button" onclick="selectSemester(${vaultState.semester})" class="${vaultState.view === 'subjects' ? 'vault-crumb-active' : 'vault-crumb'} px-3 py-1 rounded-full text-xs cursor-pointer transition-colors">Sem ${vaultState.semester}</button>`);
             }
             if (vaultState.subject) {
-                crumbs.push(`<span class="text-gray-500 text-xs">/</span>`);
-                crumbs.push(`<span class="px-3 py-1 rounded-full bg-[#CDFF29] text-black font-black text-xs max-w-[200px] truncate">${esc(vaultState.subject)}</span>`);
+                crumbs.push(`<span class="vault-muted text-gray-500 text-xs">/</span>`);
+                crumbs.push(`<span class="vault-crumb-active px-3 py-1 rounded-full text-xs max-w-[200px] truncate">${esc(vaultState.subject)}</span>`);
             }
             bar.innerHTML = crumbs.join('');
         }
@@ -962,14 +1012,17 @@
         function selectCourse(course) {
             vaultState = { ...vaultState, view: 'years', course, year: null, semester: null, subject: null };
             renderStage();
+            if (window.innerWidth < 768) window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         function selectYear(year) {
             vaultState = { ...vaultState, view: 'semesters', year: Number(year), semester: null, subject: null };
             renderStage();
+            if (window.innerWidth < 768) window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         function selectSemester(sem) {
             vaultState = { ...vaultState, view: 'subjects', semester: Number(sem), subject: null };
             renderStage();
+            if (window.innerWidth < 768) window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         function selectSubject(subjectName) {
             vaultState = { ...vaultState, view: 'papers', subject: subjectName };
@@ -1016,8 +1069,8 @@
             if (!list.length) {
                 stage.innerHTML = `
                     <div class="campus-surface rounded-3xl bg-[#15151b] border border-gray-800 p-8 text-center space-y-3">
-                        <p class="font-anton text-2xl text-white uppercase">No Match Found</p>
-                        <p class="text-xs text-gray-400">Try searching <strong>AKTU</strong>, <strong>Anna</strong>, <strong>VTU</strong>, <strong>SPPU</strong>, <strong>IIT</strong>, or <strong>NIT</strong>.</p>
+                        <p class="vault-heading font-anton text-2xl text-white uppercase">No Match Found</p>
+                        <p class="vault-muted text-xs text-gray-400">Try searching <strong>AKTU</strong>, <strong>Anna</strong>, <strong>VTU</strong>, <strong>SPPU</strong>, <strong>IIT</strong>, or <strong>NIT</strong>.</p>
                         <button type="button" onclick="clearVaultSearch()" class="px-4 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-black cursor-pointer">Show Top Universities</button>
                     </div>`;
                 return;
@@ -1032,15 +1085,15 @@
                 const count = matchUniPapers(u).length;
                 return `
                 <button type="button" onclick="selectUniversity('${escJs(u.id)}')"
-                    class="folder-chip folder-chip-card rounded-2xl bg-[#15151d] border border-gray-800/90 hover:border-[#CDFF29] p-3 sm:p-4 flex flex-col items-center justify-between text-center gap-2 cursor-pointer shadow-md aspect-square">
-                    <div class="w-full flex items-center justify-between">
-                        ${u.isRanked ? `<span class="px-1.5 py-0.5 rounded-md bg-[#CDFF29] text-black text-[9px] font-black">#${u.rank}</span>` : (u.category === 'IIT' || u.category === 'NIT' ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 text-[8.5px] font-black">${esc(u.category)}</span>` : `<span></span>`)}
-                        ${count > 0 ? `<span class="text-[9px] font-mono font-bold text-emerald-400">${count} PDF</span>` : `<span class="text-[9px] font-mono text-gray-500">3 Yrs</span>`}
+                    class="folder-chip folder-chip-card rounded-2xl bg-[#15151d] border border-gray-800/90 hover:border-[#CDFF29] p-2 sm:p-4 flex flex-col items-center justify-between text-center gap-1.5 sm:gap-2 cursor-pointer shadow-md min-h-[118px] sm:aspect-square">
+                    <div class="w-full flex items-center justify-between gap-1">
+                        ${u.isRanked ? `<span class="px-1.5 py-0.5 rounded-md bg-[#CDFF29] text-black text-[8.5px] sm:text-[9px] font-black">#${u.rank}</span>` : (u.category === 'IIT' || u.category === 'NIT' ? `<span class="vault-cat-badge px-1.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 text-[8px] sm:text-[8.5px] font-black">${esc(u.category)}</span>` : `<span></span>`)}
+                        ${count > 0 ? `<span class="vault-pdf-count text-[8.5px] sm:text-[9px] font-mono font-bold">${count} PDF</span>` : `<span class="vault-muted text-[8.5px] sm:text-[9px] font-mono text-gray-500">3 Yrs</span>`}
                     </div>
                     ${appleFolderSvg(u.color, u.accent, u.id)}
                     <div class="w-full min-w-0 space-y-0.5">
-                        <div class="folder-title font-anton text-sm sm:text-lg text-white uppercase leading-tight line-clamp-2">${esc(u.short)}</div>
-                        ${matchedCollege ? `<div class="text-[9px] font-bold text-emerald-400 truncate">✓ ${esc(matchedCollege)}</div>` : `<div class="folder-meta text-[9.5px] text-gray-400 truncate">${esc((u.location || '').split(',')[0])}</div>`}
+                        <div class="folder-title font-anton text-[12px] sm:text-lg text-white uppercase leading-tight line-clamp-2">${esc(u.short)}</div>
+                        ${matchedCollege ? `<div class="vault-pdf-count text-[8.5px] sm:text-[9px] font-bold truncate">✓ ${esc(matchedCollege)}</div>` : `<div class="folder-meta text-[9px] sm:text-[9.5px] text-gray-400 truncate">${esc((u.location || '').split(',')[0])}</div>`}
                     </div>
                 </button>`;
             }).join('');
@@ -1048,10 +1101,10 @@
             stage.innerHTML = `
                 <div class="space-y-4">
                     <div class="flex items-center justify-between gap-2 px-1">
-                        <h2 class="font-anton text-lg sm:text-2xl text-white uppercase tracking-wide">
+                        <h2 class="vault-heading font-anton text-lg sm:text-2xl text-white uppercase tracking-wide">
                             ${q ? 'Search Results' : 'Top Ranked Universities'}
                         </h2>
-                        <span class="text-[11px] font-mono text-gray-400">${ALL_UNIS.length} Institutes</span>
+                        <span class="vault-muted text-[11px] font-mono text-gray-400">${ALL_UNIS.length} Institutes</span>
                     </div>
                     <div class="grid grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-4">
                         ${cardsHtml}
@@ -1071,11 +1124,11 @@
             const u = vaultState.uni;
             const collegesHtml = (u.colleges || []).length ? `
                 <details class="pt-2">
-                    <summary class="text-[11px] font-mono text-[#CDFF29] cursor-pointer font-bold">
+                    <summary class="vault-accent-text text-[11px] font-mono cursor-pointer font-bold">
                         View ${u.colleges.length} Affiliated College${u.colleges.length > 1 ? 's' : ''} under ${esc(u.short)}
                     </summary>
                     <div class="flex flex-wrap gap-1.5 pt-2.5">
-                        ${u.colleges.map(c => `<span class="px-2.5 py-1 rounded-full bg-white/5 border border-gray-700 text-[11px] text-gray-300">${esc(c)}</span>`).join('')}
+                        ${u.colleges.map(c => `<span class="vault-college-pill px-2.5 py-1 rounded-full bg-white/5 border border-gray-700 text-[11px] text-gray-300">${esc(c)}</span>`).join('')}
                     </div>
                 </details>` : '';
 
@@ -1085,8 +1138,8 @@
                         ${appleFolderSvg(u.color, u.accent, u.id + '_hdr')}
                         <div class="min-w-0 flex-1 space-y-1">
                             ${u.isRanked ? `<span class="inline-block px-2 py-0.5 rounded-full bg-[#CDFF29] text-black text-[10px] font-black uppercase">Rank #${u.rank}</span>` : ''}
-                            <h2 class="font-anton text-2xl sm:text-4xl text-white uppercase leading-tight">${esc(u.name)}</h2>
-                            <p class="text-xs text-gray-400">📍 ${esc(u.location)} &bull; Select your course below</p>
+                            <h2 class="vault-heading font-anton text-2xl sm:text-4xl text-white uppercase leading-tight">${esc(u.name)}</h2>
+                            <p class="vault-muted text-xs text-gray-400">📍 ${esc(u.location)} &bull; Select your course below</p>
                             ${collegesHtml}
                         </div>
                     </div>
@@ -1116,8 +1169,8 @@
             stage.innerHTML = `
                 <div class="campus-surface rounded-3xl bg-[#15151d] border border-gray-800 p-5 sm:p-7 space-y-5 shadow-xl">
                     <div class="space-y-1">
-                        <p class="text-[11px] font-mono uppercase text-[#CDFF29] font-bold">${esc(u.short)} &bull; ${esc(vaultState.course)}</p>
-                        <h2 class="font-anton text-2xl sm:text-4xl text-white uppercase">Select Year</h2>
+                        <p class="vault-accent-text text-[11px] font-mono uppercase font-bold">${esc(u.short)} &bull; ${esc(vaultState.course)}</p>
+                        <h2 class="vault-heading font-anton text-2xl sm:text-4xl text-white uppercase">Select Year</h2>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                         ${years.map(item => `
@@ -1138,8 +1191,8 @@
             stage.innerHTML = `
                 <div class="campus-surface rounded-3xl bg-[#15151d] border border-gray-800 p-5 sm:p-7 space-y-5 shadow-xl">
                     <div class="space-y-1">
-                        <p class="text-[11px] font-mono uppercase text-[#CDFF29] font-bold">${esc(u.short)} &bull; ${esc(vaultState.course)} &bull; Year ${y}</p>
-                        <h2 class="font-anton text-2xl sm:text-4xl text-white uppercase">Select Semester</h2>
+                        <p class="vault-accent-text text-[11px] font-mono uppercase font-bold">${esc(u.short)} &bull; ${esc(vaultState.course)} &bull; Year ${y}</p>
+                        <h2 class="vault-heading font-anton text-2xl sm:text-4xl text-white uppercase">Select Semester</h2>
                     </div>
                     <div class="grid grid-cols-2 gap-3 sm:gap-5 max-w-xl">
                         ${sems.map((s, idx) => {
@@ -1167,8 +1220,8 @@
                 <div class="campus-surface rounded-3xl bg-[#15151d] border border-gray-800 p-5 sm:p-7 space-y-5 shadow-xl">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-800/80 pb-4">
                         <div class="space-y-1">
-                            <p class="text-[11px] font-mono uppercase text-[#CDFF29] font-bold">${esc(u.short)} &bull; ${esc(vaultState.course)} &bull; Year ${y} &bull; Sem ${s} ${s <= 2 ? '(Common Subjects)' : ''}</p>
-                            <h2 class="font-anton text-2xl sm:text-4xl text-white uppercase">Select Subject</h2>
+                            <p class="vault-accent-text text-[11px] font-mono uppercase font-bold">${esc(u.short)} &bull; ${esc(vaultState.course)} &bull; Year ${y} &bull; Sem ${s} ${s <= 2 ? '(Common Subjects)' : ''}</p>
+                            <h2 class="vault-heading font-anton text-2xl sm:text-4xl text-white uppercase">Select Subject</h2>
                         </div>
                         <button type="button" onclick="selectSubject('__ALL__')"
                             class="self-start sm:self-auto px-4 py-2 rounded-full bg-[#CDFF29] hover:bg-white text-black text-xs font-black uppercase border-2 border-black shadow-brutal-sm cursor-pointer transition-colors whitespace-nowrap">
@@ -1221,11 +1274,11 @@
                 <article class="campus-surface rounded-2xl bg-[#1b1b24] border border-gray-800 hover:border-[#CDFF29] p-4 flex flex-col justify-between gap-3 transition-colors">
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="px-2 py-0.5 rounded-full bg-[#CDFF29]/15 text-[#CDFF29] border border-[#CDFF29]/30 text-[10px] font-mono font-bold">${esc(p.exam_year || '2025')}</span>
-                            <span class="text-[10px] font-mono text-gray-400 truncate">${esc(p.subject_code || 'PYQ')}</span>
+                            <span class="vault-year-pill px-2 py-0.5 rounded-full bg-[#CDFF29]/15 text-[#CDFF29] border border-[#CDFF29]/30 text-[10px] font-mono font-bold">${esc(p.exam_year || '2025')}</span>
+                            <span class="vault-muted text-[10px] font-mono text-gray-400 truncate">${esc(p.subject_code || 'PYQ')}</span>
                         </div>
-                        <h3 class="text-sm font-black text-white leading-snug line-clamp-2">${esc(p.subject_title)}</h3>
-                        <p class="text-[11px] text-gray-400 truncate">${esc(p.university_short || u.short)} &bull; Sem ${s} &bull; ${esc(p.paper_type || 'External Exam')}</p>
+                        <h3 class="vault-heading text-sm font-black text-white leading-snug line-clamp-2">${esc(p.subject_title)}</h3>
+                        <p class="vault-muted text-[11px] text-gray-400 truncate">${esc(p.university_short || u.short)} &bull; Sem ${s} &bull; ${esc(p.paper_type || 'External Exam')}</p>
                     </div>
                     <button type="button" onclick="openPdfModal('${escJs(prevUrl)}', '${escJs(p.subject_title)}', '${escJs(p.subject_code)}', '${escJs(p.university_short || u.short)}', '${escJs(p.exam_year)}', '${escJs(dlUrl)}')"
                         class="w-full py-2 px-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-black text-xs uppercase tracking-wide border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
@@ -1238,13 +1291,13 @@
                 <div class="space-y-5">
                     <div class="campus-surface rounded-2xl bg-[#15151d] border border-gray-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-0.5">
-                            <p class="text-[11px] font-mono uppercase text-[#CDFF29] font-bold">${esc(u.short)} &bull; ${esc(vaultState.course)} &bull; Year ${y} &bull; Sem ${s}</p>
-                            <h2 class="font-anton text-2xl sm:text-3xl text-white uppercase">
+                            <p class="vault-accent-text text-[11px] font-mono uppercase font-bold">${esc(u.short)} &bull; ${esc(vaultState.course)} &bull; Year ${y} &bull; Sem ${s}</p>
+                            <h2 class="vault-heading font-anton text-2xl sm:text-3xl text-white uppercase">
                                 ${isAll ? `All Sem ${s} Papers (2024&ndash;2026)` : esc(sub)}
                             </h2>
-                            ${!exact.length ? `<p class="text-xs text-gray-400">Showing verified 2024&ndash;2026 external papers matching this subject across universities &amp; IITs/NITs.</p>` : ''}
+                            ${!exact.length ? `<p class="vault-muted text-xs text-gray-400">Showing verified 2024&ndash;2026 external papers matching this subject across universities &amp; IITs/NITs.</p>` : ''}
                         </div>
-                        <button type="button" onclick="selectSemester(${s})" class="self-start sm:self-auto px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer whitespace-nowrap">&larr; All Subjects</button>
+                        <button type="button" onclick="selectSemester(${s})" class="vault-ghost-btn self-start sm:self-auto px-4 py-2 rounded-full text-xs font-bold cursor-pointer whitespace-nowrap">&larr; All Subjects</button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                         ${paperCards || `<div class="col-span-full text-center text-sm text-gray-400 py-8">No papers indexed yet for this subject.</div>`}
