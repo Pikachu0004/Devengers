@@ -116,6 +116,7 @@
     <link rel="stylesheet" href="style.css?v=20261221b">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
+    <script src="devcircle-live.js?v=20261226b" defer></script>
     <style>
         body { font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif; }
         .shadow-brutal { box-shadow: 4px 4px 0px 0px rgba(0,0,0,1); }
@@ -673,12 +674,14 @@
                 </div>
             </div>
 
-            <!-- Projects Grid (2 Columns on Phone, 3 on Desktop, Auto-Shuffled Every 2 Hours) -->
+            <!-- Projects Grid (2 Columns on Phone, 3 on Desktop, Paginated 12/page) -->
             <div id="community-projects-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-5 lg:gap-8">
                 <div class="h-52 sm:h-80 rounded-2xl sm:rounded-3xl border-2 sm:border-3 border-black dev-shimmer"></div>
                 <div class="h-52 sm:h-80 rounded-2xl sm:rounded-3xl border-2 sm:border-3 border-black dev-shimmer"></div>
                 <div class="hidden lg:block h-80 rounded-3xl border-3 border-black dev-shimmer"></div>
             </div>
+            <!-- Projects Pagination Bar -->
+            <div id="community-projects-pagination" class="hidden mt-6 flex items-center justify-center gap-3 flex-wrap"></div>
         </div>
     </section>
 
@@ -797,6 +800,7 @@
                     </div>
 
                     <!-- Chat Comments Stream -->
+                    <div id="pv-live-presence-slot" class="text-[10.5px] font-mono flex flex-wrap items-center gap-x-1.5 gap-y-0.5 empty:hidden"></div>
                     <div id="pv-comments-list" class="flex flex-col gap-2.5 max-h-72 sm:max-h-80 overflow-y-auto pr-1">
                         <!-- Populated dynamically -->
                     </div>
@@ -1812,8 +1816,18 @@
             }
         }
 
+        const GALLERY_PROJECTS_PER_PAGE = 12;
+        let currentProjectsPage = 1;
+
+        function goProjectsPage(p) {
+            currentProjectsPage = Math.max(1, p);
+            renderCommunityProjects();
+            document.getElementById('community-projects-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
         function renderCommunityProjects() {
             const grid = document.getElementById('community-projects-grid');
+            const pagBar = document.getElementById('community-projects-pagination');
             const countBadge = document.getElementById('community-projects-count-badge');
             if (countBadge) {
                 if (allProjects.length > 0) {
@@ -1860,6 +1874,7 @@
             });
 
             if (!filtered.length) {
+                if (pagBar) { pagBar.classList.add('hidden'); pagBar.innerHTML = ''; }
                 grid.innerHTML = `
                     <div class="col-span-full py-14 px-6 text-center border-2 border-dashed border-zinc-700 rounded-3xl bg-[#121216]/70 gal-card">
                         <h4 class="font-black text-lg uppercase text-white">No Matching Projects</h4>
@@ -1869,7 +1884,28 @@
                 return;
             }
 
-            grid.innerHTML = filtered.map(p => {
+            const totalPages = Math.max(1, Math.ceil(filtered.length / GALLERY_PROJECTS_PER_PAGE));
+            if (currentProjectsPage > totalPages) currentProjectsPage = totalPages;
+            const startIdx = (currentProjectsPage - 1) * GALLERY_PROJECTS_PER_PAGE;
+            const pageProjects = filtered.slice(startIdx, startIdx + GALLERY_PROJECTS_PER_PAGE);
+
+            if (pagBar) {
+                if (totalPages <= 1) {
+                    pagBar.classList.add('hidden');
+                    pagBar.innerHTML = '';
+                } else {
+                    pagBar.classList.remove('hidden');
+                    pagBar.innerHTML = `
+                        <button type="button" onclick="goProjectsPage(${currentProjectsPage - 1})" ${currentProjectsPage <= 1 ? 'disabled' : ''}
+                            class="px-4 py-2 rounded-xl bg-white hover:bg-[#CDFF29] text-black border-2 border-black font-mono text-xs font-black uppercase shadow-brutal-sm cursor-pointer disabled:opacity-40">&larr; Prev</button>
+                        <span class="px-3.5 py-1.5 rounded-full bg-[#FFE58F] text-black border-2 border-black font-mono text-xs font-black">Page ${currentProjectsPage} of ${totalPages} (${filtered.length})</span>
+                        <button type="button" onclick="goProjectsPage(${currentProjectsPage + 1})" ${currentProjectsPage >= totalPages ? 'disabled' : ''}
+                            class="px-4 py-2 rounded-xl bg-[#CDFF29] hover:bg-white text-black border-2 border-black font-mono text-xs font-black uppercase shadow-brutal-sm cursor-pointer disabled:opacity-40">Next &rarr;</button>
+                    `;
+                }
+            }
+
+            grid.innerHTML = pageProjects.map(p => {
                 const thumb = esc(safeUrl(p.thumbnail, DEFAULT_PROJECT_THUMB));
                 const authorName = esc(p.author_name || 'Member');
                 const authorInitial = esc((p.author_name || 'D').charAt(0).toUpperCase());
@@ -1951,11 +1987,13 @@
         }
 
         function filterCommunityProjects() {
+            currentProjectsPage = 1;
             renderCommunityProjects();
         }
 
         function setCategoryFilter(cat, btn) {
             activeCategory = cat;
+            currentProjectsPage = 1;
             document.querySelectorAll('.category-filter-btn').forEach(b => {
                 b.className = 'category-filter-btn px-2.5 sm:px-4 py-1 sm:py-2 rounded-full text-[9.5px] sm:text-xs font-mono font-bold uppercase tracking-wide sm:tracking-wider border border-zinc-700 sm:border-2 bg-[#141418] text-gray-200 hover:border-[#CDFF29] hover:text-[#CDFF29] transition-all shrink-0 cursor-pointer';
             });
@@ -2061,12 +2099,48 @@
 
                 document.getElementById('project-view-modal').classList.remove('hidden');
                 document.getElementById('project-view-modal').classList.add('flex');
+
+                // Attach real-time Firestore comments + live viewing/typing indicator
+                const liveKey = `gal_${p.id}`;
+                const presSlot = document.getElementById('pv-live-presence-slot');
+                if (presSlot) presSlot.innerHTML = `<div id="live-presence-${esc(liveKey)}" class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5"></div>`;
+                const seenKeys = new Set();
+                window._galLiveSeen = seenKeys;
+                if (window.DevCircleLive) {
+                    if (window._activeGalLiveKey && window._activeGalLiveKey !== liveKey) {
+                        window.DevCircleLive.unwatchPostComments(window._activeGalLiveKey);
+                    }
+                    window._activeGalLiveKey = liveKey;
+                    window.DevCircleLive.warmup();
+                    window.DevCircleLive.watchPostComments(liveKey, currentUser, (liveReply) => {
+                        if (!activeModalProject || `gal_${activeModalProject.id}` !== liveKey) return;
+                        const k = `${liveReply.user_id || ''}::${String(liveReply.body || '').replace(/\s+/g, ' ').trim().toLowerCase()}`;
+                        if (seenKeys.has(k)) return;
+                        seenKeys.add(k);
+                        const box = document.getElementById('pv-comments-list');
+                        if (!box) return;
+                        if (box.textContent && /Be the first|No comments/i.test(box.textContent) && !box.querySelector('.gal-comment-item')) {
+                            box.innerHTML = '';
+                        }
+                        const el = document.createElement('div');
+                        el.className = 'gal-comment-item p-3 rounded-2xl bg-[#111116] border border-emerald-500/60 text-xs space-y-1';
+                        el.innerHTML = `<div class="flex items-center justify-between gap-2"><strong class="text-white">${esc(liveReply.author_name || 'Member')}</strong><span class="text-[10px] font-mono font-bold text-emerald-400">&bull; Live</span></div><p class="text-gray-200 leading-relaxed break-words">${esc(liveReply.body || '')}</p>`;
+                        box.appendChild(el);
+                        box.scrollTop = box.scrollHeight;
+                        const badge = document.getElementById('pv-comments-count-badge');
+                        if (badge) badge.textContent = String((parseInt(badge.textContent || '0', 10) || 0) + 1);
+                    });
+                }
             } catch (err) {
                 showToast('Failed to load project details', true);
             }
         }
 
         function closeProjectViewModal() {
+            if (window.DevCircleLive && window._activeGalLiveKey) {
+                window.DevCircleLive.unwatchPostComments(window._activeGalLiveKey);
+                window._activeGalLiveKey = '';
+            }
             activeModalProject = null;
             document.getElementById('project-view-modal').classList.add('hidden');
             document.getElementById('project-view-modal').classList.remove('flex');
@@ -2127,6 +2201,11 @@
         }
 
         function renderDiscussionComments(comments) {
+            if (window._galLiveSeen && Array.isArray(comments)) {
+                comments.forEach(c => {
+                    window._galLiveSeen.add(`${c.user_id || ''}::${String(c.message || c.body || '').replace(/\s+/g, ' ').trim().toLowerCase()}`);
+                });
+            }
             document.getElementById('pv-comments-count-badge').textContent = comments.length;
             const container = document.getElementById('pv-comments-list');
 
@@ -2233,11 +2312,17 @@
                 const data = await res.json();
                 if (data.success) {
                     input.value = '';
+                    if (window.DevCircleLive && activeModalProject) {
+                        window.DevCircleLive.publishLiveComment(`gal_${activeModalProject.id}`, currentUser, msg);
+                    }
+                    if (window._galLiveSeen && currentUser) {
+                        window._galLiveSeen.add(`${currentUser.id || ''}::${msg.replace(/\s+/g, ' ').trim().toLowerCase()}`);
+                    }
                     const r = await fetch(`/api/community/projects/${encodeURIComponent(activeModalProject.id)}`);
                     const d = await r.json();
                     if (d.success) renderDiscussionComments(d.comments || []);
                     loadCommunityProjects();
-                    showToast('Comment posted successfully!');
+                    showToast('Comment posted live!');
                 } else {
                     showToast(data.error || 'Failed to post comment', true);
                 }
