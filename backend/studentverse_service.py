@@ -1143,3 +1143,36 @@ def get_trending_summary():
         return summary
     finally:
         conn.close()
+
+
+def delete_post(post_id):
+    if not post_id:
+        return {"success": False, "error": "Invalid post ID."}
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("DELETE FROM sv_replies WHERE post_id = ?", (post_id,))
+        cur.execute("DELETE FROM sv_helpful WHERE target_type = 'post' AND target_id = ?", (post_id,))
+        cur.execute("DELETE FROM sv_posts WHERE id = ?", (post_id,))
+        deleted = cur.rowcount
+        conn.commit()
+        _invalidate_cache()
+        return {"success": True, "deleted": deleted}
+    finally:
+        conn.close()
+
+
+def delete_poll(poll_id):
+    if not poll_id:
+        return {"success": False, "error": "Invalid poll ID."}
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("DELETE FROM sv_poll_votes WHERE poll_id = ?", (poll_id,))
+        cur.execute("DELETE FROM sv_polls WHERE id = ?", (poll_id,))
+        deleted = cur.rowcount
+        conn.commit()
+        _invalidate_cache()
+        return {"success": True, "deleted": deleted}
+    finally:
+        conn.close()

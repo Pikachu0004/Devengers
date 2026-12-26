@@ -2459,6 +2459,26 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"success": True})
             return
 
+        # Admin: Delete DevCircle Post
+        match_dc_post_del = re.match(r'^/api/admin/devcircle/posts/([a-zA-Z0-9_\-]+)$', path)
+        if match_dc_post_del:
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            res = studentverse_service.delete_post(match_dc_post_del.group(1))
+            self.send_json(res, 200 if res.get('success') else 400)
+            return
+
+        # Admin: Delete DevCircle Poll
+        match_dc_poll_del = re.match(r'^/api/admin/devcircle/polls/([a-zA-Z0-9_\-]+)$', path)
+        if match_dc_poll_del:
+            user, ok = self.require_admin()
+            if not ok:
+                return
+            res = studentverse_service.delete_poll(match_dc_poll_del.group(1))
+            self.send_json(res, 200 if res.get('success') else 400)
+            return
+
         # Admin: Delete Previous Event
         match_pe_del = re.match(r'^/api/admin/gallery/previous-events/([a-zA-Z0-9_\-]+)$', path)
         if match_pe_del:
