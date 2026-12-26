@@ -1311,21 +1311,50 @@
             }
 
             try {
-                let url = '/api/events?';
-                if (currentCategory) url += `category=${encodeURIComponent(currentCategory)}&`;
-                if (currentSearch) url += `search=${encodeURIComponent(currentSearch)}&`;
+                const params = new URLSearchParams();
+                if (currentCategory) params.set('category', currentCategory);
+                if (currentSearch) params.set('search', currentSearch);
+                const qs = params.toString();
+                const url = qs ? `/api/events?${qs}` : '/api/events';
 
-                const res = await fetch(url);
-                const data = await res.json();
+                let res = null;
+                let data = null;
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    try {
+                        res = await fetch(url);
+                        data = await res.json();
+                        if (res.ok && data && data.success) break;
+                    } catch (fetchErr) {
+                        if (attempt === 1) throw fetchErr;
+                    }
+                    await new Promise(r => setTimeout(r, 350));
+                }
 
-                if (res.ok && data.success) {
+                if (res && res.ok && data && data.success) {
                     cachedEvents = data.events || [];
+                    if (!currentCategory && !currentSearch) {
+                        window._allEventsMasterCache = cachedEvents;
+                    }
+                    renderEventsBasedOnCategory(cachedEvents);
+                } else if (Array.isArray(window._allEventsMasterCache) && window._allEventsMasterCache.length && !currentSearch) {
+                    // Instant resilient fallback from cached master list
+                    cachedEvents = currentCategory
+                        ? window._allEventsMasterCache.filter(e => e.category === currentCategory)
+                        : window._allEventsMasterCache;
                     renderEventsBasedOnCategory(cachedEvents);
                 } else {
-                    renderErrorState(container, data.error || 'Failed to fetch opportunities');
+                    renderErrorState(container, (data && data.error) || 'Failed to fetch opportunities');
                 }
             } catch (err) {
-                renderErrorState(container, 'Network connection error. Please verify the server is running.');
+                if (Array.isArray(window._allEventsMasterCache) && window._allEventsMasterCache.length && !currentSearch) {
+                    cachedEvents = currentCategory
+                        ? window._allEventsMasterCache.filter(e => e.category === currentCategory)
+                        : window._allEventsMasterCache;
+                    renderEventsBasedOnCategory(cachedEvents);
+                } else {
+                    const detail = (err && err.message) ? err.message : 'Network connection error. Please retry.';
+                    renderErrorState(container, detail);
+                }
             }
         }
 
