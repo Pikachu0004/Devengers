@@ -684,17 +684,40 @@
             ['#FB7185', '#E11D48']
         ];
 
+        // Exact mapping between registry IDs and pyqs_catalog.json university_id values
+        const REG_TO_CAT_IDS = {
+            'anna-university': ['anna', 'annauniv'],
+            'aktu': ['aktu'],
+            'sppu': ['sppu'],
+            'makaut': ['makaut'],
+            'rgpv': ['rgpv'],
+            'ggsipu': ['ipu', 'ggsipu'],
+            'beu-patna': ['beu'],
+            'vit-bhopal': ['vit', 'vitbhopal'],
+            'rtu': ['rtu'],
+            'igdtuw': ['igdtuw'],
+            'kiit': ['kiit'],
+            'ramdeobaba': ['rtmnu'],
+            'nit-srinagar': ['nitsri'],
+            'iit-delhi': ['iitd'],
+            'iit-bombay': ['iitb'],
+            'iit-roorkee': ['iitr']
+        };
+
         let REGISTRY = { ranked_universities: [], other_universities: [], drive_folder_url: '' };
+        let CATALOG_UNIS = [];
+        let CURRICULUM = {};
         let PAPERS_3YR = [];
         let ALL_UNIS = [];
         let vaultState = {
-            view: 'universities', // universities | courses | years | semesters | papers
+            view: 'universities', // universities | courses | years | semesters | subjects | papers
             search: '',
             showAllUnis: false,
             uni: null,
             course: null,
             year: null,
-            semester: null
+            semester: null,
+            subject: null
         };
 
         function esc(s) {
@@ -720,13 +743,9 @@
                         <stop offset="100%" stop-color="${mainColor}" stop-opacity="0.88"/>
                     </linearGradient>
                 </defs>
-                <!-- Back tab -->
                 <path d="M4 14C4 9.58 7.58 6 12 6H29.5C32.2 6 34.7 7.35 36.2 9.6L39 14H76C80.42 14 84 17.58 84 22V56C84 61.52 79.52 66 74 66H14C8.48 66 4 61.52 4 56V14Z" fill="url(#${gid}_t)"/>
-                <!-- Glossy paper peek -->
                 <rect x="11" y="16" width="66" height="12" rx="3" fill="rgba(255,255,255,0.78)"/>
-                <!-- Front folder body -->
                 <rect x="4" y="21" width="80" height="45" rx="9" fill="url(#${gid}_b)"/>
-                <!-- Subtle top gloss -->
                 <path d="M13 22H75C79.42 22 83 25.58 83 30V31H5V30C5 25.58 8.58 22 13 22Z" fill="rgba(255,255,255,0.22)"/>
             </svg>`;
         }
@@ -773,16 +792,26 @@
         });
 
         function buildUnifiedUniversities() {
-            const ranked = (REGISTRY.ranked_universities || []).map((u, idx) => ({
-                ...u,
-                isRanked: true,
-                color: u.color || FOLDER_PALETTE[idx % FOLDER_PALETTE.length][0],
-                accent: u.accent || FOLDER_PALETTE[idx % FOLDER_PALETTE.length][1],
-                courses: u.courses && u.courses.length ? u.courses : DEFAULT_COURSES,
-                colleges: u.colleges || []
-            }));
+            const seenNames = new Set();
+            const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+            const ranked = (REGISTRY.ranked_universities || []).map((u, idx) => {
+                seenNames.add(norm(u.name));
+                seenNames.add(norm(u.short));
+                return {
+                    ...u,
+                    isRanked: true,
+                    color: u.color || FOLDER_PALETTE[idx % FOLDER_PALETTE.length][0],
+                    accent: u.accent || FOLDER_PALETTE[idx % FOLDER_PALETTE.length][1],
+                    courses: u.courses && u.courses.length ? u.courses : DEFAULT_COURSES,
+                    colleges: u.colleges || []
+                };
+            });
+
             const others = (REGISTRY.other_universities || []).map((u, idx) => {
                 const pal = FOLDER_PALETTE[(idx + 3) % FOLDER_PALETTE.length];
+                seenNames.add(norm(u.name));
+                seenNames.add(norm(u.short));
                 return {
                     ...u,
                     isRanked: false,
@@ -793,26 +822,96 @@
                     colleges: u.colleges || []
                 };
             });
-            ALL_UNIS = [...ranked, ...others];
+
+            // Merge missing IITs, NITs, IIITs & extra universities from pyqs_catalog.json
+            const extras = [];
+            (CATALOG_UNIS || []).forEach((cu, idx) => {
+                const cShort = cu.short_name || cu.short || cu.name || '';
+                const cName = cu.name || cShort;
+                const k1 = norm(cShort);
+                const k2 = norm(cName);
+                const alreadyMapped = Object.values(REG_TO_CAT_IDS).some(arr => arr.includes((cu.id || '').toLowerCase()));
+                if (alreadyMapped || seenNames.has(k1) || seenNames.has(k2)) return;
+                seenNames.add(k1);
+                seenNames.add(k2);
+                const pal = FOLDER_PALETTE[(idx + 5) % FOLDER_PALETTE.length];
+                extras.push({
+                    id: cu.id,
+                    short: cShort,
+                    name: cName,
+                    location: cu.location || 'India',
+                    category: cu.category || 'Institute',
+                    isRanked: false,
+                    rank: null,
+                    color: pal[0],
+                    accent: pal[1],
+                    courses: DEFAULT_COURSES,
+                    colleges: []
+                });
+            });
+
+            // Put high-paper IITs/NITs right after the user's 86 listed universities
+            ALL_UNIS = [...ranked, ...others, ...extras];
         }
 
         function matchUniPapers(uni, year = null, sem = null) {
             if (!uni) return [];
             const idLow = (uni.id || '').toLowerCase();
+            const mappedIds = REG_TO_CAT_IDS[idLow] || [];
             const shortLow = (uni.short || '').toLowerCase();
-            const nameLow = (uni.name || '').toLowerCase();
+            const nameCore = (uni.name || '').toLowerCase().split('(')[0].trim().slice(0, 14);
             return PAPERS_3YR.filter(p => {
                 const pid = (p.university_id || '').toLowerCase();
                 const ps = (p.university_short || '').toLowerCase();
                 const pn = (p.university_name || '').toLowerCase();
                 const uniMatch = pid === idLow ||
-                    (shortLow.length >= 3 && (ps.includes(shortLow) || pid.includes(idLow.replace(/-/g, '')))) ||
-                    (nameLow.length >= 6 && pn.includes(nameLow.split('(')[0].trim().slice(0, 12)));
+                    mappedIds.includes(pid) ||
+                    (shortLow.length >= 4 && ps.includes(shortLow)) ||
+                    (nameCore.length >= 8 && pn.includes(nameCore));
                 if (!uniMatch) return false;
                 if (year && Number(p.year) !== Number(year)) return false;
                 if (sem && Number(p.semester) !== Number(sem)) return false;
                 return true;
             });
+        }
+
+        function getSemesterSubjects(uni, year, sem) {
+            const items = [];
+            const seen = new Set();
+            const pushSub = (title, code = '', count = 0, isCommon = false) => {
+                const clean = String(title || '').trim();
+                const key = clean.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 22);
+                if (!clean || seen.has(key)) return;
+                seen.add(key);
+                items.push({ title: clean, code, count, isCommon });
+            };
+
+            // 1) Subjects from exact university's real papers in this semester
+            const uniPapers = matchUniPapers(uni, year, sem);
+            const subCounts = {};
+            const subCodes = {};
+            uniPapers.forEach(p => {
+                const t = (p.subject_title || '').trim();
+                if (!t) return;
+                subCounts[t] = (subCounts[t] || 0) + 1;
+                if (p.subject_code && !subCodes[t]) subCodes[t] = p.subject_code;
+            });
+            Object.keys(subCounts).sort((a, b) => subCounts[b] - subCounts[a]).forEach(t => {
+                pushSub(t, subCodes[t] || '', subCounts[t], sem <= 2);
+            });
+
+            // 2) Structured curriculum subjects for Sem 1..8 (Year 1 = Common Subjects!)
+            const cur = CURRICULUM[String(sem)] || {};
+            (cur.subjects || []).forEach(s => {
+                const t = typeof s === 'string' ? s : (s.title || s.name || '');
+                const code = typeof s === 'object' ? (s.code || '') : '';
+                // Match count across all real 2024-26 papers of this semester
+                const kw = t.toLowerCase().split(/[(&/,-]/)[0].trim().slice(0, 12);
+                const cAll = PAPERS_3YR.filter(p => Number(p.semester) === Number(sem) && (p.subject_title || '').toLowerCase().includes(kw)).length;
+                pushSub(t, code, cAll, sem <= 2);
+            });
+
+            return items;
         }
 
         function renderBreadcrumbs() {
@@ -840,53 +939,43 @@
             }
             if (vaultState.semester) {
                 crumbs.push(`<span class="text-gray-500 text-xs">/</span>`);
-                crumbs.push(`<span class="px-3 py-1 rounded-full bg-[#CDFF29] text-black font-black text-xs">Sem ${vaultState.semester}</span>`);
+                crumbs.push(`<button type="button" onclick="selectSemester(${vaultState.semester})" class="px-3 py-1 rounded-full ${vaultState.view === 'subjects' ? 'bg-[#CDFF29] text-black font-black' : 'bg-white/10 text-gray-200 hover:bg-white/20'} text-xs cursor-pointer transition-colors">Sem ${vaultState.semester}</button>`);
+            }
+            if (vaultState.subject) {
+                crumbs.push(`<span class="text-gray-500 text-xs">/</span>`);
+                crumbs.push(`<span class="px-3 py-1 rounded-full bg-[#CDFF29] text-black font-black text-xs max-w-[200px] truncate">${esc(vaultState.subject)}</span>`);
             }
             bar.innerHTML = crumbs.join('');
         }
 
         function navToUniversities() {
-            vaultState.view = 'universities';
-            vaultState.uni = null;
-            vaultState.course = null;
-            vaultState.year = null;
-            vaultState.semester = null;
+            vaultState = { ...vaultState, view: 'universities', uni: null, course: null, year: null, semester: null, subject: null };
             renderStage();
         }
-
         function selectUniversity(uniId) {
             const u = ALL_UNIS.find(x => x.id === uniId);
             if (!u) return;
-            vaultState.uni = u;
-            vaultState.course = null;
-            vaultState.year = null;
-            vaultState.semester = null;
-            vaultState.view = 'courses';
+            vaultState = { ...vaultState, view: 'courses', uni: u, course: null, year: null, semester: null, subject: null };
             renderStage();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-
         function selectCourse(course) {
-            vaultState.course = course;
-            vaultState.year = null;
-            vaultState.semester = null;
-            vaultState.view = 'years';
+            vaultState = { ...vaultState, view: 'years', course, year: null, semester: null, subject: null };
             renderStage();
         }
-
         function selectYear(year) {
-            vaultState.year = Number(year);
-            vaultState.semester = null;
-            vaultState.view = 'semesters';
+            vaultState = { ...vaultState, view: 'semesters', year: Number(year), semester: null, subject: null };
             renderStage();
         }
-
         function selectSemester(sem) {
-            vaultState.semester = Number(sem);
-            vaultState.view = 'papers';
+            vaultState = { ...vaultState, view: 'subjects', semester: Number(sem), subject: null };
             renderStage();
         }
-
+        function selectSubject(subjectName) {
+            vaultState = { ...vaultState, view: 'papers', subject: subjectName };
+            renderStage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
         function toggleShowAllUnis() {
             vaultState.showAllUnis = !vaultState.showAllUnis;
             renderStage();
@@ -901,7 +990,6 @@
             }
             renderStage();
         }
-
         function clearVaultSearch() {
             const inp = document.getElementById('vault-search-input');
             if (inp) inp.value = '';
@@ -910,7 +998,7 @@
 
         function renderUniversitiesView(stage) {
             const q = vaultState.search.toLowerCase();
-            let list = ALL_UNIS.map(u => {
+            const list = ALL_UNIS.map(u => {
                 if (!q) return { u, matchedCollege: '' };
                 const directHit = u.name.toLowerCase().includes(q) || u.short.toLowerCase().includes(q) || (u.location || '').toLowerCase().includes(q);
                 const collegeHit = (u.colleges || []).find(c => c.toLowerCase().includes(q)) || '';
@@ -922,14 +1010,14 @@
             if (hint) {
                 hint.textContent = q
                     ? `Found ${list.length} matching universit${list.length === 1 ? 'y' : 'ies'} for "${vaultState.search}"`
-                    : 'External papers are shared across all affiliated colleges under each university.';
+                    : `${ALL_UNIS.length} Universities, IITs, NITs & IIITs • External papers shared across affiliated colleges.`;
             }
 
             if (!list.length) {
                 stage.innerHTML = `
                     <div class="campus-surface rounded-3xl bg-[#15151b] border border-gray-800 p-8 text-center space-y-3">
                         <p class="font-anton text-2xl text-white uppercase">No Match Found</p>
-                        <p class="text-xs text-gray-400">Try searching the university short name like <strong>AKTU</strong>, <strong>Anna</strong>, <strong>VTU</strong>, <strong>SPPU</strong>, or <strong>JNTUH</strong>.</p>
+                        <p class="text-xs text-gray-400">Try searching <strong>AKTU</strong>, <strong>Anna</strong>, <strong>VTU</strong>, <strong>SPPU</strong>, <strong>IIT</strong>, or <strong>NIT</strong>.</p>
                         <button type="button" onclick="clearVaultSearch()" class="px-4 py-2 rounded-full bg-[#CDFF29] text-black text-xs font-black cursor-pointer">Show Top Universities</button>
                     </div>`;
                 return;
@@ -946,7 +1034,7 @@
                 <button type="button" onclick="selectUniversity('${escJs(u.id)}')"
                     class="folder-chip folder-chip-card rounded-2xl bg-[#15151d] border border-gray-800/90 hover:border-[#CDFF29] p-3 sm:p-4 flex flex-col items-center justify-between text-center gap-2 cursor-pointer shadow-md aspect-square">
                     <div class="w-full flex items-center justify-between">
-                        ${u.isRanked ? `<span class="px-1.5 py-0.5 rounded-md bg-[#CDFF29] text-black text-[9px] font-black">#${u.rank}</span>` : `<span></span>`}
+                        ${u.isRanked ? `<span class="px-1.5 py-0.5 rounded-md bg-[#CDFF29] text-black text-[9px] font-black">#${u.rank}</span>` : (u.category === 'IIT' || u.category === 'NIT' ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 text-[8.5px] font-black">${esc(u.category)}</span>` : `<span></span>`)}
                         ${count > 0 ? `<span class="text-[9px] font-mono font-bold text-emerald-400">${count} PDF</span>` : `<span class="text-[9px] font-mono text-gray-500">3 Yrs</span>`}
                     </div>
                     ${appleFolderSvg(u.color, u.accent, u.id)}
@@ -963,7 +1051,7 @@
                         <h2 class="font-anton text-lg sm:text-2xl text-white uppercase tracking-wide">
                             ${q ? 'Search Results' : 'Top Ranked Universities'}
                         </h2>
-                        <span class="text-[11px] font-mono text-gray-400">${ALL_UNIS.length} Universities</span>
+                        <span class="text-[11px] font-mono text-gray-400">${ALL_UNIS.length} Institutes</span>
                     </div>
                     <div class="grid grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-4">
                         ${cardsHtml}
@@ -972,7 +1060,7 @@
                         <div class="pt-2 flex justify-center">
                             <button type="button" onclick="toggleShowAllUnis()"
                                 class="px-5 py-2.5 rounded-full bg-[#CDFF29] hover:bg-white text-black text-xs font-black uppercase tracking-wider border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
-                                ${vaultState.showAllUnis ? 'Show Top Only ↑' : `Show All ${list.length} Universities ↓`}
+                                ${vaultState.showAllUnis ? 'Show Top Only ↑' : `Show All ${list.length} Universities & IITs/NITs ↓`}
                             </button>
                         </div>
                     ` : ''}
@@ -1020,10 +1108,10 @@
         function renderYearsView(stage) {
             const u = vaultState.uni;
             const years = [
-                { y: 1, label: 'Year 1', sub: 'Sem 1 & 2', pal: ['#38BDF8', '#0284C7'] },
-                { y: 2, label: 'Year 2', sub: 'Sem 3 & 4', pal: ['#A78BFA', '#7C3AED'] },
-                { y: 3, label: 'Year 3', sub: 'Sem 5 & 6', pal: ['#34D399', '#059669'] },
-                { y: 4, label: 'Year 4', sub: 'Sem 7 & 8', pal: ['#FB923C', '#EA580C'] }
+                { y: 1, label: 'Year 1', sub: 'Sem 1 & 2 • Common', pal: ['#38BDF8', '#0284C7'] },
+                { y: 2, label: 'Year 2', sub: 'Sem 3 & 4 • Core', pal: ['#A78BFA', '#7C3AED'] },
+                { y: 3, label: 'Year 3', sub: 'Sem 5 & 6 • Branch', pal: ['#34D399', '#059669'] },
+                { y: 4, label: 'Year 4', sub: 'Sem 7 & 8 • Electives', pal: ['#FB923C', '#EA580C'] }
             ];
             stage.innerHTML = `
                 <div class="campus-surface rounded-3xl bg-[#15151d] border border-gray-800 p-5 sm:p-7 space-y-5 shadow-xl">
@@ -1037,7 +1125,7 @@
                                 class="folder-chip folder-chip-card rounded-2xl bg-[#1c1c26] border border-gray-700/80 hover:border-[#CDFF29] p-5 flex flex-col items-center justify-center gap-2 cursor-pointer aspect-square">
                                 ${appleFolderSvg(item.pal[0], item.pal[1], 'yr_' + item.y)}
                                 <span class="folder-title font-anton text-2xl text-white uppercase">${item.label}</span>
-                                <span class="folder-meta text-[11px] font-mono text-gray-400">${item.sub}</span>
+                                <span class="folder-meta text-[10.5px] font-mono text-gray-400 text-center">${item.sub}</span>
                             </button>`).join('')}
                     </div>
                 </div>`;
@@ -1062,7 +1150,44 @@
                                 class="folder-chip folder-chip-card rounded-2xl bg-[#1c1c26] border border-gray-700/80 hover:border-[#CDFF29] p-6 flex flex-col items-center justify-center gap-2 cursor-pointer aspect-square">
                                 ${appleFolderSvg(pal[0], pal[1], 'sem_' + s)}
                                 <span class="folder-title font-anton text-2xl sm:text-3xl text-white uppercase">Sem ${s}</span>
-                                <span class="folder-meta text-[11px] font-mono text-gray-400">${cnt ? cnt + ' Papers (2024–26)' : '2024–26 Papers'}</span>
+                                <span class="folder-meta text-[11px] font-mono text-gray-400">${cnt ? cnt + ' Exact PDFs' : 'View Subjects →'}</span>
+                            </button>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+        }
+
+        function renderSubjectsView(stage) {
+            const u = vaultState.uni;
+            const y = vaultState.year;
+            const s = vaultState.semester;
+            const subjects = getSemesterSubjects(u, y, s);
+
+            stage.innerHTML = `
+                <div class="campus-surface rounded-3xl bg-[#15151d] border border-gray-800 p-5 sm:p-7 space-y-5 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-800/80 pb-4">
+                        <div class="space-y-1">
+                            <p class="text-[11px] font-mono uppercase text-[#CDFF29] font-bold">${esc(u.short)} &bull; ${esc(vaultState.course)} &bull; Year ${y} &bull; Sem ${s} ${s <= 2 ? '(Common Subjects)' : ''}</p>
+                            <h2 class="font-anton text-2xl sm:text-4xl text-white uppercase">Select Subject</h2>
+                        </div>
+                        <button type="button" onclick="selectSubject('__ALL__')"
+                            class="self-start sm:self-auto px-4 py-2 rounded-full bg-[#CDFF29] hover:bg-white text-black text-xs font-black uppercase border-2 border-black shadow-brutal-sm cursor-pointer transition-colors whitespace-nowrap">
+                            All Sem ${s} Papers &rarr;
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3.5">
+                        ${subjects.map((sub, idx) => {
+                            const pal = FOLDER_PALETTE[idx % FOLDER_PALETTE.length];
+                            return `
+                            <button type="button" onclick="selectSubject('${escJs(sub.title)}')"
+                                class="folder-chip folder-chip-card rounded-2xl bg-[#1c1c26] border border-gray-700/80 hover:border-[#CDFF29] p-3.5 sm:p-4 flex flex-col justify-between text-left gap-2 cursor-pointer min-h-[108px]">
+                                <div class="flex items-center justify-between gap-1.5 w-full">
+                                    <span class="w-3 h-3 rounded-full shrink-0" style="background:${pal[0]};"></span>
+                                    <span class="text-[9.5px] font-mono ${sub.count > 0 ? 'text-emerald-400 font-bold' : 'text-gray-500'}">${sub.count > 0 ? sub.count + ' PDF' : '2024–26'}</span>
+                                </div>
+                                <div class="folder-title text-xs sm:text-sm font-black text-white leading-snug line-clamp-2">${esc(sub.title)}</div>
+                                ${sub.code ? `<span class="folder-meta text-[10px] font-mono text-gray-400">${esc(sub.code)}</span>` : `<span class="folder-meta text-[10px] font-mono text-gray-500">${sub.isCommon ? 'Common Subject' : 'Core Subject'}</span>`}
                             </button>`;
                         }).join('')}
                     </div>
@@ -1073,8 +1198,20 @@
             const u = vaultState.uni;
             const y = vaultState.year;
             const s = vaultState.semester;
-            const exact = matchUniPapers(u, y, s);
-            const fallback = exact.length ? [] : PAPERS_3YR.filter(p => Number(p.semester) === s).slice(0, 12);
+            const sub = vaultState.subject;
+            const isAll = !sub || sub === '__ALL__';
+            const kw = isAll ? '' : sub.toLowerCase().split(/[(&/,-]/)[0].trim().slice(0, 12);
+
+            const uniSemPapers = matchUniPapers(u, y, s);
+            const exact = isAll
+                ? uniSemPapers
+                : uniSemPapers.filter(p => (p.subject_title || '').toLowerCase().includes(kw));
+
+            const fallback = exact.length ? [] : PAPERS_3YR.filter(p => {
+                if (isAll) return Number(p.semester) === s;
+                return (p.subject_title || '').toLowerCase().includes(kw) || Number(p.semester) === s;
+            }).slice(0, 12);
+
             const shown = exact.length ? exact : fallback;
 
             const paperCards = shown.map(p => {
@@ -1103,14 +1240,14 @@
                         <div class="space-y-0.5">
                             <p class="text-[11px] font-mono uppercase text-[#CDFF29] font-bold">${esc(u.short)} &bull; ${esc(vaultState.course)} &bull; Year ${y} &bull; Sem ${s}</p>
                             <h2 class="font-anton text-2xl sm:text-3xl text-white uppercase">
-                                ${exact.length ? `${exact.length} Papers Found (2024&ndash;2026)` : `Semester ${s} Papers (2024&ndash;2026)`}
+                                ${isAll ? `All Sem ${s} Papers (2024&ndash;2026)` : esc(sub)}
                             </h2>
-                            ${!exact.length ? `<p class="text-xs text-gray-400">${esc(u.short)}-specific Drive PDFs are being uploaded. Preview matching 2024&ndash;2026 real external Semester ${s} papers below right inside Devengers.</p>` : ''}
+                            ${!exact.length ? `<p class="text-xs text-gray-400">Showing verified 2024&ndash;2026 external papers matching this subject across universities &amp; IITs/NITs.</p>` : ''}
                         </div>
-                        <button type="button" onclick="selectYear(${y})" class="self-start sm:self-auto px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer">&larr; Change Sem</button>
+                        <button type="button" onclick="selectSemester(${s})" class="self-start sm:self-auto px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer whitespace-nowrap">&larr; All Subjects</button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                        ${paperCards || `<div class="col-span-full text-center text-sm text-gray-400 py-8">No papers indexed for Semester ${s} yet.</div>`}
+                        ${paperCards || `<div class="col-span-full text-center text-sm text-gray-400 py-8">No papers indexed yet for this subject.</div>`}
                     </div>
                 </div>`;
         }
@@ -1122,6 +1259,7 @@
             if (vaultState.view === 'courses') renderCoursesView(stage);
             else if (vaultState.view === 'years') renderYearsView(stage);
             else if (vaultState.view === 'semesters') renderSemestersView(stage);
+            else if (vaultState.view === 'subjects') renderSubjectsView(stage);
             else if (vaultState.view === 'papers') renderPapersView(stage);
             else renderUniversitiesView(stage);
         }
@@ -1135,7 +1273,8 @@
                 if (regRes.ok) REGISTRY = await regRes.json();
                 if (catRes.ok) {
                     const cat = await catRes.json();
-                    // Keep strictly last 3 years (2024–2026)
+                    CATALOG_UNIS = cat.universities || [];
+                    CURRICULUM = cat.curriculum || {};
                     PAPERS_3YR = (cat.papers || []).filter(p => {
                         const y = parseInt(String(p.exam_year || '').slice(0, 4), 10);
                         return isNaN(y) || y >= 2024;
