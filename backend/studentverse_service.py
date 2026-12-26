@@ -600,11 +600,20 @@ def compute_viral_metrics(post_dict):
     rate_boost = min(15.0, eng_rate * 18.0)
 
     age_h = _age_hours(post_dict.get('created_at'))
-    # Golden hour lift for brand-new quality posts so every creator gets an initial test audience
-    golden_hour_boost = 3.5 if (age_h <= 2.0 and not flagged) else 0.0
+    # Strong Golden-Hour boost so the latest posts are always encouraged and discovered first
+    if flagged:
+        golden_hour_boost = 0.0
+    elif age_h <= 1.0:
+        golden_hour_boost = 10.0
+    elif age_h <= 6.0:
+        golden_hour_boost = 6.0
+    elif age_h <= 24.0:
+        golden_hour_boost = 3.0
+    else:
+        golden_hour_boost = 0.0
 
     total_signal = max(0.2, engagement_raw + quality + rate_boost + golden_hour_boost)
-    score = round(total_signal / ((age_h + 2.0) ** 1.35), 4)
+    score = round(total_signal / ((age_h + 1.5) ** 1.55), 4)
 
     # Determine authentic reach tier badge
     if engagement_raw >= 18 or (score >= 4.5 and engagement_raw >= 10):
@@ -695,11 +704,16 @@ def get_feed(post_type='all', college='', tag='', limit=20, offset=0, user_id=''
                         break
                 if not inserted:
                     mixed.append(d_item)
-            # Ensure at least 1 very fresh post (< 24h) surfaces in the top 5 for discovery
+            # Always encourage latest posts: guarantee the newest post (< 24h) lands in top 2
+            if len(mixed) >= 2:
+                newest_idx = min(range(len(mixed)), key=lambda i: _age_hours(mixed[i].get('created_at')))
+                if _age_hours(mixed[newest_idx].get('created_at')) <= 24.0 and newest_idx > 1:
+                    mixed.insert(0, mixed.pop(newest_idx))
+            # Also guarantee at least one additional fresh post (< 48h) in top 5 for discovery
             if len(mixed) >= 5:
-                fresh_in_top = any(_age_hours(x.get('created_at')) <= 24.0 for x in mixed[:5])
-                if not fresh_in_top:
-                    fresh_idx = next((i for i in range(5, len(mixed)) if _age_hours(mixed[i].get('created_at')) <= 24.0), None)
+                fresh_in_top = sum(1 for x in mixed[:5] if _age_hours(x.get('created_at')) <= 48.0)
+                if fresh_in_top < 2:
+                    fresh_idx = next((i for i in range(5, len(mixed)) if _age_hours(mixed[i].get('created_at')) <= 48.0), None)
                     if fresh_idx is not None:
                         mixed.insert(2, mixed.pop(fresh_idx))
             rows = mixed
