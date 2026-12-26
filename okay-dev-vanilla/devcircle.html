@@ -1,260 +1,266 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DevCircle — Developer Network & Community | Devengers</title>
-  <meta name="description" content="DevCircle by Devengers: a fast, LinkedIn-style developer network for posts, polls, doubt exchange, weekly challenges, trending discussions, and meaningful reputation." />
-  <link rel="canonical" href="https://www.devengers.org/devcircle" />
-  <link rel="icon" type="image/png" href="favicon.png" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#0b0b0b" />
-  <meta property="og:title" content="DevCircle — Developer Network | Devengers" />
-  <meta property="og:description" content="Connect with developers, share daily progress, solve doubts, vote in polls, and build real reputation." />
-  <meta property="og:image" content="https://www.devengers.org/og-image.jpg" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="theme.js"></script>
-  <script src="pwa.js" defer></script>
-  <link rel="stylesheet" href="style.css?v=20261221b" />
-  <style>
-    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
-    .dc-card { background: #14141c; border: 1px solid rgba(255,255,255,0.1); border-radius: 1.15rem; contain: layout style; }
-    .dc-hero { background: linear-gradient(135deg, rgba(123,66,246,0.28) 0%, #14141c 58%, #0d0d14 100%); }
-    .dc-tab { white-space: nowrap; flex-shrink: 0; font-size: 0.74rem; font-weight: 700; padding: 0.42rem 0.72rem; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #d4d4d8; cursor: pointer; transition: background-color .12s, color .12s, border-color .12s; }
-    .dc-tab.active { background: #CDFF29; color: #000; border-color: #000; font-weight: 800; }
-    .dc-input { width: 100%; background: #0c0c12; border: 1px solid rgba(255,255,255,0.14); color: #fff; border-radius: 0.85rem; padding: 0.65rem 0.9rem; font-size: 0.88rem; outline: none; transition: border-color .12s; }
-    .dc-input:focus { border-color: #CDFF29; }
-    .dc-action-btn { background: rgba(255,255,255,0.07); color: #f4f4f5; border: 1px solid rgba(255,255,255,0.1); transition: all .12s; }
-    .dc-action-btn:hover { background: #CDFF29; color: #000; border-color: #000; }
-    .dc-reply-box { background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.1); }
-    .dc-sort-wrap { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
-    .dc-sort-btn { color: #d4d4d8; }
-    .dc-sort-btn.active { background: #CDFF29; color: #000; font-weight: 800; }
-    .dc-toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; padding: 0.7rem 1.2rem; border-radius: 9999px; font-weight: 700; font-size: 0.8rem; box-shadow: 0 12px 32px rgba(0,0,0,0.35); max-width: 92vw; text-align: center; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    /* Full Light Mode Contrast */
-    html[data-theme="peach"] .dc-card { background: #fff; border-color: rgba(15,23,42,0.12); box-shadow: 0 4px 18px rgba(15,23,42,0.06); }
-    html[data-theme="peach"] .dc-hero { background: linear-gradient(135deg, rgba(123,66,246,0.12) 0%, #ffffff 60%, #f8fafc 100%); }
-    html[data-theme="peach"] .dc-tab { background: #fff; color: #334155; border-color: rgba(15,23,42,0.14); }
-    html[data-theme="peach"] .dc-tab.active { background: #CDFF29; color: #000; border-color: #000; }
-    html[data-theme="peach"] .dc-input { background: #f8fafc; color: #0f172a; border-color: rgba(15,23,42,0.18); }
-    html[data-theme="peach"] .dc-muted { color: #475569 !important; }
-    html[data-theme="peach"] h1, html[data-theme="peach"] h2, html[data-theme="peach"] h3 { color: #0f172a !important; }
-    html[data-theme="peach"] #post-submit-btn { background: #CDFF29 !important; color: #000 !important; border: 2px solid #000 !important; }
-    html[data-theme="peach"] .dc-accent-label { color: #365314 !important; }
-    @media (max-width: 640px) {
-      .dc-chip-btn { min-height: 32px; display: inline-flex; align-items: center; justify-content: center; }
-      .dc-action-btn { min-height: 34px; }
-    }
-    html[data-theme="peach"] .dc-chip-btn { background: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15,23,42,0.18) !important; }
-    html[data-theme="peach"] .dc-chip-btn:hover { background: #CDFF29 !important; color: #000 !important; }
-    html[data-theme="peach"] .dc-action-btn { background: #f1f5f9; color: #0f172a; border-color: rgba(15,23,42,0.14); }
-    html[data-theme="peach"] .dc-reply-box { background: #f8fafc; border-color: rgba(15,23,42,0.12); }
-    html[data-theme="peach"] .dc-sort-wrap { background: #f1f5f9; border-color: rgba(15,23,42,0.14); }
-    html[data-theme="peach"] .dc-sort-btn { color: #334155; }
-    html[data-theme="peach"] .dc-sort-btn.active { background: #CDFF29; color: #000; }
-    html[data-theme="peach"] .dc-solved-text { color: #047857 !important; }
-    html[data-theme="peach"] .dc-tier-viral { background: #ffedd5 !important; color: #9a3412 !important; border-color: #fb923c !important; }
-    html[data-theme="peach"] .dc-tier-trending { background: #f3e8ff !important; color: #6b21a8 !important; border-color: #c084fc !important; }
-    html[data-theme="peach"] .dc-tier-rising { background: #d1fae5 !important; color: #065f46 !important; border-color: #34d399 !important; }
-    html[data-theme="peach"] #trending-strip button { color: #1e293b !important; }
-    html[data-theme="peach"] #dc-me-avatar { border-color: #ffffff !important; }
-    html[data-theme="peach"] #post-type { background: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15,23,42,0.2) !important; }
-  </style>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GZBD6494KT"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-GZBD6494KT');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevCircle: Community Posts, Polls &amp; Developer Network | Devengers</title>
+    <meta name="description" content="Share posts with hashtags, vote on daily developer polls, like, comment, and connect with students across colleges on DevCircle.">
+    <link rel="canonical" href="https://www.devengers.org/devcircle">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=3">
+    <link rel="apple-touch-icon" href="/Assets/app/icon-192.png?v=2">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css?v=20261221b">
+    <script src="theme.js"></script>
+    <script src="auth.js"></script>
+
+    <style>
+        body {
+            font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+            background-color: #111111;
+        }
+        .font-anton { font-family: 'Anton', Impact, sans-serif; letter-spacing: 0.02em; }
+        .shadow-brutal { box-shadow: 4px 4px 0 0 #000; }
+        .shadow-brutal-sm { box-shadow: 2px 2px 0 0 #000; }
+
+        .bg-grid-subtle {
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 24px 24px, 96px 96px, 96px 96px;
+        }
+
+        /* Light Theme ([data-theme="peach"]) — matches Learn, DSA, Campus & Certificates */
+        html[data-theme="peach"] body { color: #0F172A !important; }
+        html[data-theme="peach"] .dc-card {
+            background: #FFFFFF !important;
+            border-color: #0F172A !important;
+            color: #0F172A !important;
+            box-shadow: 4px 4px 0 0 #0F172A !important;
+        }
+        html[data-theme="peach"] .dc-subcard {
+            background: #F8FAFC !important;
+            border-color: #CBD5E1 !important;
+            color: #0F172A !important;
+        }
+        html[data-theme="peach"] .dc-heading { color: #0F172A !important; }
+        html[data-theme="peach"] .dc-muted { color: #475569 !important; }
+        html[data-theme="peach"] .dc-input {
+            background: #F8FAFC !important;
+            border-color: #0F172A !important;
+            color: #0F172A !important;
+        }
+        html[data-theme="peach"] .dc-border { border-color: rgba(15, 23, 42, 0.14) !important; }
+
+        .hashtag-pill {
+            color: #7B42F6;
+            font-weight: 700;
+        }
+        .toast-notify { transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    </style>
+
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Devengers">
+    <script src="/pwa.js" defer></script>
 </head>
-<body class="bg-[#09090d] text-white min-h-screen overflow-x-hidden">
-  <!-- Standard Centered Devengers Navbar -->
-  <nav class="devengers-navbar-fixed">
-    <div class="devengers-navbar-notch">
-      <a href="/" class="devengers-nav-logo flex items-center gap-2 shrink-0">
-        <span class="font-black text-xl md:text-2xl tracking-tight uppercase" style="-webkit-text-stroke: 1.5px black; color: #CDFF29; text-shadow: 2px 2px 0 #000;">DEVENGERS</span>
-      </a>
-      <div class="hidden md:flex items-center gap-4 text-[12px] font-bold uppercase tracking-wide text-white">
-        <a href="/events" class="nav-link">Events</a>
-        <a href="/learn" class="nav-link">Learn</a>
-        <a href="/campus" class="nav-link">Campus Resource</a>
-        <a href="/dsa" class="nav-link">DSA Streak</a>
-        <a href="/gallery" class="nav-link">Gallery</a>
-        <a href="/certificates" class="nav-link">Certificates</a>
-        <a href="/refer-rank" class="nav-link">Refer Rank</a>
-        <a href="/devcircle" class="nav-link active">DevCircle</a>
-        <a href="/about" class="nav-link">About</a>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="window.DevengersTheme.toggleTheme()" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
-          <div class="toggle-thumb"></div>
-        </button>
-        <div class="relative">
-          <button type="button" id="nav-notification-btn" onclick="window.DevengersNotifications.toggleDropdown(event)" class="nav-notification-btn flex items-center justify-center w-8 h-8 text-white/85 hover:text-white transition-colors relative cursor-pointer" title="Notifications" aria-label="Notifications">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-            </svg>
-            <span id="nav-notification-dot" class="nav-notification-dot hidden"></span>
-          </button>
-        </div>
-        <a href="/profile" class="nav-profile-btn" title="My Profile" aria-label="My Profile"><span class="sr-only">Profile</span></a>
-        <a href="/login" class="nav-auth-link hidden md:inline-flex px-2.5 py-1 text-white text-xs font-bold uppercase">Login</a>
-        <a href="/register" class="nav-auth-link hidden md:inline-flex px-3.5 py-1.5 rounded-full bg-white text-black border-2 border-black text-xs font-black uppercase">Sign Up &rarr;</a>
-      </div>
-    </div>
-  </nav>
+<body class="m-0 p-0 overflow-x-hidden antialiased text-white min-h-screen flex flex-col bg-grid-subtle">
 
-  <main class="max-w-[1440px] mx-auto px-3.5 sm:px-5 pt-24 pb-14">
-    <div class="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_265px] gap-4 items-start">
-      <!-- LEFT SIDEBAR (LinkedIn Mini Profile + Dashboard + Quick Links) -->
-      <aside class="space-y-4">
-        <!-- Mini Profile Card -->
-        <div class="dc-card overflow-hidden">
-          <div id="dc-me-banner" class="h-16 bg-gradient-to-r from-[#4c1d95] via-[#7B42F6] to-[#0f766e] bg-cover bg-center"></div>
-          <div class="px-4 pb-4">
-            <a href="/profile" class="block relative z-10 -mt-8 w-fit">
-              <img id="dc-me-avatar" src="Assets/avatars/boy-coder.webp" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='Assets/avatars/boy-coder.svg';" alt="My avatar" class="w-16 h-16 rounded-full object-cover border-4 border-[#14141c] bg-[#1e1b4b] shadow-lg" />
+    <!-- Toast -->
+    <div id="toast" class="toast-notify fixed bottom-6 right-6 z-[70] transform translate-y-24 opacity-0 pointer-events-none bg-black/95 border-2 border-[#CDFF29] text-white px-5 py-3 rounded-2xl shadow-brutal font-mono text-xs flex items-center gap-2.5">
+        <span id="toast-icon">✓</span>
+        <span id="toast-msg">Done!</span>
+    </div>
+
+    <!-- NAVIGATION (Fixed) -->
+    <nav class="devengers-navbar-fixed fixed top-6 left-0 w-full z-50 flex justify-center px-4">
+        <div class="devengers-navbar-notch bg-[#7B42F6] shadow-brutal border-4 border-black rounded-full px-6 md:px-8 py-3 w-full max-w-[1400px] flex items-center justify-between">
+            <a href="/" class="flex items-center group select-none" title="Devengers Home">
+                <div class="devengers-nav-logo font-black text-2xl md:text-[30px] tracking-tighter uppercase rounded-full"
+                    style="-webkit-text-stroke: 2px black; color: #CDFF29; text-shadow: 3px 3px 0px black; line-height: 1;">
+                    <span class="logo-char">D</span><span class="logo-char">E</span><span class="logo-char">V</span><span class="logo-char">E</span><span class="logo-char">N</span><span class="logo-char">G</span><span class="logo-char">E</span><span class="logo-char">R</span><span class="logo-char">S</span>
+                </div>
             </a>
-            <div class="mt-2 space-y-0.5">
-              <a href="/profile" id="dc-me-name" class="text-base font-extrabold hover:underline block truncate">DevCircle Member</a>
-              <p id="dc-me-tagline" class="dc-muted text-xs text-zinc-400 line-clamp-2">Connect, build, share progress &amp; earn reputation.</p>
-              <p id="dc-me-college" class="dc-accent-label text-[11px] font-bold text-[#CDFF29] pt-0.5 truncate">Devengers Network</p>
+
+            <div class="hidden md:flex gap-4 lg:gap-6 text-[11px] font-bold uppercase tracking-widest text-white/80 whitespace-nowrap">
+                <a href="/events" class="nav-link">Events</a>
+                <a href="/learn" class="nav-link">Learn</a>
+                <a href="/campus" class="nav-link">Campus Resource</a>
+                <a href="/dsa" class="nav-link">DSA Streak</a>
+                <a href="/gallery" class="nav-link">Gallery</a>
+                <a href="/certificates" class="nav-link">Certificates</a>
+                <a href="/refer-rank" class="nav-link">Refer Rank</a>
+                <a href="/about" class="nav-link">About</a>
             </div>
-            <div class="flex gap-2 mt-3 pt-3 border-t border-white/10">
-              <a href="/profile" class="dc-chip-btn flex-1 text-center py-1.5 rounded-full bg-white/10 text-[11px] font-bold border border-white/15 hover:bg-[#CDFF29] hover:text-black transition-colors">Profile</a>
-              <a href="/settings" class="dc-chip-btn flex-1 text-center py-1.5 rounded-full bg-white/10 text-[11px] font-bold border border-white/15 hover:bg-[#CDFF29] hover:text-black transition-colors">Settings</a>
+
+            <div class="flex items-center gap-3 sm:gap-4">
+                <button type="button" onclick="window.DevengersTheme.toggleTheme()" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
+                    <div class="toggle-thumb"></div>
+                </button>
+                <div class="relative">
+                    <button type="button" id="nav-notification-btn" onclick="window.DevengersNotifications.toggleDropdown(event)"
+                        class="nav-notification-btn flex items-center justify-center w-8 h-8 text-white/80 hover:text-white transition-colors relative cursor-pointer"
+                        title="Notifications" aria-label="Notifications">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        <span id="nav-notification-dot" class="nav-notification-dot hidden"></span>
+                    </button>
+                </div>
+                <a href="/profile" class="nav-profile-btn group" title="My Profile" aria-label="My Profile">
+                    <span class="sr-only">Profile</span>
+                    <span class="nav-profile-inner">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </span>
+                </a>
+                <a href="/login" class="hidden md:block text-[11px] font-bold uppercase tracking-widest text-white/80 hover:text-white transition-colors">LOGIN</a>
+                <a href="/register" class="bg-white text-black px-5 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest hover:bg-[#CDFF29] transition-colors flex items-center gap-1.5 shadow-sm">
+                    SIGN UP <span class="font-normal text-sm leading-none">&rarr;</span>
+                </a>
             </div>
-          </div>
         </div>
+    </nav>
 
-        <!-- Dashboard Stats Card (LinkedIn Style) -->
-        <div class="dc-card p-4 space-y-2.5 hidden lg:block">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider">Dashboard</h2>
-            <a href="/profile" class="dc-accent-label text-[11px] font-bold text-[#CDFF29] hover:underline">View →</a>
-          </div>
-          <div class="space-y-2 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="dc-muted text-zinc-400">Reputation points</span>
-              <strong id="dc-stat-rep" class="dc-accent-label text-[#CDFF29] font-extrabold">0</strong>
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 md:pt-40 pb-24 space-y-6">
+
+        <!-- HERO HEADER -->
+        <header class="text-center space-y-2.5">
+            <div class="flex justify-center">
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#CDFF29] text-black font-mono text-[11px] font-black uppercase tracking-wider border-2 border-black shadow-brutal-sm">
+                    <span class="w-2 h-2 rounded-full bg-black animate-ping"></span>
+                    DEVENGERS COMMUNITY FEED
+                </span>
             </div>
-            <div class="flex items-center justify-between">
-              <span class="dc-muted text-zinc-400">Daily streak</span>
-              <strong id="dc-stat-streak" class="font-extrabold">0d</strong>
+            <h1 class="dc-heading font-anton text-5xl sm:text-7xl lg:text-[92px] text-white uppercase leading-[0.9] select-none tracking-tight">
+                DEVCIRCLE<span class="text-[#7B42F6] ml-1.5 inline-block" style="-webkit-text-stroke: 2px #000;">.</span>
+            </h1>
+            <p class="dc-muted text-gray-300 text-xs sm:text-sm md:text-base lg:whitespace-nowrap">
+                Simple developer feed &bull; Share posts, vote in daily polls &amp; connect with builders.
+            </p>
+        </header>
+
+        <!-- AUTH BAR (Shown ONLY when logged out — ZERO dummy profiles!) -->
+        <div id="guest-signin-bar" class="hidden dc-card rounded-2xl bg-[#15151b] border-3 border-black p-4 sm:p-5 shadow-brutal flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+                <h2 class="dc-heading font-anton text-xl uppercase leading-none">Join the conversation</h2>
+                <p class="dc-muted text-xs text-gray-400">Sign in to post updates, create 1 poll per day, like, comment &amp; follow developers.</p>
             </div>
-            <div class="flex items-center justify-between">
-              <span class="dc-muted text-zinc-400">Active posts</span>
-              <strong id="dc-stat-posts" class="font-extrabold">0</strong>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="/login?redirect=/devcircle" class="px-5 py-2.5 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-black uppercase border-2 border-black shadow-brutal-sm transition-colors">Sign In &rarr;</a>
+                <a href="/register?redirect=/devcircle" class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#BDE6FF] text-black font-mono text-xs font-bold uppercase border-2 border-black transition-colors">Sign Up</a>
             </div>
-            <div class="flex items-center justify-between">
-              <span class="dc-muted text-zinc-400">Solved doubts</span>
-              <strong id="dc-stat-solved" class="font-extrabold">0</strong>
+        </div>
+
+        <!-- 2-COLUMN LINKEDIN-SIMPLE LAYOUT -->
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-start">
+
+            <!-- LEFT / MAIN FEED COLUMN (Only 2 Clean Sections: Posts | Polls) -->
+            <div class="space-y-5 min-w-0">
+
+                <!-- 2-Tab Switcher: POSTS | POLLS -->
+                <div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-1.5 shadow-brutal flex items-center gap-1.5 w-full">
+                    <button type="button" id="tab-posts" onclick="switchCircleTab('posts')"
+                        class="flex-1 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-black uppercase tracking-wider bg-[#CDFF29] text-black border-2 border-black shadow-brutal-sm cursor-pointer transition-all">
+                        Posts
+                    </button>
+                    <button type="button" id="tab-polls" onclick="switchCircleTab('polls')"
+                        class="flex-1 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-bold uppercase tracking-wider dc-muted text-gray-300 cursor-pointer transition-all">
+                        Polls
+                    </button>
+                </div>
+
+                <!-- SECTION 1: POSTS -->
+                <section id="section-posts" class="space-y-4">
+                    <!-- Post Composer (Hidden when signed out!) -->
+                    <form id="post-composer" onsubmit="submitPost(event)" class="hidden dc-card rounded-3xl bg-[#15151b] border-3 border-black p-4 sm:p-5 shadow-brutal space-y-3">
+                        <div class="flex items-center gap-2.5">
+                            <div id="composer-avatar" class="w-10 h-10 rounded-full bg-[#7B42F6] text-white font-black text-sm flex items-center justify-center border-2 border-black shrink-0 overflow-hidden">D</div>
+                            <span id="composer-name" class="dc-heading font-bold text-sm truncate">You</span>
+                        </div>
+                        <textarea id="post-body" rows="3" required placeholder="Share what you learned today, a win, or a question... Use #hashtags like #DSA #React #Hackathon"
+                            class="dc-input w-full rounded-2xl bg-black/50 border-2 border-zinc-700 focus:border-[#CDFF29] p-3 text-sm outline-none resize-none"></textarea>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="dc-muted text-[11px] font-mono text-gray-400">Followers get notified instantly</span>
+                            <button type="submit" id="post-submit-btn"
+                                class="px-5 py-2 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-black uppercase border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
+                                Post &rarr;
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Live Posts List -->
+                    <div id="posts-list" class="space-y-4">
+                        <div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-8 text-center font-mono text-xs dc-muted text-gray-400">Loading posts...</div>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: POLLS (1 Poll Per Day Rule) -->
+                <section id="section-polls" class="hidden space-y-4">
+                    <!-- Poll Composer (Hidden when signed out!) -->
+                    <form id="poll-composer" onsubmit="submitPoll(event)" class="hidden dc-card rounded-3xl bg-[#15151b] border-3 border-black p-4 sm:p-5 shadow-brutal space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="dc-heading font-anton text-xl uppercase">Create Daily Poll</h3>
+                            <span class="px-2.5 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[10px] font-black uppercase">1 Poll / Day</span>
+                        </div>
+                        <input type="text" id="poll-question" required placeholder="Ask the community a question..."
+                            class="dc-input w-full rounded-xl bg-black/50 border-2 border-zinc-700 focus:border-[#CDFF29] px-3.5 py-2.5 text-sm font-semibold outline-none">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="text" id="poll-opt-1" required placeholder="Option 1" class="dc-input rounded-xl bg-black/50 border-2 border-zinc-700 px-3 py-2 text-xs outline-none">
+                            <input type="text" id="poll-opt-2" required placeholder="Option 2" class="dc-input rounded-xl bg-black/50 border-2 border-zinc-700 px-3 py-2 text-xs outline-none">
+                            <input type="text" id="poll-opt-3" placeholder="Option 3 (optional)" class="dc-input rounded-xl bg-black/50 border-2 border-zinc-700 px-3 py-2 text-xs outline-none">
+                            <input type="text" id="poll-opt-4" placeholder="Option 4 (optional)" class="dc-input rounded-xl bg-black/50 border-2 border-zinc-700 px-3 py-2 text-xs outline-none">
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" id="poll-submit-btn"
+                                class="px-5 py-2 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-black uppercase border-2 border-black shadow-brutal-sm cursor-pointer transition-colors">
+                                Publish Poll &rarr;
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Live Polls List -->
+                    <div id="polls-list" class="space-y-4">
+                        <div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-8 text-center font-mono text-xs dc-muted text-gray-400">Loading polls...</div>
+                    </div>
+                </section>
             </div>
-          </div>
+
+            <!-- RIGHT SIDEBAR: ALL REAL SIGNED-UP DEVELOPERS + CONNECT / FOLLOW -->
+            <aside class="dc-card rounded-3xl bg-[#15151b] border-3 border-black p-4 sm:p-5 shadow-brutal space-y-3.5 lg:sticky lg:top-28">
+                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-800/80 dc-border">
+                    <h2 class="dc-heading font-anton text-xl uppercase leading-none">People on Devengers</h2>
+                    <span id="people-count-pill" class="px-2 py-0.5 rounded-full bg-[#BDE6FF] text-black border border-black font-mono text-[10px] font-black">00</span>
+                </div>
+                <input type="text" id="people-search" oninput="loadPeople(this.value)" placeholder="Search developers..."
+                    class="dc-input w-full rounded-xl bg-black/50 border-2 border-zinc-700 focus:border-[#CDFF29] px-3 py-2 text-xs outline-none">
+                <div id="people-list" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+                    <p class="dc-muted text-xs font-mono text-center py-6">Loading members...</p>
+                </div>
+            </aside>
+
         </div>
+    </main>
 
-        <!-- Quick Manage Links -->
-        <div class="dc-card p-4 space-y-2 hidden lg:block">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider mb-1">Explore</h2>
-          <a href="/gallery" class="dc-action-btn flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold"><span>Project Showcase</span><span>→</span></a>
-          <a href="/events" class="dc-action-btn flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold"><span>Hackathons &amp; Jobs</span><span>→</span></a>
-          <a href="/refer-rank" class="dc-action-btn flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold"><span>Refer Rank</span><span>→</span></a>
-          <a href="/dsa" class="dc-action-btn flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold"><span>DSA Streak</span><span>→</span></a>
-        </div>
-      </aside>
-
-      <!-- CENTER COLUMN (Feed + Composer + Tabs) -->
-      <div class="space-y-4 min-w-0">
-        <!-- LinkedIn-style Top Feed Tabs -->
-        <div class="dc-card p-1.5 flex items-center gap-1" role="tablist" aria-label="Feed ranking">
-          <button type="button" id="sort-top-btn" onclick="setSortMode('top')" class="dc-sort-btn active flex-1 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-colors">For You (Top)</button>
-          <button type="button" id="sort-latest-btn" onclick="setSortMode('latest')" class="dc-sort-btn flex-1 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors">Latest</button>
-        </div>
-
-        <!-- Composer (LinkedIn "Start a post" style) -->
-        <section id="dc-composer" class="dc-card p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="dc-accent-label text-xs font-extrabold uppercase tracking-wider text-[#CDFF29]">Start a post</span>
-            <select id="post-type" onchange="updateComposerPlaceholder()" aria-label="Post type" class="bg-black/40 border border-white/15 rounded-full px-3 py-1 text-[11px] font-bold text-white outline-none">
-              <option value="learning">Learning Update</option>
-              <option value="achievement">Achievement</option>
-              <option value="discussion">Discussion</option>
-              <option value="question">Doubt / Question</option>
-              <option value="event">Event / Meetup</option>
-              <option value="internship">Careers / Internships</option>
-              <option value="news">Tech News</option>
-              <option value="anon">Anonymous Feedback</option>
-            </select>
-          </div>
-          <input id="post-title" type="text" class="dc-input text-sm py-2" placeholder="Optional headline..." />
-          <textarea id="post-body" rows="3" class="dc-input leading-relaxed" placeholder="What are you building or learning today? Share updates, wins, or questions... (#100DaysOfCode #Hackathon)"></textarea>
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <input id="post-college" type="text" class="dc-input py-1.5 text-xs flex-1 min-w-[140px]" placeholder="College / Company (optional)" />
-            <button type="button" id="post-submit-btn" onclick="submitPost()" class="px-5 py-2 rounded-full bg-[#CDFF29] text-black border border-black text-xs font-extrabold hover:bg-white transition-colors cursor-pointer shrink-0">
-              Post
-            </button>
-          </div>
-        </section>
-
-        <!-- Primary Category Tabs -->
-        <div class="flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible no-scrollbar py-0.5" role="tablist" aria-label="DevCircle sections">
-          <button type="button" role="tab" aria-selected="true" class="dc-tab active" data-tab="feed" onclick="switchTab('feed')">Home Feed</button>
-          <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="progress" onclick="switchTab('progress')">Daily Progress</button>
-          <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="doubts" onclick="switchTab('doubts')">Doubts</button>
-          <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="polls" onclick="switchTab('polls')">Polls</button>
-          <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="challenges" onclick="switchTab('challenges')">Challenges</button>
-          <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="people" onclick="switchTab('people')">Network</button>
-          <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="anon" onclick="switchTab('anon')">Anon</button>
-          <button type="button" role="tab" aria-selected="false" class="dc-tab" data-tab="journey" onclick="switchTab('journey')">My Journey</button>
-        </div>
-
-        <div id="dc-active-filter" class="hidden flex items-center justify-between px-3 py-2 rounded-xl bg-[#7B42F6]/20 border border-[#7B42F6]/40 text-xs font-bold">
-          <span id="dc-filter-label"></span>
-          <button type="button" onclick="clearFilters()" class="dc-accent-label text-[#CDFF29] hover:underline cursor-pointer">Clear</button>
-        </div>
-
-        <div id="dc-sort-bar" class="hidden"></div>
-
-        <section id="dc-content" class="space-y-3">
-          <div class="dc-card p-8 text-center text-xs font-semibold dc-muted text-zinc-400">Loading DevCircle…</div>
-        </section>
-
-        <div id="dc-load-more-wrap" class="hidden text-center pt-1">
-          <button type="button" id="dc-load-more-btn" onclick="loadMorePosts()" class="dc-chip-btn px-6 py-2.5 rounded-full bg-white/10 hover:bg-[#CDFF29] hover:text-black text-xs font-extrabold border border-white/15 cursor-pointer transition-colors">
-            Load More Posts
-          </button>
-        </div>
-      </div>
-
-      <!-- RIGHT SIDEBAR (LinkedIn News / Trending + Challenges + Reputation) -->
-      <aside class="space-y-4">
-        <div class="dc-card p-4 space-y-3">
-          <h2 class="text-sm font-extrabold">DevCircle Trending</h2>
-          <div id="trending-strip" class="flex flex-wrap gap-1.5 pb-2 border-b border-white/10">
-            <button type="button" onclick="filterByTag('100DaysOfCode')" class="dc-chip-btn px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-bold cursor-pointer">#100DaysOfCode</button>
-            <button type="button" onclick="filterByTag('Hackathon')" class="dc-chip-btn px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-bold cursor-pointer">#Hackathon</button>
-          </div>
-          <div id="college-trending-list" class="space-y-2 text-xs">
-            <p class="dc-muted text-zinc-400">Loading community buzz…</p>
-          </div>
-        </div>
-
-        <div class="dc-card p-4 space-y-2.5">
-          <h2 class="text-sm font-extrabold">Meaningful Reputation</h2>
-          <p class="dc-muted text-[11px] text-zinc-400 leading-relaxed">We reward real contributions &amp; helping builders — not just likes:</p>
-          <ul class="space-y-1.5 text-xs">
-            <li class="flex justify-between"><span>Accepted Doubt Answer</span><strong class="dc-accent-label text-[#CDFF29]">+10 pts</strong></li>
-            <li class="flex justify-between"><span>Daily Learning Update</span><strong class="dc-accent-label text-[#CDFF29]">+5 pts</strong></li>
-            <li class="flex justify-between"><span>Helpful Reply Vote</span><strong class="dc-accent-label text-[#CDFF29]">+3 pts</strong></li>
-            <li class="flex justify-between"><span>Join Weekly Challenge</span><strong class="dc-accent-label text-[#CDFF29]">+3 pts</strong></li>
-            <li class="flex justify-between"><span>Poll Created</span><strong class="dc-accent-label text-[#CDFF29]">+2 pts</strong></li>
-          </ul>
-        </div>
-      </aside>
-    </div>
-  </main>
-
-  <footer
+    <footer
         class="relative bg-[#0b0b0b] border-t-4 border-[#FCE205] w-full pt-24 pb-16 px-6 overflow-hidden text-center select-none"
         id="site-footer">
         <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20" xmlns="http://www.w3.org/2000/svg">
@@ -505,623 +511,412 @@
         </div>
     </footer>
 
-  <script src="auth.js"></script>
-  <script>
-    const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    let currentTab = 'feed';
-    let currentSort = 'top';
-    let activeTag = '';
-    let activeCollege = '';
-    let currentUser = null;
-    let feedOffset = 0;
-    let loadedPosts = [];
-    const PAGE_SIZE = 20;
-    const seenImpressions = new Set();
-    const apiCache = new Map();
-    const CACHE_TTL_MS = 45000;
+    <script>
+        let currentUser = null;
+        let currentTab = 'posts';
+        let postsCache = [];
+        let pollsCache = [];
+        let peopleCache = [];
 
-    const PLACEHOLDERS = {
-      learning: 'Share what you learned today, a concept that clicked, or your #100DaysOfCode update…',
-      achievement: 'Celebrate a win, shipped feature, hackathon result, or new milestone…',
-      discussion: 'Start a thoughtful developer discussion — tools, architecture, or career thoughts…',
-      question: 'Ask your doubt clearly (include stack, error message, or what you already tried)…',
-      event: 'Share a hackathon, meetup, or tech event worth checking out…',
-      internship: 'Share internship openings, referral tips, or interview experiences…',
-      news: 'Drop a tech news link or quick takeaway for fellow builders…',
-      anon: 'Share constructive anonymous feedback (automatically moderated for safety)…'
-    };
-
-    function toast(msg, isErr = false) {
-      const old = document.getElementById('dc-toast-el');
-      if (old) old.remove();
-      const el = document.createElement('div');
-      el.id = 'dc-toast-el';
-      el.className = 'dc-toast ' + (isErr ? 'bg-red-600 text-white' : 'bg-[#CDFF29] text-black border border-black');
-      el.textContent = msg;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
-    }
-
-    function updateComposerPlaceholder() {
-      const type = document.getElementById('post-type').value;
-      document.getElementById('post-body').placeholder = PLACEHOLDERS[type] || PLACEHOLDERS.discussion;
-    }
-
-    async function cachedFetch(url, force = false) {
-      if (!force && apiCache.has(url)) {
-        const entry = apiCache.get(url);
-        if (Date.now() - entry.ts < CACHE_TTL_MS) return entry.data;
-      }
-      const res = await fetch(url, { cache: 'no-store' });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
-      apiCache.set(url, { ts: Date.now(), data });
-      return data;
-    }
-
-    function invalidateCache(prefix = '') {
-      if (!prefix) { apiCache.clear(); return; }
-      for (const k of Array.from(apiCache.keys())) {
-        if (k.includes(prefix)) apiCache.delete(k);
-      }
-    }
-
-    function setSortMode(mode) {
-      currentSort = mode === 'latest' ? 'latest' : 'top';
-      document.getElementById('sort-top-btn').classList.toggle('active', currentSort === 'top');
-      document.getElementById('sort-latest-btn').classList.toggle('active', currentSort === 'latest');
-      switchTab(currentTab, false);
-    }
-
-    function sendImpressions(posts) {
-      const fresh = (posts || []).map(p => p.id).filter(id => id && !seenImpressions.has(id)).slice(0, 20);
-      if (!fresh.length) return;
-      fresh.forEach(id => seenImpressions.add(id));
-      fetch('/api/devcircle/impressions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ post_ids: fresh }),
-        keepalive: true
-      }).catch(() => {});
-    }
-
-    function timeAgo(iso) {
-      if (!iso) return '';
-      const diff = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-      if (diff < 60) return `${diff}s ago`;
-      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-      return `${Math.floor(diff / 86400)}d ago`;
-    }
-
-    function requireLogin() {
-      if (!currentUser) {
-        toast('Please sign in first to participate.', true);
-        setTimeout(() => { window.location.href = `/login?redirect=${encodeURIComponent('/devcircle')}`; }, 650);
-        return false;
-      }
-      return true;
-    }
-
-    async function loadMe() {
-      try {
-        const user = (window.DevengersAuth && window.DevengersAuth.getUser)
-          ? await window.DevengersAuth.getUser()
-          : await fetch('/api/auth/me', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => d && d.authenticated ? d.user : null);
-        const d = user ? { authenticated: true, user } : { authenticated: false };
-        if (d && d.authenticated && d.user) {
-          currentUser = d.user;
-          if (!document.getElementById('post-college').value && d.user.college_name) {
-            document.getElementById('post-college').value = d.user.college_name;
-          }
-          const nameEl = document.getElementById('dc-me-name');
-          const tagEl = document.getElementById('dc-me-tagline');
-          const colEl = document.getElementById('dc-me-college');
-          const avEl = document.getElementById('dc-me-avatar');
-          if (nameEl) nameEl.textContent = d.user.name || 'DevCircle Member';
-          if (tagEl) tagEl.textContent = d.user.tagline || d.user.target_role || 'Developer • Devengers';
-          if (colEl) colEl.textContent = d.user.college_name || 'Devengers Network';
-          const rawAv = (d.user.avatar_url || '').trim();
-          const cached = (window.DevengersAuth && window.DevengersAuth.getCachedAvatarThumb) ? window.DevengersAuth.getCachedAvatarThumb(rawAv) : '';
-          if (avEl) avEl.src = cached || (rawAv ? ((rawAv.startsWith('http') || rawAv.startsWith('/') || rawAv.startsWith('data:')) ? rawAv : '/' + rawAv) : 'Assets/avatars/boy-coder.webp');
-          // Hydrate mini dashboard stats cleanly
-          fetch(`/api/public-profile/${encodeURIComponent(d.user.id)}`, { cache: 'no-store' })
-            .then(r => r.json())
-            .then(pd => {
-              if (!pd || !pd.success || !pd.profile) return;
-              const p = pd.profile;
-              const st = p.stats || {};
-              if (document.getElementById('dc-stat-rep')) document.getElementById('dc-stat-rep').textContent = st.reputation ?? p.reputation_points ?? 0;
-              if (document.getElementById('dc-stat-streak')) document.getElementById('dc-stat-streak').textContent = `${st.streak ?? p.streak_count ?? 0}d`;
-              if (document.getElementById('dc-stat-posts')) document.getElementById('dc-stat-posts').textContent = st.posts ?? 0;
-              if (document.getElementById('dc-stat-solved')) document.getElementById('dc-stat-solved').textContent = st.accepted_answers ?? 0;
-              if (p.banner_url && document.getElementById('dc-me-banner')) {
-                document.getElementById('dc-me-banner').style.backgroundImage = `url("${encodeURI(p.banner_url)}")`;
-              }
-            }).catch(() => {});
+        function esc(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
-      } catch (_) {}
-    }
-
-    async function loadTrending(force = false) {
-      try {
-        const data = await cachedFetch('/api/devcircle/trending', force);
-        if (data.tags && data.tags.length) {
-          document.getElementById('trending-strip').innerHTML =
-            data.tags.map(t => `<button type="button" onclick="filterByTag('${esc(t)}')" class="dc-chip-btn px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-bold hover:bg-[#CDFF29] hover:text-black transition-colors cursor-pointer">#${esc(t)}</button>`).join('');
+        function escJs(s) {
+            return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         }
-        const colEl = document.getElementById('college-trending-list');
-        if (data.colleges && data.colleges.length) {
-          colEl.innerHTML = data.colleges.map(c => `
-            <button type="button" onclick="filterByCollege('${esc(c.college)}')" class="dc-action-btn w-full flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-left">
-              <span class="font-semibold truncate pr-2">${esc(c.college)}</span>
-              <span class="dc-accent-label text-[11px] font-extrabold text-[#CDFF29] shrink-0">${c.posts} posts</span>
-            </button>
-          `).join('');
-        } else {
-          colEl.innerHTML = `<p class="dc-muted text-zinc-400">Add your college or company when posting to surface trending communities!</p>`;
+        function pad2(n) { return String(Math.max(0, Number(n) || 0)).padStart(2, '0'); }
+
+        function timeAgo(isoStr) {
+            if (!isoStr) return 'Recently';
+            const parsed = new Date(isoStr.endsWith('Z') || /[+-]\d\d:\d\d$/.test(isoStr) ? isoStr : isoStr + 'Z');
+            const diffSec = Math.max(0, Math.floor((Date.now() - parsed.getTime()) / 1000));
+            if (isNaN(diffSec)) return 'Recently';
+            if (diffSec < 45) return 'Just now';
+            const mins = Math.floor(diffSec / 60);
+            if (mins < 60) return `${mins} min${mins === 1 ? '' : 's'} ago`;
+            const hrs = Math.floor(mins / 60);
+            if (hrs < 24) return `${hrs} hour${hrs === 1 ? '' : 's'} ago`;
+            const days = Math.floor(hrs / 24);
+            if (days < 30) return `${days} day${days === 1 ? '' : 's'} ago`;
+            const months = Math.floor(days / 30);
+            return `${months} mo${months === 1 ? '' : 's'} ago`;
         }
-      } catch (_) {}
-    }
 
-    function filterByTag(tag) { activeTag = tag; activeCollege = ''; switchTab('feed'); }
-    function filterByCollege(col) { activeCollege = col; activeTag = ''; switchTab('feed'); }
-    function clearFilters() { activeTag = ''; activeCollege = ''; switchTab(currentTab); }
-
-    function switchTab(tab, force = false) {
-      currentTab = tab;
-      document.querySelectorAll('.dc-tab').forEach(b => {
-        const active = b.dataset.tab === tab;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
-      const isFeedLike = ['feed', 'progress', 'doubts', 'anon'].includes(tab);
-      document.getElementById('dc-composer').classList.toggle('hidden', !isFeedLike);
-      document.getElementById('dc-sort-bar').classList.toggle('hidden', !isFeedLike);
-      document.getElementById('dc-load-more-wrap').classList.add('hidden');
-      if (tab === 'progress') document.getElementById('post-type').value = 'learning';
-      if (tab === 'doubts') document.getElementById('post-type').value = 'question';
-      if (tab === 'anon') document.getElementById('post-type').value = 'anon';
-      updateComposerPlaceholder();
-
-      const fBar = document.getElementById('dc-active-filter');
-      if (activeTag || activeCollege) {
-        fBar.classList.remove('hidden');
-        document.getElementById('dc-filter-label').textContent = activeTag ? `Filtering by #${activeTag}` : `Trending at ${activeCollege}`;
-      } else {
-        fBar.classList.add('hidden');
-      }
-
-      if (tab === 'polls') return loadPolls(force);
-      if (tab === 'challenges') return loadChallenges(force);
-      if (tab === 'people') return loadPeople('', force);
-      feedOffset = 0;
-      loadedPosts = [];
-      const typeMap = { feed: 'all', progress: 'learning', doubts: 'question', anon: 'anon', journey: 'mine' };
-      loadFeed(typeMap[tab] || 'all', force, false);
-    }
-
-    function renderPostCards(posts) {
-      return posts.map(p => {
-        const isAnon = Boolean(p.is_anonymous);
-        const avatarHtml = (!isAnon && p.author_avatar)
-          ? `<img src="${esc(p.author_avatar)}" alt="${esc(p.author_name)}" loading="lazy" class="w-9 h-9 rounded-full object-cover border border-white/15 bg-black shrink-0" />`
-          : `<span class="w-9 h-9 rounded-full bg-[#7B42F6]/40 text-white font-extrabold text-xs flex items-center justify-center shrink-0">${isAnon ? '?' : esc((p.author_name || 'D')[0].toUpperCase())}</span>`;
-        const authorLinkStart = (!isAnon && p.user_id) ? `<a href="/profile?u=${encodeURIComponent(p.user_id)}" class="flex items-center gap-2.5 min-w-0 hover:opacity-85">` : `<div class="flex items-center gap-2.5 min-w-0">`;
-        const authorLinkEnd = (!isAnon && p.user_id) ? `</a>` : `</div>`;
-        const tier = p.reach_tier || 'normal';
-        const tierBadge = tier === 'viral'
-          ? `<span class="dc-tier-viral px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/35 text-[10px] font-extrabold uppercase shrink-0">Viral</span>`
-          : (tier === 'trending'
-              ? `<span class="dc-tier-trending px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/35 text-[10px] font-extrabold uppercase shrink-0">Trending</span>`
-              : (tier === 'rising' ? `<span class="dc-tier-rising px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase shrink-0">Rising</span>` : ''));
-        const isLiked = likedPostSet.has(p.id);
-        const helpfulCount = Number(p.helpful_count || 0);
-        return `
-          <article class="dc-card p-4 space-y-2.5" data-post-id="${esc(p.id)}" data-post-owner="${esc(p.user_id || '')}" data-post-type="${esc(p.post_type)}" data-accepted-id="${esc(p.accepted_reply_id || '')}">
-            <div class="flex items-start justify-between gap-2">
-              ${authorLinkStart}
-                ${avatarHtml}
-                <div class="min-w-0">
-                  <div class="text-sm font-bold truncate">${esc(p.author_name)}</div>
-                  <div class="dc-muted text-[11px] text-zinc-400 truncate">${esc(p.college || p.author_college || 'Devengers')} • ${timeAgo(p.created_at)}</div>
-                </div>
-              ${authorLinkEnd}
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${tierBadge}
-                <span class="dc-chip-btn px-2.5 py-0.5 rounded-full bg-white/10 text-[10px] font-extrabold uppercase text-[#CDFF29] dc-accent-label shrink-0">${esc(p.post_type)}</span>
-              </div>
-            </div>
-            ${p.title ? `<h3 class="text-base font-extrabold leading-snug">${esc(p.title)}</h3>` : ''}
-            <p class="dc-muted text-sm text-zinc-200 leading-relaxed whitespace-pre-line">${esc(p.body)}</p>
-            ${(p.tags && p.tags.length) ? `<div class="flex flex-wrap gap-1.5">${p.tags.map(t => `<button type="button" onclick="filterByTag('${esc(t)}')" class="dc-accent-label text-[11px] font-bold text-[#CDFF29] hover:underline cursor-pointer">#${esc(t)}</button>`).join('')}</div>` : ''}
-            <div class="flex items-center gap-2.5 pt-2 border-t border-white/10 text-xs font-bold flex-wrap">
-              <button type="button" onclick="voteHelpful('post','${esc(p.id)}', this)" data-count="${helpfulCount}" data-active="${isLiked ? '1' : '0'}"
-                      class="dc-action-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full cursor-pointer transition-transform active:scale-95 ${isLiked ? 'border-rose-500/60 bg-rose-500/15 text-rose-500' : ''}" aria-pressed="${isLiked ? 'true' : 'false'}" aria-label="Like and mark post helpful">
-                <svg class="dc-heart-svg w-3.5 h-3.5 shrink-0 transition-transform duration-150" viewBox="0 0 24 24" fill="${isLiked ? '#EF4444' : 'none'}" stroke="${isLiked ? '#EF4444' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                </svg>
-                <span class="dc-helpful-label">Helpful (${helpfulCount})</span>
-              </button>
-              <button type="button" onclick="toggleReplies('${esc(p.id)}')" class="dc-action-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full cursor-pointer transition-transform active:scale-95">
-                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                </svg>
-                <span>Replies (${p.reply_count || 0})</span>
-              </button>
-              <span class="dc-muted ml-auto text-[10px] font-semibold text-zinc-400">${p.views_count || 1} views</span>
-              ${p.accepted_reply_id ? `<span class="dc-solved-text text-[11px] font-extrabold text-emerald-400">✓ Solved</span>` : ''}
-            </div>
-            <div id="replies-${esc(p.id)}" class="hidden pt-2 border-t border-white/10 space-y-2"></div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    async function loadFeed(postType, force = false, append = false) {
-      const box = document.getElementById('dc-content');
-      const moreWrap = document.getElementById('dc-load-more-wrap');
-      if (postType === 'mine' && !currentUser) {
-        box.innerHTML = `<div class="dc-card p-6 text-center space-y-3"><p class="text-sm font-bold">Sign in to view your personal growth timeline.</p><a href="/login?redirect=/devcircle" class="inline-block px-5 py-2 rounded-full bg-[#CDFF29] text-black border border-black text-xs font-extrabold">Login</a></div>`;
-        moreWrap.classList.add('hidden');
-        return;
-      }
-      const qs = new URLSearchParams({ type: postType, limit: String(PAGE_SIZE), offset: String(feedOffset), sort: currentSort });
-      if (activeTag) qs.set('tag', activeTag);
-      if (activeCollege) qs.set('college', activeCollege);
-      const url = `/api/devcircle/feed?${qs}`;
-      if (!append && !apiCache.has(url)) {
-        box.innerHTML = `<div class="dc-card p-6 text-center text-xs dc-muted text-zinc-400">Loading posts…</div>`;
-      }
-      try {
-        const data = await cachedFetch(url, force);
-        const posts = data.posts || [];
-        if (append) {
-          loadedPosts = loadedPosts.concat(posts);
-        } else {
-          loadedPosts = posts;
+        function formatBodyWithHashtags(text) {
+            return esc(text).replace(/(#[a-zA-Z0-9_]+)/g, '<span class="hashtag-pill">$1</span>');
         }
-        if (!loadedPosts.length) {
-          box.innerHTML = `<div class="dc-card p-8 text-center text-sm dc-muted text-zinc-400">No posts here yet. Share the first update!</div>`;
-          moreWrap.classList.add('hidden');
-          return;
+
+        function avatarHtml(name, url, size = 'w-10 h-10') {
+            if (url && String(url).trim().startsWith('http')) {
+                return `<img src="${esc(url)}" alt="${esc(name)}" class="${size} rounded-full object-cover border-2 border-black shrink-0" loading="lazy">`;
+            }
+            const initials = String(name || 'D').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'D';
+            return `<div class="${size} rounded-full bg-[#7B42F6] text-white font-black text-xs flex items-center justify-center border-2 border-black shrink-0">${esc(initials)}</div>`;
         }
-        box.innerHTML = renderPostCards(loadedPosts);
-        moreWrap.classList.toggle('hidden', posts.length < PAGE_SIZE);
-        sendImpressions(posts);
-      } catch (e) {
-        if (!append) box.innerHTML = `<div class="dc-card p-6 text-center text-sm text-red-400">${esc(e.message || 'Unable to load feed.')}</div>`;
-        else toast(e.message || 'Could not load more posts.', true);
-      }
-    }
 
-    function loadMorePosts() {
-      feedOffset += PAGE_SIZE;
-      const typeMap = { feed: 'all', progress: 'learning', doubts: 'question', anon: 'anon', journey: 'mine' };
-      loadFeed(typeMap[currentTab] || 'all', true, true);
-    }
-
-    async function submitPost() {
-      if (!requireLogin()) return;
-      const body = document.getElementById('post-body').value.trim();
-      if (body.length < 8) return toast('Write at least a short message (8+ characters).', true);
-      const btn = document.getElementById('post-submit-btn');
-      btn.disabled = true;
-      try {
-        const res = await fetch('/api/devcircle/posts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            post_type: document.getElementById('post-type').value,
-            title: document.getElementById('post-title').value.trim(),
-            body,
-            college: document.getElementById('post-college').value.trim()
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) return toast(data.error || 'Could not publish post.', true);
-        document.getElementById('post-title').value = '';
-        document.getElementById('post-body').value = '';
-        toast(data.moderated ? data.message : 'Posted to DevCircle!');
-        invalidateCache('/api/devcircle/feed');
-        invalidateCache('/api/devcircle/trending');
-        switchTab(currentTab, true);
-        loadTrending(true);
-      } catch (_) {
-        toast('Network error while posting.', true);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    const likedPostSet = (() => {
-      try {
-        const raw = JSON.parse(localStorage.getItem('devengers_dc_liked') || '[]');
-        return new Set(Array.isArray(raw) ? raw : []);
-      } catch (_) { return new Set(); }
-    })();
-    function saveLikedPostSet() {
-      try { localStorage.setItem('devengers_dc_liked', JSON.stringify(Array.from(likedPostSet).slice(-500))); } catch (_) {}
-    }
-    function paintHelpfulBtn(btn, active, count) {
-      if (!btn) return;
-      btn.dataset.active = active ? '1' : '0';
-      btn.dataset.count = String(count);
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      btn.classList.toggle('border-rose-500/60', active);
-      btn.classList.toggle('bg-rose-500/15', active);
-      btn.classList.toggle('text-rose-500', active);
-      const svg = btn.querySelector('.dc-heart-svg');
-      if (svg) {
-        svg.setAttribute('fill', active ? '#EF4444' : 'none');
-        svg.setAttribute('stroke', active ? '#EF4444' : 'currentColor');
-        if (active) {
-          svg.style.transform = 'scale(1.25)';
-          setTimeout(() => { svg.style.transform = ''; }, 160);
+        function showToast(msg, icon = '✓') {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            t.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+            setTimeout(() => t.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none'), 2400);
         }
-      }
-      const lbl = btn.querySelector('.dc-helpful-label');
-      if (lbl) lbl.textContent = `Helpful (${count})`;
-      else btn.textContent = `Helpful (${count})`;
-    }
 
-    async function voteHelpful(type, id, btn) {
-      if (!requireLogin()) return;
-      if (btn && btn.dataset.busy === '1') return;
-
-      // Instant 0ms optimistic UI update
-      const prevActive = btn ? btn.dataset.active === '1' : likedPostSet.has(id);
-      const prevCount = btn ? Number(btn.dataset.count || 0) : 0;
-      const nextActive = !prevActive;
-      const nextCount = Math.max(0, prevCount + (nextActive ? 1 : -1));
-      if (btn) {
-        btn.dataset.busy = '1';
-        paintHelpfulBtn(btn, nextActive, nextCount);
-      }
-      if (type === 'post') {
-        if (nextActive) likedPostSet.add(id); else likedPostSet.delete(id);
-        saveLikedPostSet();
-        const cached = loadedPosts.find(x => x.id === id);
-        if (cached) cached.helpful_count = nextCount;
-      }
-
-      try {
-        const res = await fetch('/api/devcircle/helpful', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ target_type: type, target_id: id })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) {
-          // Roll back only if server rejected
-          if (btn) paintHelpfulBtn(btn, prevActive, prevCount);
-          if (type === 'post') {
-            if (prevActive) likedPostSet.add(id); else likedPostSet.delete(id);
-            saveLikedPostSet();
-            const cached = loadedPosts.find(x => x.id === id);
-            if (cached) cached.helpful_count = prevCount;
-          }
-          return toast(data.error || 'Vote failed.', true);
+        function requireLogin(msg = 'Please sign in first!') {
+            if (currentUser) return true;
+            showToast(msg, '🔒');
+            setTimeout(() => { window.location.href = '/login?redirect=/devcircle'; }, 950);
+            return false;
         }
-        const serverActive = typeof data.active === 'boolean' ? data.active : nextActive;
-        const serverCount = Number(data.helpful_count ?? nextCount);
-        if (btn) paintHelpfulBtn(btn, serverActive, serverCount);
-        if (type === 'post') {
-          if (serverActive) likedPostSet.add(id); else likedPostSet.delete(id);
-          saveLikedPostSet();
-          const cached = loadedPosts.find(x => x.id === id);
-          if (cached) cached.helpful_count = serverCount;
+
+        function switchCircleTab(tab) {
+            currentTab = tab;
+            const pSec = document.getElementById('section-posts');
+            const lSec = document.getElementById('section-polls');
+            const tP = document.getElementById('tab-posts');
+            const tL = document.getElementById('tab-polls');
+            if (tab === 'posts') {
+                pSec.classList.remove('hidden'); lSec.classList.add('hidden');
+                tP.className = "flex-1 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-black uppercase tracking-wider bg-[#CDFF29] text-black border-2 border-black shadow-brutal-sm cursor-pointer transition-all";
+                tL.className = "flex-1 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-bold uppercase tracking-wider dc-muted text-gray-300 cursor-pointer transition-all";
+            } else {
+                lSec.classList.remove('hidden'); pSec.classList.add('hidden');
+                tL.className = "flex-1 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-black uppercase tracking-wider bg-[#CDFF29] text-black border-2 border-black shadow-brutal-sm cursor-pointer transition-all";
+                tP.className = "flex-1 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-bold uppercase tracking-wider dc-muted text-gray-300 cursor-pointer transition-all";
+                loadPolls();
+            }
         }
-        invalidateCache('/api/devcircle/feed');
-      } catch (_) {
-        if (btn) paintHelpfulBtn(btn, prevActive, prevCount);
-        if (type === 'post') {
-          if (prevActive) likedPostSet.add(id); else likedPostSet.delete(id);
-          saveLikedPostSet();
+
+        async function loadPosts() {
+            const box = document.getElementById('posts-list');
+            try {
+                const res = await fetch('/api/devcircle/feed?sort=latest&limit=40', { cache: 'no-store' });
+                const data = await res.json();
+                postsCache = data.posts || data.feed || [];
+                renderPosts();
+            } catch (e) {
+                box.innerHTML = `<div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-6 text-center text-xs font-mono text-red-400">Could not load posts.</div>`;
+            }
         }
-        toast('Network error while voting.', true);
-      } finally {
-        if (btn) btn.dataset.busy = '0';
-      }
-    }
 
-    async function acceptReply(postId, replyId) {
-      if (!requireLogin()) return;
-      try {
-        const res = await fetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/accept`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ reply_id: replyId })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) return toast(data.error || 'Could not mark answer.', true);
-        toast('Accepted! Author awarded +10 reputation.');
-        invalidateCache('/api/devcircle/feed');
-        const wrap = document.getElementById(`replies-${postId}`);
-        if (wrap) { wrap.classList.add('hidden'); toggleReplies(postId); }
-      } catch (_) {
-        toast('Network error.', true);
-      }
-    }
+        function renderPosts() {
+            const box = document.getElementById('posts-list');
+            if (!postsCache.length) {
+                box.innerHTML = `<div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-8 text-center text-xs font-mono dc-muted text-gray-400">No posts yet. Be the first to share something!</div>`;
+                return;
+            }
+            box.innerHTML = postsCache.map(p => {
+                const author = p.author_name || 'Student Developer';
+                const liked = Boolean(p.is_helpful || p.user_liked);
+                const likesCnt = Number(p.helpful_count ?? p.likes_count ?? 0);
+                const replyCnt = Number(p.reply_count ?? p.replies_count ?? 0);
+                const ago = timeAgo(p.created_at);
+                const content = p.body || p.title || '';
+                const tags = (p.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+                const tagsHtml = tags.length ? `<div class="flex flex-wrap gap-1.5 pt-1">${tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-[#7B42F6]/15 text-[#7B42F6] font-mono text-[10px] font-bold">#${esc(t.replace(/^#/,''))}</span>`).join('')}</div>` : '';
 
-    async function toggleReplies(postId) {
-      const wrap = document.getElementById(`replies-${postId}`);
-      if (!wrap) return;
-      if (!wrap.classList.contains('hidden')) { wrap.classList.add('hidden'); return; }
-      wrap.classList.remove('hidden');
-      wrap.innerHTML = `<div class="text-[11px] dc-muted text-zinc-400">Loading replies…</div>`;
-      const card = document.querySelector(`[data-post-id="${postId}"]`);
-      const isPostOwner = currentUser && card && card.dataset.postOwner === currentUser.id;
-      const isQuestion = card && card.dataset.postType === 'question';
-      try {
-        const data = await cachedFetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/replies`, true);
-        const rows = (data.replies || []).map(r => `
-          <div class="dc-reply-box p-2.5 rounded-xl ${r.is_accepted ? 'border-emerald-500/70' : ''} text-xs space-y-1">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <a href="/profile?u=${encodeURIComponent(r.user_id)}" class="font-bold hover:text-[#CDFF29]">${esc(r.author_name)}</a>
-              <div class="flex items-center gap-2">
-                ${r.is_accepted ? `<span class="dc-solved-text text-[10px] font-extrabold text-emerald-400">✓ Accepted Answer</span>` : ''}
-                ${isPostOwner && isQuestion && !r.is_accepted ? `<button type="button" onclick="acceptReply('${esc(postId)}','${esc(r.id)}')" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[10px] font-extrabold cursor-pointer">Mark Accepted (+10)</button>` : ''}
-                <span class="dc-muted text-[10px] text-zinc-400">${timeAgo(r.created_at)}</span>
-              </div>
-            </div>
-            <p class="dc-muted text-zinc-200">${esc(r.body)}</p>
-          </div>
-        `).join('');
-        wrap.innerHTML = `${rows}<div class="flex gap-2 pt-1"><input id="rep-in-${esc(postId)}" type="text" class="dc-input py-1.5 text-xs flex-1" placeholder="Write a helpful reply..." /><button type="button" onclick="sendReply('${esc(postId)}')" class="px-4 py-1.5 rounded-full bg-[#CDFF29] text-black border border-black text-xs font-extrabold cursor-pointer">Reply</button></div>`;
-      } catch (e) {
-        wrap.innerHTML = `<div class="text-xs text-red-400">${esc(e.message || 'Could not load replies.')}</div>`;
-      }
-    }
+                return `
+                <article class="dc-card rounded-3xl bg-[#15151b] border-2 border-black p-4 sm:p-5 shadow-brutal space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${avatarHtml(author, p.author_avatar, 'w-10 h-10')}
+                            <div class="min-w-0">
+                                <div class="dc-heading font-bold text-sm truncate">${esc(author)}</div>
+                                <div class="dc-muted text-[11px] font-mono text-gray-400 truncate">${esc(p.college || 'Devengers')} &bull; <span class="text-emerald-500 font-bold">${esc(ago)}</span></div>
+                            </div>
+                        </div>
+                    </div>
 
-    async function sendReply(postId) {
-      if (!requireLogin()) return;
-      const inp = document.getElementById(`rep-in-${postId}`);
-      const body = (inp.value || '').trim();
-      if (body.length < 3) return toast('Reply is too short.', true);
-      try {
-        const res = await fetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/replies`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ body })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) return toast(data.error || 'Reply failed.', true);
-        invalidateCache('/api/devcircle/feed');
-        const wrap = document.getElementById(`replies-${postId}`);
-        wrap.classList.add('hidden');
-        toggleReplies(postId);
-      } catch (_) {
-        toast('Network error sending reply.', true);
-      }
-    }
+                    <div class="text-sm leading-relaxed whitespace-pre-line break-words">${formatBodyWithHashtags(content)}</div>
+                    ${tagsHtml}
 
-    async function loadPolls(force = false) {
-      const box = document.getElementById('dc-content');
-      try {
-        const data = await cachedFetch('/api/devcircle/polls', force);
-        const polls = data.polls || [];
-        box.innerHTML = `
-          <div class="dc-card p-4 space-y-2.5">
-            <div class="dc-accent-label text-xs font-extrabold uppercase text-[#CDFF29]">Create Poll</div>
-            <input id="poll-q" class="dc-input py-2 text-sm" placeholder="Ask developers a quick poll question..." />
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input id="poll-o1" class="dc-input py-1.5 text-xs" placeholder="Option 1" />
-              <input id="poll-o2" class="dc-input py-1.5 text-xs" placeholder="Option 2" />
-              <input id="poll-o3" class="dc-input py-1.5 text-xs" placeholder="Option 3 (optional)" />
-              <input id="poll-o4" class="dc-input py-1.5 text-xs" placeholder="Option 4 (optional)" />
-            </div>
-            <button type="button" onclick="createPoll()" class="px-5 py-2 rounded-full bg-[#CDFF29] text-black border border-black text-xs font-extrabold cursor-pointer">Launch Poll</button>
-          </div>
-        ` + polls.map(p => {
-          const total = Math.max(1, p.total_votes || 0);
-          return `
-            <div class="dc-card p-4 space-y-2.5">
-              <div class="text-[11px] dc-muted text-zinc-400 font-semibold">${esc(p.college)} • ${p.total_votes || 0} votes</div>
-              <h3 class="text-base font-extrabold">${esc(p.question)}</h3>
-              <div class="space-y-2">
-                ${(p.options || []).map((o, idx) => {
-                  const pct = Math.round(((o.votes || 0) / total) * 100);
-                  return `<button type="button" onclick="votePoll('${esc(p.id)}', ${idx})" class="dc-action-btn w-full text-left relative overflow-hidden rounded-xl border ${p.user_vote === idx ? 'border-[#CDFF29]' : ''} px-3.5 py-2.5 text-xs font-bold cursor-pointer">
-                    <div class="absolute inset-y-0 left-0 bg-[#7B42F6]/30" style="width:${pct}%"></div>
-                    <div class="relative flex justify-between"><span>${esc(o.label)}</span><span>${pct}%</span></div>
-                  </button>`;
-                }).join('')}
-              </div>
-            </div>
-          `;
-        }).join('');
-      } catch (e) {
-        box.innerHTML = `<div class="dc-card p-6 text-center text-sm text-red-400">${esc(e.message || 'Unable to load polls.')}</div>`;
-      }
-    }
+                    <div class="flex items-center gap-2 pt-2 border-t border-zinc-800/70 dc-border">
+                        <button type="button" onclick="toggleLikePost('${escJs(p.id)}')"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-black font-mono text-xs font-bold cursor-pointer transition-colors ${liked ? 'bg-[#FFE4E6] text-[#E11D48]' : 'bg-white text-black hover:bg-[#FFE4E6]'}">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${liked ? '#E11D48' : 'none'}" stroke="${liked ? '#E11D48' : '#000'}" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            <span>${likesCnt}</span>
+                        </button>
+                        <button type="button" onclick="toggleComments('${escJs(p.id)}')"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#BDE6FF] text-black border-2 border-black font-mono text-xs font-bold cursor-pointer transition-colors">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                            <span>${replyCnt} Comment${replyCnt === 1 ? '' : 's'}</span>
+                        </button>
+                    </div>
 
-    async function createPoll() {
-      if (!requireLogin()) return;
-      const question = document.getElementById('poll-q').value.trim();
-      const options = ['poll-o1','poll-o2','poll-o3','poll-o4'].map(id => document.getElementById(id).value.trim()).filter(Boolean);
-      try {
-        const res = await fetch('/api/devcircle/polls', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ question, options }) });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) return toast(data.error || 'Could not create poll.', true);
-        toast('Poll launched!');
-        invalidateCache('/api/devcircle/polls');
-        loadPolls(true);
-      } catch (_) { toast('Network error.', true); }
-    }
+                    <div id="comments-wrap-${esc(p.id)}" class="hidden space-y-2 pt-2">
+                        <div id="comments-list-${esc(p.id)}" class="space-y-1.5"></div>
+                        <form onsubmit="submitReply(event, '${escJs(p.id)}')" class="flex gap-2">
+                            <input type="text" id="reply-input-${esc(p.id)}" placeholder="Write a comment..." class="dc-input flex-1 rounded-xl bg-black/40 border-2 border-zinc-700 px-3 py-1.5 text-xs outline-none">
+                            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-[#CDFF29] text-black border-2 border-black font-mono text-xs font-black cursor-pointer">Send</button>
+                        </form>
+                    </div>
+                </article>`;
+            }).join('');
+        }
 
-    async function votePoll(pollId, idx) {
-      if (!requireLogin()) return;
-      try {
-        const res = await fetch(`/api/devcircle/polls/${encodeURIComponent(pollId)}/vote`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ option_index: idx }) });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) return toast(data.error || 'Already voted.', true);
-        toast('Vote recorded!');
-        invalidateCache('/api/devcircle/polls');
-        loadPolls(true);
-      } catch (_) { toast('Network error.', true); }
-    }
+        async function submitPost(e) {
+            e.preventDefault();
+            if (!requireLogin('Please sign in to post!')) return;
+            const body = (document.getElementById('post-body')?.value || '').trim();
+            if (body.length < 3) return;
+            const btn = document.getElementById('post-submit-btn');
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/devcircle/posts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title: body.slice(0, 80), body, post_type: 'learning' })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    showToast(data.error || 'Could not publish post.', '⚠️');
+                } else {
+                    document.getElementById('post-body').value = '';
+                    showToast('Posted! Followers notified.', '🎉');
+                    loadPosts();
+                }
+            } finally { btn.disabled = false; }
+        }
 
-    async function loadChallenges(force = false) {
-      const box = document.getElementById('dc-content');
-      try {
-        const data = await cachedFetch('/api/devcircle/challenges', force);
-        box.innerHTML = (data.challenges || []).map(c => `
-          <div class="dc-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <span class="dc-accent-label text-[10px] font-extrabold uppercase text-[#CDFF29]">#${esc(c.tag)} • +${c.points_reward} pts</span>
-              <h3 class="text-base font-extrabold">${esc(c.title)}</h3>
-              <p class="dc-muted text-xs text-zinc-300">${esc(c.description)}</p>
-              <div class="dc-muted text-[11px] text-zinc-400">${c.participant_count || 0} developers joined</div>
-            </div>
-            <button type="button" onclick="joinChallenge('${esc(c.id)}')" class="px-5 py-2 rounded-full ${c.joined ? 'dc-tier-rising bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-[#CDFF29] text-black border border-black hover:bg-white'} text-xs font-extrabold shrink-0 cursor-pointer">
-              ${c.joined ? '✓ Joined' : 'Join Challenge'}
-            </button>
-          </div>
-        `).join('');
-      } catch (e) {
-        box.innerHTML = `<div class="dc-card p-6 text-center text-sm text-red-400">${esc(e.message || 'Unable to load challenges.')}</div>`;
-      }
-    }
+        async function toggleLikePost(postId) {
+            if (!requireLogin('Sign in to like posts!')) return;
+            try {
+                const res = await fetch('/api/devcircle/helpful', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target_type: 'post', target_id: postId })
+                });
+                if (res.ok) loadPosts();
+            } catch (e) {}
+        }
 
-    async function joinChallenge(cid) {
-      if (!requireLogin()) return;
-      try {
-        const res = await fetch(`/api/devcircle/challenges/${encodeURIComponent(cid)}/join`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({}) });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) return toast(data.error || 'Could not join challenge.', true);
-        toast(data.already_joined ? 'Already joined!' : 'Joined challenge (+3 pts)!');
-        invalidateCache('/api/devcircle/challenges');
-        loadChallenges(true);
-      } catch (_) { toast('Network error.', true); }
-    }
+        async function toggleComments(postId) {
+            const wrap = document.getElementById(`comments-wrap-${postId}`);
+            if (!wrap) return;
+            wrap.classList.toggle('hidden');
+            if (wrap.classList.contains('hidden')) return;
+            const list = document.getElementById(`comments-list-${postId}`);
+            list.innerHTML = `<p class="text-[11px] font-mono dc-muted">Loading...</p>`;
+            try {
+                const res = await fetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/replies`, { cache: 'no-store' });
+                const data = await res.json();
+                const replies = data.replies || [];
+                list.innerHTML = replies.length
+                    ? replies.map(r => `<div class="dc-subcard rounded-xl bg-black/30 border border-zinc-800 px-3 py-2 text-xs"><strong>${esc(r.author_name || 'Student')}</strong> <span class="dc-muted text-[10px] font-mono text-gray-400">&bull; ${esc(timeAgo(r.created_at))}</span><div class="mt-0.5">${esc(r.body)}</div></div>`).join('')
+                    : `<p class="text-[11px] font-mono dc-muted">No comments yet.</p>`;
+            } catch (e) {}
+        }
 
-    async function loadPeople(q, force = false) {
-      const box = document.getElementById('dc-content');
-      try {
-        const data = await cachedFetch(`/api/devcircle/people?q=${encodeURIComponent(q || '')}`, force);
-        const cards = (data.people || []).map(u => `
-          <a href="/profile?u=${encodeURIComponent(u.id)}" class="dc-card p-4 flex items-center gap-3 hover:border-[#CDFF29]/60 transition-colors">
-            ${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="${esc(u.name)}" loading="lazy" class="w-12 h-12 rounded-full object-cover bg-black border border-white/15 shrink-0" />` : `<span class="w-12 h-12 rounded-full bg-[#7B42F6] text-white flex items-center justify-center font-extrabold shrink-0">${esc((u.name||'D')[0])}</span>`}
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5">
-                <span class="text-sm font-extrabold truncate">${esc(u.name)}</span>
-                ${u.profile_verified ? `<span class="dc-solved-text text-[10px] text-emerald-400 font-extrabold">✓</span>` : ''}
-              </div>
-              <div class="dc-muted text-xs text-zinc-400 truncate">${esc(u.tagline)}</div>
-              <div class="dc-accent-label text-[11px] font-bold text-[#CDFF29] mt-0.5">${u.reputation_points || 0} rep • ${esc(u.college_name)}</div>
-            </div>
-          </a>
-        `).join('') || `<p class="dc-muted text-xs text-zinc-400">No developers matched.</p>`;
-        box.innerHTML = `<div class="flex gap-2"><input id="people-q" value="${esc(q || '')}" class="dc-input py-2 text-xs flex-1" placeholder="Search developers by name, college, company, or skill..." /><button type="button" onclick="loadPeople(document.getElementById('people-q').value, true)" class="px-4 py-2 rounded-full bg-[#CDFF29] text-black border border-black text-xs font-extrabold cursor-pointer">Find</button></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">${cards}</div>`;
-      } catch (e) {
-        box.innerHTML = `<div class="dc-card p-6 text-center text-sm text-red-400">${esc(e.message || 'Unable to load directory.')}</div>`;
-      }
-    }
+        async function submitReply(e, postId) {
+            e.preventDefault();
+            if (!requireLogin('Sign in to comment!')) return;
+            const inp = document.getElementById(`reply-input-${postId}`);
+            const body = (inp?.value || '').trim();
+            if (!body) return;
+            try {
+                const res = await fetch(`/api/devcircle/posts/${encodeURIComponent(postId)}/replies`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ body })
+                });
+                if (res.ok) {
+                    inp.value = '';
+                    toggleComments(postId);
+                    toggleComments(postId);
+                    showToast('Comment added!', '💬');
+                    loadPosts();
+                }
+            } catch (err) {}
+        }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      Promise.allSettled([loadMe(), loadTrending(), loadFeed('all')]);
-    });
-  </script>
+        async function loadPolls() {
+            const box = document.getElementById('polls-list');
+            try {
+                const res = await fetch('/api/devcircle/polls', { cache: 'no-store' });
+                const data = await res.json();
+                pollsCache = data.polls || [];
+                renderPolls();
+            } catch (e) {
+                box.innerHTML = `<div class="dc-card rounded-2xl p-6 text-center text-xs font-mono text-red-400">Could not load polls.</div>`;
+            }
+        }
+
+        function renderPolls() {
+            const box = document.getElementById('polls-list');
+            if (!pollsCache.length) {
+                box.innerHTML = `<div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-8 text-center text-xs font-mono dc-muted text-gray-400">No polls yet. Start today's poll!</div>`;
+                return;
+            }
+            box.innerHTML = pollsCache.map(poll => {
+                const opts = poll.options || [];
+                const total = Math.max(0, Number(poll.total_votes || 0));
+                const ago = timeAgo(poll.created_at);
+                return `
+                <article class="dc-card rounded-3xl bg-[#15151b] border-2 border-black p-4 sm:p-5 shadow-brutal space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="dc-heading font-bold text-sm">${esc(poll.author_name || 'Student')}</span>
+                            <span class="dc-muted text-[11px] font-mono text-gray-400"> &bull; <span class="text-emerald-500 font-bold">${esc(ago)}</span></span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[10px] font-black">${total} vote${total === 1 ? '' : 's'}</span>
+                    </div>
+                    <h3 class="dc-heading font-anton text-xl uppercase leading-snug">${esc(poll.question)}</h3>
+                    <div class="space-y-2">
+                        ${opts.map((opt, idx) => {
+                            const votes = Number(opt.votes || 0);
+                            const pct = total > 0 ? Math.round((votes / total) * 100) : 0;
+                            const picked = poll.user_vote === idx;
+                            return `
+                            <button type="button" onclick="votePoll('${escJs(poll.id)}', ${idx})"
+                                class="relative w-full text-left rounded-xl border-2 border-black px-3.5 py-2.5 overflow-hidden cursor-pointer bg-white text-black font-semibold text-xs sm:text-sm">
+                                <span class="absolute inset-y-0 left-0 ${picked ? 'bg-[#CDFF29]' : 'bg-[#BDE6FF]/75'}" style="width:${pct}%; transition:width 0.3s ease;"></span>
+                                <span class="relative z-10 flex items-center justify-between gap-2">
+                                    <span>${picked ? '✓ ' : ''}${esc(opt.label)}</span>
+                                    <span class="font-mono text-[11px] font-black">${pct}%</span>
+                                </span>
+                            </button>`;
+                        }).join('')}
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        async function submitPoll(e) {
+            e.preventDefault();
+            if (!requireLogin('Please sign in to create a poll!')) return;
+            const question = (document.getElementById('poll-question')?.value || '').trim();
+            const options = [1, 2, 3, 4].map(i => (document.getElementById(`poll-opt-${i}`)?.value || '').trim()).filter(Boolean);
+            if (options.length < 2) { showToast('Add at least 2 options.', '⚠️'); return; }
+            const btn = document.getElementById('poll-submit-btn');
+            btn.disabled = true;
+            try {
+                const res = await fetch('/api/devcircle/polls', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question, options })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    showToast(data.error || 'Only 1 poll allowed per day.', '⚠️');
+                } else {
+                    ['poll-question', 'poll-opt-1', 'poll-opt-2', 'poll-opt-3', 'poll-opt-4'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+                    showToast('Poll published! Followers notified.', '📊');
+                    loadPolls();
+                }
+            } finally { btn.disabled = false; }
+        }
+
+        async function votePoll(pollId, idx) {
+            if (!requireLogin('Sign in to vote in polls!')) return;
+            try {
+                const res = await fetch(`/api/devcircle/polls/${encodeURIComponent(pollId)}/vote`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ option_index: idx })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    showToast('Vote counted!', '✓');
+                    loadPolls();
+                } else {
+                    showToast(data.error || 'Could not vote.', '⚠️');
+                }
+            } catch (e) {}
+        }
+
+        async function loadPeople(q = '') {
+            const box = document.getElementById('people-list');
+            try {
+                const res = await fetch(`/api/devcircle/people?limit=200&q=${encodeURIComponent(q)}`, { cache: 'no-store' });
+                const data = await res.json();
+                peopleCache = data.people || [];
+                document.getElementById('people-count-pill').textContent = pad2(peopleCache.length);
+                renderPeople();
+            } catch (e) {
+                box.innerHTML = `<p class="text-xs font-mono text-red-400 text-center py-4">Failed to load members.</p>`;
+            }
+        }
+
+        function renderPeople() {
+            const box = document.getElementById('people-list');
+            if (!peopleCache.length) {
+                box.innerHTML = `<p class="dc-muted text-xs font-mono text-center py-6">No matching members found.</p>`;
+                return;
+            }
+            box.innerHTML = peopleCache.map(u => {
+                const isSelf = currentUser && String(currentUser.id) === String(u.id);
+                const following = Boolean(u.is_following);
+                const followers = Number(u.followers_count || 0);
+                return `
+                <div class="dc-subcard rounded-2xl bg-black/30 border border-zinc-800 p-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        ${avatarHtml(u.name, u.avatar_url, 'w-9 h-9')}
+                        <div class="min-w-0">
+                            <div class="dc-heading font-bold text-xs truncate">${esc(u.name || 'Developer')}</div>
+                            <div class="dc-muted text-[10px] font-mono text-gray-400 truncate">${followers} follower${followers === 1 ? '' : 's'}</div>
+                        </div>
+                    </div>
+                    ${isSelf ? `<span class="px-2 py-0.5 rounded-full bg-zinc-700 text-white font-mono text-[9.5px] font-bold">You</span>` : `
+                    <button type="button" onclick="toggleFollow('${escJs(u.id)}')"
+                        class="px-2.5 py-1 rounded-full border-2 border-black font-mono text-[10px] font-black uppercase cursor-pointer shrink-0 transition-colors ${following ? 'bg-[#C4F1BE] text-black' : 'bg-[#CDFF29] hover:bg-white text-black'}">
+                        ${following ? 'Following' : 'Connect'}
+                    </button>`}
+                </div>`;
+            }).join('');
+        }
+
+        async function toggleFollow(targetUserId) {
+            if (!requireLogin('Sign in to connect & follow developers!')) return;
+            try {
+                const res = await fetch('/api/devcircle/follow', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target_user_id: targetUserId })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    const person = peopleCache.find(p => String(p.id) === String(targetUserId));
+                    if (person) {
+                        person.is_following = data.following;
+                        person.followers_count = data.followers_count;
+                    }
+                    showToast(data.following ? 'Connected! You will get their post alerts.' : 'Unfollowed.', data.following ? '🤝' : '○');
+                    renderPeople();
+                } else {
+                    showToast(data.error || 'Could not update follow.', '⚠️');
+                }
+            } catch (e) {}
+        }
+
+        async function initDevCircle() {
+            try {
+                const user = (window.DevengersAuth && window.DevengersAuth.getUser) ? await window.DevengersAuth.getUser() : null;
+                if (user) {
+                    currentUser = user;
+                    document.getElementById('post-composer')?.classList.remove('hidden');
+                    document.getElementById('poll-composer')?.classList.remove('hidden');
+                    document.getElementById('guest-signin-bar')?.classList.add('hidden');
+                    document.getElementById('composer-name').textContent = user.name || 'You';
+                    const av = document.getElementById('composer-avatar');
+                    if (av && user.avatar_url) {
+                        av.innerHTML = `<img src="${esc(user.avatar_url)}" class="w-full h-full object-cover">`;
+                    } else if (av) {
+                        av.textContent = (user.name || 'D').slice(0, 2).toUpperCase();
+                    }
+                } else {
+                    document.getElementById('guest-signin-bar')?.classList.remove('hidden');
+                }
+            } catch (e) {
+                document.getElementById('guest-signin-bar')?.classList.remove('hidden');
+            }
+
+            loadPosts();
+            loadPeople();
+            // Live refresh relative timestamps every 60s
+            setInterval(() => { if (currentTab === 'posts') renderPosts(); else renderPolls(); }, 60000);
+        }
+
+        document.addEventListener('DOMContentLoaded', initDevCircle);
+    </script>
 </body>
 </html>

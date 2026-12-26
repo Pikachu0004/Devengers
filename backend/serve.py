@@ -1512,6 +1512,17 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({"success": True, "replies": studentverse_service.get_replies(pid)})
             return
 
+        if path in ('/api/devcircle/follow', '/api/studentverse/follow'):
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Login required to follow developers"}, 401)
+                return
+            data = self.read_json_body() or {}
+            target_uid = (data.get('target_user_id') or '').strip()
+            res = studentverse_service.toggle_follow(user['id'], target_uid)
+            self.send_json(res, 200 if res.get('success') else 400)
+            return
+
         if path in ('/api/devcircle/polls', '/api/studentverse/polls'):
             user = self.get_current_user()
             self.send_json({"success": True, "polls": studentverse_service.get_polls(user_id=(user['id'] if user else ''))})
@@ -1525,10 +1536,11 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
         if path in ('/api/devcircle/people', '/api/studentverse/people'):
             q = (query.get('q', [''])[0] or '').strip()
             try:
-                limit = int((query.get('limit', ['24'])[0] or '24'))
+                limit = int((query.get('limit', ['200'])[0] or '200'))
             except (ValueError, TypeError):
-                limit = 24
-            self.send_json({"success": True, "people": studentverse_service.get_people_directory(search=q, limit=limit)})
+                limit = 200
+            viewer = self.get_current_user()
+            self.send_json({"success": True, "people": studentverse_service.get_people_directory(search=q, limit=limit, viewer_id=(viewer['id'] if viewer else ''))})
             return
 
         if clean_path and not os.path.exists(file_path) and not path.startswith('/api/'):
@@ -1984,6 +1996,17 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
                 return
             data = self.read_json_body() or {}
             res = studentverse_service.accept_reply(user['id'], m_sv_accept.group(1), data.get('reply_id', ''))
+            self.send_json(res, 200 if res.get('success') else 400)
+            return
+
+        if path in ('/api/devcircle/follow', '/api/studentverse/follow'):
+            user = self.get_current_user()
+            if not user:
+                self.send_json({"error": "Login required to follow developers"}, 401)
+                return
+            data = self.read_json_body() or {}
+            target_uid = (data.get('target_user_id') or '').strip()
+            res = studentverse_service.toggle_follow(user['id'], target_uid)
             self.send_json(res, 200 if res.get('success') else 400)
             return
 

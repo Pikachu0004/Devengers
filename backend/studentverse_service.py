@@ -742,6 +742,17 @@ def create_post(user, data):
     if status == 'published' and not is_anon:
         pts = 5 if post_type in ('learning', 'achievement') else 3
         award_reputation(user.get('id'), pts, f"Shared {post_type} post", post_id)
+        try:
+            _notify_followers(
+                author_id=user.get('id'),
+                author_name=user.get('name') or 'A developer',
+                title=f"📢 {user.get('name') or 'A developer'} posted on DevCircle",
+                message=(title or body)[:90],
+                link_url="/devcircle",
+                n_type="post"
+            )
+        except Exception:
+            pass
 
     _invalidate_cache()
     return {
@@ -878,19 +889,40 @@ def create_poll(user, data):
     opts = [_sanitize_text(o, 60) for o in raw_opts if str(o).strip()][:5]
     if len(question) < 8 or len(opts) < 2:
         return {"success": False, "error": "Provide a question and at least 2 options."}
+    uid = user.get('id')
+    today_prefix = _now_iso()[:10]
     pid = f"poll_{uuid.uuid4().hex[:10]}"
     options_json = json.dumps([{"label": o, "votes": 0} for o in opts])
     conn = get_connection()
     try:
         cur = conn.cursor()
+        # Strict 1 poll per user per day rule
+        cur.execute(
+            "SELECT COUNT(*) FROM sv_polls WHERE user_id = ? AND substr(created_at, 1, 10) = ?",
+            (uid, today_prefix)
+        )
+        cnt_row = cur.fetchone()
+        if cnt_row and int(cnt_row[0]) >= 1:
+            return {"success": False, "error": "Limit reached: you can post only 1 poll per day."}
         cur.execute(
             "INSERT INTO sv_polls (id, user_id, author_name, college, question, options_json, total_votes, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, 'active', ?)",
-            (pid, user.get('id'), user.get('name') or 'Student', _sanitize_text(user.get('college_name') or 'All Colleges', 100), question, options_json, _now_iso())
+            (pid, uid, user.get('name') or 'Student', _sanitize_text(user.get('college_name') or 'All Colleges', 100), question, options_json, _now_iso())
         )
         conn.commit()
     finally:
         conn.close()
-    award_reputation(user.get('id'), 2, "Created campus poll", pid)
+    award_reputation(uid, 2, "Created campus poll", pid)
+    try:
+        _notify_followers(
+            author_id=uid,
+            author_name=user.get('name') or 'A developer',
+            title=f"📊 {user.get('name') or 'A developer'} started a new poll",
+            message=question[:90],
+            link_url="/devcircle",
+            n_type="poll"
+        )
+    except Exception:
+        pass
     return {"success": True, "id": pid}
 
 
@@ -962,11 +994,76 @@ def join_challenge(user_id, challenge_id, note=''):
     return {"success": True, "already_joined": False}
 
 
-def get_people_directory(search='', limit=24):
-    limit = min(40, max(1, int(limit or 24)))
+def _ensure_follows_table(cur):
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sv_follows (
+            follower_id TEXT NOT NULL,
+            following_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (follower_id, following_id)
+        )
+    """)
+
+
+def _notify_followers(author_id, author_name, title, message, link_url='/devcircle', n_type='post'):
+    if not author_id:
+        return
+    import db as _db
     conn = get_connection()
     try:
         cur = conn.cursor()
+        _ensure_follows_table(cur)
+        cur.execute("SELECT follower_id FROM sv_follows WHERE following_id = ?", (author_id,))
+        follower_ids = [r[0] for r in cur.fetchall() if r[0] and r[0] != author_id]
+    finally:
+        conn.close()
+    for fid in follower_ids[:200]:
+        try:
+            _db.create_notification(
+                title=title,
+                message=message,
+                link_url=link_url,
+                n_type=n_type,
+                user_id=fid
+            )
+        except Exception:
+            pass
+
+
+def toggle_follow(follower_id, target_user_id):
+    if not follower_id or not target_user_id:
+        return {"success": False, "error": "Invalid user."}
+    if str(follower_id) == str(target_user_id):
+        return {"success": False, "error": "You cannot follow yourself."}
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        _ensure_follows_table(cur)
+        cur.execute(
+            "SELECT 1 FROM sv_follows WHERE follower_id = ? AND following_id = ?",
+            (follower_id, target_user_id)
+        )
+        if cur.fetchone():
+            cur.execute("DELETE FROM sv_follows WHERE follower_id = ? AND following_id = ?", (follower_id, target_user_id))
+            following = False
+        else:
+            cur.execute("INSERT INTO sv_follows (follower_id, following_id, created_at) VALUES (?, ?, ?)", (follower_id, target_user_id, _now_iso()))
+            following = True
+        cur.execute("SELECT COUNT(*) FROM sv_follows WHERE following_id = ?", (target_user_id,))
+        f_cnt = int((cur.fetchone() or [0])[0])
+        conn.commit()
+        _invalidate_cache()
+        return {"success": True, "following": following, "followers_count": f_cnt, "target_user_id": target_user_id}
+    finally:
+        conn.close()
+
+
+def get_people_directory(search='', limit=200, viewer_id=''):
+    limit = min(300, max(1, int(limit or 200)))
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        _ensure_follows_table(cur)
         if search and search.strip():
             q = f"%{search.strip().lower()}%"
             cur.execute("""
@@ -987,7 +1084,21 @@ def get_people_directory(search='', limit=24):
                 ORDER BY COALESCE(reputation_points, 0) DESC, COALESCE(streak_count, 0) DESC
                 LIMIT ?
             """, (limit,))
-        return [_user_row_to_public_card(r) for r in cur.fetchall()]
+        rows = cur.fetchall()
+        cur.execute("SELECT following_id, COUNT(*) FROM sv_follows GROUP BY following_id")
+        counts_map = {r[0]: int(r[1]) for r in cur.fetchall()}
+        following_set = set()
+        if viewer_id:
+            cur.execute("SELECT following_id FROM sv_follows WHERE follower_id = ?", (viewer_id,))
+            following_set = {r[0] for r in cur.fetchall()}
+        cards = []
+        for r in rows:
+            card = _user_row_to_public_card(r)
+            uid = card.get('id')
+            card['followers_count'] = counts_map.get(uid, 0)
+            card['is_following'] = uid in following_set
+            cards.append(card)
+        return cards
     finally:
         conn.close()
 
