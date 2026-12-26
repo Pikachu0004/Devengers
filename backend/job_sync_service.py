@@ -1038,7 +1038,7 @@ def cleanup_off_topic_and_branding(conn):
     """Idempotently removes non-tech auto-synced jobs/internships and normalizes brand logos & fallback salaries."""
     cursor = conn.cursor()
     rows = cursor.execute("""
-        SELECT id, title, org_name, category, source, logo_url, salary_or_prize
+        SELECT id, title, organizer, category, source, org_logo, prize_description
         FROM events
         WHERE category IN ('Jobs', 'Internships') OR source LIKE 'auto-sync%'
     """).fetchall()
@@ -1048,11 +1048,11 @@ def cleanup_off_topic_and_branding(conn):
     for row in rows:
         ev_id = row['id']
         title = row['title'] or ''
-        org = row['org_name'] or ''
+        org = row['organizer'] or ''
         cat = row['category'] or ''
         src = row['source'] or ''
-        logo = row['logo_url'] or ''
-        sal = row['salary_or_prize'] or ''
+        logo = row['org_logo'] or ''
+        sal = row['prize_description'] or ''
 
         if (cat in ('Jobs', 'Internships') or src.startswith('auto-sync')) and not is_relevant_tech_opportunity(title, org):
             ids_to_delete.append(ev_id)
@@ -1069,7 +1069,7 @@ def cleanup_off_topic_and_branding(conn):
         if cat in ('Jobs', 'Internships'):
             if sal.strip() in ('₹6,00,000 - ₹14,00,000 LPA', 'Competitive Compensation', 'As per industry standards'):
                 new_sal = 'Competitive Tech CTC'
-            elif sal.strip() in ('₹25,000 - ₹50,000 / month', 'Competitive Stipend', 'Stipend Provided'):
+            elif sal.strip() in ('₹25,00,000 - ₹50,000 / month', '₹25,000 - ₹50,000 / month', 'Competitive Stipend', 'Stipend Provided'):
                 new_sal = 'Paid Internship (Official Portal)'
 
         if new_logo != logo or new_sal != sal:
@@ -1080,7 +1080,7 @@ def cleanup_off_topic_and_branding(conn):
         cursor.execute(f"DELETE FROM events WHERE id IN ({placeholders})", tuple(ids_to_delete))
 
     for new_logo, new_sal, ev_id in updates:
-        cursor.execute("UPDATE events SET logo_url = ?, salary_or_prize = ? WHERE id = ?", (new_logo, new_sal, ev_id))
+        cursor.execute("UPDATE events SET org_logo = ?, prize_description = ? WHERE id = ?", (new_logo, new_sal, ev_id))
 
     return len(ids_to_delete)
 

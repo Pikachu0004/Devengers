@@ -20,6 +20,8 @@ import threading
 import urllib.request
 import urllib.error
 from email.message import EmailMessage
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 from email.utils import formataddr, make_msgid, formatdate
 
 _env_loaded = False

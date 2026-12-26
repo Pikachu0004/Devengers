@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
     <!-- Google tag (gtag.js) -->
-    <script async src="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GZBD6494KT"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -782,7 +781,7 @@
                                 <div class="text-[10px] font-mono font-bold text-[#7B42F6]">${followers} follower${followers === 1 ? '' : 's'}</div>
                             </div>
                         </div>
-                        ${isSelf ? `<span class="px-2 py-0.5 rounded-full bg-zinc-700 text-white font-mono text-[9.5px] font-bold">You</span>` : `
+                        ${isSelf ? `<span class="px-2 py-0.5 rounded-full bg-black text-white font-mono text-[9.5px] font-bold">You</span>` : `
                         <button type="button" onclick="toggleFollow('${escJs(u.id)}', true)"
                             class="px-3 py-1.5 rounded-full border-2 border-black font-mono text-[10px] font-black uppercase cursor-pointer shrink-0 ${following ? 'bg-[#C4F1BE] text-black' : 'bg-[#CDFF29] hover:bg-white text-black'}">
                             ${following ? 'Following' : 'Connect'}
@@ -1076,7 +1075,7 @@
                             <div class="dc-muted text-[10px] font-mono text-gray-400 truncate">${followers} follower${followers === 1 ? '' : 's'}</div>
                         </div>
                     </div>
-                    ${isSelf ? `<span class="px-2 py-0.5 rounded-full bg-zinc-700 text-white font-mono text-[9.5px] font-bold">You</span>` : `
+                    ${isSelf ? `<span class="px-2 py-0.5 rounded-full bg-black text-white font-mono text-[9.5px] font-bold">You</span>` : `
                     <button type="button" onclick="toggleFollow('${escJs(u.id)}')"
                         class="px-2.5 py-1 rounded-full border-2 border-black font-mono text-[10px] font-black uppercase cursor-pointer shrink-0 transition-colors ${following ? 'bg-[#C4F1BE] text-black' : 'bg-[#CDFF29] hover:bg-white text-black'}">
                         ${following ? 'Following' : 'Connect'}

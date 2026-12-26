@@ -575,7 +575,7 @@
 
         async function initProfile() {
             const params = new URLSearchParams(window.location.search);
-            const publicId = params.get('id') || '';
+            const publicId = params.get('u') || params.get('id') || '';
             let me = null;
 
             try {

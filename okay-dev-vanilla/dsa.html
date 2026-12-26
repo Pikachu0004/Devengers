@@ -1129,8 +1129,9 @@
                 try {
                     const res = await fetch('/api/dsa/sheet');
                     const data = await res.json();
-                    allProblems = data.problems || [];
-                    allTopics = data.topics || [];
+                    const sheet = data.data || data;
+                    allProblems = sheet.problems || [];
+                    allTopics = sheet.topics || [];
                 } catch (err) {}
             }
 
@@ -1140,7 +1141,7 @@
             try {
                 const pRes = await fetch('/api/dsa/potd');
                 const pData = await pRes.json();
-                potdProblem = pData?.problem || (pData?.title ? pData : null);
+                potdProblem = pData?.potd?.problem || pData?.problem || (pData?.title ? pData : null);
             } catch (e) {}
             if (!potdProblem && allProblems.length) potdProblem = allProblems[0];
             updatePotdUi();

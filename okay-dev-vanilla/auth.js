@@ -277,7 +277,7 @@ window.DevengersAuth = {
     escape(str) {
         return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     },
-    DEFAULT_AVATAR: '/Assets/avatars/boy-coder.webp',
+    DEFAULT_AVATAR: '/Assets/avatars/default-guest.webp',
     _unwrapUser(u) {
         return (u && typeof u === 'object') ? (u.user || u) : null;
     },

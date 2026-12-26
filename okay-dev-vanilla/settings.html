@@ -27,6 +27,8 @@
     .avatar-preset-btn.selected { border-color: #CDFF29; transform: scale(1.06); background: rgba(205,255,41,0.12); }
     html[data-theme="peach"] .settings-card { background: #ffffff; border-color: rgba(15,23,42,0.12); box-shadow: 0 6px 24px rgba(15,23,42,0.06); }
     html[data-theme="peach"] .settings-input { background: #f8fafc; border-color: rgba(15,23,42,0.18); color: #0f172a; }
+    html[data-theme="peach"] #crop-modal > div { background: #ffffff !important; border-color: rgba(15,23,42,0.16) !important; color: #0f172a !important; }
+    html[data-theme="peach"] #crop-modal button.bg-white\/10 { background: #f1f5f9 !important; color: #0f172a !important; }
     html[data-theme="peach"] .settings-muted { color: #475569 !important; }
     html[data-theme="peach"] h1, html[data-theme="peach"] h2, html[data-theme="peach"] h3, html[data-theme="peach"] label { color: #0f172a !important; }
     html[data-theme="peach"] .settings-btn-soft { background: #f1f5f9 !important; color: #0f172a !important; border-color: rgba(15,23,42,0.16) !important; }
@@ -104,6 +106,7 @@
         </div>
       </div>
 
+      <input id="banner-url" type="hidden" value="" />
       <div class="grid grid-cols-5 sm:grid-cols-5 md:grid-cols-8 gap-2.5 pt-2">
         <button type="button" class="avatar-preset-btn flex items-center justify-center cursor-pointer" data-preset="avatar-01" onclick="selectPreset('avatar-01')"><img src="Assets/avatars/avatar-01.webp" alt="Avatar 1" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-black" loading="lazy" /></button>
         <button type="button" class="avatar-preset-btn flex items-center justify-center cursor-pointer" data-preset="avatar-02" onclick="selectPreset('avatar-02')"><img src="Assets/avatars/avatar-02.webp" alt="Avatar 2" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-black" loading="lazy" /></button>
@@ -529,7 +532,8 @@
     }
 
     function selectBannerPreset(url) {
-      document.getElementById('banner-url').value = url;
+      const bannerUrlEl = document.getElementById('banner-url');
+    if (bannerUrlEl) bannerUrlEl.value = url;
       updateBannerPreview(url);
       toast('Default banner selected! Click Save Profile Changes.');
     }
@@ -914,7 +918,7 @@
         return;
       }
       try {
-        const res = await fetch('/api/user/account', { method: 'DELETE' });
+        const res = await fetch('/api/user/account', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirm: 'DELETE' }) });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.success) return toast(data.error || 'Could not delete account.', true);
         try {

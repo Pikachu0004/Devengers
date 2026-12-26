@@ -255,7 +255,7 @@ def verify_and_fetch_certificate(competition_id, query_str):
             SELECT * FROM certificate_participants 
             WHERE competition_id = ? AND LOWER(email) = LOWER(?)
             LIMIT 1
-        """, (competition_id, query))
+        """, (comp_id, query))
         p_row = cursor.fetchone()
         if p_row:
             participant = dict(p_row)
@@ -266,7 +266,7 @@ def verify_and_fetch_certificate(competition_id, query_str):
             SELECT * FROM certificate_participants 
             WHERE competition_id = ? AND LOWER(TRIM(name)) = LOWER(?)
             LIMIT 1
-        """, (competition_id, query))
+        """, (comp_id, query))
         p_row = cursor.fetchone()
         if p_row:
             participant = dict(p_row)
@@ -279,7 +279,7 @@ def verify_and_fetch_certificate(competition_id, query_str):
             WHERE competition_id = ? AND (LOWER(name) LIKE LOWER(?) OR LOWER(email) LIKE LOWER(?))
             ORDER BY CASE WHEN LOWER(name) = LOWER(?) THEN 1 ELSE 2 END
             LIMIT 1
-        """, (competition_id, like_term, like_term, query))
+        """, (comp_id, like_term, like_term, query))
         p_row = cursor.fetchone()
         if p_row:
             participant = dict(p_row)

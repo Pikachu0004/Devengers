@@ -170,9 +170,20 @@ def init_studentverse_tables():
             helpful_count INTEGER DEFAULT 0,
             reply_count INTEGER DEFAULT 0,
             accepted_reply_id TEXT DEFAULT '',
-            created_at TEXT NOT NULL
+            created_at TEXT NOT NULL,
+            views_count INTEGER DEFAULT 1,
+            viral_score REAL DEFAULT 0,
+            reach_tier TEXT DEFAULT 'normal'
         )
     """)
+    try:
+        cur.execute("PRAGMA table_info(sv_posts)")
+        _cols = {r[1] for r in cur.fetchall()}
+        for _cname, _cdef in [('views_count', 'INTEGER DEFAULT 1'), ('viral_score', 'REAL DEFAULT 0'), ('reach_tier', "TEXT DEFAULT 'normal'")]:
+            if _cname not in _cols:
+                cur.execute(f"ALTER TABLE sv_posts ADD COLUMN {_cname} {_cdef}")
+    except Exception:
+        pass
 
     cur.execute("""
         CREATE TABLE IF NOT EXISTS sv_replies (
@@ -1049,6 +1060,20 @@ def toggle_follow(follower_id, target_user_id):
         else:
             cur.execute("INSERT INTO sv_follows (follower_id, following_id, created_at) VALUES (?, ?, ?)", (follower_id, target_user_id, _now_iso()))
             following = True
+            try:
+                import db as _db
+                cur.execute("SELECT name FROM users WHERE id = ?", (follower_id,))
+                fr = cur.fetchone()
+                fname = (fr[0] if fr and fr[0] else 'A developer')
+                _db.create_notification(
+                    title=f"🤝 {fname} started following you",
+                    message="Visit DevCircle to view their profile and posts.",
+                    link_url="/devcircle",
+                    n_type="follow",
+                    user_id=target_user_id
+                )
+            except Exception:
+                pass
         cur.execute("SELECT COUNT(*) FROM sv_follows WHERE following_id = ?", (target_user_id,))
         f_cnt = int((cur.fetchone() or [0])[0])
         conn.commit()

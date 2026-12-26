@@ -268,7 +268,6 @@ _PUBLIC_CACHE_TTL_MAP = {
     '/api/refer-rank/events': 180.0,
     '/api/refer-rank/leaderboard': 120.0,
     '/api/devcircle/trending': 120.0,
-    '/api/devcircle/people': 180.0,
 }
 
 def invalidate_public_api_cache():
@@ -4249,7 +4248,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             "last_sync_time": get_setting("last_learn_sync_time", ""),
             "last_sync_count": int(get_setting("last_learn_sync_count", "0") or 0),
             "last_sync_status": get_setting("last_learn_sync_status", "idle"),
-            "recent_logs": [l for l in get_recent_sync_logs(limit=15) if 'learn' in (l.get('trigger_source') or '').lower()][:5]
+            "recent_logs": [l for l in get_recent_sync_logs(limit=15) if 'learn' in (l.get('source') or '').lower()][:5]
         })
 
     def handle_trigger_learn_sync(self):
@@ -4273,7 +4272,7 @@ class DevengersHandler(http.server.SimpleHTTPRequestHandler):
             "last_sync_time": get_setting("last_campus_sync_time", ""),
             "last_sync_count": int(get_setting("last_campus_sync_count", "0") or 0),
             "last_sync_status": get_setting("last_campus_sync_status", "idle"),
-            "recent_logs": [l for l in get_recent_sync_logs(limit=15) if 'campus' in (l.get('trigger_source') or '').lower()][:5]
+            "recent_logs": [l for l in get_recent_sync_logs(limit=15) if 'campus' in (l.get('source') or '').lower()][:5]
         })
 
     def handle_trigger_campus_sync(self):
