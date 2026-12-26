@@ -1552,15 +1552,11 @@ document.addEventListener('error', function(e) {
         return false;
     }
 
-    try {
-        if (sessionStorage.getItem(DISMISS_KEY) === '1') return;
-    } catch (_) {}
     if (isSignedInNow()) return;
 
     function showPopup() {
         if (isSignedInNow()) return;
         if (document.getElementById('dv-guest-signup-popup')) return;
-        try { if (sessionStorage.getItem(DISMISS_KEY) === '1') return; } catch (_) {}
 
         const isLight = document.documentElement.getAttribute('data-theme') === 'peach';
         const wrap = document.createElement('div');
@@ -1594,7 +1590,6 @@ document.addEventListener('error', function(e) {
         `;
 
         const dismiss = () => {
-            try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch (_) {}
             wrap.remove();
         };
         document.body.appendChild(wrap);
@@ -1605,5 +1600,5 @@ document.addEventListener('error', function(e) {
         if (laterBtn) laterBtn.addEventListener('click', dismiss);
     }
 
-    setTimeout(showPopup, DELAY_MS);
+    setInterval(showPopup, DELAY_MS);
 })();
