@@ -460,14 +460,23 @@
         bar.id = 'devengers-nav-progress';
         (document.body || document.documentElement).appendChild(bar);
 
+        let navTimer = null;
+        function resetBar() {
+            clearTimeout(navTimer);
+            bar.style.width = '100%';
+            setTimeout(() => { bar.style.opacity = '0'; bar.style.width = '0%'; }, 180);
+        }
+
         function prefetchLink(el) {
-            if (!el || el.tagName !== 'A') return;
+            if (!el || el.tagName !== 'A' || el.hasAttribute('download') || el.hasAttribute('data-no-prefetch')) return;
             const href = el.getAttribute('href');
             if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
             try {
                 const url = new URL(href, window.location.origin);
                 if (url.origin !== window.location.origin) return;
-                if (document.querySelector('meta[name="devengers-admin-guard"]') || url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin-')) return;
+                if (document.querySelector('meta[name="devengers-admin-guard"]')) return;
+                if (/^\/(api\/|admin-|dvg-studio-|o\/|r\/|login|register|settings|logout)/.test(url.pathname)) return;
+                if (/\.(pdf|zip|png|jpe?g|webp|svg|css|js|json|xml|ico)$/i.test(url.pathname)) return;
                 if (prefetchedUrls.has(url.href)) return;
                 prefetchedUrls.add(url.href);
                 const link = document.createElement('link');
@@ -484,23 +493,26 @@
         }, { passive: true });
 
         document.addEventListener('click', (e) => {
+            // Skip clicks already intercepted by the in-place SPA router (auth.js)
+            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-            if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            if (!a || a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-no-spa')) return;
             const href = a.getAttribute('href');
             if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
             try {
                 const url = new URL(href, window.location.origin);
                 if (url.origin === window.location.origin && url.pathname !== window.location.pathname) {
+                    if (/^\/(api\/|admin-|dvg-studio-|o\/|r\/|poll\/|post\/|u\/)/.test(url.pathname)) return;
+                    if (/\.(pdf|zip|png|jpe?g|webp|svg|css|js|json|xml|ico)$/i.test(url.pathname)) return;
+                    clearTimeout(navTimer);
                     bar.style.opacity = '1';
                     bar.style.width = '78%';
+                    navTimer = setTimeout(resetBar, 8000);
                 }
             } catch (_) {}
         });
 
-        window.addEventListener('pageshow', () => {
-            bar.style.width = '100%';
-            setTimeout(() => { bar.style.opacity = '0'; bar.style.width = '0%'; }, 180);
-        });
+        window.addEventListener('pageshow', resetBar);
     }
 
     function registerServiceWorker() {

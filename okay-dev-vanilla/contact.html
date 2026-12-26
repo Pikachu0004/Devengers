@@ -386,7 +386,13 @@
             const mailtoUrl = `mailto:support@devengers.org?subject=${encodeURIComponent(`[${cat}] ${subject}`)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nCategory: ${cat}\n\nMessage:\n${message}`)}`;
 
             feedback.className = 'text-center p-4 rounded-xl font-mono text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 block';
-            feedback.innerHTML = `✅ Thank you, ${name}! Opening your email client to send to support@devengers.org. If your email client does not open, please write directly to <strong class="text-white">support@devengers.org</strong>.`;
+            feedback.textContent = '';
+            feedback.appendChild(document.createTextNode(`✅ Thank you, ${name}! Opening your email client to send to support@devengers.org. If your email client does not open, please write directly to `));
+            const strong = document.createElement('strong');
+            strong.className = 'text-white';
+            strong.textContent = 'support@devengers.org';
+            feedback.appendChild(strong);
+            feedback.appendChild(document.createTextNode('.'));
             
             setTimeout(() => {
                 window.location.href = mailtoUrl;

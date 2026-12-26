@@ -1694,7 +1694,9 @@ document.addEventListener('error', function(e) {
     let activeAbort = null;
     let barTimer = null;
     let barResetTimer = null;
-    let lastKey = window.location.pathname + window.location.search;
+    let barSafetyTimer = null;
+    let lastKey = normPath(window.location.pathname) + window.location.search;
+    try { if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'; } catch (_) {}
 
     function normPath(p) {
         let s = String(p || '/').replace(/\.html$/i, '');
@@ -1702,7 +1704,7 @@ document.addEventListener('error', function(e) {
         return s || '/';
     }
 
-    function showProgress() {
+    function showProgress(withSafety) {
         let bar = document.getElementById('dvg-spa-progress');
         if (!bar) {
             bar = document.createElement('div');
@@ -1711,9 +1713,13 @@ document.addEventListener('error', function(e) {
         }
         clearTimeout(barTimer);
         clearTimeout(barResetTimer);
+        clearTimeout(barSafetyTimer);
         bar.style.opacity = '1';
         bar.style.transform = 'scaleX(0.35)';
         barTimer = setTimeout(() => { if (bar) bar.style.transform = 'scaleX(0.82)'; }, 90);
+        if (withSafety) {
+            barSafetyTimer = setTimeout(forceHideProgress, 8000);
+        }
     }
 
     function hideProgress() {
@@ -1721,6 +1727,7 @@ document.addEventListener('error', function(e) {
         if (!bar) return;
         clearTimeout(barTimer);
         clearTimeout(barResetTimer);
+        clearTimeout(barSafetyTimer);
         bar.style.transform = 'scaleX(1)';
         barTimer = setTimeout(() => {
             bar.style.opacity = '0';
@@ -1731,11 +1738,63 @@ document.addEventListener('error', function(e) {
     function forceHideProgress() {
         clearTimeout(barTimer);
         clearTimeout(barResetTimer);
+        clearTimeout(barSafetyTimer);
         const bar = document.getElementById('dvg-spa-progress');
         if (bar) {
             bar.style.opacity = '0';
             bar.style.transform = 'scaleX(0)';
         }
+    }
+
+    function announceRoute(title) {
+        let el = document.getElementById('dvg-spa-announcer');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'dvg-spa-announcer';
+            el.setAttribute('aria-live', 'polite');
+            el.setAttribute('aria-atomic', 'true');
+            el.className = 'sr-only';
+            document.body.appendChild(el);
+        }
+        el.textContent = '';
+        setTimeout(() => { el.textContent = title || ''; }, 20);
+    }
+
+    function syncHeadSeo(nextDoc) {
+        document.title = nextDoc.title || document.title;
+        const curCanon = document.querySelector('link[rel="canonical"]');
+        const nextCanon = nextDoc.querySelector('link[rel="canonical"]');
+        if (curCanon && nextCanon && nextCanon.href) curCanon.href = nextCanon.href;
+
+        const metaSelectors = [
+            'meta[name="description"]',
+            'meta[property="og:title"]',
+            'meta[property="og:description"]',
+            'meta[property="og:url"]',
+            'meta[property="og:image"]',
+            'meta[name="twitter:title"]',
+            'meta[name="twitter:description"]',
+            'meta[name="twitter:url"]',
+            'meta[name="twitter:image"]'
+        ];
+        metaSelectors.forEach((sel) => {
+            const nextEl = nextDoc.querySelector(sel);
+            const curEl = document.querySelector(sel);
+            if (nextEl && curEl) {
+                curEl.setAttribute('content', nextEl.getAttribute('content') || '');
+            } else if (nextEl && !curEl) {
+                document.head.appendChild(nextEl.cloneNode(true));
+            }
+        });
+
+        // Sync head JSON-LD structured data blocks cleanly
+        Array.from(document.head.querySelectorAll('script[type="application/ld+json"]')).forEach((el) => el.remove());
+        Array.from(nextDoc.head.querySelectorAll('script[type="application/ld+json"]')).forEach((el) => {
+            const copy = document.createElement('script');
+            copy.type = 'application/ld+json';
+            copy.textContent = el.textContent || '';
+            document.head.appendChild(copy);
+        });
     }
 
     function canSoftNav(url) {
@@ -1751,6 +1810,13 @@ document.addEventListener('error', function(e) {
         const rawF = window.__devengersRawFetch || window.fetch;
         const res = await rawF(fullKey, { headers: { Accept: 'text/html' }, signal });
         if (!res || !res.ok) throw new Error('nav_fetch_failed');
+        try {
+            if (res.url && new URL(res.url, window.location.origin).origin !== window.location.origin) {
+                throw new Error('nav_cross_origin');
+            }
+        } catch (e) { throw e; }
+        const ct = (res.headers && res.headers.get('content-type')) || '';
+        if (ct && !ct.toLowerCase().includes('text/html')) throw new Error('nav_not_html');
         const text = await res.text();
         if (htmlCache.size > 16) htmlCache.clear();
         htmlCache.set(fullKey, { ts: Date.now(), text });
@@ -1758,15 +1824,18 @@ document.addEventListener('error', function(e) {
     }
 
     function runPageBodyScripts(nextDoc, nextMain) {
-        // Run inline scripts from next <main> AND any trailing inline scripts after </footer>
+        // Run classic inline scripts from next <main> AND any trailing inline scripts after </footer>
         // (e.g. /contact, /details, /jobs place their page init script at the end of <body>).
         const seenCode = new Set();
+        const allowedTypes = new Set(['', 'text/javascript', 'application/javascript']);
         const candidates = [
             ...Array.from(nextMain.querySelectorAll('script')),
             ...Array.from(nextDoc.body.querySelectorAll(':scope > script'))
         ];
         candidates.forEach((old) => {
-            if (old.src || old.type === 'application/ld+json' || old.type === 'speculationrules') return;
+            if (old.src) return;
+            const t = (old.type || '').trim().toLowerCase();
+            if (!allowedTypes.has(t)) return;
             const code = (old.textContent || '').trim();
             if (!code || seenCode.has(code)) return;
             seenCode.add(code);
@@ -1778,21 +1847,24 @@ document.addEventListener('error', function(e) {
     }
 
     async function softNavigate(url, push, savedScrollY) {
-        const fullKey = url.pathname + url.search;
+        const cleanPath = normPath(url.pathname);
+        const fullKey = cleanPath + url.search;
         if (activeAbort) { try { activeAbort.abort(); } catch (_) {} }
         const ctrl = new AbortController();
         activeAbort = ctrl;
-        showProgress();
+        showProgress(false);
 
         let html = '';
         try {
             html = await fetchPageHtml(fullKey, ctrl.signal);
             if (ctrl.signal.aborted || activeAbort !== ctrl) return;
         } catch (err) {
-            if (activeAbort === ctrl) activeAbort = null;
-            if (err && err.name === 'AbortError') return;
-            hideProgress();
-            window.location.href = url.href;
+            if (activeAbort === ctrl) {
+                activeAbort = null;
+                if (err && err.name === 'AbortError') return;
+                hideProgress();
+                window.location.href = url.href;
+            }
             return;
         }
 
@@ -1800,28 +1872,49 @@ document.addEventListener('error', function(e) {
         const nextMain = doc.querySelector('main');
         const curMain = document.querySelector('main');
         if (!nextMain || !curMain) {
-            if (activeAbort === ctrl) activeAbort = null;
-            hideProgress();
-            window.location.href = url.href;
+            if (activeAbort === ctrl) {
+                activeAbort = null;
+                hideProgress();
+                window.location.href = url.href;
+            }
             return;
         }
 
+        let swapped = false;
         const applySwap = () => {
+            if (swapped) return;
+            swapped = true;
             if (push) {
                 try {
                     window.history.replaceState(Object.assign({}, window.history.state, { scrollY: window.scrollY }), '', window.location.href);
-                    window.history.pushState({ scrollY: 0 }, '', url.pathname + url.search + url.hash);
+                    window.history.pushState({ scrollY: 0 }, '', cleanPath + url.search + url.hash);
                 } catch (_) {}
             }
-            lastKey = url.pathname + url.search;
+            lastKey = fullKey;
+            if (doc.body) {
+                if (doc.body.classList.contains('select-none')) document.body.classList.add('select-none');
+                else document.body.classList.remove('select-none');
+                if (doc.body.classList.contains('bg-grid')) document.body.classList.add('bg-grid');
+                else document.body.classList.remove('bg-grid');
+            }
             curMain.replaceWith(nextMain);
-            document.title = doc.title || document.title;
-            const curCanon = document.querySelector('link[rel="canonical"]');
-            const nextCanon = doc.querySelector('link[rel="canonical"]');
-            if (curCanon && nextCanon && nextCanon.href) curCanon.href = nextCanon.href;
+            syncHeadSeo(doc);
+
+            // Sync footer element if both pages have one so legal/active links stay fresh
+            const curFooter = document.querySelector('footer');
+            const nextFooter = doc.querySelector('footer');
+            if (curFooter && nextFooter) {
+                curFooter.replaceWith(nextFooter);
+            }
 
             if (window.DevengersAuth && typeof window.DevengersAuth.closeMobileDrawer === 'function') {
                 try { window.DevengersAuth.closeMobileDrawer(); } catch (_) {}
+            }
+            if (window.DevengersNotifications && typeof window.DevengersNotifications.closeDropdown === 'function') {
+                try { window.DevengersNotifications.closeDropdown(); } catch (_) {}
+            }
+            if (window.DevengersAuth && typeof window.DevengersAuth.updateNavbar === 'function') {
+                try { window.DevengersAuth.updateNavbar(window.DevengersAuth.currentUser); } catch (_) {}
             }
             if (window.DevengersTheme && typeof window.DevengersTheme.applyTheme === 'function') {
                 try { window.DevengersTheme.applyTheme(window.DevengersTheme.getTheme()); } catch (_) {}
@@ -1832,18 +1925,24 @@ document.addEventListener('error', function(e) {
             runPageBodyScripts(doc, nextMain);
 
             if (typeof savedScrollY === 'number') {
-                window.scrollTo(0, savedScrollY);
+                window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' });
             } else if (url.hash) {
                 const targetEl = document.getElementById(url.hash.slice(1));
                 if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
-                else window.scrollTo(0, 0);
+                else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
             } else {
-                window.scrollTo(0, 0);
+                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
             }
+
+            try {
+                nextMain.setAttribute('tabindex', '-1');
+                nextMain.focus({ preventScroll: true });
+            } catch (_) {}
+            announceRoute(document.title);
 
             if (typeof window.gtag === 'function') {
                 window.gtag('event', 'page_view', {
-                    page_path: url.pathname + url.search,
+                    page_path: fullKey,
                     page_location: window.location.href,
                     page_title: document.title
                 });
@@ -1853,16 +1952,19 @@ document.addEventListener('error', function(e) {
         try {
             const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (!reduceMotion && typeof document.startViewTransition === 'function') {
-                try { await document.startViewTransition(applySwap).finished; } catch (_) { applySwap(); }
+                try { await document.startViewTransition(applySwap).finished; } catch (_) { if (!swapped) applySwap(); }
             } else {
                 applySwap();
             }
         } finally {
-            if (activeAbort === ctrl) activeAbort = null;
-            hideProgress();
+            if (activeAbort === ctrl) {
+                activeAbort = null;
+                hideProgress();
+            }
         }
     }
 
+    const HARD_NAV_SKIP = ['/api/', '/dvg-studio-', '/o/', '/r/', '/poll/', '/post/', '/u/'];
     document.addEventListener('click', (e) => {
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
@@ -1875,16 +1977,19 @@ document.addEventListener('error', function(e) {
         if (canSoftNav(url)) {
             e.preventDefault();
             softNavigate(url, true);
-        } else {
-            showProgress();
+        } else if (!HARD_NAV_SKIP.some((p) => url.pathname.startsWith(p))) {
+            showProgress(true);
         }
     });
 
     window.addEventListener('popstate', (e) => {
         if (activeAbort) { try { activeAbort.abort(); } catch (_) {} activeAbort = null; }
         const url = new URL(window.location.href);
-        const nextKey = url.pathname + url.search;
-        if (nextKey === lastKey) return; // hash-only change — let browser scroll natively
+        const nextKey = normPath(url.pathname) + url.search;
+        if (nextKey === lastKey) {
+            forceHideProgress();
+            return; // hash-only change — let browser scroll natively
+        }
         if (canSoftNav(url)) {
             const y = (e.state && typeof e.state.scrollY === 'number') ? e.state.scrollY : undefined;
             softNavigate(url, false, y);

@@ -2959,6 +2959,7 @@ body.theme-peach .dev-pixel-label {
 
 @media (prefers-reduced-motion: reduce) {
     @view-transition { navigation: none; }
+    #dvg-spa-progress { transition: none; }
 }
 
 #dvg-spa-progress {

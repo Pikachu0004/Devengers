@@ -136,9 +136,11 @@
   }
 
   async function watchPostComments(postId, user, onNewLiveReply) {
+    if (desiredComments.has(postId) && commentUnsubs.has(postId)) return;
     desiredComments.add(postId);
     const fs = await ensureFirestore();
     if (!fs || !desiredComments.has(postId) || commentUnsubs.has(postId)) return;
+    commentUnsubs.set(postId, () => {});
 
     // Query latest 30 comments with NO client-clock `since` filter (immune to clock skew!)
     try {
@@ -274,6 +276,7 @@
     pollIds.forEach((pid) => {
       const id = String(pid || '');
       if (!id || pollUnsubs.has(id)) return;
+      pollUnsubs.set(id, () => {});
       try {
         const unsub = fs.collection('live_polls').doc(id).onSnapshot((doc) => {
           if (!doc.exists) return;
@@ -283,7 +286,9 @@
           }
         }, () => {});
         pollUnsubs.set(id, unsub);
-      } catch (_) {}
+      } catch (_) {
+        pollUnsubs.delete(id);
+      }
     });
   }
 
@@ -293,7 +298,9 @@
   }
 
   // ============ Live 24h Developer Pulse (No Personal Details!) ============
+  let desiredPulse = false;
   function unwatchPulse() {
+    desiredPulse = false;
     if (pulseUnsub) {
       try { pulseUnsub(); } catch (_) {}
       pulseUnsub = null;
@@ -301,12 +308,17 @@
   }
 
   async function watchPulse(onUpdate) {
+    desiredPulse = true;
     const fs = await ensureFirestore();
+    if (!desiredPulse) return;
     if (!fs) {
       if (typeof onUpdate === 'function') onUpdate([], false, 'init_failed');
       return;
     }
-    unwatchPulse();
+    if (pulseUnsub) {
+      try { pulseUnsub(); } catch (_) {}
+      pulseUnsub = null;
+    }
     try {
       pulseUnsub = fs.collection('live_pulse')
         .orderBy('createdAt', 'desc')
