@@ -186,7 +186,7 @@
         html[data-theme="peach"] .cert-muted { color: #475569 !important; }
         html[data-theme="peach"] .glass-panel,
         html[data-theme="peach"] .glass-panel-gold {
-            background: #FFFFFF !important;
+            background: linear-gradient(145deg, #FFFFFF 0%, #FFF7ED 55%, #F0F9FF 100%) !important;
             border-color: #0F172A !important;
             box-shadow: 4px 4px 0 0 #0F172A !important;
             color: #0F172A !important;
@@ -321,7 +321,8 @@
             </h1>
 
             <p class="cert-muted text-gray-300 text-xs sm:text-sm md:text-base lg:whitespace-nowrap leading-relaxed">
-                Verify by <strong>Certificate ID</strong> or fetch via registered <strong>Email / Name</strong> instantly.
+                <span class="sm:hidden">Verify by ID, Email, or Name.</span>
+                <span class="hidden sm:inline">Verify by <strong>Certificate ID</strong> or fetch via registered <strong>Email / Name</strong> instantly.</span>
             </p>
         </header>
 
@@ -401,10 +402,10 @@
             </div>
 
             <!-- Primary Action Button -->
-            <div class="flex items-center justify-between flex-wrap gap-4 pt-2 border-t border-white/5">
-                <div class="text-xs font-mono text-gray-400 flex items-center gap-2">
+            <div class="flex items-center justify-between flex-wrap gap-3 pt-2 border-t border-white/5">
+                <div class="hidden sm:flex text-xs font-mono text-gray-400 items-center gap-2">
                     <span class="text-green-400 text-sm">🔒</span>
-                    <span>Instant match on verified participant roster</span>
+                    <span>Verified roster match</span>
                 </div>
 
                 <button type="button" id="verify-btn" onclick="verifyCertificate()"
@@ -887,8 +888,8 @@
                     availableCompetitions = data.competitions || [];
                     const sel = document.getElementById('search-competition');
                     if (!availableCompetitions.length) {
-                        sel.innerHTML = '<option value="" disabled selected>No competitions published yet (added via Admin)</option>';
-                        document.getElementById('active-comp-date').textContent = 'No events active';
+                        sel.innerHTML = '<option value="" disabled selected>No competition certificate published yet</option>';
+                        document.getElementById('active-comp-date').textContent = '';
                         return;
                     }
                     sel.innerHTML = '<option value="" disabled selected>Select participating competition...</option>' + 
