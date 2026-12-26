@@ -683,7 +683,7 @@
                 }
                 renderCertsList(window._baseCertItems);
 
-                // 3. Initial Achievements (custom + reputation/verified)
+                // 3. Initial Achievements (custom + verified + earned badges — no reputation points)
                 const achItems = [];
                 if (Array.isArray(p.achievements)) {
                     p.achievements.forEach(a => {
@@ -693,7 +693,14 @@
                     });
                 }
                 if (p.profile_verified) achItems.push('Verified Devengers Member');
-                if (p.reputation_points > 0) achItems.push(`${p.reputation_points} Community Reputation Points`);
+                if (Array.isArray(p.badges)) {
+                    p.badges.forEach(b => {
+                        const bTxt = typeof b === 'string' ? b : (b && (b.title || b.name));
+                        if (bTxt) achItems.push(`🏅 ${bTxt}`);
+                    });
+                } else if (p.badges_count > 0) {
+                    achItems.push(`🏅 ${p.badges_count} DevCircle Post Streak Badge${p.badges_count === 1 ? '' : 's'}`);
+                }
                 window._baseAchItems = achItems.filter(Boolean);
                 renderAchievements(window._baseAchItems);
 
@@ -724,7 +731,9 @@
                     document.getElementById('st-posts').textContent = pad2(st.posts_count);
                     document.getElementById('st-badges').textContent = pad2(st.badges_count);
                     if (st.badges_count > 0) {
-                        window._baseAchItems = [...(window._baseAchItems || []), `🏅 ${st.badges_count} DevCircle Post Streak Badge${st.badges_count === 1 ? '' : 's'}`];
+                        const badgeLabel = `🏅 ${st.badges_count} DevCircle Post Streak Badge${st.badges_count === 1 ? '' : 's'}`;
+                        const existing = (window._baseAchItems || []).filter(x => !String(x).includes('DevCircle Post Streak Badge'));
+                        window._baseAchItems = [...existing, badgeLabel];
                         renderAchievements(window._baseAchItems);
                     }
                 }

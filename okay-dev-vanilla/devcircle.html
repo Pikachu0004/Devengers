@@ -855,10 +855,10 @@
                     ${tagsHtml}
 
                     <div class="flex items-center gap-2 pt-2 border-t border-zinc-800/70 dc-border">
-                        <button type="button" onclick="toggleLikePost('${escJs(p.id)}')"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-black font-mono text-xs font-bold cursor-pointer transition-colors ${liked ? 'bg-[#FFE4E6] text-[#E11D48]' : 'bg-white text-black hover:bg-[#FFE4E6]'}">
+                        <button type="button" data-like-btn="${esc(p.id)}" data-liked="${liked ? '1' : '0'}" data-count="${likesCnt}" onclick="toggleLikePost('${escJs(p.id)}', this)"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-black font-mono text-xs font-bold cursor-pointer transition-colors active:scale-95 ${liked ? 'bg-[#FFE4E6] text-[#E11D48]' : 'bg-white text-black hover:bg-[#FFE4E6]'}">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${liked ? '#E11D48' : 'none'}" stroke="${liked ? '#E11D48' : '#000'}" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                            <span>${likesCnt}</span>
+                            <span data-like-count>${likesCnt}</span>
                         </button>
                         <button type="button" onclick="toggleComments('${escJs(p.id)}')"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#BDE6FF] text-black border-2 border-black font-mono text-xs font-bold cursor-pointer transition-colors">
@@ -902,16 +902,83 @@
             } finally { btn.disabled = false; }
         }
 
-        async function toggleLikePost(postId) {
+        const _pendingLikes = new Map();
+
+        function _applyLikeBtnVisual(btn, liked, count) {
+            if (!btn) return;
+            btn.dataset.liked = liked ? '1' : '0';
+            btn.dataset.count = String(count);
+            btn.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-black font-mono text-xs font-bold cursor-pointer transition-colors active:scale-95 ${liked ? 'bg-[#FFE4E6] text-[#E11D48]' : 'bg-white text-black hover:bg-[#FFE4E6]'}`;
+            const svg = btn.querySelector('svg');
+            if (svg) {
+                svg.setAttribute('fill', liked ? '#E11D48' : 'none');
+                svg.setAttribute('stroke', liked ? '#E11D48' : '#000');
+            }
+            const span = btn.querySelector('[data-like-count]');
+            if (span) span.textContent = String(count);
+        }
+
+        function _flushLikePost(postId, useKeepalive = false) {
+            const entry = _pendingLikes.get(postId);
+            if (!entry) return;
+            clearTimeout(entry.timer);
+            _pendingLikes.delete(postId);
+            // If user toggled back to original state before flush, skip network request completely!
+            if (entry.flips % 2 === 0) return;
+
+            fetch('/api/devcircle/helpful', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                keepalive: useKeepalive,
+                body: JSON.stringify({ target_type: 'post', target_id: postId })
+            })
+            .then(async res => {
+                if (!res.ok) throw new Error('like_failed');
+                const data = await res.json().catch(() => null);
+                if (data && data.success && typeof data.helpful_count === 'number') {
+                    const liveBtn = document.querySelector(`[data-like-btn="${CSS.escape(postId)}"]`);
+                    if (liveBtn && !_pendingLikes.has(postId)) {
+                        _applyLikeBtnVisual(liveBtn, Boolean(data.active), data.helpful_count);
+                    }
+                }
+            })
+            .catch(() => {
+                const liveBtn = document.querySelector(`[data-like-btn="${CSS.escape(postId)}"]`);
+                if (liveBtn && !_pendingLikes.has(postId)) {
+                    _applyLikeBtnVisual(liveBtn, entry.origLiked, entry.origCount);
+                }
+            });
+        }
+
+        window.addEventListener('pagehide', () => {
+            for (const postId of Array.from(_pendingLikes.keys())) {
+                _flushLikePost(postId, true);
+            }
+        });
+
+        function toggleLikePost(postId, btnEl) {
             if (!requireLogin('Sign in to like posts!')) return;
-            try {
-                const res = await fetch('/api/devcircle/helpful', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ target_type: 'post', target_id: postId })
-                });
-                if (res.ok) loadPosts();
-            } catch (e) {}
+            const btn = btnEl || document.querySelector(`[data-like-btn="${CSS.escape(postId)}"]`);
+            if (!btn) return;
+
+            const curLiked = btn.dataset.liked === '1';
+            const curCount = parseInt(btn.dataset.count || '0', 10) || 0;
+            const nextLiked = !curLiked;
+            const nextCount = Math.max(0, curCount + (nextLiked ? 1 : -1));
+
+            // 0ms optimistic UI update!
+            _applyLikeBtnVisual(btn, nextLiked, nextCount);
+
+            // Hold & batch rapid clicks so backend isn't overloaded
+            const prev = _pendingLikes.get(postId);
+            if (prev) {
+                clearTimeout(prev.timer);
+                prev.flips += 1;
+                prev.timer = setTimeout(() => _flushLikePost(postId, false), 450);
+            } else {
+                const timer = setTimeout(() => _flushLikePost(postId, false), 450);
+                _pendingLikes.set(postId, { origLiked: curLiked, origCount: curCount, flips: 1, timer });
+            }
         }
 
         async function toggleComments(postId) {

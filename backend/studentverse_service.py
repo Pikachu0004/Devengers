@@ -322,22 +322,8 @@ def init_studentverse_tables():
 
 
 def award_reputation(user_id, points, reason, ref_id=''):
-    if not user_id or not points:
-        return
-    conn = get_connection()
-    try:
-        cur = conn.cursor()
-        cur.execute(
-            "INSERT INTO sv_reputation_log (id, user_id, points, reason, ref_id, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-            (f"rep_{uuid.uuid4().hex[:12]}", user_id, int(points), _sanitize_text(reason, 120), _sanitize_text(ref_id, 64), _now_iso())
-        )
-        cur.execute(
-            "UPDATE users SET reputation_points = COALESCE(reputation_points, 0) + ? WHERE id = ?",
-            (int(points), user_id)
-        )
-        conn.commit()
-    finally:
-        conn.close()
+    """Reputation points system retired — kept as a no-op for caller compatibility."""
+    return None
 
 
 def _user_row_to_public_card(r):
@@ -359,7 +345,7 @@ def _user_row_to_public_card(r):
         "job_title": d.get('job_title') or '',
         "skills": [s.strip() for s in str(d.get('skills') or '').split(',') if s.strip()][:12],
         "streak_count": int(d.get('streak_count') or 0),
-        "reputation_points": int(d.get('reputation_points') or 0),
+        "reputation_points": 0,
         "profile_verified": bool(d.get('profile_verified')) or (0 < word_count <= 170),
     }
 
@@ -440,7 +426,7 @@ def get_public_profile(user_id):
             "skills": [s.strip() for s in str(d.get('skills') or '').split(',') if s.strip()][:20],
             "streak_count": int(d.get('streak_count') or 0),
             "questions_solved_total": int(d.get('questions_solved_total') or 0),
-            "reputation_points": int(d.get('reputation_points') or 0),
+            "reputation_points": 0,
             "profile_verified": bool(d.get('profile_verified')) or (0 < wc <= 170),
             "experience": _safe_json_list(d.get('experience_json')),
             "education": _safe_json_list(d.get('education_json')),
@@ -450,7 +436,7 @@ def get_public_profile(user_id):
                 "posts": total_posts,
                 "accepted_answers": accepted_answers,
                 "projects": len(projects),
-                "reputation": int(d.get('reputation_points') or 0),
+                "reputation": 0,
                 "streak": int(d.get('streak_count') or 0),
             },
             "recent_posts": posts,
