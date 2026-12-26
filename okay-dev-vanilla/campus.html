@@ -1109,7 +1109,7 @@
             }
 
             const isMobile = window.innerWidth < 768;
-            const defaultLimit = isMobile ? 6 : 10;
+            const defaultLimit = 15;
             const visible = (q || vaultState.showAllUnis) ? list : list.slice(0, defaultLimit);
             const hasMore = !q && list.length > defaultLimit;
 
