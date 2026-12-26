@@ -788,14 +788,14 @@
                     const followers = Number(u.followers_count || 0);
                     return `
                     <div class="dc-card rounded-2xl bg-[#15151b] border-2 border-black p-3.5 shadow-brutal-sm flex items-center justify-between gap-2.5">
-                        <div class="flex items-center gap-2.5 min-w-0">
+                        <a href="/profile?u=${encodeURIComponent(u.id)}" class="flex items-center gap-2.5 min-w-0 flex-1 group">
                             ${avatarHtml(u.name, u.avatar_url, 'w-11 h-11')}
                             <div class="min-w-0">
-                                <div class="dc-heading font-bold text-xs sm:text-sm truncate">${esc(u.name || 'Developer')}</div>
+                                <div class="dc-heading font-bold text-xs sm:text-sm truncate group-hover:text-[#7B42F6] transition-colors">${esc(u.name || 'Developer')}</div>
                                 <div class="dc-muted text-[10px] font-mono text-gray-400 truncate">${esc(u.college_name || u.tagline || 'Devengers')}</div>
                                 <div class="text-[10px] font-mono font-bold text-[#7B42F6]">${followers} follower${followers === 1 ? '' : 's'}</div>
                             </div>
-                        </div>
+                        </a>
                         ${isSelf ? `<span class="px-2 py-0.5 rounded-full bg-black text-white font-mono text-[9.5px] font-bold">You</span>` : `
                         <button type="button" onclick="toggleFollow('${escJs(u.id)}', true)"
                             class="px-3 py-1.5 rounded-full border-2 border-black font-mono text-[10px] font-black uppercase cursor-pointer shrink-0 ${following ? 'bg-[#C4F1BE] text-black' : 'bg-[#CDFF29] hover:bg-white text-black'}">
@@ -845,17 +845,17 @@
                 return `
                 <article class="dc-card rounded-3xl bg-[#15151b] border-2 border-black p-4 sm:p-5 shadow-brutal space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
+                        ${(p.user_id && !p.is_anonymous) ? `<a href="/profile?u=${encodeURIComponent(p.user_id)}" class="flex items-center gap-2.5 min-w-0 group">` : `<div class="flex items-center gap-2.5 min-w-0">`}
                             ${avatarHtml(author, p.author_avatar, 'w-10 h-10')}
                             <div class="min-w-0">
-                                <div class="dc-heading font-bold text-sm truncate">${esc(author)}</div>
+                                <div class="dc-heading font-bold text-sm truncate group-hover:text-[#7B42F6] transition-colors">${esc(author)}</div>
                                 <div class="dc-muted text-[11px] font-mono text-gray-400 flex items-center gap-1 min-w-0">
                                     <span class="truncate min-w-0">${esc(college)}</span>
                                     <span class="shrink-0">&bull;</span>
                                     <span class="text-emerald-500 font-bold shrink-0 whitespace-nowrap">${esc(ago)}</span>
                                 </div>
                             </div>
-                        </div>
+                        ${(p.user_id && !p.is_anonymous) ? `</a>` : `</div>`}
                         ${isAdmin() ? `<button type="button" onclick="adminDeletePost('${escJs(p.id)}')" aria-label="Delete post" title="Admin: Delete post"
                             class="w-8 h-8 rounded-xl bg-[#FFE4E6] hover:bg-[#E11D48] text-[#E11D48] hover:text-white border-2 border-black flex items-center justify-center cursor-pointer transition-colors shrink-0">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
@@ -1023,7 +1023,7 @@
                 const data = await res.json();
                 const replies = data.replies || [];
                 list.innerHTML = replies.length
-                    ? replies.map(r => `<div class="dc-subcard rounded-xl bg-black/30 border border-zinc-800 px-3 py-2 text-xs"><strong>${esc(r.author_name || 'Student')}</strong> <span class="dc-muted text-[10px] font-mono text-gray-400">&bull; ${esc(timeAgo(r.created_at))}</span><div class="mt-0.5">${esc(r.body)}</div></div>`).join('')
+                    ? replies.map(r => `<div class="dc-subcard rounded-xl bg-black/30 border border-zinc-800 px-3 py-2 text-xs">${r.user_id ? `<a href="/profile?u=${encodeURIComponent(r.user_id)}" class="font-bold hover:text-[#7B42F6] transition-colors">${esc(r.author_name || 'Student')}</a>` : `<strong>${esc(r.author_name || 'Student')}</strong>`} <span class="dc-muted text-[10px] font-mono text-gray-400">&bull; ${esc(timeAgo(r.created_at))}</span><div class="mt-0.5">${esc(r.body)}</div></div>`).join('')
                     : `<p class="text-[11px] font-mono dc-muted">No comments yet.</p>`;
             } catch (e) {}
         }
@@ -1129,7 +1129,7 @@
                 <article id="poll-card-${esc(poll.id)}" class="dc-card rounded-3xl bg-[#15151b] border-2 border-black p-4 sm:p-5 shadow-brutal space-y-3 transition-shadow">
                     <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
-                            <span class="dc-heading font-bold text-sm">${esc(poll.author_name || 'Student')}</span>
+                            ${(poll.user_id && poll.user_id !== 'system') ? `<a href="/profile?u=${encodeURIComponent(poll.user_id)}" class="dc-heading font-bold text-sm hover:text-[#7B42F6] transition-colors">${esc(poll.author_name || 'Student')}</a>` : `<span class="dc-heading font-bold text-sm">${esc(poll.author_name || 'Student')}</span>`}
                             <span class="dc-muted text-[11px] font-mono text-gray-400"> &bull; <span class="text-emerald-500 font-bold">${esc(ago)}</span></span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
@@ -1234,13 +1234,13 @@
                 const followers = Number(u.followers_count || 0);
                 return `
                 <div class="dc-subcard rounded-2xl bg-black/30 border border-zinc-800 p-2.5 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
+                    <a href="/profile?u=${encodeURIComponent(u.id)}" class="flex items-center gap-2.5 min-w-0 flex-1 group">
                         ${avatarHtml(u.name, u.avatar_url, 'w-9 h-9')}
                         <div class="min-w-0">
-                            <div class="dc-heading font-bold text-xs truncate">${esc(u.name || 'Developer')}</div>
+                            <div class="dc-heading font-bold text-xs truncate group-hover:text-[#7B42F6] transition-colors">${esc(u.name || 'Developer')}</div>
                             <div class="dc-muted text-[10px] font-mono text-gray-400 truncate">${followers} follower${followers === 1 ? '' : 's'}</div>
                         </div>
-                    </div>
+                    </a>
                     ${isSelf ? `<span class="px-2 py-0.5 rounded-full bg-black text-white font-mono text-[9.5px] font-bold">You</span>` : `
                     <button type="button" onclick="toggleFollow('${escJs(u.id)}')"
                         class="px-2.5 py-1 rounded-full border-2 border-black font-mono text-[10px] font-black uppercase cursor-pointer shrink-0 transition-colors ${following ? 'bg-[#C4F1BE] text-black' : 'bg-[#CDFF29] hover:bg-white text-black'}">

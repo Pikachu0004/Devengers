@@ -248,7 +248,7 @@
                         <h3 class="prof-heading font-anton text-xl uppercase">Education</h3>
                         <div class="flex items-center gap-1.5">
                             <span id="p-edu-count" class="px-2 py-0.5 rounded-full bg-[#BDE6FF] text-black border border-black font-mono text-[9.5px] font-black uppercase">00</span>
-                            <a href="/settings#list-editors" class="px-2 py-0.5 rounded-full bg-white text-black border border-black font-mono text-[9.5px] font-black uppercase hover:bg-[#CDFF29]">+ Edit</a>
+                            <a href="/settings#list-editors" class="owner-only-edit px-2 py-0.5 rounded-full bg-white text-black border border-black font-mono text-[9.5px] font-black uppercase hover:bg-[#CDFF29]">+ Edit</a>
                         </div>
                     </div>
                     <div id="p-education-list" class="space-y-2">
@@ -262,7 +262,7 @@
                         <h3 class="prof-heading font-anton text-xl uppercase">Certifications</h3>
                         <div class="flex items-center gap-1.5">
                             <span id="p-cert-count" class="px-2 py-0.5 rounded-full bg-[#C4F1BE] text-black border border-black font-mono text-[9.5px] font-black uppercase">00</span>
-                            <a href="/settings#list-editors" class="px-2 py-0.5 rounded-full bg-white text-black border border-black font-mono text-[9.5px] font-black uppercase hover:bg-[#CDFF29]">+ Edit</a>
+                            <a href="/settings#list-editors" class="owner-only-edit px-2 py-0.5 rounded-full bg-white text-black border border-black font-mono text-[9.5px] font-black uppercase hover:bg-[#CDFF29]">+ Edit</a>
                         </div>
                     </div>
                     <div id="p-certs-list" class="space-y-2">
@@ -276,7 +276,7 @@
                         <h3 class="prof-heading font-anton text-xl uppercase">Achievements</h3>
                         <div class="flex items-center gap-1.5">
                             <span id="p-ach-count" class="px-2 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[9.5px] font-black uppercase">00</span>
-                            <a href="/settings#list-editors" class="px-2 py-0.5 rounded-full bg-white text-black border border-black font-mono text-[9.5px] font-black uppercase hover:bg-[#CDFF29]">+ Edit</a>
+                            <a href="/settings#list-editors" class="owner-only-edit px-2 py-0.5 rounded-full bg-white text-black border border-black font-mono text-[9.5px] font-black uppercase hover:bg-[#CDFF29]">+ Edit</a>
                         </div>
                     </div>
                     <div id="p-achievements-list" class="space-y-2">
@@ -620,7 +620,10 @@
 
             document.getElementById('profile-shell').classList.remove('hidden');
             const isOwner = Boolean(me && String(me.id) === String(targetId));
-            if (!isOwner) document.getElementById('edit-profile-btn')?.classList.add('hidden');
+            if (!isOwner) {
+                document.getElementById('edit-profile-btn')?.classList.add('hidden');
+                document.querySelectorAll('.owner-only-edit').forEach(el => el.classList.add('hidden'));
+            }
 
             try {
                 const res = await fetch(`/api/public-profile/${encodeURIComponent(targetId)}`, { cache: 'no-store' });
@@ -637,7 +640,7 @@
 
                 // 1. Individual About section
                 const aboutText = (p.bio || '').trim();
-                document.getElementById('p-about-body').textContent = aboutText || 'Add your bio in Edit Profile & Avatar to introduce yourself to other developers.';
+                document.getElementById('p-about-body').textContent = aboutText || (isOwner ? 'Add your bio in Edit Profile & Avatar to introduce yourself to other developers.' : 'No bio added yet.');
 
                 // 2. Individual Education section (user-added list + primary college fields)
                 const eduItems = [];
@@ -717,9 +720,27 @@
                     ).join('');
                 }
 
-                // Completed courses from user object
-                const coursesDone = (me && Array.isArray(me.completed_course_ids)) ? me.completed_course_ids.length : (p.courses_completed || 0);
+                // Completed courses & public activity stats from profile payload
+                const coursesDone = (isOwner && me && Array.isArray(me.completed_course_ids)) ? me.completed_course_ids.length : (p.courses_completed || 0);
                 document.getElementById('st-courses').textContent = pad2(coursesDone);
+                if (!isOwner) {
+                    const pubStats = p.stats || {};
+                    if (pubStats.followers_count != null || p.followers_count != null) {
+                        document.getElementById('st-followers').textContent = pad2(pubStats.followers_count ?? p.followers_count ?? 0);
+                    }
+                    if (pubStats.posts_count != null || p.posts_count != null) {
+                        document.getElementById('st-posts').textContent = pad2(pubStats.posts_count ?? p.posts_count ?? 0);
+                    }
+                    if (pubStats.questions_solved != null || p.questions_solved_total != null) {
+                        document.getElementById('st-dsa-solved').textContent = pad2(pubStats.questions_solved ?? p.questions_solved_total ?? 0);
+                    }
+                    if (pubStats.streak != null || p.streak_count != null) {
+                        document.getElementById('st-dsa-streak').textContent = pad2(pubStats.streak ?? p.streak_count ?? 0);
+                    }
+                    if (p.badges_count != null) {
+                        document.getElementById('st-badges').textContent = pad2(p.badges_count || 0);
+                    }
+                }
             } catch (e) {}
 
             // Live DevCircle stats (followers, posts, post-streak badges)
