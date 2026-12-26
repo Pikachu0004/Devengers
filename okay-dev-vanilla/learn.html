@@ -18,39 +18,22 @@
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <meta name="theme-color" content="#0b0b0b">
-    <meta name="msapplication-TileColor" content="#0b0b0b">
     <link rel="canonical" href="https://www.devengers.org/learn">
 
     <!-- Open Graph / Meta -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://www.devengers.org/learn">
     <meta property="og:site_name" content="Devengers">
-    <meta property="og:locale" content="en_US">
     <meta property="og:title" content="Learn: Free CS Courses, Developer Roadmaps &amp; Docs | Devengers">
     <meta property="og:description" content="Discover handpicked free courses, official engineering documentation, and interactive roadmaps tailored for developers.">
     <meta property="og:image" content="https://www.devengers.org/og-image.jpg">
-    <meta property="og:image:secure_url" content="https://www.devengers.org/og-image.jpg">
-    <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="675">
-    <meta property="og:image:alt" content="Devengers Interactive Learning Roadmaps and Free Courses">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:site" content="@devengers">
-    <meta name="twitter:creator" content="@devengers">
-    <meta name="twitter:url" content="https://www.devengers.org/learn">
-    <meta name="twitter:title" content="Learn: Free CS Courses, Developer Roadmaps &amp; Docs | Devengers">
-    <meta name="twitter:description" content="Discover handpicked free courses, official engineering documentation, and interactive roadmaps.">
-    <meta name="twitter:image" content="https://www.devengers.org/og-image.jpg">
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="favicon.ico?v=3">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=3">
-    <link rel="icon" type="image/png" sizes="192x192" href="favicon.png?v=3">
     <link rel="apple-touch-icon" href="/Assets/app/icon-192.png?v=2">
 
-    <!-- Structured Data (JSON-LD) for Google Rich Results & Breadcrumbs -->
+    <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -58,130 +41,247 @@
         {
           "@type": "BreadcrumbList",
           "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Devengers Home",
-              "item": "https://www.devengers.org/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Learn & Roadmaps",
-              "item": "https://www.devengers.org/learn"
-            }
+            { "@type": "ListItem", "position": 1, "name": "Devengers Home", "item": "https://www.devengers.org/" },
+            { "@type": "ListItem", "position": 2, "name": "Learn & Roadmaps", "item": "https://www.devengers.org/learn" }
           ]
         },
         {
           "@type": "Course",
           "name": "Devengers Computer Science & Engineering Roadmaps",
-          "description": "Structured curriculum paths for Modern Full-Stack Web Development, Artificial Intelligence & Machine Learning, DevOps, Cloud Infrastructure, and Core Systems.",
-          "provider": {
-            "@type": "EducationalOrganization",
-            "name": "Devengers",
-            "sameAs": "https://www.devengers.org/"
-          },
+          "description": "Structured curriculum paths for Modern Full-Stack Web Development, AI/ML, DSA, Core CS, and Cheat Sheets.",
+          "provider": { "@type": "EducationalOrganization", "name": "Devengers", "sameAs": "https://www.devengers.org/" },
           "isAccessibleForFree": true
-        },
-        {
-          "@type": "FAQPage",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "Are Devengers courses and roadmaps free?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Yes, every roadmap, course curriculum, and documentation guide on Devengers Learn is 100% free with no paywalls or hidden subscriptions."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "What topics are included in the Devengers Roadmaps?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Roadmaps cover Frontend (HTML, CSS, React, Next.js), Backend (Node.js, Python, Golang, Databases), AI/ML, Cloud Computing (AWS, GCP), and Data Structures & Algorithms."
-              }
-            }
-          ]
         }
       ]
     }
     </script>
-    <!-- Google Fonts -->
+
+    <!-- Google Fonts (Premium Title Font: Anton + Space Grotesk + JetBrains Mono) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
-        <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
-    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="style.css?v=20261221b">
     <script src="theme.js"></script>
     <script src="auth.js"></script>
+
     <style>
         body {
             font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
             background-color: #111111;
         }
-        .font-mono-code {
-            font-family: 'JetBrains Mono', monospace;
-        }
-        .shadow-brutal {
-            box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
-        }
-        .shadow-brutal-sm {
-            box-shadow: 2px 2px 0px 0px rgba(0,0,0,1);
-        }
-        .shadow-brutal-lime {
-            box-shadow: 5px 5px 0px 0px #CDFF29;
-        }
-        .shadow-brutal-purple {
-            box-shadow: 5px 5px 0px 0px #7B42F6;
-        }
+        .font-anton { font-family: 'Anton', Impact, sans-serif; letter-spacing: 0.02em; }
+        .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+        .shadow-brutal { box-shadow: 4px 4px 0 0 #000; }
+        .shadow-brutal-sm { box-shadow: 2px 2px 0 0 #000; }
+        .shadow-brutal-lime { box-shadow: 5px 5px 0 0 #CDFF29; }
+        .shadow-brutal-purple { box-shadow: 5px 5px 0 0 #7B42F6; }
+
         .bg-grid-subtle {
-            background-image: 
-                radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px),
                 linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
             background-size: 24px 24px, 96px 96px, 96px 96px;
         }
-        .course-card {
-            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s;
+
+        /* Halftone art blending */
+        .art-sticker {
+            filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.45));
+            user-select: none;
+            pointer-events: none;
         }
-        .course-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 6px 6px 0px 0px #CDFF29;
+        .art-halftone {
+            border-radius: 18px;
+            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+            user-select: none;
+            pointer-events: none;
         }
-        .course-card.is-completed {
+        html[data-theme="peach"] .art-halftone {
+            mix-blend-mode: multiply;
+            filter: contrast(1.08) drop-shadow(0 8px 14px rgba(15, 23, 42, 0.12));
+        }
+        html[data-theme="peach"] .art-headphones {
+            mix-blend-mode: multiply;
+            filter: contrast(1.04) drop-shadow(0 12px 18px rgba(15, 23, 42, 0.14));
+        }
+
+        /* Peeking Cat interactive scroll layer */
+        .cat-peek-shell {
+            position: relative;
+            z-index: 20;
+            display: flex;
+            justify-content: flex-end;
+            padding-right: 1.5rem;
+            margin-bottom: -14px;
+            overflow: hidden;
+            height: 112px;
+            pointer-events: none;
+        }
+        @media (min-width: 640px) {
+            .cat-peek-shell {
+                height: 148px;
+                padding-right: 3.5rem;
+                margin-bottom: -18px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .cat-peek-shell {
+                height: 168px;
+                padding-right: 5rem;
+                margin-bottom: -20px;
+            }
+        }
+        .cat-peek-img {
+            width: 168px;
+            height: auto;
+            transform-origin: bottom center;
+            will-change: transform;
+            transition: transform 0.12s ease-out;
+        }
+        @media (min-width: 640px) {
+            .cat-peek-img { width: 228px; }
+        }
+        @media (min-width: 1024px) {
+            .cat-peek-img { width: 262px; }
+        }
+        .cat-peek-badge {
+            position: absolute;
+            right: 1.25rem;
+            bottom: 0;
+        }
+
+        /* Canva-style Track Cards */
+        .track-card {
+            position: relative;
+            border: 2.5px solid #000;
+            box-shadow: 3px 3px 0 0 #000;
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, opacity 0.18s ease;
+            color: #0B0B0F;
+        }
+        .track-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 5px 6px 0 0 #000;
+        }
+        .track-card.is-active {
+            transform: translate(-2px, -3px);
+            box-shadow: 6px 7px 0 0 #000;
+            outline: 2.5px solid #FFFFFF;
+            outline-offset: 2px;
+        }
+        html[data-theme="peach"] .track-card.is-active {
+            outline: 2.5px solid #0F172A;
+        }
+
+        /* Clean Chip-style Course Card */
+        .course-chip-card {
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+            cursor: pointer;
+        }
+        .course-chip-card:hover {
+            transform: translateY(-3px);
+            border-color: #CDFF29;
+            box-shadow: 4px 5px 0 0 #CDFF29;
+        }
+        .course-chip-card.is-completed {
             border-color: #CDFF29;
         }
-        .coming-soon-glow {
-            position: relative;
-            background: radial-gradient(circle at 50% 0%, rgba(123, 66, 246, 0.25), transparent 70%);
+
+        /* Light Theme ([data-theme="peach"]) Overrides */
+        html[data-theme="peach"] body {
+            color: #0F172A !important;
         }
-        .toast-notify {
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        html[data-theme="peach"] .learn-surface {
+            background: #FFFFFF !important;
+            border-color: #0F172A !important;
+            color: #0F172A !important;
+            box-shadow: 4px 4px 0 0 #0F172A !important;
         }
+        html[data-theme="peach"] .learn-heading {
+            color: #0F172A !important;
+        }
+        html[data-theme="peach"] .learn-muted {
+            color: #475569 !important;
+        }
+        html[data-theme="peach"] .learn-input-wrap {
+            background: #F8FAFC !important;
+            border-color: #0F172A !important;
+        }
+        html[data-theme="peach"] .learn-input-wrap input {
+            color: #0F172A !important;
+        }
+        html[data-theme="peach"] .learn-pill-inactive {
+            background: #F1F5F9 !important;
+            color: #334155 !important;
+            border-color: #CBD5E1 !important;
+        }
+        html[data-theme="peach"] .course-chip-card {
+            background: #FFFFFF !important;
+            border-color: #0F172A !important;
+            box-shadow: 3px 3px 0 0 #0F172A !important;
+            color: #0F172A !important;
+        }
+        html[data-theme="peach"] .course-chip-card:hover {
+            box-shadow: 5px 6px 0 0 #0F172A !important;
+            border-color: #0F172A !important;
+        }
+        html[data-theme="peach"] .course-chip-card .chip-title {
+            color: #0F172A !important;
+        }
+        html[data-theme="peach"] .course-chip-card .chip-meta {
+            color: #475569 !important;
+        }
+        html[data-theme="peach"] .learn-modal-panel {
+            background: #FFFFFF !important;
+            border-color: #0F172A !important;
+            color: #0F172A !important;
+        }
+        html[data-theme="peach"] .learn-modal-panel .modal-sub {
+            color: #475569 !important;
+        }
+        html[data-theme="peach"] .learn-modal-panel .modal-box {
+            background: #F8FAFC !important;
+            border-color: #CBD5E1 !important;
+            color: #0F172A !important;
+        }
+        html[data-theme="peach"] .learn-hero-border {
+            border-color: rgba(15, 23, 42, 0.2) !important;
+        }
+
+        /* Subtle float animation for headphones & bulb */
+        @keyframes softFloat {
+            0%, 100% { transform: translateY(0px) rotate(-10deg); }
+            50% { transform: translateY(-7px) rotate(-7deg); }
+        }
+        .float-headphones { animation: softFloat 5s ease-in-out infinite; }
+        @keyframes bulbGlow {
+            0%, 100% { transform: translateY(0px) rotate(6deg); opacity: 0.92; }
+            50% { transform: translateY(-4px) rotate(9deg); opacity: 1; }
+        }
+        .float-bulb { animation: bulbGlow 4.2s ease-in-out infinite; }
+
+        .toast-notify { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
     </style>
+
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Devengers">
     <script src="/pwa.js" defer></script>
 </head>
+
 <body class="m-0 p-0 overflow-x-hidden antialiased text-white min-h-screen flex flex-col bg-grid-subtle">
-    
+
     <!-- Toast Notification -->
-    <div id="toast" class="toast-notify fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 pointer-events-none bg-black/95 border-2 border-[#CDFF29] text-white px-5 py-3 rounded-2xl shadow-brutal-lime font-mono text-xs flex items-center gap-3">
+    <div id="toast" class="toast-notify fixed bottom-6 right-6 z-[70] transform translate-y-24 opacity-0 pointer-events-none bg-black/95 border-2 border-[#CDFF29] text-white px-5 py-3 rounded-2xl shadow-brutal-lime font-mono text-xs flex items-center gap-3">
         <span id="toast-icon" class="text-base">✓</span>
         <span id="toast-message">Progress saved!</span>
     </div>
 
     <!-- NAVIGATION (Fixed) -->
     <nav class="devengers-navbar-fixed fixed top-6 left-0 w-full z-50 flex justify-center px-4">
-        <!-- Purple Navbar Background (#7B42F6) -->
         <div class="devengers-navbar-notch bg-[#7B42F6] shadow-brutal border-4 border-black rounded-full px-6 md:px-8 py-3 w-full max-w-[1400px] flex items-center justify-between">
-            <!-- Avengers Animated Logo -->
             <a href="/" class="flex items-center group select-none" title="Devengers Home">
                 <div class="devengers-nav-logo font-black text-2xl md:text-[30px] tracking-tighter uppercase rounded-full transition-transform duration-300"
                     style="-webkit-text-stroke: 2px black; color: #CDFF29; text-shadow: 3px 3px 0px black; line-height: 1;">
@@ -189,7 +289,6 @@
                 </div>
             </a>
 
-            <!-- Center Links -->
             <div class="hidden md:flex gap-4 lg:gap-6 text-[11px] font-bold uppercase tracking-widest text-white/80 whitespace-nowrap">
                 <a href="/events" class="nav-link">Events</a>
                 <a href="/learn" class="nav-link">Learn</a>
@@ -201,35 +300,28 @@
                 <a href="/about" class="nav-link">About</a>
             </div>
 
-            <!-- Right Links & Action Buttons -->
             <div class="flex items-center gap-3 sm:gap-4">
-                <!-- Theme Toggle Button -->
-                <button type="button" onclick="window.DevengersTheme.toggleTheme()" class="theme-toggle-btn" title="Toggle Eye-Comfort Peach Theme" aria-label="Toggle Theme">
+                <button type="button" onclick="window.DevengersTheme.toggleTheme()" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
                     <div class="toggle-thumb"></div>
                 </button>
-
-                <!-- Notifications Bell with Dynamic Red Dot -->
                 <div class="relative">
                     <button type="button" id="nav-notification-btn" onclick="window.DevengersNotifications.toggleDropdown(event)"
                         class="nav-notification-btn flex items-center justify-center w-8 h-8 text-white/80 hover:text-white transition-colors relative cursor-pointer"
                         title="Notifications" aria-label="Notifications">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-transform hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                         </svg>
                         <span id="nav-notification-dot" class="nav-notification-dot hidden"></span>
                     </button>
                 </div>
-
-                <!-- Profile Symbol Button with Instagram Ring -->
                 <a href="/profile" class="nav-profile-btn group" title="My Profile" aria-label="My Profile">
                     <span class="sr-only">Profile</span>
                     <span class="nav-profile-inner">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
                     </span>
                 </a>
-
                 <a href="/login" class="hidden md:block text-[11px] font-bold uppercase tracking-widest text-white/80 hover:text-white transition-colors">LOGIN</a>
                 <a href="/register" class="bg-white text-black px-5 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest hover:bg-[#CDFF29] transition-colors flex items-center gap-1.5 shadow-sm">
                     SIGN UP <span class="font-normal text-sm leading-none">&rarr;</span>
@@ -239,540 +331,329 @@
     </nav>
 
     <!-- MAIN CONTENT -->
-    <main class="flex-grow w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-12 pt-36 md:pt-40 pb-24">
-        
-        <!-- HERO HEADER -->
-        <div class="mb-10">
-            <div class="flex items-center gap-3 mb-3">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CDFF29] text-black font-mono text-xs font-black uppercase tracking-wider shadow-brutal-sm border border-black">
-                    <span class="w-2 h-2 rounded-full bg-black animate-ping"></span>
-                    ENGINEERING ROADMAPS & COURSES
-                </span>
-                <span class="text-xs font-mono text-gray-400 uppercase tracking-widest hidden sm:inline-block">
-                    // 100% FREE CS TRACKS • OFFICIAL DOCS • PDF GUIDES
-                </span>
+    <main class="flex-grow w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 pt-32 sm:pt-36 md:pt-40 pb-24">
+
+        <!-- HERO HEADER (Clean, Editorial, Headphones + Bulb) -->
+        <header class="relative mb-6 sm:mb-8">
+            <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CDFF29] text-black font-mono text-[11px] font-black uppercase tracking-wider border-2 border-black shadow-brutal-sm">
+                        <span class="w-2 h-2 rounded-full bg-black animate-ping"></span>
+                        FREE CS COURSES &amp; DOCS
+                    </span>
+                    <!-- Weekly Auto-Update Badge (PRESERVED) -->
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/35 px-3 py-1 rounded-full font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="learn-sync-badge">Updated Weekly</span>
+                    </span>
+                </div>
+
+                <!-- Single Clean Completed Pill (Streak & Curated Tracks removed per request) -->
+                <div class="learn-surface inline-flex items-center gap-2 bg-zinc-900 border-2 border-black rounded-full px-4 py-1.5 shadow-brutal-sm">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#00D2FF]"></span>
+                    <span class="learn-muted text-[11px] font-mono font-bold uppercase tracking-wider text-gray-300">Completed</span>
+                    <span id="stat-user-completed" class="font-anton text-lg text-[#00D2FF] leading-none">0</span>
+                </div>
             </div>
 
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b-2 border-zinc-800 pb-8">
-                <div>
-                    <h1 class="font-black text-5xl sm:text-7xl md:text-[110px] lg:text-[150px] text-white uppercase tracking-tighter leading-none drop-shadow-lg select-none">
-                        LEARN<span class="text-[#CDFF29]">.</span>
-                    </h1>
-                    <p class="text-gray-300 text-xs sm:text-base md:text-lg max-w-2xl font-normal leading-relaxed mt-2">
-                        Curated free courses, official engineering roadmaps, and downloadable study guides designed for B.Tech & Computer Science students.
+            <!-- Big Title + Floating Headphones & Bulb -->
+            <div class="relative flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-2">
+                <div class="relative z-10 max-w-2xl">
+                    <div class="flex items-center gap-2 sm:gap-4">
+                        <h1 class="learn-heading font-anton text-6xl sm:text-8xl lg:text-[118px] text-white uppercase leading-[0.92] select-none tracking-tight">
+                            LEARN<span class="text-[#CDFF29]" style="-webkit-text-stroke: 2px #000;">.</span>
+                        </h1>
+                        <!-- Halftone Lightbulb Accent -->
+                        <img src="Assets/learn/bulb.webp" alt="" aria-hidden="true"
+                            class="art-halftone float-bulb w-12 sm:w-16 lg:w-20 h-auto shrink-0 opacity-95">
+                    </div>
+                    <p class="learn-muted text-gray-300 text-xs sm:text-base max-w-xl leading-relaxed mt-3">
+                        Pick a track below to explore verified free courses, official docs, and PDF cheatsheets — updated automatically every week.
                     </p>
                 </div>
 
-                <!-- Stats Badges & Streak Shortcut -->
-                <div class="grid grid-cols-3 gap-2 sm:gap-4 w-full lg:w-auto mt-4 lg:mt-0">
-                    <div class="bg-zinc-900 border-2 border-black rounded-xl p-2.5 sm:p-4 shadow-brutal-sm text-center min-w-0">
-                        <div id="stat-total-courses" class="text-xl sm:text-3xl font-black text-[#CDFF29]">—</div>
-                        <div class="text-[9px] sm:text-[10px] font-mono uppercase text-gray-400 font-bold tracking-wider truncate">Curated Tracks</div>
-                    </div>
-                    <div class="bg-zinc-900 border-2 border-black rounded-xl p-2.5 sm:p-4 shadow-brutal-sm text-center min-w-0">
-                        <div id="stat-user-completed" class="text-xl sm:text-3xl font-black text-[#00D2FF]">0</div>
-                        <div class="text-[9px] sm:text-[10px] font-mono uppercase text-gray-400 font-bold tracking-wider truncate">Completed</div>
-                    </div>
-                    <a href="/profile" class="bg-zinc-900 hover:bg-zinc-800 border-2 border-black rounded-xl p-2.5 sm:p-4 shadow-brutal-sm text-center min-w-0 transition-colors group">
-                        <div id="stat-user-streak" class="text-xl sm:text-3xl font-black text-orange-400 group-hover:scale-105 transition-transform">🔥 0d</div>
-                        <div class="text-[9px] sm:text-[10px] font-mono uppercase text-gray-400 font-bold tracking-wider truncate">Streak &#8599;</div>
-                    </a>
+                <!-- Studio Headphones Floating Right (Desktop & Tablet) -->
+                <div class="hidden md:flex items-center justify-end relative shrink-0 lg:mr-24 -mb-6">
+                    <img src="Assets/learn/headphones.webp" alt="" aria-hidden="true"
+                        class="art-sticker art-headphones float-headphones w-28 lg:w-36 h-auto">
                 </div>
             </div>
+        </header>
+
+        <!-- INTERACTIVE SCROLL-PEEKING CAT (Head moves up & down as user scrolls!) -->
+        <div class="cat-peek-shell" aria-hidden="true">
+            <img id="scroll-cat-img" src="Assets/learn/cat-peek.webp" alt=""
+                class="cat-peek-img art-halftone">
         </div>
 
-        <!-- MAIN VIEW SWITCHER: FREE COURSES vs PAID COURSES (DEVENGERS ELITE PRO) -->
-        <div class="flex items-center justify-between flex-wrap gap-4 mb-8">
-            <div class="w-full sm:w-auto flex p-1 sm:p-1.5 bg-zinc-900/90 border-2 border-black rounded-2xl shadow-brutal">
-                <button id="view-tab-free" onclick="switchView('free')" class="flex-1 sm:flex-initial px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-mono text-[11px] sm:text-xs md:text-sm font-black uppercase tracking-wider transition-all duration-200 bg-[#CDFF29] text-black shadow-brutal-sm flex items-center justify-center gap-1.5 sm:gap-2">
-                    <span class="w-2 h-2 rounded-full bg-black"></span>
-                    <span>Free Courses</span>
-                    <span id="badge-free-count" class="ml-1 px-1.5 py-0.5 rounded bg-black text-[#CDFF29] text-[9px] sm:text-[10px] font-bold">—</span>
-                </button>
-                <button id="view-tab-paid" onclick="switchView('paid')" class="flex-1 sm:flex-initial px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-mono text-[11px] sm:text-xs md:text-sm font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2">
-                    <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-                    <span>Elite Pro</span>
-                    <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-purple-900/60 text-purple-300 text-[10px] font-bold uppercase tracking-widest border border-purple-500/30">Soon</span>
-                </button>
-            </div>
+        <!-- MAIN WORKSPACE CARD (Cat rests right on its top border!) -->
+        <div class="learn-surface relative z-10 bg-[#15151b] border-3 border-black rounded-3xl p-4 sm:p-6 lg:p-8 shadow-brutal space-y-6">
 
-            <!-- Profile & Weekly Auto-Sync Status -->
-            <div class="flex items-center gap-3 flex-wrap">
-                <div class="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                    <span id="learn-sync-badge">Updated Weekly</span>
-                </div>
-                <div id="user-sync-status" class="text-xs font-mono text-gray-400 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                    <span id="sync-status-text">Log in to sync course ticks to your profile</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========================================== -->
-        <!-- FREE COURSES & RESOURCES VIEW SECTION     -->
-        <!-- ========================================== -->
-        <section id="section-free-courses" class="space-y-8">
-            
-            <!-- Category Filter Pills & Search -->
-            <div class="bg-zinc-900/80 border-2 border-black rounded-2xl p-4 md:p-6 shadow-brutal space-y-4">
-                
-                <!-- Row 1: Search & Format Selector -->
-                <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-                    <!-- Search Input -->
-                    <div class="flex items-center border-2 border-zinc-700 rounded-xl px-4 py-2.5 bg-black/60 flex-1 focus-within:border-[#CDFF29] transition-colors">
-                        <svg class="w-5 h-5 text-gray-400 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                        </svg>
-                        <input type="text" id="course-search-input" oninput="applyFilters()" placeholder="Search courses, DSA, MIT, Harvard..." class="outline-none w-full text-sm font-medium bg-transparent text-white placeholder-gray-500">
-                        <button id="search-clear-btn" onclick="clearSearch()" class="hidden text-xs text-gray-400 hover:text-white uppercase font-mono px-2 py-1">Clear</button>
-                    </div>
-
-                    <!-- Resource Type Selector -->
-                    <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
-                        <button onclick="setResourceTypeFilter('all')" data-type="all" class="type-pill px-3 py-2 rounded-lg font-mono text-xs font-bold uppercase tracking-wider border-2 border-black bg-white text-black shadow-brutal-sm">
-                            All Formats
-                        </button>
-                        <button onclick="setResourceTypeFilter('free')" data-type="free" class="type-pill px-3 py-2 rounded-lg font-mono text-xs font-bold uppercase tracking-wider border-2 border-zinc-700 bg-black/40 text-gray-300 hover:border-white transition-colors">
-                            🎓 Free Courses
-                        </button>
-                        <button onclick="setResourceTypeFilter('doc')" data-type="doc" class="type-pill px-3 py-2 rounded-lg font-mono text-xs font-bold uppercase tracking-wider border-2 border-zinc-700 bg-black/40 text-gray-300 hover:border-white transition-colors">
-                            📖 Official Docs
-                        </button>
-                        <button onclick="setResourceTypeFilter('pdf')" data-type="pdf" class="type-pill px-3 py-2 rounded-lg font-mono text-xs font-bold uppercase tracking-wider border-2 border-zinc-700 bg-black/40 text-gray-300 hover:border-white transition-colors">
-                            📑 PDF Cheatsheets
-                        </button>
-                    </div>
+            <!-- Top Controls: Free vs Elite Pro + Search -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5 pb-5 border-b border-zinc-800/80 learn-hero-border">
+                <div class="flex p-1 bg-black/50 border-2 border-black rounded-2xl w-full md:w-auto">
+                    <button id="view-tab-free" onclick="switchView('free')"
+                        class="flex-1 md:flex-initial px-4 py-2 rounded-xl font-mono text-xs font-black uppercase tracking-wider transition-all bg-[#CDFF29] text-black shadow-brutal-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>Free Courses</span>
+                        <span id="badge-free-count" class="px-1.5 py-0.5 rounded bg-black text-[#CDFF29] text-[10px] font-bold">—</span>
+                    </button>
+                    <button id="view-tab-paid" onclick="switchView('paid')"
+                        class="flex-1 md:flex-initial px-4 py-2 rounded-xl font-mono text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>Elite Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-purple-600/30 text-purple-300 text-[9px] font-bold uppercase">Soon</span>
+                    </button>
                 </div>
 
-                <!-- Row 2: Category Tracks Filter Pills -->
-                <div class="pt-2 border-t border-zinc-800">
-                    <div class="text-[11px] font-mono uppercase tracking-widest text-gray-400 mb-2 font-bold flex items-center justify-between">
-                        <span>SELECT ENGINEERING TRACK:</span>
-                        <span id="active-filter-label" class="text-[#CDFF29]">Viewing: All Tracks</span>
-                    </div>
-                    <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none [&::-webkit-scrollbar]:hidden" style="scrollbar-width:none;">
-                        <button onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill whitespace-nowrap px-4 py-2 rounded-full font-mono text-xs font-black uppercase tracking-wider border-2 border-black bg-[#CDFF29] text-black shadow-brutal-sm">
-                            ⚡ All Tracks
-                        </button>
-                        <button onclick="setCategoryFilter('Web Development')" data-cat="Web Development" class="cat-pill whitespace-nowrap px-4 py-2 rounded-full font-mono text-xs font-bold uppercase tracking-wider border-2 border-zinc-700 bg-black/50 text-gray-300 hover:border-white transition-colors">
-                            🌐 Web Development
-                        </button>
-                        <button onclick="setCategoryFilter('DSA & Algorithms')" data-cat="DSA & Algorithms" class="cat-pill whitespace-nowrap px-4 py-2 rounded-full font-mono text-xs font-bold uppercase tracking-wider border-2 border-zinc-700 bg-black/50 text-gray-300 hover:border-white transition-colors">
-                            🧩 DSA & Algorithms
-                        </button>
-                        <button onclick="setCategoryFilter('AI & Machine Learning')" data-cat="AI & Machine Learning" class="cat-pill whitespace-nowrap px-4 py-2 rounded-full font-mono text-xs font-bold uppercase tracking-wider border-2 border-zinc-700 bg-black/50 text-gray-300 hover:border-white transition-colors">
-                            🤖 AI & Machine Learning
-                        </button>
-                        <button onclick="setCategoryFilter('Core CS & Systems')" data-cat="Core CS & Systems" class="cat-pill whitespace-nowrap px-4 py-2 rounded-full font-mono text-xs font-bold uppercase tracking-wider border-2 border-zinc-700 bg-black/50 text-gray-300 hover:border-white transition-colors">
-                            ⚙️ Core CS & Systems
-                        </button>
-                        <button onclick="setCategoryFilter('Cheatsheets & PDFs')" data-cat="Cheatsheets & PDFs" class="cat-pill whitespace-nowrap px-4 py-2 rounded-full font-mono text-xs font-bold uppercase tracking-wider border-2 border-zinc-700 bg-black/50 text-gray-300 hover:border-white transition-colors">
-                            📑 Cheatsheets & PDFs
-                        </button>
-                    </div>
+                <!-- Search Input -->
+                <div class="learn-input-wrap flex items-center border-2 border-zinc-700 rounded-xl px-3.5 py-2 bg-black/60 w-full md:max-w-sm focus-within:border-[#CDFF29] transition-colors">
+                    <svg class="w-4 h-4 text-gray-400 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input type="text" id="course-search-input" oninput="applyFilters()" placeholder="Search courses, MIT, DSA, Python..."
+                        class="outline-none w-full text-xs sm:text-sm font-medium bg-transparent text-white placeholder-gray-500">
+                    <button id="search-clear-btn" onclick="clearSearch()" class="hidden text-[10px] font-mono uppercase text-gray-400 hover:text-white px-1.5 cursor-pointer">Clear</button>
                 </div>
             </div>
 
-            <!-- COURSES GRID (Clean, Spacious & User-Friendly) -->
-            <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div class="col-span-full dev-brand-loader rounded-3xl bg-[#141418] border-2 border-black">
-                    <div class="dev-brand-loader-ring"><div class="dev-brand-loader-core">D</div></div>
-                    <div class="dev-brand-loader-title">Loading Courses &amp; Docs...</div>
-                    <div class="dev-brand-loader-sub">Please wait while we load verified free resources.</div>
-                </div>
-                <div class="h-80 rounded-3xl border-3 border-black dev-shimmer"></div>
-                <div class="h-80 rounded-3xl border-3 border-black dev-shimmer"></div>
-                <div class="h-80 rounded-3xl border-3 border-black dev-shimmer"></div>
-            </div>
+            <!-- ========================================== -->
+            <!-- FREE COURSES SECTION                       -->
+            <!-- ========================================== -->
+            <section id="section-free-courses" class="space-y-6">
 
-            <!-- Empty State -->
-            <div id="courses-empty-state" class="hidden text-center py-20 bg-zinc-900/40 border-2 border-dashed border-zinc-700 rounded-3xl p-8">
-                <div class="text-4xl mb-3">🔍</div>
-                <h3 class="text-xl font-black uppercase text-white mb-2">No Courses or Docs Matched</h3>
-                <p class="text-gray-400 text-sm max-w-md mx-auto mb-6">
-                    Try adjusting your search keywords or switching to "All Tracks" to browse all curated B.Tech resources.
-                </p>
-                <button onclick="resetAllFilters()" class="px-6 py-2.5 rounded-full bg-[#CDFF29] text-black font-mono text-xs font-bold uppercase tracking-wider shadow-brutal-sm border border-black hover:bg-white transition-colors">
-                    Reset All Filters
-                </button>
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- PAID COURSES / DEVENGERS ELITE PRO SECTION -->
-        <!-- ========================================== -->
-        <section id="section-paid-courses" class="hidden space-y-12">
-            
-            <!-- Coming Soon Hero Card -->
-            <div class="coming-soon-glow bg-zinc-900 border-4 border-black rounded-3xl p-8 sm:p-12 lg:p-16 shadow-brutal-purple relative overflow-hidden">
-                <!-- Diagonal Watermark -->
-                <div class="absolute -right-10 -bottom-10 text-[140px] sm:text-[220px] font-black font-mono text-white/[0.03] select-none pointer-events-none uppercase">
-                    ELITE
-                </div>
-
-                <div class="relative z-10 max-w-3xl">
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#7B42F6] text-white border-2 border-black font-mono text-xs font-black tracking-widest uppercase mb-6 shadow-brutal-sm">
-                        <span class="w-2 h-2 rounded-full bg-[#CDFF29] animate-pulse"></span>
-                        <span id="coming-soon-badge-text">COMING SOON // ELITE PRO</span>
+                <!-- CANVA-STYLE TRACK CARDS (6 Bold Colorful Cards — 2×3 Phone, 1×6 Laptop) -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="learn-heading font-anton text-lg sm:text-xl text-white uppercase tracking-wide">
+                            Choose Your Track
+                        </span>
+                        <span id="active-filter-label" class="text-[11px] font-mono font-bold text-[#CDFF29] bg-black/70 px-2.5 py-1 rounded-full">
+                            All Tracks
+                        </span>
                     </div>
 
-                    <h2 id="coming-soon-title-text" class="text-4xl sm:text-6xl lg:text-7xl font-black uppercase tracking-tight text-white leading-tight mb-4 drop-shadow-md">
-                        DEVENGERS ELITE PRO
-                    </h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5" id="track-cards-grid">
+                        <button type="button" onclick="setCategoryFilter('all')" data-cat="all"
+                            class="track-card is-active rounded-2xl p-3.5 sm:p-4 text-left flex flex-col justify-between min-h-[104px] sm:min-h-[118px] cursor-pointer"
+                            style="background:#CDFF29;">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="w-8 h-8 rounded-xl bg-black text-[#CDFF29] flex items-center justify-center">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                </span>
+                                <span class="track-count text-[10px] font-mono font-black bg-black/15 px-1.5 py-0.5 rounded-md" data-count-for="all">—</span>
+                            </div>
+                            <div class="mt-2">
+                                <div class="font-anton text-lg sm:text-xl uppercase leading-none">All</div>
+                                <div class="text-[10px] font-bold opacity-75 mt-0.5">Every Track</div>
+                            </div>
+                        </button>
 
-                    <p id="coming-soon-subtitle-text" class="text-gray-300 text-base sm:text-lg md:text-xl font-normal leading-relaxed mb-8">
-                        Upcoming cohort masterclasses in Web Dev, DSA, and winning national & global hackathons.
-                    </p>
+                        <button type="button" onclick="setCategoryFilter('Web Development')" data-cat="Web Development"
+                            class="track-card rounded-2xl p-3.5 sm:p-4 text-left flex flex-col justify-between min-h-[104px] sm:min-h-[118px] cursor-pointer"
+                            style="background:#BDE6FF;">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="w-8 h-8 rounded-xl bg-black text-[#BDE6FF] flex items-center justify-center">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                                </span>
+                                <span class="track-count text-[10px] font-mono font-black bg-black/15 px-1.5 py-0.5 rounded-md" data-count-for="Web Development">—</span>
+                            </div>
+                            <div class="mt-2">
+                                <div class="font-anton text-lg sm:text-xl uppercase leading-none">Web Dev</div>
+                                <div class="text-[10px] font-bold opacity-75 mt-0.5">Frontend &amp; Fullstack</div>
+                            </div>
+                        </button>
 
-                    <!-- Waitlist Form -->
-                    <div class="bg-black/80 border-2 border-zinc-700 rounded-2xl p-4 sm:p-6 shadow-brutal max-w-xl">
-                        <h4 class="font-mono text-xs uppercase tracking-wider text-[#CDFF29] font-bold mb-2">
-                            // PRIORITY ACCESS WAITLIST
-                        </h4>
-                        <p class="text-xs text-gray-400 mb-4">
-                            Be the first to know when registrations open. Founding cohorts get exclusive early bird scholarship passes.
+                        <button type="button" onclick="setCategoryFilter('DSA & Algorithms')" data-cat="DSA & Algorithms"
+                            class="track-card rounded-2xl p-3.5 sm:p-4 text-left flex flex-col justify-between min-h-[104px] sm:min-h-[118px] cursor-pointer"
+                            style="background:#DCD0FF;">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="w-8 h-8 rounded-xl bg-black text-[#DCD0FF] flex items-center justify-center">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                                </span>
+                                <span class="track-count text-[10px] font-mono font-black bg-black/15 px-1.5 py-0.5 rounded-md" data-count-for="DSA & Algorithms">—</span>
+                            </div>
+                            <div class="mt-2">
+                                <div class="font-anton text-lg sm:text-xl uppercase leading-none">DSA</div>
+                                <div class="text-[10px] font-bold opacity-75 mt-0.5">Patterns &amp; Algo</div>
+                            </div>
+                        </button>
+
+                        <button type="button" onclick="setCategoryFilter('AI & Machine Learning')" data-cat="AI & Machine Learning"
+                            class="track-card rounded-2xl p-3.5 sm:p-4 text-left flex flex-col justify-between min-h-[104px] sm:min-h-[118px] cursor-pointer"
+                            style="background:#FFA67F;">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="w-8 h-8 rounded-xl bg-black text-[#FFA67F] flex items-center justify-center">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/></svg>
+                                </span>
+                                <span class="track-count text-[10px] font-mono font-black bg-black/15 px-1.5 py-0.5 rounded-md" data-count-for="AI & Machine Learning">—</span>
+                            </div>
+                            <div class="mt-2">
+                                <div class="font-anton text-lg sm:text-xl uppercase leading-none">AI / ML</div>
+                                <div class="text-[10px] font-bold opacity-75 mt-0.5">LLMs &amp; Data</div>
+                            </div>
+                        </button>
+
+                        <button type="button" onclick="setCategoryFilter('Core CS & Systems')" data-cat="Core CS & Systems"
+                            class="track-card rounded-2xl p-3.5 sm:p-4 text-left flex flex-col justify-between min-h-[104px] sm:min-h-[118px] cursor-pointer"
+                            style="background:#C4F1BE;">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="w-8 h-8 rounded-xl bg-black text-[#C4F1BE] flex items-center justify-center">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                                </span>
+                                <span class="track-count text-[10px] font-mono font-black bg-black/15 px-1.5 py-0.5 rounded-md" data-count-for="Core CS & Systems">—</span>
+                            </div>
+                            <div class="mt-2">
+                                <div class="font-anton text-lg sm:text-xl uppercase leading-none">Core CS</div>
+                                <div class="text-[10px] font-bold opacity-75 mt-0.5">OS, DBMS &amp; CN</div>
+                            </div>
+                        </button>
+
+                        <button type="button" onclick="setCategoryFilter('Cheatsheets & PDFs')" data-cat="Cheatsheets & PDFs"
+                            class="track-card rounded-2xl p-3.5 sm:p-4 text-left flex flex-col justify-between min-h-[104px] sm:min-h-[118px] cursor-pointer"
+                            style="background:#FFE58F;">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="w-8 h-8 rounded-xl bg-black text-[#FFE58F] flex items-center justify-center">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                </span>
+                                <span class="track-count text-[10px] font-mono font-black bg-black/15 px-1.5 py-0.5 rounded-md" data-count-for="Cheatsheets & PDFs">—</span>
+                            </div>
+                            <div class="mt-2">
+                                <div class="font-anton text-lg sm:text-xl uppercase leading-none">PDFs</div>
+                                <div class="text-[10px] font-bold opacity-75 mt-0.5">Cheat Sheets</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Slim Format Filter Row -->
+                <div class="flex items-center justify-between flex-wrap gap-2.5 pt-2">
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none" style="scrollbar-width:none;">
+                        <button onclick="setResourceTypeFilter('all')" data-type="all" class="type-pill whitespace-nowrap px-3 py-1.5 rounded-full font-mono text-[11px] font-black uppercase border-2 border-black bg-[#CDFF29] text-black shadow-brutal-sm cursor-pointer">All Formats</button>
+                        <button onclick="setResourceTypeFilter('free')" data-type="free" class="type-pill learn-pill-inactive whitespace-nowrap px-3 py-1.5 rounded-full font-mono text-[11px] font-bold uppercase border border-zinc-700 bg-black/40 text-gray-300 cursor-pointer">Courses</button>
+                        <button onclick="setResourceTypeFilter('doc')" data-type="doc" class="type-pill learn-pill-inactive whitespace-nowrap px-3 py-1.5 rounded-full font-mono text-[11px] font-bold uppercase border border-zinc-700 bg-black/40 text-gray-300 cursor-pointer">Official Docs</button>
+                        <button onclick="setResourceTypeFilter('pdf')" data-type="pdf" class="type-pill learn-pill-inactive whitespace-nowrap px-3 py-1.5 rounded-full font-mono text-[11px] font-bold uppercase border border-zinc-700 bg-black/40 text-gray-300 cursor-pointer">Cheat Sheets</button>
+                    </div>
+                    <span id="results-count" class="learn-muted text-[11px] font-mono text-gray-400">Loading...</span>
+                </div>
+
+                <!-- CHIP-STYLE COURSES GRID (Fast, Clean, Click to Open Details Modal!) -->
+                <div id="courses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                    <div class="col-span-full flex flex-col items-center justify-center py-12 gap-3">
+                        <div class="dev-pixel-loader" role="status" aria-label="Loading Courses">
+                            <span class="dev-pixel-label">LOADING</span>
+                            <div class="dev-pixel-track"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="courses-empty-state" class="hidden text-center py-14 border-2 border-dashed border-zinc-700 rounded-2xl p-6">
+                    <h3 class="learn-heading font-anton text-2xl uppercase text-white mb-1">No Matching Courses</h3>
+                    <p class="learn-muted text-gray-400 text-xs sm:text-sm mb-4">Try a different keyword or switch back to All Tracks.</p>
+                    <button onclick="resetAllFilters()" class="px-5 py-2 rounded-full bg-[#CDFF29] text-black font-mono text-xs font-black uppercase border-2 border-black shadow-brutal-sm cursor-pointer">Reset Filters</button>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ELITE PRO SECTION (Preserved)              -->
+            <!-- ========================================== -->
+            <section id="section-paid-courses" class="hidden space-y-8">
+                <div class="bg-gradient-to-br from-[#7B42F6]/25 via-zinc-900 to-black border-3 border-black rounded-3xl p-7 sm:p-10 shadow-brutal-purple relative overflow-hidden">
+                    <div class="relative z-10 max-w-2xl space-y-4">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#7B42F6] text-white border-2 border-black font-mono text-[11px] font-black uppercase shadow-brutal-sm">
+                            <span class="w-2 h-2 rounded-full bg-[#CDFF29] animate-pulse"></span>
+                            <span id="coming-soon-badge-text">COMING SOON // ELITE PRO</span>
+                        </span>
+                        <h2 id="coming-soon-title-text" class="font-anton text-4xl sm:text-6xl uppercase text-white leading-none">
+                            Devengers Elite Pro
+                        </h2>
+                        <p id="coming-soon-subtitle-text" class="text-gray-300 text-sm sm:text-base leading-relaxed">
+                            Upcoming cohort masterclasses in Web Dev, DSA, and winning national &amp; global hackathons.
                         </p>
-                        
-                        <form id="waitlist-form" onsubmit="handleWaitlistSubmit(event)" class="flex flex-col sm:flex-row gap-3">
-                            <input type="email" id="waitlist-email" required placeholder="Enter your email to reserve a spot..." class="bg-zinc-900 border-2 border-zinc-700 text-white rounded-xl px-4 py-3 text-sm flex-1 outline-none focus:border-[#CDFF29] transition-colors">
-                            <button type="submit" class="bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-black uppercase tracking-wider px-6 py-3 rounded-xl border-2 border-black shadow-brutal-sm transition-colors cursor-pointer flex-shrink-0">
-                                Get Notified &rarr;
-                            </button>
+                        <form id="waitlist-form" onsubmit="handleWaitlistSubmit(event)" class="flex flex-col sm:flex-row gap-2.5 pt-2 max-w-lg">
+                            <input type="email" id="waitlist-email" required placeholder="Enter email for priority access..." class="bg-zinc-950 border-2 border-zinc-700 text-white rounded-xl px-4 py-2.5 text-sm flex-1 outline-none focus:border-[#CDFF29]">
+                            <button type="submit" class="bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-black uppercase px-5 py-2.5 rounded-xl border-2 border-black shadow-brutal-sm cursor-pointer">Get Notified &rarr;</button>
                         </form>
-                        <div id="waitlist-feedback" class="hidden mt-3 text-xs font-mono text-[#CDFF29]"></div>
+                        <div id="waitlist-feedback" class="hidden text-xs font-mono text-[#CDFF29]"></div>
                     </div>
                 </div>
-            </div>
 
-            <!-- The 3 Elite Pro Upcoming Cohort Masterclasses -->
-            <div>
-                <div class="flex items-center gap-2 mb-6">
-                    <span class="w-3 h-3 bg-[#7B42F6] rounded-sm"></span>
-                    <h3 class="text-xl sm:text-2xl font-black uppercase tracking-tight text-white">
-                        Upcoming Elite Pro Masterclasses
-                    </h3>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <!-- Masterclass 1: Web Dev Full Course -->
-                    <div class="bg-zinc-900 border-2 border-black rounded-2xl p-6 shadow-brutal flex flex-col justify-between hover:-translate-y-1 transition-transform">
-                        <div>
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="w-10 h-10 rounded-xl bg-[#00D2FF] text-black flex items-center justify-center font-mono font-black text-base border-2 border-black shadow-brutal-sm">
-                                    01
-                                </div>
-                                <span class="px-2 py-0.5 rounded bg-cyan-900/40 text-[#00D2FF] font-mono text-[10px] font-bold uppercase tracking-wider border border-cyan-500/30">
-                                    FULL STACK MASTERCLASS
-                                </span>
-                            </div>
-                            <h4 class="text-xl font-black uppercase text-white mb-2">
-                                Web Dev Full Course
-                            </h4>
-                            <p class="text-gray-300 text-xs sm:text-sm leading-relaxed mb-4">
-                                Complete end-to-end full stack engineering. Master modern reactive frontends, scalable REST/GraphQL APIs, distributed databases, authentication, and cloud CI/CD deployment.
-                            </p>
-                        </div>
-                        <div class="pt-4 border-t border-zinc-800 font-mono text-xs text-gray-400 space-y-1">
-                            <div class="flex items-center justify-between">
-                                <span>Curriculum:</span>
-                                <span class="text-white font-bold">Frontend to Cloud</span>
-                            </div>
-                            <div class="flex items-center justify-between text-[#CDFF29]">
-                                <span>Status:</span>
-                                <span class="font-bold">Cohort Launching Soon</span>
-                            </div>
-                        </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-zinc-900 border-2 border-black rounded-2xl p-5 shadow-brutal">
+                        <span class="inline-block px-2 py-0.5 rounded bg-[#00D2FF] text-black font-mono text-[10px] font-black uppercase mb-3">01 &bull; Full Stack</span>
+                        <h4 class="font-anton text-2xl uppercase text-white mb-2">Web Dev Full Course</h4>
+                        <p class="text-gray-300 text-xs leading-relaxed">Modern frontends, scalable APIs, databases, auth, and cloud deployment.</p>
                     </div>
-
-                    <!-- Masterclass 2: DSA Full Course -->
-                    <div class="bg-zinc-900 border-2 border-black rounded-2xl p-6 shadow-brutal flex flex-col justify-between hover:-translate-y-1 transition-transform">
-                        <div>
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="w-10 h-10 rounded-xl bg-[#7B42F6] text-white flex items-center justify-center font-mono font-black text-base border-2 border-black shadow-brutal-sm">
-                                    02
-                                </div>
-                                <span class="px-2 py-0.5 rounded bg-purple-900/40 text-purple-300 font-mono text-[10px] font-bold uppercase tracking-wider border border-purple-500/30">
-                                    ALGORITHMS MASTERCLASS
-                                </span>
-                            </div>
-                            <h4 class="text-xl font-black uppercase text-white mb-2">
-                                DSA Full Course
-                            </h4>
-                            <p class="text-gray-300 text-xs sm:text-sm leading-relaxed mb-4">
-                                Deep dive into fundamental and advanced data structures. Master algorithmic problem-solving patterns, graphs, trees, dynamic programming, and high-frequency technical interview questions.
-                            </p>
-                        </div>
-                        <div class="pt-4 border-t border-zinc-800 font-mono text-xs text-gray-400 space-y-1">
-                            <div class="flex items-center justify-between">
-                                <span>Curriculum:</span>
-                                <span class="text-white font-bold">Algorithms & Patterns</span>
-                            </div>
-                            <div class="flex items-center justify-between text-[#CDFF29]">
-                                <span>Status:</span>
-                                <span class="font-bold">Cohort Launching Soon</span>
-                            </div>
-                        </div>
+                    <div class="bg-zinc-900 border-2 border-black rounded-2xl p-5 shadow-brutal">
+                        <span class="inline-block px-2 py-0.5 rounded bg-[#7B42F6] text-white font-mono text-[10px] font-black uppercase mb-3">02 &bull; Algorithms</span>
+                        <h4 class="font-anton text-2xl uppercase text-white mb-2">DSA Full Course</h4>
+                        <p class="text-gray-300 text-xs leading-relaxed">Problem-solving patterns, graphs, trees, DP, and interview prep.</p>
                     </div>
-
-                    <!-- Masterclass 3: How to Win Hackathons Masterclass -->
-                    <div class="bg-zinc-900 border-2 border-black rounded-2xl p-6 shadow-brutal flex flex-col justify-between hover:-translate-y-1 transition-transform">
-                        <div>
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="w-10 h-10 rounded-xl bg-[#CDFF29] text-black flex items-center justify-center font-mono font-black text-base border-2 border-black shadow-brutal-sm">
-                                    03
-                                </div>
-                                <span class="px-2 py-0.5 rounded bg-lime-900/40 text-[#CDFF29] font-mono text-[10px] font-bold uppercase tracking-wider border border-lime-500/30">
-                                    WINNING MASTERCLASS
-                                </span>
-                            </div>
-                            <h4 class="text-xl font-black uppercase text-white mb-2">
-                                How to Win Hackathons
-                            </h4>
-                            <p class="text-gray-300 text-xs sm:text-sm leading-relaxed mb-4">
-                                The proven championship playbook. Learn how to discover winning problem statements, build impressive MVPs in 24 hours, craft high-scoring pitch decks, and impress hackathon judges.
-                            </p>
-                        </div>
-                        <div class="pt-4 border-t border-zinc-800 font-mono text-xs text-gray-400 space-y-1">
-                            <div class="flex items-center justify-between">
-                                <span>Curriculum:</span>
-                                <span class="text-white font-bold">Ideation, MVP & Pitch</span>
-                            </div>
-                            <div class="flex items-center justify-between text-[#CDFF29]">
-                                <span>Status:</span>
-                                <span class="font-bold">Cohort Launching Soon</span>
-                            </div>
-                        </div>
+                    <div class="bg-zinc-900 border-2 border-black rounded-2xl p-5 shadow-brutal">
+                        <span class="inline-block px-2 py-0.5 rounded bg-[#CDFF29] text-black font-mono text-[10px] font-black uppercase mb-3">03 &bull; Playbook</span>
+                        <h4 class="font-anton text-2xl uppercase text-white mb-2">Win Hackathons</h4>
+                        <p class="text-gray-300 text-xs leading-relaxed">Problem discovery, 24-hour MVPs, pitch decks, and judge strategies.</p>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
+        </div>
     </main>
 
-    <!-- SECTION: Site Footer (Matching index.html) -->
-    <footer class="relative bg-[#0b0b0b] w-full pt-28 pb-16 px-6 overflow-hidden text-center select-none" id="site-footer">
-        <!-- SVG Grid Lines Background -->
-        <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <pattern id="footer-grid-pattern" width="24" height="24" patternUnits="userSpaceOnUse">
-                    <line x1="0" y1="24" x2="24" y2="24" stroke="#ffffff" stroke-width="1" stroke-dasharray="3,3" />
-                    <line x1="24" y1="0" x2="24" y2="24" stroke="#ffffff" stroke-width="1" stroke-dasharray="3,3" />
-                </pattern>
-                <pattern id="footer-major-grid" width="120" height="120" patternUnits="userSpaceOnUse">
-                    <line x1="0" y1="120" x2="120" y2="120" stroke="#ffffff" stroke-width="1" stroke-opacity="0.35" />
-                    <line x1="120" y1="0" x2="120" y2="120" stroke="#ffffff" stroke-width="1" stroke-opacity="0.35" />
-                </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#footer-grid-pattern)" />
-            <rect width="100%" height="100%" fill="url(#footer-major-grid)" />
-        </svg>
-
-        <div class="relative z-10 max-w-[1000px] mx-auto flex flex-col items-center">
-
-            <!-- Eyebrow -->
-            <p class="text-white text-[15px] md:text-[18px] font-semibold tracking-tight mb-7">
-                A Technology &amp; Developer Community
-            </p>
-
-            <!-- 3D Extruded Logo (DEVENGERS) -->
-            <div class="w-full max-w-[620px] flex justify-center mb-8 px-4">
-                <svg role="img" aria-label="Devengers" class="w-full h-auto overflow-visible select-none drop-shadow-lg transition-transform hover:scale-[1.02] duration-300" viewBox="0 0 850 140" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <style>
-                            .svg-devengers-text {
-                                font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-                                font-weight: 900;
-                                font-size: 88px;
-                                letter-spacing: -2px;
-                                text-anchor: middle;
-                                dominant-baseline: central;
-                            }
-                        </style>
-                        <text id="dvg-3d-wordmark" class="svg-devengers-text" x="0" y="0">DEVENGERS</text>
-                    </defs>
-                    <g aria-hidden="true" transform="translate(425, 65) skewX(-5)">
-                        <!-- Bottom Black Shadow -->
-                        <use href="#dvg-3d-wordmark" x="-18" y="18" fill="#000000" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-17" y="17" fill="#000000" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
-                        
-                        <!-- 3D White/Gray Extrusion Layers -->
-                        <use href="#dvg-3d-wordmark" x="-16" y="16" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-15" y="15" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-14" y="14" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-13" y="13" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-12" y="12" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-11" y="11" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-10" y="10" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-9" y="9" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-8" y="8" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-7" y="7" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-6" y="6" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-5" y="5" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-4" y="4" fill="#e2e2e2" stroke="#e2e2e2" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-3" y="3" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-2" y="2" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
-                        <use href="#dvg-3d-wordmark" x="-1" y="1" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
-
-                        <!-- Top Front White Outline -->
-                        <use href="#dvg-3d-wordmark" x="0" y="0" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>
-                        <!-- Top Front Solid Black Face -->
-                        <use href="#dvg-3d-wordmark" x="0" y="0" fill="#000000"/>
-                    </g>
-                </svg>
+    <!-- COURSE DETAILS MODAL (Opens when clicking any course chip!) -->
+    <div id="course-detail-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm" onclick="if(event.target===this) closeCourseModal()">
+        <div class="learn-modal-panel bg-[#14141a] border-3 border-black rounded-3xl w-full max-w-xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="p-5 sm:p-6 border-b border-zinc-800 flex items-start justify-between gap-3">
+                <div class="min-w-0 space-y-2">
+                    <div class="flex items-center gap-1.5 flex-wrap" id="modal-badges"></div>
+                    <h3 id="modal-title" class="font-anton text-2xl sm:text-3xl uppercase leading-tight">Course Title</h3>
+                    <p id="modal-provider" class="modal-sub text-xs font-mono text-gray-400">Provider</p>
+                </div>
+                <button type="button" onclick="closeCourseModal()" aria-label="Close"
+                    class="w-9 h-9 rounded-full bg-zinc-800 hover:bg-red-500 text-white font-black flex items-center justify-center shrink-0 cursor-pointer transition-colors">&times;</button>
             </div>
 
-            <!-- Subtitle -->
-            <h3 class="text-white text-[22px] sm:text-[26px] md:text-[30px] font-semibold tracking-tight leading-[1.3] max-w-[620px] mb-8">
-                Join for free and build with<br class="hidden sm:inline"> creative developers on the internet.
-            </h3>
+            <!-- Body -->
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+                <div class="modal-box bg-black/40 border border-zinc-800 rounded-2xl p-4 space-y-2.5">
+                    <div class="text-[10.5px] font-mono font-black uppercase tracking-widest text-[#CDFF29]">What You'll Learn</div>
+                    <ul id="modal-learn-list" class="space-y-1.5 text-xs sm:text-sm"></ul>
+                </div>
 
-            <!-- Official Social Channels (Transparent Brand SVGs - Single Row) -->
-            <div class="flex flex-nowrap items-center justify-center gap-2 sm:gap-3.5 md:gap-4 mb-8 w-full max-w-full" aria-label="Official Devengers Social Channels">
-                <a href="https://in.linkedin.com/company/officialdevengers" target="_blank" rel="noopener noreferrer"
-                   title="LinkedIn" aria-label="Follow Devengers on LinkedIn"
-                   class="shrink-0 inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 transition-transform duration-200 hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCE205] rounded-lg">
-                    <svg class="w-full h-full block" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <rect width="48" height="48" rx="10" fill="#0A66C2"/>
-                        <circle cx="15.2" cy="14.5" r="3.1" fill="#FFFFFF"/>
-                        <rect x="12.5" y="19.6" width="5.4" height="16.4" rx="0.8" fill="#FFFFFF"/>
-                        <path d="M21.4 19.6h5.1v2.3h.1c.7-1.4 2.5-2.8 5.2-2.8 5.5 0 6.6 3.6 6.6 8.3V36h-5.4v-7.5c0-1.8 0-4.1-2.5-4.1s-2.9 2-2.9 4v7.6h-5.4V19.6z" fill="#FFFFFF"/>
-                    </svg>
-                </a>
-                <a href="https://www.instagram.com/officialdevengers" target="_blank" rel="noopener noreferrer"
-                   title="Instagram" aria-label="Follow Devengers on Instagram"
-                   class="shrink-0 inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 transition-transform duration-200 hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCE205] rounded-lg">
-                    <svg class="w-full h-full block" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <defs>
-                            <radialGradient id="ft-ig-g1" cx="30%" cy="107%" r="150%">
-                                <stop offset="0%" stop-color="#FDF497"/>
-                                <stop offset="5%" stop-color="#FDF497"/>
-                                <stop offset="45%" stop-color="#FD5949"/>
-                                <stop offset="60%" stop-color="#D6249F"/>
-                                <stop offset="90%" stop-color="#285AEB"/>
-                            </radialGradient>
-                        </defs>
-                        <rect width="48" height="48" rx="12" fill="url(#ft-ig-g1)"/>
-                        <rect x="10.5" y="10.5" width="27" height="27" rx="7.5" fill="none" stroke="#FFFFFF" stroke-width="3.2"/>
-                        <circle cx="24" cy="24" r="6.4" fill="none" stroke="#FFFFFF" stroke-width="3.2"/>
-                        <circle cx="32" cy="16" r="1.9" fill="#FFFFFF"/>
-                    </svg>
-                </a>
-                <a href="https://www.youtube.com/@officialdevengers" target="_blank" rel="noopener noreferrer"
-                   title="YouTube" aria-label="Subscribe to Devengers on YouTube"
-                   class="shrink-0 inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 transition-transform duration-200 hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCE205] rounded-lg">
-                    <svg class="w-full h-full block" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path d="M44.2 14.3a5.5 5.5 0 0 0-3.9-3.9C36.9 9.5 24 9.5 24 9.5s-12.9 0-16.3.9a5.5 5.5 0 0 0-3.9 3.9C3 17.7 3 24 3 24s0 6.3.8 9.7a5.5 5.5 0 0 0 3.9 3.9c3.4.9 16.3.9 16.3.9s12.9 0 16.3-.9a5.5 5.5 0 0 0 3.9-3.9c.8-3.4.8-9.7.8-9.7s0-6.3-.8-9.7z" fill="#FF0000"/>
-                        <polygon points="19.8,30.5 31.2,24 19.8,17.5" fill="#FFFFFF"/>
-                    </svg>
-                </a>
-                <a href="https://t.me/officialdevengers" target="_blank" rel="noopener noreferrer"
-                   title="Telegram" aria-label="Join Devengers on Telegram"
-                   class="shrink-0 inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 transition-transform duration-200 hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCE205] rounded-full">
-                    <svg class="w-full h-full block" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="ft-tg-g" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#37AEE2"/>
-                                <stop offset="100%" stop-color="#1E96C8"/>
-                            </linearGradient>
-                        </defs>
-                        <circle cx="24" cy="24" r="22" fill="url(#ft-tg-g)"/>
-                        <path d="M11.6 23.6l22.8-8.8c1.1-.4 2 .3 1.7 1.9l-3.9 18.2c-.3 1.3-1.1 1.6-2.2 1l-6-4.4-2.9 2.8c-.3.3-.6.6-1.2.6l.4-6.1 11.1-10c.5-.4-.1-.7-.8-.3l-13.7 8.6-5.9-1.8c-1.3-.4-1.3-1.3.6-1.7z" fill="#FFFFFF"/>
-                    </svg>
-                </a>
-                <a href="https://www.whatsapp.com/channel/0029VbCVGAd8KMql7Ie3ew43" target="_blank" rel="noopener noreferrer"
-                   title="WhatsApp Channel" aria-label="Follow Devengers WhatsApp Channel"
-                   class="shrink-0 inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 transition-transform duration-200 hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCE205] rounded-lg">
-                    <svg class="w-full h-full block" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <rect width="48" height="48" rx="12" fill="#25D366"/>
-                        <path d="M24 9.5c-8 0-14.5 6.4-14.5 14.3 0 2.5.7 5 1.9 7.1L9.5 38.5l7.9-2.1c2 1.1 4.3 1.7 6.6 1.7 8 0 14.5-6.4 14.5-14.3S32 9.5 24 9.5zm0 26c-2.1 0-4.2-.6-6-1.7l-.4-.3-4.7 1.2 1.3-4.5-.3-.5c-1.2-1.8-1.8-3.9-1.8-6 0-6.5 5.4-11.8 12-11.8 6.6 0 11.9 5.3 11.9 11.8 0 6.5-5.3 11.8-12 11.8z" fill="#FFFFFF"/>
-                        <path d="M30.5 27.2c-.4-.2-2.1-1-2.4-1.1-.3-.1-.6-.2-.8.2-.2.4-.9 1.1-1.1 1.3-.2.2-.4.3-.8.1-.4-.2-1.5-.6-2.9-1.8-1.1-1-1.8-2.1-2-2.5-.2-.4 0-.6.2-.8.2-.2.4-.4.5-.6.2-.2.2-.4.4-.6.1-.2.1-.5 0-.6-.1-.2-.8-1.9-1.1-2.6-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-1 .5-.3.4-1.3 1.2-1.3 3s1.3 3.5 1.5 3.7c.2.2 2.6 4 6.3 5.6.9.4 1.6.6 2.1.8.9.3 1.7.2 2.3.1.7-.1 2.1-.9 2.4-1.7.3-.8.3-1.5.2-1.7-.1-.1-.3-.2-.7-.4z" fill="#FFFFFF"/>
-                    </svg>
-                </a>
-                <a href="https://discord.gg/mm2AEVCsAC" target="_blank" rel="noopener noreferrer"
-                   title="Discord" aria-label="Join Devengers on Discord"
-                   class="shrink-0 inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 transition-transform duration-200 hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCE205] rounded-lg">
-                    <svg class="w-full h-full block" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <rect width="48" height="48" rx="12" fill="#5865F2"/>
-                        <path d="M33.6 15.8a23 23 0 0 0-5.7-1.8l-.7 1.4a21.2 21.2 0 0 0-6.4 0l-.7-1.4a23 23 0 0 0-5.7 1.8c-3.6 5.3-4.6 10.5-4.1 15.6a23.3 23.3 0 0 0 7 3.5l1.5-2.4a15 15 0 0 1-2.3-1.1l.6-.4a16.5 16.5 0 0 0 14 0l.6.4c-.7.4-1.5.8-2.3 1.1l1.5 2.4a23.3 23.3 0 0 0 7-3.5c.6-6-.9-11.1-4.1-15.6zM19.3 28.2c-1.4 0-2.5-1.3-2.5-2.8s1.1-2.8 2.5-2.8 2.5 1.3 2.5 2.8-1.1 2.8-2.5 2.8zm9.4 0c-1.4 0-2.5-1.3-2.5-2.8s1.1-2.8 2.5-2.8 2.5 1.3 2.5 2.8-1.1 2.8-2.5 2.8z" fill="#FFFFFF"/>
-                    </svg>
-                </a>
-                <a href="https://x.com/DevengersOrg" target="_blank" rel="noopener noreferrer"
-                   title="X (Twitter)" aria-label="Follow Devengers on X"
-                   class="shrink-0 inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 transition-transform duration-200 hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCE205] rounded-lg">
-                    <svg class="w-full h-full block p-0.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="#FFFFFF"/>
-                    </svg>
-                </a>
-                <a href="https://www.facebook.com/officialdevengers" target="_blank" rel="noopener noreferrer"
-                   title="Facebook" aria-label="Follow Devengers on Facebook"
-                   class="shrink-0 inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 transition-transform duration-200 hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCE205] rounded-lg">
-                    <svg class="w-full h-full block" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="ft-fb-g" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#18ACFE"/>
-                                <stop offset="100%" stop-color="#0163E0"/>
-                            </linearGradient>
-                        </defs>
-                        <rect width="48" height="48" rx="12" fill="url(#ft-fb-g)"/>
-                        <path d="M27.4 48V28.9h6.3l1-7.4h-7.3v-4.7c0-2.1.6-3.6 3.7-3.6h4V6.6c-.7-.1-3-.3-5.7-.3-5.6 0-9.5 3.4-9.5 9.7v5.5h-6.4v7.4h6.4V48h7.5z" fill="#FFFFFF"/>
-                    </svg>
-                </a>
+                <div id="modal-perks-wrap" class="modal-box bg-zinc-900/70 border border-zinc-800 rounded-2xl p-3.5 text-xs font-mono text-gray-300"></div>
             </div>
 
-            <!-- Pill CTA Button -->
-            <a href="https://whatsapp.com/channel/0029VbCVGAd8KMql7Ie3ew43" target="_blank" rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 bg-white text-black font-semibold text-[13px] md:text-[14px] px-7 py-3 rounded-full hover:bg-gray-200 transition-all shadow-md group mb-16">
-                <span>Join Devengers</span>
-                <span class="text-base font-normal leading-none group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">&#8599;</span>
-            </a>
-
-            <!-- Navigation Links Row 1 -->
-            <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-white font-medium text-[15px] md:text-[16px] tracking-normal mb-4">
-                <a href="/" class="hover:text-gray-300 transition-colors">Home</a>
-                <a href="/events" class="hover:text-gray-300 transition-colors">Events</a>
-                <a href="/learn" class="hover:text-gray-300 transition-colors">Learn</a>
-                <a href="/campus" class="hover:text-gray-300 transition-colors">Campus Resource</a>
-                <a href="/gallery" class="hover:text-gray-300 transition-colors">Gallery</a>
-                <a href="/dsa" class="hover:text-gray-300 transition-colors">DSA Streak</a>
+            <!-- Split Action Footer: Start Course | Official Docs | Done -->
+            <div class="p-4 sm:p-5 border-t border-zinc-800 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <a id="modal-start-btn" href="#" target="_blank" rel="noopener noreferrer"
+                    class="flex-1 inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-brutal-sm transition-colors">
+                    <span id="modal-start-label">Start Course</span><span>&rarr;</span>
+                </a>
+                <a id="modal-doc-btn" href="#" target="_blank" rel="noopener noreferrer"
+                    class="hidden flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-[#BDE6FF] hover:bg-white text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-brutal-sm transition-colors">
+                    <span id="modal-doc-label">Official Docs</span><span>&#8599;</span>
+                </a>
+                <button type="button" id="modal-complete-btn" onclick=""
+                    class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-mono text-xs font-bold uppercase border border-zinc-600 cursor-pointer transition-colors whitespace-nowrap">
+                    <span id="modal-complete-text">○ Done</span>
+                </button>
             </div>
+        </div>
+    </div>
 
-            <!-- Navigation Links Row 2 -->
-            <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-gray-400 font-normal text-[13px] md:text-[14px] tracking-normal mb-8">
-                <a href="/about" class="hover:text-white transition-colors">About</a>
-                <a href="/details" class="hover:text-white transition-colors">Details</a>
-                <a href="/#faq-section" class="hover:text-white transition-colors">FAQs</a>
-                <a href="/contact?topic=Hackathon%20Sponsorship#contact-form" class="hover:text-white transition-colors">Partnerships</a>
-                <a href="/contact" class="hover:text-white transition-colors">Contact</a>
-                <a href="/login" class="hover:text-white transition-colors">Login</a>
-                <a href="/register" class="hover:text-white transition-colors">Sign Up</a>
-                <a href="/#footer-cta-section" class="hover:text-white transition-colors">Campus Chapter</a>
+    <!-- FOOTER (Compact matching site) -->
+    <footer class="relative bg-[#0b0b0b] w-full py-12 px-6 text-center select-none border-t border-zinc-900">
+        <div class="max-w-[900px] mx-auto space-y-4">
+            <p class="font-anton text-3xl text-white uppercase tracking-wide">DEVENGERS</p>
+            <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-gray-400 text-xs font-medium">
+                <a href="/" class="hover:text-white">Home</a>
+                <a href="/events" class="hover:text-white">Events</a>
+                <a href="/campus" class="hover:text-white">Campus Resources</a>
+                <a href="/dsa" class="hover:text-white">DSA Streak</a>
+                <a href="/gallery" class="hover:text-white">Gallery</a>
+                <a href="/about" class="hover:text-white">About</a>
             </div>
-
-            <!-- Copyright and Legal -->
-            <p class="text-[#888888] font-mono text-[11px] uppercase tracking-wider mb-2">
-                DEVENGERS COMMUNITY &copy; 2026 ALL RIGHTS RESERVED
-            </p>
-            <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[#888888] font-mono text-[10px] uppercase tracking-wider">
-                <a href="/terms" class="hover:text-white transition-colors">Terms</a>
-                <span>|</span>
-                <a href="/privacy" class="hover:text-white transition-colors">Privacy</a>
-                <span>|</span>
-                <a href="/about" class="hover:text-white transition-colors">About</a>
-                <span>|</span>
-                <a href="/details" class="hover:text-white transition-colors">Details</a>
-                <span>|</span>
-                <a href="/contact" class="hover:text-white transition-colors">Contact</a>
-                <span>|</span>
-                <a href="/terms#acceptable-use" class="hover:text-white transition-colors">Acceptable Use</a>
-                <span>|</span>
-                <a href="/privacy#cookies" class="hover:text-white transition-colors">Cookie Policy</a>
-                <span>|</span>
-                <a href="/contact?topic=General%20Support#contact-form" class="hover:text-white transition-colors">Campus Support</a>
-                <span>|</span>
-                <a href="/contact?topic=Hackathon%20Sponsorship#contact-form" class="hover:text-white transition-colors">Partnerships</a>
-            </div>
-
+            <p class="text-[#777] font-mono text-[10px] uppercase tracking-wider">DEVENGERS COMMUNITY &copy; 2026</p>
         </div>
     </footer>
 
@@ -781,12 +662,46 @@
         let allCourses = [];
         let completedCourseIds = new Set();
         let comingSoonSettings = {};
-        let currentTab = 'free'; // 'free' | 'paid'
         let currentCategory = 'all';
         let currentResourceType = 'all';
         let currentUser = null;
+        let activeModalCourseId = null;
 
-        // Load data on page init
+        const TRACK_COLORS = {
+            'Web Development': '#BDE6FF',
+            'DSA & Algorithms': '#DCD0FF',
+            'AI & Machine Learning': '#FFA67F',
+            'Core CS & Systems': '#C4F1BE',
+            'Cheatsheets & PDFs': '#FFE58F',
+        };
+
+        // Interactive Scroll-Peeking Cat (head smoothly bobs up & down on scroll!)
+        (function initScrollCat() {
+            const cat = document.getElementById('scroll-cat-img');
+            if (!cat) return;
+            let lastY = window.scrollY;
+            let bob = 0;
+            let ticking = false;
+
+            const update = () => {
+                const y = window.scrollY;
+                const delta = y - lastY;
+                lastY = y;
+                // Gentle parallax peek down as page scrolls past hero + lively head bob
+                const base = Math.min(28, y * 0.08);
+                bob = Math.max(-18, Math.min(18, delta * 0.7));
+                cat.style.transform = `translateY(${(base + bob).toFixed(1)}px) rotate(${(bob * 0.14).toFixed(2)}deg)`;
+                ticking = false;
+            };
+
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    requestAnimationFrame(update);
+                    ticking = true;
+                }
+            }, { passive: true });
+        })();
+
         document.addEventListener('DOMContentLoaded', async () => {
             await checkAuthStatus();
             await fetchCourses();
@@ -797,58 +712,15 @@
                 const user = (window.DevengersAuth && window.DevengersAuth.getUser)
                     ? await window.DevengersAuth.getUser()
                     : await fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(d => d && d.authenticated ? d.user : null);
-                const data = user ? { authenticated: true, user } : { authenticated: false };
-                if (data.authenticated && data.user) {
-                    currentUser = data.user;
-                    if (currentUser.completed_course_ids) {
-                        completedCourseIds = new Set(currentUser.completed_course_ids);
+                if (user) {
+                    currentUser = user;
+                    if (user.completed_course_ids) {
+                        completedCourseIds = new Set(user.completed_course_ids);
                     }
-                    updateNavForLoggedInUser(currentUser);
-                    updateUserStats(currentUser);
+                    const el = document.getElementById('stat-user-completed');
+                    if (el) el.textContent = completedCourseIds.size;
                 }
-            } catch (err) {
-                
-            }
-        }
-
-        function updateNavForLoggedInUser(user) {
-            const authSlot = document.getElementById('auth-nav-slot');
-            const adminShortcut = document.getElementById('admin-shortcut');
-            const syncStatusText = document.getElementById('sync-status-text');
-
-            if (user.role === 'admin' && adminShortcut) {
-                adminShortcut.classList.remove('hidden');
-            }
-
-            if (syncStatusText) {
-                syncStatusText.textContent = `Tracking progress for ${user.name || user.email}`;
-            }
-
-            if (authSlot) {
-                const avatarHtml = user.avatar_url && user.avatar_url.trim()
-                    ? `<img src="${user.avatar_url}" alt="Profile" class="w-5 h-5 rounded-full object-cover">`
-                    : `<span class="text-[10px] font-bold text-[#CDFF29]">${(user.name||user.email||'D').slice(0,2).toUpperCase()}</span>`;
-                authSlot.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <a href="/profile" class="flex items-center gap-2 bg-black/40 hover:bg-black/60 px-3 py-1.5 rounded-full border border-black/40 text-xs font-mono transition-colors">
-                            ${avatarHtml}
-                            <span class="text-white font-bold hidden sm:inline-block">${escapeHtml(user.name || user.email)}</span>
-                            <span class="px-1.5 py-0.2 rounded bg-[#CDFF29] text-black font-black text-[9px] uppercase">L${user.rank ? user.rank.level : 1}</span>
-                        </a>
-                    </div>
-                `;
-            }
-        }
-
-        function updateUserStats(user) {
-            const completedCount = completedCourseIds.size;
-            const completedElem = document.getElementById('stat-user-completed');
-            const streakElem = document.getElementById('stat-user-streak');
-
-            if (completedElem) completedElem.textContent = completedCount;
-            if (streakElem) {
-                streakElem.textContent = `🔥 ${user.daily_streak || 1}d`;
-            }
+            } catch (err) {}
         }
 
         async function fetchCourses() {
@@ -858,17 +730,14 @@
                 if (data.success) {
                     allCourses = data.courses || [];
                     comingSoonSettings = data.coming_soon || {};
-
                     updateComingSoonUI();
+                    updateTrackCounts();
 
-                    const freeCount = allCourses.length;
-                    const freeBadge = document.getElementById('badge-free-count');
-                    const statTotal = document.getElementById('stat-total-courses');
-                    if (freeBadge) freeBadge.textContent = freeCount;
-                    if (statTotal) statTotal.textContent = `${freeCount}`;
-
+                    const badge = document.getElementById('badge-free-count');
+                    if (badge) badge.textContent = allCourses.length;
                     applyFilters();
                 }
+                // Weekly Auto-Update Sync Info (PRESERVED)
                 try {
                     const sRes = await fetch('/api/courses/sync-info');
                     const sData = await sRes.json();
@@ -878,38 +747,34 @@
                     }
                 } catch (e) {}
             } catch (err) {
-                console.error("Failed to fetch courses:", err);
+                console.error('Failed to fetch courses:', err);
                 const grid = document.getElementById('courses-grid');
-                if (grid) {
-                    grid.innerHTML = `
-                        <div class="col-span-full py-12 text-center text-red-400 font-mono text-sm">
-                            Failed to load learning resources. Please refresh or check connection.
-                        </div>
-                    `;
-                }
+                if (grid) grid.innerHTML = `<div class="col-span-full py-10 text-center text-red-400 font-mono text-xs">Failed to load courses. Please refresh.</div>`;
             }
+        }
+
+        function updateTrackCounts() {
+            const counts = { all: allCourses.length };
+            allCourses.forEach(c => {
+                counts[c.category] = (counts[c.category] || 0) + 1;
+            });
+            document.querySelectorAll('.track-count').forEach(el => {
+                const key = el.getAttribute('data-count-for');
+                el.textContent = counts[key] || 0;
+            });
         }
 
         function updateComingSoonUI() {
             if (!comingSoonSettings) return;
-
-            const badgeElem = document.getElementById('coming-soon-badge-text');
-            const titleElem = document.getElementById('coming-soon-title-text');
-            const subElem = document.getElementById('coming-soon-subtitle-text');
-
-            if (badgeElem && comingSoonSettings.paid_coming_soon_badge) {
-                badgeElem.textContent = comingSoonSettings.paid_coming_soon_badge;
-            }
-            if (titleElem && comingSoonSettings.paid_coming_soon_title) {
-                titleElem.textContent = comingSoonSettings.paid_coming_soon_title;
-            }
-            if (subElem && comingSoonSettings.paid_coming_soon_subtitle) {
-                subElem.textContent = comingSoonSettings.paid_coming_soon_subtitle;
-            }
+            const b = document.getElementById('coming-soon-badge-text');
+            const t = document.getElementById('coming-soon-title-text');
+            const s = document.getElementById('coming-soon-subtitle-text');
+            if (b && comingSoonSettings.paid_coming_soon_badge) b.textContent = comingSoonSettings.paid_coming_soon_badge;
+            if (t && comingSoonSettings.paid_coming_soon_title) t.textContent = comingSoonSettings.paid_coming_soon_title;
+            if (s && comingSoonSettings.paid_coming_soon_subtitle) s.textContent = comingSoonSettings.paid_coming_soon_subtitle;
         }
 
         function switchView(tab) {
-            currentTab = tab;
             const freeSection = document.getElementById('section-free-courses');
             const paidSection = document.getElementById('section-paid-courses');
             const tabFree = document.getElementById('view-tab-free');
@@ -918,33 +783,23 @@
             if (tab === 'free') {
                 freeSection.classList.remove('hidden');
                 paidSection.classList.add('hidden');
-
-                tabFree.className = "px-5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-black uppercase tracking-wider transition-all duration-200 bg-[#CDFF29] text-black shadow-brutal-sm flex items-center gap-2";
-                tabPaid.className = "px-5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all duration-200 flex items-center gap-2";
+                tabFree.className = "flex-1 md:flex-initial px-4 py-2 rounded-xl font-mono text-xs font-black uppercase tracking-wider transition-all bg-[#CDFF29] text-black shadow-brutal-sm flex items-center justify-center gap-1.5 cursor-pointer";
+                tabPaid.className = "flex-1 md:flex-initial px-4 py-2 rounded-xl font-mono text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer";
             } else {
                 freeSection.classList.add('hidden');
                 paidSection.classList.remove('hidden');
-
-                tabPaid.className = "px-5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-black uppercase tracking-wider transition-all duration-200 bg-[#7B42F6] text-white shadow-brutal-sm flex items-center gap-2";
-                tabFree.className = "px-5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all duration-200 flex items-center gap-2";
+                tabPaid.className = "flex-1 md:flex-initial px-4 py-2 rounded-xl font-mono text-xs font-black uppercase tracking-wider transition-all bg-[#7B42F6] text-white shadow-brutal-sm flex items-center justify-center gap-1.5 cursor-pointer";
+                tabFree.className = "flex-1 md:flex-initial px-4 py-2 rounded-xl font-mono text-xs font-bold uppercase tracking-wider text-gray-400 hover:text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer";
             }
         }
 
         function setCategoryFilter(cat) {
             currentCategory = cat;
-            document.querySelectorAll('.cat-pill').forEach(btn => {
-                if (btn.getAttribute('data-cat') === cat) {
-                    btn.className = "cat-pill whitespace-nowrap px-4 py-2 rounded-full font-mono text-xs font-black uppercase tracking-wider border-2 border-black bg-[#CDFF29] text-black shadow-brutal-sm";
-                } else {
-                    btn.className = "cat-pill whitespace-nowrap px-4 py-2 rounded-full font-mono text-xs font-bold uppercase tracking-wider border-2 border-zinc-700 bg-black/50 text-gray-300 hover:border-white transition-colors";
-                }
+            document.querySelectorAll('.track-card').forEach(btn => {
+                btn.classList.toggle('is-active', btn.getAttribute('data-cat') === cat);
             });
-
-            const activeLabel = document.getElementById('active-filter-label');
-            if (activeLabel) {
-                activeLabel.textContent = `Viewing: ${cat === 'all' ? 'All Tracks' : cat}`;
-            }
-
+            const label = document.getElementById('active-filter-label');
+            if (label) label.textContent = cat === 'all' ? 'All Tracks' : cat;
             applyFilters();
         }
 
@@ -952,293 +807,213 @@
             currentResourceType = type;
             document.querySelectorAll('.type-pill').forEach(btn => {
                 if (btn.getAttribute('data-type') === type) {
-                    btn.className = "type-pill px-3 py-2 rounded-lg font-mono text-xs font-bold uppercase tracking-wider border-2 border-black bg-white text-black shadow-brutal-sm";
+                    btn.className = "type-pill whitespace-nowrap px-3 py-1.5 rounded-full font-mono text-[11px] font-black uppercase border-2 border-black bg-[#CDFF29] text-black shadow-brutal-sm cursor-pointer";
                 } else {
-                    btn.className = "type-pill px-3 py-2 rounded-lg font-mono text-xs font-bold uppercase tracking-wider border-2 border-zinc-700 bg-black/40 text-gray-300 hover:border-white transition-colors";
+                    btn.className = "type-pill learn-pill-inactive whitespace-nowrap px-3 py-1.5 rounded-full font-mono text-[11px] font-bold uppercase border border-zinc-700 bg-black/40 text-gray-300 cursor-pointer";
                 }
             });
             applyFilters();
         }
 
         function clearSearch() {
-            const input = document.getElementById('course-search-input');
-            if (input) input.value = '';
-            document.getElementById('search-clear-btn').classList.add('hidden');
+            const inp = document.getElementById('course-search-input');
+            if (inp) inp.value = '';
             applyFilters();
         }
 
         function resetAllFilters() {
-            const input = document.getElementById('course-search-input');
-            if (input) input.value = '';
+            const inp = document.getElementById('course-search-input');
+            if (inp) inp.value = '';
             setCategoryFilter('all');
             setResourceTypeFilter('all');
         }
 
         function applyFilters() {
-            const searchInput = document.getElementById('course-search-input');
-            const searchVal = (searchInput?.value || '').trim().toLowerCase();
+            const q = (document.getElementById('course-search-input')?.value || '').trim().toLowerCase();
             const clearBtn = document.getElementById('search-clear-btn');
-            if (clearBtn) {
-                if (searchVal) clearBtn.classList.remove('hidden');
-                else clearBtn.classList.add('hidden');
-            }
+            if (clearBtn) clearBtn.classList.toggle('hidden', !q);
 
-            let filtered = allCourses.filter(c => {
-                if (currentCategory !== 'all' && c.category !== currentCategory) {
-                    return false;
+            const filtered = allCourses.filter(c => {
+                if (currentCategory !== 'all' && c.category !== currentCategory) return false;
+                if (currentResourceType !== 'all' && c.type !== currentResourceType) return false;
+                if (q) {
+                    const hay = `${c.title || ''} ${c.what_you_learn || ''} ${c.provider || ''} ${c.category || ''} ${c.tags || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
                 }
-
-                if (currentResourceType !== 'all') {
-                    if (currentResourceType === 'free' && c.type !== 'free') return false;
-                    if (currentResourceType === 'doc' && c.type !== 'doc') return false;
-                    if (currentResourceType === 'pdf' && c.type !== 'pdf') return false;
-                }
-
-                if (searchVal) {
-                    const textCorpus = [
-                        c.title || '',
-                        c.what_you_learn || '',
-                        c.what_you_get || '',
-                        c.tags || '',
-                        c.provider || '',
-                        c.category || ''
-                    ].join(' ').toLowerCase();
-
-                    if (!textCorpus.includes(searchVal)) {
-                        return false;
-                    }
-                }
-
                 return true;
             });
 
-            renderCourseCards(filtered);
+            const countEl = document.getElementById('results-count');
+            if (countEl) countEl.textContent = `${filtered.length} resource${filtered.length === 1 ? '' : 's'}`;
+
+            renderCourseChips(filtered);
         }
 
-        function renderCourseCards(courses) {
+        function renderCourseChips(courses) {
             const grid = document.getElementById('courses-grid');
             const empty = document.getElementById('courses-empty-state');
-
-            if (!courses || courses.length === 0) {
+            if (!courses.length) {
                 grid.innerHTML = '';
                 empty.classList.remove('hidden');
                 return;
             }
-
             empty.classList.add('hidden');
-            grid.innerHTML = courses.map(c => generateCourseCardHTML(c)).join('');
+            grid.innerHTML = courses.map(c => {
+                const isDone = completedCourseIds.has(c.id);
+                const dotColor = TRACK_COLORS[c.category] || '#CDFF29';
+                const typeText = c.type === 'pdf' ? 'PDF' : c.type === 'doc' ? 'DOCS' : 'FREE';
+                const firstLine = (c.what_you_learn || '').split('\n').map(l => l.replace(/^[•\-\*]\s*/, '').trim()).find(Boolean) || c.what_you_get || 'Free structured resource';
+
+                return `
+                <article role="button" tabindex="0" onclick="openCourseModal('${escapeHtml(c.id)}')"
+                    onkeydown="if(event.key==='Enter'||event.key===' ') openCourseModal('${escapeHtml(c.id)}')"
+                    class="course-chip-card ${isDone ? 'is-completed' : ''} rounded-2xl bg-[#1c1c25] border-2 border-black p-4 flex flex-col justify-between gap-3 shadow-brutal-sm">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="w-3 h-3 rounded-full shrink-0 border border-black" style="background:${dotColor};"></span>
+                                <span class="px-2 py-0.5 rounded-md bg-black text-white font-mono text-[9.5px] font-black uppercase">${typeText}</span>
+                                ${c.has_certificate ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-400/20 text-amber-500 text-[9px] font-mono font-bold uppercase">Cert</span>` : ''}
+                            </div>
+                            <button type="button" onclick="toggleCourseCompleted('${escapeHtml(c.id)}', event)"
+                                class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold border ${isDone ? 'bg-[#CDFF29] text-black border-black' : 'bg-black/40 text-gray-400 border-zinc-700 hover:border-[#CDFF29]'} cursor-pointer shrink-0">
+                                ${isDone ? '✓ Done' : '○'}
+                            </button>
+                        </div>
+
+                        <h3 class="chip-title font-bold text-sm sm:text-base text-white leading-snug line-clamp-2">${escapeHtml(c.title)}</h3>
+                        <p class="chip-meta text-[11.5px] text-gray-400 line-clamp-1">${escapeHtml(firstLine)}</p>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/70">
+                        <span class="chip-meta text-[10.5px] font-mono text-gray-400 truncate">${escapeHtml(c.provider || 'Devengers')}</span>
+                        <span class="text-[11px] font-mono font-black text-[#CDFF29] bg-black px-2.5 py-0.5 rounded-full shrink-0">Details &rarr;</span>
+                    </div>
+                </article>`;
+            }).join('');
         }
 
-        function generateCourseCardHTML(c) {
-            const isCompleted = completedCourseIds.has(c.id);
+        function openCourseModal(courseId) {
+            const c = allCourses.find(x => String(x.id) === String(courseId));
+            if (!c) return;
+            activeModalCourseId = c.id;
 
-            // Type Pill
-            let typeBadge = '';
-            if (c.type === 'free') {
-                typeBadge = `<span class="px-2 py-0.5 rounded bg-[#CDFF29] text-black font-mono text-[10px] font-black uppercase tracking-wider border border-black shadow-brutal-sm">FREE</span>`;
-            } else if (c.type === 'doc') {
-                typeBadge = `<span class="px-2 py-0.5 rounded bg-[#00D2FF] text-black font-mono text-[10px] font-black uppercase tracking-wider border border-black shadow-brutal-sm">OFFICIAL DOCS</span>`;
-            } else if (c.type === 'pdf') {
-                typeBadge = `<span class="px-2 py-0.5 rounded bg-[#FF5E8E] text-black font-mono text-[10px] font-black uppercase tracking-wider border border-black shadow-brutal-sm">PDF BOOK</span>`;
-            } else {
-                typeBadge = `<span class="px-2 py-0.5 rounded bg-purple-500 text-white font-mono text-[10px] font-black uppercase tracking-wider border border-black shadow-brutal-sm">PAID</span>`;
-            }
+            const isDone = completedCourseIds.has(c.id);
+            const dotColor = TRACK_COLORS[c.category] || '#CDFF29';
+            const typeText = c.type === 'pdf' ? 'PDF BOOK' : c.type === 'doc' ? 'OFFICIAL DOCS' : 'FREE COURSE';
 
-            // Certificate Badge
-            const certBadge = c.has_certificate ? `
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-mono font-bold uppercase tracking-wider">
-                    🎓 Certificate
-                </span>
-            ` : '';
+            document.getElementById('modal-badges').innerHTML = `
+                <span class="px-2.5 py-0.5 rounded-md border border-black text-black font-mono text-[10px] font-black uppercase" style="background:${dotColor};">${escapeHtml(c.category)}</span>
+                <span class="px-2.5 py-0.5 rounded-md bg-black text-white font-mono text-[10px] font-black uppercase">${typeText}</span>
+                ${c.has_certificate ? `<span class="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-500 border border-amber-400/40 font-mono text-[10px] font-bold uppercase">Certificate</span>` : ''}
+            `;
+            document.getElementById('modal-title').textContent = c.title || 'Course';
+            document.getElementById('modal-provider').textContent = `By ${c.provider || 'Devengers'} • 100% Free Access`;
 
-            // Clean 2-3 Bullet Points
-            const learnLines = (c.what_you_learn || '').split('\n').filter(l => l.trim().length > 0);
-            const learnItemsHTML = learnLines.slice(0, 3).map(line => {
-                const clean = line.replace(/^[•\-\*]\s*/, '').trim();
-                return `
-                    <li class="flex items-start gap-2 text-xs text-gray-300 leading-snug">
-                        <span class="text-[#CDFF29] font-bold text-xs mt-0.5">&#10003;</span>
-                        <span>${escapeHtml(clean)}</span>
-                    </li>
-                `;
-            }).join('');
+            const lines = (c.what_you_learn || '').split('\n').map(l => l.replace(/^[•\-\*]\s*/, '').trim()).filter(Boolean);
+            document.getElementById('modal-learn-list').innerHTML = (lines.length ? lines : ['Structured curriculum & guided learning path', 'Hands-on exercises & official references']).map(l => `
+                <li class="flex items-start gap-2">
+                    <span class="text-[#CDFF29] bg-black rounded-full w-4 h-4 flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5">✓</span>
+                    <span>${escapeHtml(l)}</span>
+                </li>
+            `).join('');
 
-            // Secondary Doc / PDF Action
-            let docButtonHTML = '';
+            const perksWrap = document.getElementById('modal-perks-wrap');
+            perksWrap.textContent = c.what_you_get || 'Free Lifetime Access • Self-Paced • Official Material';
+
+            const startBtn = document.getElementById('modal-start-btn');
+            startBtn.href = c.destination_url || '#';
+            document.getElementById('modal-start-label').textContent = c.action_label || 'Start Course';
+
+            const docBtn = document.getElementById('modal-doc-btn');
             if (c.doc_url) {
-                const docLabel = c.type === 'pdf' ? '📑 PDF Book' : '📖 Official Docs';
-                docButtonHTML = `
-                    <a href="${escapeHtml(c.doc_url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-gray-200 border border-zinc-700 font-mono text-xs font-bold transition-colors">
-                        <span>${docLabel}</span>
-                        <span class="text-xs">&#8599;</span>
-                    </a>
-                `;
+                docBtn.href = c.doc_url;
+                docBtn.classList.remove('hidden');
+                docBtn.classList.add('inline-flex');
+                document.getElementById('modal-doc-label').textContent = c.type === 'pdf' ? 'PDF Book' : 'Official Docs';
+            } else {
+                docBtn.classList.add('hidden');
+                docBtn.classList.remove('inline-flex');
             }
 
-            // Tick Button Appearance
-            const tickButtonHTML = `
-                <button onclick="toggleCourseCompleted('${c.id}', event)" class="course-tick-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-xs font-bold transition-all border ${isCompleted ? 'bg-[#CDFF29] text-black border-black shadow-brutal-sm' : 'bg-black/60 text-gray-300 border-zinc-700 hover:border-[#CDFF29] hover:text-white'}" title="Tick to record progress on your Devengers profile">
-                    <span>${isCompleted ? '✓' : '○'}</span>
-                    <span>${isCompleted ? 'Completed' : 'Mark Done'}</span>
-                </button>
-            `;
+            const compBtn = document.getElementById('modal-complete-btn');
+            const compText = document.getElementById('modal-complete-text');
+            compBtn.onclick = (ev) => toggleCourseCompleted(c.id, ev);
+            compText.textContent = isDone ? '✓ Completed' : '○ Mark Done';
+            compBtn.className = isDone
+                ? "inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-emerald-500 text-white font-mono text-xs font-black uppercase border-2 border-black cursor-pointer whitespace-nowrap"
+                : "inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-mono text-xs font-bold uppercase border border-zinc-600 cursor-pointer whitespace-nowrap";
 
-            return `
-                <article class="course-card ${isCompleted ? 'is-completed' : ''} bg-zinc-900 border-2 border-black rounded-2xl overflow-hidden shadow-brutal flex flex-col justify-between">
-                    <div>
-                        <!-- Thumbnail Header (16:9) -->
-                        <div class="relative w-full aspect-[16/9] bg-zinc-950 overflow-hidden border-b-2 border-black">
-                            <img src="${escapeHtml(c.thumbnail || 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1200&q=80')}" alt="${escapeHtml(c.title)}" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" loading="lazy">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"></div>
-                            
-                            <!-- Badges Overlay -->
-                            <div class="absolute top-3 left-3 flex items-center gap-2 flex-wrap">
-                                ${typeBadge}
-                                ${certBadge}
-                            </div>
+            const modal = document.getElementById('course-detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
 
-                            <!-- Tick Button Top Right -->
-                            <div class="absolute top-3 right-3">
-                                ${tickButtonHTML}
-                            </div>
-
-                            <!-- Track & Provider Footer Overlay -->
-                            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] font-mono text-white/90">
-                                <span class="bg-black/80 px-2 py-0.5 rounded backdrop-blur-sm border border-white/20 font-bold uppercase tracking-wider text-[#00D2FF]">
-                                    ${escapeHtml(c.category)}
-                                </span>
-                                <span class="bg-black/80 px-2 py-0.5 rounded backdrop-blur-sm border border-white/20 text-gray-300">
-                                    🏛️ ${escapeHtml(c.provider || 'Devengers')}
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Card Body (Clean, Uncluttered) -->
-                        <div class="p-5 space-y-3.5">
-                            <!-- Title -->
-                            <h3 class="text-base sm:text-lg font-black text-white uppercase tracking-tight leading-snug line-clamp-2 hover:text-[#CDFF29] transition-colors">
-                                <a href="${escapeHtml(c.destination_url)}" target="_blank" rel="noopener noreferrer">
-                                    ${escapeHtml(c.title)}
-                                </a>
-                            </h3>
-
-                            <!-- What You Will Learn (Crisp points) -->
-                            <div class="bg-black/40 border border-zinc-800 rounded-xl p-3 space-y-1.5">
-                                <div class="text-[10px] font-mono font-bold uppercase tracking-widest text-[#CDFF29]">
-                                    KEY SKILLS COVERED
-                                </div>
-                                <ul class="space-y-1">
-                                    ${learnItemsHTML}
-                                </ul>
-                            </div>
-
-                            <!-- What You Get (Clean single line perks) -->
-                            <div class="text-[11px] font-mono text-gray-400 bg-zinc-950/60 border border-zinc-800/80 px-3 py-1.5 rounded-lg truncate" title="${escapeHtml(c.what_you_get || '')}">
-                                🎁 ${escapeHtml(c.what_you_get || 'Free Lifetime Access • Hands-on Projects')}
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Card Actions Footer -->
-                    <div class="p-5 pt-0 border-t border-zinc-800/80 mt-2 flex items-center gap-2">
-                        <a href="${escapeHtml(c.destination_url)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#CDFF29] hover:bg-white text-black font-mono text-xs font-black uppercase tracking-wider border-2 border-black shadow-brutal-sm transition-all hover:translate-x-0.5">
-                            <span>${escapeHtml(c.action_label || 'Start Course')}</span>
-                            <span>&rarr;</span>
-                        </a>
-                        ${docButtonHTML}
-                    </div>
-                </article>
-            `;
+        function closeCourseModal() {
+            const modal = document.getElementById('course-detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+            activeModalCourseId = null;
         }
 
         async function toggleCourseCompleted(courseId, e) {
-            if (e) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-
+            if (e) { e.preventDefault(); e.stopPropagation(); }
             if (!currentUser) {
-                showToast("Please log in to track course completion on your Devengers profile!", "🔒");
-                setTimeout(() => {
-                    window.location.href = '/login?redirect=/learn';
-                }, 1500);
+                showToast('Please log in to save completed courses!', '🔒');
+                setTimeout(() => { window.location.href = '/login?redirect=/learn'; }, 1200);
                 return;
             }
-
             try {
                 const res = await fetch('/api/user/course-progress', {
                     method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ course_id: courseId })
                 });
                 const data = await res.json();
                 if (data.success) {
                     if (data.completed) {
                         completedCourseIds.add(courseId);
-                        showToast(`✓ Marked course as completed! Level ${data.rank.level} • ${data.rank.title}`, "🎉");
+                        showToast('Marked completed!', '✓');
                     } else {
                         completedCourseIds.delete(courseId);
-                        showToast("Marked course as in progress.", "○");
+                        showToast('Moved back to in progress.', '○');
                     }
-
-                    if (data.rank) currentUser.rank = data.rank;
-                    updateUserStats(currentUser);
+                    const el = document.getElementById('stat-user-completed');
+                    if (el) el.textContent = completedCourseIds.size;
                     applyFilters();
-                }
-                try {
-                    const sRes = await fetch('/api/courses/sync-info');
-                    const sData = await sRes.json();
-                    const syncEl = document.getElementById('learn-sync-badge');
-                    if (syncEl && sData.success) {
-                        syncEl.textContent = 'Updated Weekly';
+                    if (String(activeModalCourseId) === String(courseId)) {
+                        openCourseModal(courseId);
                     }
-                } catch (e) {}
+                }
             } catch (err) {
-                console.error("Course progress error:", err);
-                showToast("Failed to update progress. Please check connection.", "⚠️");
+                showToast('Could not save progress. Try again.', '⚠️');
             }
         }
 
-        function showToast(message, icon = "✓") {
+        function showToast(message, icon = '✓') {
             const toast = document.getElementById('toast');
-            const msg = document.getElementById('toast-message');
-            const icn = document.getElementById('toast-icon');
-
-            if (!toast) return;
-            msg.textContent = message;
-            icn.textContent = icon;
-
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
             toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
-            setTimeout(() => {
-                toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
-            }, 3000);
+            setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none'), 2800);
         }
 
         function handleWaitlistSubmit(e) {
             e.preventDefault();
-            const emailInput = document.getElementById('waitlist-email');
-            const feedback = document.getElementById('waitlist-feedback');
-            const email = (emailInput?.value || '').trim();
-
+            const inp = document.getElementById('waitlist-email');
+            const fb = document.getElementById('waitlist-feedback');
+            const email = (inp?.value || '').trim();
             if (!email) return;
-
-            if (feedback) {
-                feedback.classList.remove('hidden');
-                feedback.innerHTML = `
-                    <span class="text-green-400 font-bold">&#10003; Spot reserved for <b>${escapeHtml(email)}</b>!</span> You will receive priority cohort syllabus when admissions open.
-                `;
-            }
-            if (emailInput) emailInput.value = '';
+            fb.classList.remove('hidden');
+            fb.innerHTML = `<span class="text-green-400 font-bold">&#10003; Spot reserved for <b>${escapeHtml(email)}</b>!</span>`;
+            inp.value = '';
         }
 
         function escapeHtml(str) {
             if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
         }
     </script>
 </body>
