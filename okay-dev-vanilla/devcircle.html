@@ -184,26 +184,36 @@
             </div>
         </div>
 
-        <!-- MOBILE COMPACT MY PROFILE BAR (Hidden when signed out or on laptop!) -->
-        <div id="mobile-profile-bar" class="hidden lg:hidden dc-card rounded-2xl bg-[#15151b] border-2 border-black p-3 shadow-brutal flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div id="mob-prof-avatar" class="w-11 h-11 rounded-full bg-[#7B42F6] text-white font-black text-sm flex items-center justify-center border-2 border-black shrink-0 overflow-hidden">D</div>
-                <div class="min-w-0">
+        <!-- MOBILE COMPACT MY PROFILE BAR (Strictly mobile only; hidden on laptop!) -->
+        <div id="mobile-profile-bar" class="hidden lg:!hidden dc-card rounded-2xl bg-[#15151b] border-2 border-black p-3 shadow-brutal space-y-2.5">
+            <div class="flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="mob-prof-avatar" class="w-10 h-10 rounded-full bg-[#7B42F6] text-white font-black text-sm flex items-center justify-center border-2 border-black shrink-0 overflow-hidden">D</div>
                     <div id="mob-prof-name" class="dc-heading font-bold text-sm truncate">Developer</div>
-                    <div id="mob-prof-sub" class="dc-muted text-[10.5px] font-mono text-gray-400 truncate">0 followers &bull; 0 posts</div>
                 </div>
+                <span class="px-2 py-0.5 rounded-full bg-[#FFE58F] text-black border border-black font-mono text-[10px] font-black shrink-0">🔥 <span id="mob-prof-streak">00</span>d</span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-                <span class="px-2 py-1 rounded-lg bg-[#FFE58F] text-black border border-black font-mono text-[10px] font-black">🔥 <span id="mob-prof-streak">0</span>d</span>
-                <span class="px-2 py-1 rounded-lg bg-[#CDFF29] text-black border border-black font-mono text-[10px] font-black">🏅 <span id="mob-prof-badges">0</span></span>
+            <div class="grid grid-cols-3 gap-1.5">
+                <div class="dc-subcard rounded-xl bg-black/30 border border-zinc-800 py-1.5 text-center">
+                    <div id="mob-stat-followers" class="font-anton text-lg leading-none">00</div>
+                    <div class="dc-muted text-[8.5px] font-mono uppercase text-gray-400 mt-0.5">Followers</div>
+                </div>
+                <div class="dc-subcard rounded-xl bg-black/30 border border-zinc-800 py-1.5 text-center">
+                    <div id="mob-stat-posts" class="font-anton text-lg leading-none">00</div>
+                    <div class="dc-muted text-[8.5px] font-mono uppercase text-gray-400 mt-0.5">Posts</div>
+                </div>
+                <div class="dc-subcard rounded-xl bg-black/30 border border-zinc-800 py-1.5 text-center">
+                    <div id="mob-prof-badges" class="font-anton text-lg text-[#7B42F6] leading-none">00</div>
+                    <div class="dc-muted text-[8.5px] font-mono uppercase text-gray-400 mt-0.5">Badges</div>
+                </div>
             </div>
         </div>
 
         <!-- 3-COLUMN BALANCED LAPTOP LAYOUT (Left Profile | Narrower Feed | Right People) -->
         <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr_290px] gap-5 items-start">
 
-            <!-- LEFT PANEL: MY PROFILE CARD (No banner, Circular Avatar, Post Streak & 7-Day Badge Tracker) -->
-            <aside id="left-profile-panel" class="hidden lg:flex flex-col gap-4 lg:sticky lg:top-28">
+            <!-- LEFT PANEL: MY PROFILE CARD (Strictly laptop only; never shown on phone!) -->
+            <aside id="left-profile-panel" class="hidden flex-col gap-4 lg:sticky lg:top-28">
                 <div class="dc-card rounded-3xl bg-[#15151b] border-3 border-black p-5 shadow-brutal space-y-4 text-center">
                     <div class="flex flex-col items-center gap-2.5">
                         <div id="side-prof-avatar" class="w-20 h-20 rounded-full bg-[#7B42F6] text-white font-black text-2xl flex items-center justify-center border-3 border-black overflow-hidden shadow-brutal-sm">D</div>
@@ -1116,9 +1126,10 @@
                 set('side-stat-posts', pad2(po));
                 set('side-stat-badges', pad2(bg));
                 set('side-post-streak', pad2(sk));
-                set('mob-prof-streak', sk);
-                set('mob-prof-badges', bg);
-                set('mob-prof-sub', `${fl} follower${fl === 1 ? '' : 's'} • ${po} post${po === 1 ? '' : 's'}`);
+                set('mob-stat-followers', pad2(fl));
+                set('mob-stat-posts', pad2(po));
+                set('mob-prof-streak', pad2(sk));
+                set('mob-prof-badges', pad2(bg));
 
                 const prog = sk % 7 === 0 && sk > 0 ? 7 : sk % 7;
                 const wrap = document.getElementById('side-streak-days');
@@ -1139,7 +1150,8 @@
                     currentUser = user;
                     document.getElementById('post-composer')?.classList.remove('hidden');
                     document.getElementById('poll-composer')?.classList.remove('hidden');
-                    document.getElementById('left-profile-panel')?.classList.remove('hidden');
+                    const lp = document.getElementById('left-profile-panel');
+                    if (lp) lp.classList.add('lg:flex');
                     document.getElementById('mobile-profile-bar')?.classList.remove('hidden');
                     document.getElementById('guest-signin-bar')?.classList.add('hidden');
 
